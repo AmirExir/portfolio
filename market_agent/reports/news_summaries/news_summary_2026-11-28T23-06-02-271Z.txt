@@ -1,0 +1,28 @@
+Market brief — Nov 28, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia-related governance and export-control questions remain the most material theme in this set. Multiple reports say Jensen Huang has returned as Nvidia CEO, while separate reports allege Nvidia Blackwell chips subject to U.S. export controls appeared at a Shanghai data center linked to Megaspeed and Alice Huang; those allegations are reported claims, not proof of wrongdoing by Nvidia or its leadership, and no Nvidia response is included in these articles. The combination matters because it could raise regulatory, governance, and customer-confidence risks if confirmed.
+Source: MarketWatch, Nov 28, 2026, 10:00 AM CST, https://www.marketwatch.com/story/we-are-living-in-perilous-times-if-nvidias-jensen-huang-dictates-your-401-k-balance-e0942d1e?mod=mw_rss_topstories
+Source: Free Malaysia Today, Nov 27, 2026, 4:07 PM CST, https://www.freemalaysiatoday.com/category/business/2026/11/28/wall-street-ends-higher-as-battered-ai-stocks-gain-in-volatile-week
+Source: New York Post, Nov 27, 2026, 11:18 AM CST, https://nypost.com/2026/11/27/us-news/banned-nvidia-chips-uncovered-at-chinese-data-center-linked-to-megaspeeds-alice-huang-report/
+Source: The Daily Caller, Nov 27, 2026, 12:05 PM CST, https://dailycaller.com/2026/11/27/nvidia-chips-us-exports-megaspeed-alice-huang-shanghai-data-center/
+
+2. U.S. stocks closed higher in a volatile, AI-led rebound week. Reports say the S&P 500 rose 5.6% for its best Thanksgiving week since 2008, while the Nasdaq logged its best week in seven months, showing investors stepped back into battered tech even as concerns over AI spending and valuations persist.
+Source: Free Malaysia Today, Nov 27, 2026, 4:07 PM CST, https://www.freemalaysiatoday.com/category/business/2026/11/28/wall-street-ends-higher-as-battered-ai-stocks-gain-in-volatile-week
+Source: Crypto Briefing, Nov 27, 2026, 2:31 PM CST, https://cryptobriefing.com/sp-500-best-thanksgiving-week-since-2008/
+Source: New York Post, Nov 27, 2026, 2:53 PM CST, https://nypost.com/2026/11/27/business/nasdaq-marks-best-week-in-seven-months-as-tech-stocks-rebound/
+
+3. Bitcoin showed a split signal: price weakness alongside reported whale accumulation. Cointelegraph says BTC fell below $59,000 during Friday volatility, while separate CryptoQuant-based reporting said whales added 121,117 BTC through the Q4 drop, which could imply stronger hands are buying even as near-term price pressure remains.
+Source: Cointelegraph, Nov 27, 2026, 10:48 AM CST, https://cointelegraph.com/markets/bitcoin-price-below-59k-anthropic-tech-stock-rebound
+Source: Cointelegraph, Nov 27, 2026, 1:23 PM CST, https://cointelegraph.com/markets/bitcoin-whales-pile-btc-despite-shrinking-profit-cushion
+
+4. Inflation and energy-cost pressure remain a live macro risk for consumers and small businesses. Fortune reports shoppers are cutting Black Friday budgets because of rising grocery bills, while BBC Business says U.K. household energy bills will jump 26% in January and a 127-year-old butcher blamed higher National Insurance and energy costs for closing.
+Source: Fortune, Nov 27, 2026, 1:37 PM CST, https://fortune.com/2026/11/27/inflation-squeezing-americans-so-hard-rising-grocery-bills-top-reason-cut-back-black-friday-shopping/
+Source: BBC Business, Nov 27, 2026, 10:05 AM CST, https://www.bbc.co.uk/news/videos/cwjd7y4jk581o?at_medium=RSS&at_campaign=rss
+Source: BBC Business, Nov 28, 2026, 1:18 AM CST, https://www.bbc.co.uk/news/articles/cqe9k3m9mvexo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — mixed; watch for any company, board, or regulator statement on the reported China chip appearance and on leadership governance. Confirmed official responses or enforcement action would materially change risk.
+- AI equities/Nasdaq — mixed-to-bullish if this week’s rebound broadens beyond a bounce; renewed evidence of AI overspending or weaker demand would turn that read more bearish.
+- BTC — mixed; continued whale accumulation alongside stabilizing price would support a stronger-risk appetite view, while deeper price weakness despite accumulation would undermine it.
+- Consumer and U.K. energy-sensitive names — bearish if higher food and energy costs translate into weaker holiday demand or margin pressure; retailer updates and January billing impacts would be key evidence.
