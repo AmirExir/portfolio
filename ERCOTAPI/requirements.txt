@@ -1,5 +1,6 @@
 streamlit>=1.40,<2
 requests
+lxml>=5,<7
 pandas
 numpy>=1.26,<3
 matplotlib

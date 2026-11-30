@@ -50,7 +50,7 @@ from agent.policy import SmartPolicyConfig, smart_policy_report
 from agent.portfolio import PortfolioConstraints, allocate_target_weights
 from agent.price_watch import price_watch_observation
 from agent.strategy import sma_crossover
-from agent.universe import AI_INFRASTRUCTURE_EQUITIES
+from agent.universe import AI_INFRASTRUCTURE_EQUITIES, DEFAULT_EQUITY_SYMBOLS
 from forecast_cache import (
     MODEL_RESULT_CACHE_VERSION,
     build_cache_key,
@@ -70,11 +70,7 @@ from telegram_delivery import split_telegram_text
 
 
 DEFAULT_SYMBOLS = [
-    "AAPL", "MSFT", "NVDA", "AMD", "INTC", "GOOGL", "AMZN", "META", "TSLA", "RIOT", "AVGO", "GEV",
-    "MU", "WDC", "STX", "SNDK", "SPCX", *AI_INFRASTRUCTURE_EQUITIES,
-    "ORCL", "NFLX", "JPM", "BAC", "WFC", "C", "GS", "MS", "V",
-    "UNH", "LLY", "JNJ", "WMT", "PG", "KO", "HD", "PEP", "DELL",
-    "DAL", "UAL", "AAL", "LUV", "XOM", "CVX", "COP", "OXY", "SLB", "EOG",
+    *DEFAULT_EQUITY_SYMBOLS,
     "SPY", "VOO", "QQQ", "IWM", "DIA", "GLD", "SLV", "USO", "TLT",
     "XLK", "XLF", "XLE", "XLV", "XLY",
     "BTC-USD", "ETH-USD", "SOL-USD", "XRP-USD", "ADA-USD", "BNB-USD", "AVAX-USD",

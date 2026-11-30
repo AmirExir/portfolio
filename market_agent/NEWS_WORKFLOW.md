@@ -34,6 +34,62 @@ In the Streamlit news tab, **Refresh market news** queries the same publishers,
 shows linked headlines and publication times, and checks for events that qualify
 for a new analysis. The saved AI brief has its own publication timestamp.
 
+### Fed decisions and earnings calendar
+
+Open **Stock Market Calendar** in the ERCOT dashboard, or use its
+`?view=market-events` link. The calendar covers scheduled FOMC decisions and the
+stock agent's equity watchlist from three calendar days ago through fourteen
+days ahead. Dates use U.S. Eastern time. Set `MARKET_EVENT_SYMBOLS` to a
+comma-separated list of equity tickers to override that host's watchlist.
+
+The half-hour n8n timer checks the Fed calendar, previously failed sources and
+earnings due by tomorrow, including recent results. A full equity discovery
+runs every six hours. The first poll after service startup also checks for due
+alerts. A dashboard on a separate host fetches its own snapshot when opened.
+**Refresh data** forces a full discovery. Each host stores its snapshot, source
+check times and warnings in `market_agent/reports/market_events/calendar.sqlite`.
+Previously verified rows retained during a failure are marked as cached.
+
+- Fed dates and decisions come from the Federal Reserve. For an upcoming decision
+  the agent matches a Kalshi Fed decision contract to the official meeting date.
+  A quoted favorite requires an active contract, a majority YES bid, a bid/ask
+  spread of at most five cents and positive trading volume over the past 24 hours.
+  The displayed percentage is a sampled bid/ask midpoint. For a released
+  decision, the agent can compare the stated basis-point change to a saved quote
+  observed before publication and within 36 hours of the contract close.
+  An easier surprise is labeled bullish for equities, a tighter surprise bearish,
+  and a matching action neutral. Without a comparable quote, the reading is
+  uncertain. Forward guidance can change the reaction.
+  [Fed meeting calendar and statements](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)
+  · [Kalshi public event data](https://docs.kalshi.com/api-reference/events/get-event)
+- Yahoo Finance supplies estimated earnings dates, available times, analyst EPS
+  estimates and reported EPS for the same ticker/date. A reported EPS beat, miss
+  or match supplies the bullish, bearish or neutral earnings interpretation.
+  A missing estimate leaves the interpretation uncertain. Guidance, revenue
+  and the price reaction can differ from this EPS reading. Each entry links to
+  its source and timestamps reflect when the agent observed the data.
+  [Yahoo Finance earnings calendar](https://finance.yahoo.com/calendar/earnings)
+- Telegram sends an initial reminder when an event is first seen 2–14 days ahead,
+  then reminders the day before and the day of the event. Reminders are eligible
+  from 8 a.m. to 9 p.m. Eastern. A released result can be sent at any hour on a
+  poll within the three-day lookback. Scheduled dates alone have an uncertain
+  directional reading and show conditional scenarios. Delivery receipts are kept in
+  `telegram_receipts.sqlite` on the n8n host. A missing acknowledgment allows a
+  retry, which can produce a duplicate if Telegram had already accepted the message.
+
+To install on an existing n8n instance, finish active jobs, stop n8n, run the
+command below and restart the service. The repair updates the calendar branch
+in each current workflow version and backs up the database first. It reuses the
+existing market news Telegram destination and bot credential. For a dynamically
+selected news destination, supply the intended channel with `--market-event-chat-id`.
+Keep the checkout and its Python environment available on the execution host.
+
+```bash
+.venv/bin/python scripts/repair_n8n_market_optimization.py --market-events-only \
+  --database /path/to/n8n/database.sqlite --backup /path/to/private/before-calendar.sqlite \
+  --workflow-id YOUR_EXISTING_WORKFLOW_ID --project-root /absolute/path/to/portfolio
+```
+
 ### News-triggered analysis
 
 The n8n timer checks the three publisher feeds every five minutes. It recognizes

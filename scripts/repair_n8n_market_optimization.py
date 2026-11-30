@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from market_agent.breaking_analysis_workflow import repair_breaking_analysis_workflow  # noqa: E402
+from market_agent.market_event_workflow import repair_market_event_workflow  # noqa: E402
 from market_agent.n8n_workflow import (  # noqa: E402
     DEFAULT_CREDENTIAL_SOURCE_NODE,
     repair_market_optimization_workflow,
@@ -55,6 +56,8 @@ def repair_database(
     *,
     news_only: bool = False,
     breaking_analysis_only: bool = False,
+    market_events_only: bool = False,
+    market_event_chat_id: str = "",
     project_root: Path = REPO_ROOT,
     credential_source_node: str = DEFAULT_CREDENTIAL_SOURCE_NODE,
     ercot_forecast_owner_chat_id: str = "",
@@ -64,9 +67,12 @@ def repair_database(
 
     if _n8n_is_running():
         raise RuntimeError("Stop n8n before repairing its SQLite workflow store")
+    if sum((news_only, breaking_analysis_only, market_events_only)) > 1:
+        raise ValueError("Choose one repair mode")
+    if market_events_only:
+        transform = partial(repair_market_event_workflow, project_root=project_root, chat_id=market_event_chat_id)
+        return repair_workflow_versions(database, backup, workflow_id, transform)
     if breaking_analysis_only:
-        if news_only:
-            raise ValueError("Choose one repair mode")
         transform = partial(repair_breaking_analysis_workflow, project_root=project_root)
         return repair_workflow_versions(database, backup, workflow_id, transform)
     if news_only:
@@ -168,9 +174,16 @@ def main() -> None:
     scope.add_argument(
         "--breaking-analysis-only", action="store_true", help="Install the publisher poll and event analysis.",
     )
+    scope.add_argument(
+        "--market-events-only", action="store_true", help="Install Fed and earnings event polling and Telegram alerts.",
+    )
+    parser.add_argument(
+        "--market-event-chat-id", default="",
+        help="Calendar alert destination; defaults to the existing market news channel.",
+    )
     parser.add_argument(
         "--project-root", type=Path, default=REPO_ROOT,
-        help="Absolute checkout path on the n8n execution host for breaking-news analysis.",
+        help="Absolute checkout path on the n8n execution host for scheduled analyses and polls.",
     )
     parser.add_argument(
         "--credential-source-node",
@@ -193,12 +206,20 @@ def main() -> None:
         args.workflow_id,
         news_only=args.news_only,
         breaking_analysis_only=args.breaking_analysis_only,
+        market_events_only=args.market_events_only,
+        market_event_chat_id=args.market_event_chat_id,
         project_root=args.project_root,
         credential_source_node=args.credential_source_node,
         ercot_forecast_owner_chat_id=args.ercot_forecast_owner_chat_id,
         ercot_forecast_publish_scheduled=args.publish_scheduled_ercot_forecasts,
     )
-    branch = "breaking analysis" if args.breaking_analysis_only else ("news" if args.news_only else "optimization")
+    branch = "optimization"
+    if args.news_only:
+        branch = "news"
+    elif args.breaking_analysis_only:
+        branch = "breaking analysis"
+    elif args.market_events_only:
+        branch = "event calendar"
     if not changes:
         print(f"Market {branch} workflow already satisfies the contract.")
         return

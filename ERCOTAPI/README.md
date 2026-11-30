@@ -98,6 +98,18 @@ streamlit run ercotapi.py
 
 Then open your browser to `http://localhost:8501`
 
+### Stock Market Calendar
+
+Open **Stock Market Calendar** or visit `/?view=market-events` for Federal
+Reserve decisions and earnings dates from the stock agent's watchlist. This
+public view works before ERCOT sign-in. Event dates use U.S. Eastern time.
+Each entry shows its source, available expectations, and the agent's
+interpretation for equities. Reported results appear when a source supplies
+them. Cached events carry their last verification time when available.
+
+**Refresh data** checks the calendar sources again. The dashboard can run that
+check independently of the scheduled Telegram workflow.
+
 ## API Endpoints Used
 
 - **np6-345-cd/act_sys_load_by_wzn**: Actual system load by weather zone
