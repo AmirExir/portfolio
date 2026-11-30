@@ -1,0 +1,30 @@
+Market brief — Nov 29, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia (NVDA) governance and policy risk remains the dominant company story after reports that Jensen Huang was reinstated as CEO on Nov. 23 and now faces multiple congressional committees plus a public Senate Banking hearing on export controls. Fortune says Trump claimed he “made the deal” to restore Huang; ABC frames the episode as a broader political-regulatory flashpoint, but these reports do not by themselves prove wrongdoing by Huang or Nvidia.
+Source: Fortune — Nov 28, 2026, 2:16 PM CST
+https://fortune.com/2026/11/28/jensen-huang-congress-nvidia-china-chip-exports/
+Source: ABC News (AU) — Nov 28, 2026, 12:51 PM CST
+https://www.abc.net.au/news/2026-11-29/trump-s-bromance-with-jensen-huang-silicon-valley/107425234
+
+2. Energy and geopolitical supply stress stay elevated: Fortune reports Iran’s president said the country has effectively lost oil-export revenue under a 137-day U.S. naval blockade, while the BBC says the IEA warned a harsh European winter could push energy prices even higher. If sustained, that combination matters for crude, gas, inflation expectations and energy-intensive sectors, though the reported blockade conditions are not independently verified here.
+Source: Fortune — Nov 28, 2026, 3:43 PM CST
+https://fortune.com/2026/11/28/iran-economy-us-blockade-economic-warfare-rationing-food-fuel-subsidies-inflation-oil-revenue/
+Source: BBC Business — Nov 29, 2026, 2:54 AM CST
+https://www.bbc.co.uk/news/articles/cm3vgznnkdqdo?at_medium=RSS&at_campaign=rss
+
+3. Aviation disruption is deepening as Al Jazeera reports Norse Atlantic’s main operating unit filed for bankruptcy, cancelled all flights and halted ticket sales, citing soaring jet-fuel costs tied to the Strait of Hormuz crisis. That points to pressure on weaker airline balance sheets and could signal broader fare and capacity repercussions if fuel stress persists.
+Source: Al Jazeera English — Nov 28, 2026, 6:56 AM CST
+https://www.aljazeera.com/news/2026/11/28/norse-atlantic-ends-flights-how-iran-war-continues-to-batter-aviation
+
+4. Standard Chartered (STAN) faces deal-execution and cyber-risk questions after ValueWalk reported hackers accessed limited client and employee contact data at crypto custodian Zodia Custody, which STAN is acquiring. Zodia said there were no unauthorized transactions, which narrows the immediate financial-risk claim, but the incident still matters for integration and compliance scrutiny.
+Source: ValueWalk — Nov 28, 2026, 10:12 AM CST
+https://www.valuewalk.com/zodia-custody-breach-standard-chartered-crypto-bet/
+
+What to watch:
+- NVDA — mixed: watch for Nvidia’s board response and details of the House and Senate proceedings; confirmed export-control fallout or board action would be more bearish, while a limited hearing scope would ease risk.
+- European energy / airlines — bearish if winter demand tightens and Hormuz-linked fuel stress persists; evidence of easing supply conditions would change that view.
+- STAN / Zodia — mixed: watch for any regulator response, client attrition, or evidence beyond contact-data exposure; confirmation that no funds or core systems were affected would be supportive.
+- CRM / software — mixed: MarketWatch says Salesforce earnings are a near-term sector check on how software companies are handling AI turbulence; a solid issuer update would help separate software fundamentals from broader AI-policy noise.
+Source: MarketWatch — Nov 29, 2026, 6:26 AM CST
+https://www.marketwatch.com/story/salesforce-earnings-will-give-a-status-check-on-how-software-stocks-are-coping-with-ai-turmoil-fcd62871?mod=mw_rss_topstories
