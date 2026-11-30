@@ -1,0 +1,22 @@
+Market brief — Nov 30, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) faces fresh Washington scrutiny as CEO Jensen Huang is due before the Senate Banking Committee on AI chip export controls. BBC Business says he is appearing before Congress, while Crypto Briefing reports he will be the sole witness at a Thursday hearing on whether U.S. rules are keeping advanced chips out of China; that raises regulatory risk for Nvidia and broader AI supply chains, though any policy change remains uncertain.
+Source: BBC Business — Nov 30, 2026, 3:52 AM CST — https://www.bbc.co.uk/news/articles/c6174w90yr4eo?at_medium=RSS&at_campaign=rss
+Source: Crypto Briefing — Nov 29, 2026, 3:39 AM CST — https://cryptobriefing.com/jensen-huang-senate-banking-testimony-export-controls/
+
+2) Mark Walter, owner of the Los Angeles Dodgers, is reportedly under federal investigation, and Fortune says EquiTrust Life Insurance had directed $12.3 billion into businesses controlled by or affiliated with Walter. The report matters because it points to concentration and governance risk around a large insurer’s asset exposure; it is a reported investigation, not proof of wrongdoing, based on Fortune’s account of Wall Street Journal reporting.
+Source: Fortune — Nov 29, 2026, 3:48 AM CST — https://fortune.com/2026/11/29/magic-johnson-mark-walter-dodgers-owner-federal-investigation/
+
+3) Advanced Energy Industries (AEIS) reported a 50% revenue jump to $696 million, according to Crypto Briefing, citing chip and data-center demand. The same report says sales beat guidance and management raised its full-year outlook, reinforcing AI-infrastructure spending strength, although the article also flags concentration risk tied to that demand mix.
+Source: Crypto Briefing — Nov 29, 2026, 3:27 AM CST — https://cryptobriefing.com/advanced-energy-industries-revenue-growth-696-million/
+
+4) India market expectations are shifting toward tighter policy and slower profit growth. The Times of India reports SBI Research sees a 50 bps RBI rate hike in December as the likely outcome, while BusinessLine says Nifty 50 earnings growth is expected to slow to 15-17% in Q3FY27 after a 17-quarter high in Q2, a mix that could pressure valuation support if confirmed.
+Source: The Times of India — Nov 29, 2026, 3:34 AM CST — https://economictimes.indiatimes.com/markets/stocks/news/rbi-likely-to-raise-rates-by-50-bps-in-december-policy-sbi-research/articleshow/navbharattimesprint.indiatimes.com/rbi-likely-to-raise-rates-by-50-bps-in-december-policy-sbi-research/articleshow/136259578.cms
+Source: BusinessLine — Nov 29, 2026, 2:00 AM CST — https://www.thehindubusinessline.com/markets/nifty-q3-earnings-growth-seen-slowing-to-15-17-after-17-quarter-high-in-q2/article71754402.ece
+
+What to watch:
+- NVDA — watch whether lawmakers or regulators signal stricter export rules after Huang’s testimony; bearish if controls broaden, mixed if hearings produce no concrete policy shift.
+- AEIS — watch for confirmation of raised full-year outlook and whether AI/data-center demand remains broad-based; bullish if backlog/customer mix diversifies, mixed if growth stays concentrated.
+- Indian equities/Nifty 50 — watch the RBI decision and early Q3 results; bearish if a 50 bps hike lands alongside weaker-than-expected earnings, mixed if profit growth holds near the high end of forecasts.
+- EquiTrust/Walter-linked assets — watch for any formal action, company response, or clearer exposure details; bearish for confidence if the reported investigation expands, mixed if disclosures reduce uncertainty.
