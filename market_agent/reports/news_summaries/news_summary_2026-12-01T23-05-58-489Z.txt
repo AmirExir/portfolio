@@ -1,0 +1,22 @@
+Market brief — Dec 1, 2026, 5:05 PM CST
+
+What matters:
+1) Nvidia (NVDA) faces fresh political and reputational scrutiny after CEO Jensen Huang told U.S. lawmakers he did not believe restricted Nvidia chips would go to China and said he was not warned about a suspected Chinese spy, according to MarketWatch and BBC. This matters because congressional questioning can raise regulatory and export-control risk even without proof of wrongdoing; the reports frame this as Huang’s account, not a finding against the company.
+Source: MarketWatch, Dec 1, 2026, 4:03 PM CST, https://www.marketwatch.com/story/jensen-huang-tells-lawmakers-nvidia-didnt-believe-it-was-selling-chips-that-would-go-to-china-and-he-says-the-government-didnt-warn-him-about-potential-spy-04d7e375?mod=mw_rss_topstories
+Source: BBC Business, Dec 1, 2026, 3:10 PM CST, https://www.bbc.co.uk/news/articles/cj5y12ge4rd3o?at_medium=RSS&at_campaign=rss
+
+2) Nvidia also announced a slate of product and infrastructure updates, including Vera Rubin availability on Amazon EC2 and a space-computing platform partnership with SpaceX. The announcements underline Nvidia’s push to widen AI infrastructure demand across cloud and new computing environments, though company-issued releases do not by themselves confirm commercial uptake.
+Source: NVIDIA Newsroom, Dec 1, 2026, 12:00 PM CST, https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/
+Source: NVIDIA Newsroom, Dec 1, 2026, 4:00 AM CST, https://nvidianews.nvidia.com/news/nvidia-launches-vera-rubin-nvl72-space-computing-platform-in-partnership-with-spacex
+
+3) Marvell Technology (MRVL) reported upbeat earnings, but MarketWatch said the pending Lumentum deal clouded the outlook and weighed on the stock. For investors, that suggests execution and integration concerns may be offsetting the earnings upside, with deal specifics and strategic rationale still central to the next move.
+Source: MarketWatch, Dec 1, 2026, 3:47 PM CST, https://www.marketwatch.com/story/marvells-stock-falls-as-pending-lumentum-deal-clouds-over-upbeat-earnings-88fb1948?mod=mw_rss_topstories
+
+4) Bloom Energy (BE) shares were reported surging on a possible SpaceX deal that analysts said could amount to roughly $15 billion in sales for Bloom. The market significance is obvious if confirmed, but the report describes a potential team-up rather than a completed contract, leaving material uncertainty around timing and scope.
+Source: MarketWatch, Dec 1, 2026, 3:27 PM CST, https://www.marketwatch.com/story/bloom-energys-stock-is-surging-as-investors-cheer-a-possible-spacex-deal-4c777ca1?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed; watch whether congressional scrutiny turns into formal export-control or enforcement action. Bearish if new official allegations emerge, less so if the matter remains limited to testimony.
+- NVDA/AWS/SpaceX — bullish if Nvidia’s new launches translate into disclosed customer deployments, backlog growth, or partner revenue commentary; otherwise these remain strategic announcements.
+- MRVL — mixed to bearish; watch management detail on the Lumentum transaction, including integration, financing, and expected synergies. Clearer terms could reduce the overhang.
+- BE — bullish only if a SpaceX agreement is confirmed with scope, duration, or revenue visibility. Lack of contract confirmation would weaken the thesis.
