@@ -259,7 +259,7 @@ def repair_ercot_publication_workflow(
         digest_parameters.update(
             jsCode=digest_javascript, mode="runOnceForAllItems"
         )
-        changes.append("remember articles across scheduled runs and skip stale repeats")
+        changes.append("install the current ERCOT article digest formatter")
 
     model_messages = model_node.setdefault("parameters", {}).setdefault("messages", {})
     if model_messages.get("values") != [{"content": ERCOT_FILE_PROMPT}]:

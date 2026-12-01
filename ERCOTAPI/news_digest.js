@@ -3,6 +3,7 @@
 // scheduled run records the current feed without replaying it after deployment.
 const MAX_ARTICLE_AGE_HOURS = 36;
 const MAX_DIGEST_ARTICLES = 8;
+const MAX_EXCERPT_CHARS = 260;
 const SEEN_RETENTION_DAYS = 45;
 const STATE_VERSION = 1;
 const STATE_KEY = 'ercotNewsDigest';
@@ -22,6 +23,27 @@ if (!payloads.length || payloads.some((payload) => (
 
 function cleanText(value) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
+}
+
+const sentenceBoundaries = new Intl.Segmenter('en', { granularity: 'sentence' });
+const abbreviationAtEnd = /\b(?:[A-Z]|Mr|Mrs|Ms|Dr|Prof|Rep|Sen|Gov|St|Jr|Sr|Inc|Corp|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.$/i;
+
+function completeExcerpt(value) {
+  const text = cleanText(value);
+  const marker = text.search(/…|\.{3,}|\[\+\d+ chars\]/i);
+  const available = marker < 0 ? text : text.slice(0, marker).trimEnd();
+  let end = 0;
+  for (const { index, segment } of sentenceBoundaries.segment(available)) {
+    const sentence = segment.trimEnd();
+    const boundary = index + sentence.length;
+    if (boundary > MAX_EXCERPT_CHARS) break;
+    if (!/[.!?]["'”’)\]]*$/.test(sentence)) continue;
+    // The segmenter can split before a capitalized name in "Dr. Smith" or
+    // "U.S. Department". Keep reading before accepting that period as an end.
+    if ((boundary < available.length || marker >= 0) && abbreviationAtEnd.test(sentence)) continue;
+    end = boundary;
+  }
+  return available.slice(0, end);
 }
 
 function titleIdentity(title) {
@@ -84,7 +106,8 @@ for (const article of payloads.flatMap((payload) => payload.articles)) {
     source: cleanText(article.source?.name),
     publishedAt,
     publishedMs,
-    description: cleanText(article.description).slice(0, 260),
+    description: article.description,
+    content: article.content,
     identities: ['url:' + urlKey, 'title:' + titleKey],
   });
 }
@@ -136,9 +159,10 @@ if (isScheduled && (isBaseline || !selected.length)) return [];
 
 const lines = selected.map((article, index) => {
   const meta = [article.source, article.publishedAt.slice(0, 10)].filter(Boolean).join(' • ');
+  const excerpt = completeExcerpt(article.description) || completeExcerpt(article.content);
   return String(index + 1) + '. ' + article.title
     + (meta ? '\n' + meta : '')
-    + (article.description ? '\n' + article.description : '')
+    + (excerpt ? '\n' + excerpt : '')
     + '\n' + article.url;
 });
 const summary = lines.length ? lines.join('\n\n')

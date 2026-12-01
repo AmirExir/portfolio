@@ -151,6 +151,63 @@ class NewsDigestTests(unittest.TestCase):
         self.assertIn("2026-09-11", content)
         self.assertNotIn("2026-09-12", content)
 
+    def test_scheduled_excerpts_keep_the_complete_feed_sentences(self) -> None:
+        permit = "The permit appears to have gone to SpaceX, Politico reported."
+        mine = "The next constraint may come from a customer somewhere else."
+        complete = "Texas has once again begun approving applications."
+        cases = [
+            (permit + " Permit review resumed on Nov. 16, after …", permit),
+            (mine + " If other sites draw enough power, the grid operator can …", mine),
+            (complete, complete),
+        ]
+        state = self.initialized_state()
+        for description, expected in cases:
+            with self.subTest(description=description):
+                story = {**article(), "description": description, "content": "A different lead."}
+                result = self.run_digest([story], state=state)
+                lines = result["output"][0]["json"]["message"]["content"].splitlines()
+                self.assertEqual(lines[2:], [expected, story["url"]])
+
+    def test_complete_content_sentence_can_replace_a_clipped_description(self) -> None:
+        expected = "The operator asked, “Can the line carry 50.5 MW?”"
+        for suffix in (" [+1024 chars]", " The next update is due on Nov. 16, after… [+1024 chars]"):
+            with self.subTest(suffix=suffix):
+                story = {
+                    **article(),
+                    "description": "A transmission study is looking at...",
+                    "content": expected + suffix,
+                }
+                result = self.run_digest([story], source="telegram")
+                lines = result["output"][0]["json"]["message"]["content"].splitlines()
+                self.assertEqual(lines[2:], [expected, story["url"]])
+
+    def test_local_excerpt_limit_preserves_only_whole_sentences(self) -> None:
+        expected = "Both sites responded. The study is available."
+        story = {
+            **article(),
+            "description": expected + " The study covers " + "equipment " * 25 + "at both sites.",
+        }
+        self.assertGreater(len(story["description"]), 260)
+        result = self.run_digest([story], source="telegram")
+        lines = result["output"][0]["json"]["message"]["content"].splitlines()
+        self.assertEqual(lines[2:], [expected, story["url"]])
+
+    def test_article_keeps_its_headline_source_date_and_url_when_only_fragments_fit(self) -> None:
+        for fragment in [
+            "The U.S. Department of Energy will...",
+            "Testimony from Dr. Smith could …",
+            "A very long sentence about " + "electricity " * 24 + "in Texas.",
+        ]:
+            with self.subTest(fragment=fragment):
+                story = {**article(), "description": fragment, "content": "Details to follow [+720 chars]"}
+                result = self.run_digest([story], source="telegram")
+                digest = result["output"][0]["json"]
+                self.assertEqual(digest["article_count"], 1)
+                self.assertEqual(
+                    digest["message"]["content"].splitlines(),
+                    [f"1. {story['title']}", "Example News • 2026-09-12", story["url"]],
+                )
+
     def test_one_relevant_article_does_not_pull_in_unrelated_fallback(self) -> None:
         unrelated = article("unrelated", title="California electricity prices fall")
         unrelated["description"] = "California grid news."

@@ -493,6 +493,10 @@ feed. All eligible feed items, including items beyond the eight-item limit, are
 recorded to avoid replaying a backlog on the next run. Identities are retained
 for 45 days; changing tracking parameters or headline punctuation does not make
 an article new. API errors fail the execution instead of producing news text.
+Article previews use complete sentences from the feed description, up to 260
+characters. If only a fragment is available, the digest checks the feed's
+article text for a complete sentence. When neither has one, the entry contains
+just the headline, source (if supplied), publication date, and link.
 Explicit Telegram requests may repeat the current digest only in the direct reply.
 Scheduled runs with no new items produce no channel post or GitHub summary.
 
