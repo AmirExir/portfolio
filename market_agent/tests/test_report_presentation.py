@@ -5,10 +5,12 @@ import unittest
 from unittest.mock import patch
 
 from market_agent import daily_ml_forecast_report as report
+from market_agent.price_watch_report import build_price_watch
 from market_agent.report_dates import format_report_timestamp, format_session_date
 from market_agent.report_freshness import newest_text_report, report_text_timestamp
 from market_agent.telegram_delivery import split_telegram_text
 from market_agent.tests.test_daily_report_output import _research_buy_row
+from market_agent.tests.test_price_watch_report import _observation
 
 
 class ReportPresentationTests(unittest.TestCase):
@@ -71,6 +73,81 @@ class ReportPresentationTests(unittest.TestCase):
         rendered = report.build_telegram_text(rows, [], args)
         self.assertIn("Showing 1 of 2", rendered)
         self.assertEqual(rendered.count(": forecast"), 1)
+
+    def test_watch_pairs_closing_conditions_with_asset_specific_estimates(self) -> None:
+        session = "2026-12-01"
+        technical = {"trend": "Uptrend", "trend_windows": [20, 50]}
+        observations = [
+            _observation("SPY", as_of_session=session, shock=True, change_pct=-4.0, technical=technical),
+            _observation("COMP5692-USD", as_of_session=session, report_symbol="COMP",
+                         entry_watch=True, close=99.0, technical=technical),
+            _observation("QQQ", as_of_session=session,
+                         technical={**technical, "rsi": 30.0, "rsi_state": "Oversold"}),
+        ]
+        rows = [
+            _research_buy_row(**{"Symbol": "SPY", "As Of Session": session, "Target Session": "2027-01-14"}),
+            _research_buy_row(**{"Symbol": "COMP", "Model Call": "Sell", "As Of Session": session,
+                                 "Forecast Return %": -4.5, "Target Session": "2026-12-31",
+                                 "Nonoverlapping Validation Samples": 2, "Signal Tier": "Unqualified Candidate Sell"}),
+            _research_buy_row(**{"Symbol": "QQQ", "Model Call": "Neutral / No Edge", "As Of Session": session,
+                                 "Forecast Return %": 0.25, "Target Session": "2027-01-14"}),
+        ]
+        watch = build_price_watch(observations, universe_count=6, limit=5)
+        args = report.build_parser().parse_args(["--horizon", "30"])
+        rendered = report.build_telegram_text(rows, [], args, timings={"price_watch": watch})
+        benchmark = rendered.split("SPY benchmark", 1)[1].split("\n\n", 1)[0]
+        entry = rendered.split("COMP5692-USD (", 1)[1].split("\n\n", 1)[0]
+        self.assertIn("close below", benchmark)
+        self.assertIn("30-session model estimate +12.50% by Jan 14, 2027", benchmark)
+        self.assertRegex(benchmark, r"\bqualified\b")
+        self.assertIn("entry on a close above 99.50", entry)
+        self.assertIn("30-session model estimate -4.50% by Dec 31, 2026", entry)
+        self.assertIn("unqualified", entry)
+        self.assertIn("TECHNICAL READINGS", rendered)
+        self.assertIn("Uptrend", rendered)
+        technical_section = rendered.split("TECHNICAL READINGS")[1].split("UPSIDE WATCHLIST")[0]
+        self.assertIn("QQQ", technical_section)
+        self.assertIn("30-session model estimate +0.25% by Jan 14, 2027", technical_section)
+        self.assertEqual(rendered.count("30-session model estimate"), 3)
+        self.assertIn("SPY: forecast +12.50%", rendered.split("UPSIDE WATCHLIST")[1])
+        self.assertNotIn("DOWNSIDE WATCHLIST", rendered)
+
+    def test_watch_keeps_closing_levels_when_estimate_is_unusable(self) -> None:
+        session = "2026-08-05"
+        watch = build_price_watch([_observation("SNDK", as_of_session=session)], universe_count=1, limit=1)
+        args = report.build_parser().parse_args(["--horizon", "30"])
+        for invalid in (
+            {"Symbol": "OTHER"},
+            {"As Of Session": "2026-08-04"},
+            {"Forecast Return %": None},
+            {"Forecast Return %": float("nan")},
+            {"Target Session": session},
+            {"Selected Model": "RL Policy"},
+            {"Forecast Outlier": True},
+        ):
+            with self.subTest(invalid=invalid):
+                row = _research_buy_row(**invalid)
+                rendered = report.build_telegram_text([row], [], args, timings={"price_watch": watch})
+                reading = rendered.split("SNDK (", 1)[1].split("\n\n", 1)[0]
+                self.assertIn("breakout above 99.50", reading)
+                self.assertIn("Model estimate unavailable for this close.", reading)
+                self.assertNotIn("% by", reading)
+
+        flat = _research_buy_row(**{"Model Call": "Neutral / No Edge", "Forecast Return %": 0.0})
+        rendered = report.build_telegram_text([flat], [], args, timings={"price_watch": watch})
+        self.assertIn("30-session model estimate +0.00% by Sep 17, 2026", rendered)
+
+    def test_equity_and_crypto_sharing_a_display_symbol_keep_separate_closes(self) -> None:
+        watch = build_price_watch([
+            _observation("COMP", as_of_session="2026-08-05"),
+            _observation("COMP5692-USD", as_of_session="2026-08-05", report_symbol="COMP"),
+        ], universe_count=2, limit=2)
+        row = _research_buy_row(**{"Symbol": "COMP", "Model Call": "Neutral / No Edge"})
+        rendered = report.build_telegram_text(
+            [row], [], report.build_parser().parse_args([]), timings={"price_watch": watch},
+        )
+        self.assertEqual(rendered.count("Model estimate unavailable for this close."), 2)
+        self.assertNotIn("model estimate +12.50%", rendered)
 
     def test_sell_probability_is_the_complement_not_another_up_probability(self) -> None:
         row = _research_buy_row(**{

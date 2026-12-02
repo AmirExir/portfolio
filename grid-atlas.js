@@ -54,35 +54,6 @@
 
   const emptyCollection = () => ({ type: 'FeatureCollection', features: [] });
 
-  function atlasStyle() {
-    return {
-      version: 8,
-      sources: {
-        'carto-dark': {
-          type: 'raster',
-          tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'],
-          tileSize: 256,
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-          maxzoom: 20,
-        },
-      },
-      layers: [
-        {
-          id: 'atlas-background',
-          type: 'background',
-          paint: { 'background-color': '#07111f' },
-        },
-        {
-          id: 'carto-dark-layer',
-          type: 'raster',
-          source: 'carto-dark',
-          minzoom: 0,
-          maxzoom: 20,
-        },
-      ],
-    };
-  }
-
   function showFatalError(title, detail) {
     elements.loadingPanel.hidden = false;
     elements.loadingPanel.classList.add('is-error');
@@ -102,7 +73,7 @@
 
   const map = new window.maplibregl.Map({
     container: 'gridMap',
-    style: atlasStyle(),
+    style: 'https://tiles.openfreemap.org/styles/dark',
     center: [-99.02, 30.95],
     zoom: 4.45,
     minZoom: 1,

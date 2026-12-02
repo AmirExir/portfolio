@@ -14,6 +14,10 @@ embedded on amirexirpe.com. That page lazy-loads ERCOT first and fetches a
 different compressed shard only after the visitor selects another grid area;
 it does not start Streamlit or preload every region.
 
+Both maps load their dark geographic background from OpenFreeMap over the
+network. Visitors can use it without an API key. Transmission lines,
+substations and power plants come from the packaged Atlas shards.
+
 ## Packaged coverage
 
 - `all`: performance-safe U.S.–Canada overview

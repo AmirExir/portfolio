@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 from collections.abc import Sequence
 
 if __package__:
@@ -268,13 +269,13 @@ def _technical_row(item: dict) -> list[str]:
     ]
 
 
-def _technical_lines(plan: dict, forecast_symbols: Sequence[str]) -> list[str]:
+def _technical_readings(plan: dict, forecast_symbols: Sequence[str]) -> tuple[list[str], list[dict]]:
     observations = [
         item for item in plan.get("observations", [])
         if isinstance(item.get("technical"), dict) and item["technical"]
     ]
     if not observations:
-        return []
+        return [], []
     by_symbol = {item["symbol"]: item for item in observations}
     selected = []
     if plan.get("benchmark"):
@@ -317,13 +318,14 @@ def _technical_lines(plan: dict, forecast_symbols: Sequence[str]) -> list[str]:
     lines.append(
         f"Support and resistance use the nearest confirmed swing closes from up to {PATTERN_SESSIONS} sessions."
     )
-    for symbol in selected:
-        lines.extend(_technical_row(by_symbol[symbol]))
-    return lines
+    return lines, [by_symbol[symbol] for symbol in selected]
 
 
-def format_price_watch(plan: dict, *, forecast_symbols: Sequence[str] = ()) -> list[str]:
-    """Render a structured watch plan as plain-text lines, including observed coverage."""
+def format_price_watch(
+    plan: dict, *, forecast_symbols: Sequence[str] = (),
+    model_estimates: dict[tuple[str, str], str] | None = None,
+) -> list[str]:
+    """Render observed levels and attach any model context once per displayed close."""
     observed = plan["observed_count"]
     universe = plan["universe_count"]
     symbols = "symbol" if universe == 1 else "symbols"
@@ -338,6 +340,22 @@ def format_price_watch(plan: dict, *, forecast_symbols: Sequence[str] = ()) -> l
     if observed < universe:
         coverage += f" Price conditions unavailable for {universe - observed}."
     lines.append(coverage)
+
+    def forecast_key(item: dict) -> tuple[str, str]:
+        return item.get("report_symbol") or item["symbol"], item["as_of_session"]
+
+    alias_counts = Counter(forecast_key(item) for item in plan.get("observations", []))
+    displayed_symbols: set[str] = set()
+
+    def append_reading(item: dict, *reading: str) -> None:
+        lines.extend(reading)
+        symbol = item["symbol"]
+        if model_estimates is not None and symbol not in displayed_symbols:
+            key = forecast_key(item)
+            estimate = model_estimates.get(key) if alias_counts[key] == 1 else None
+            lines.append(f"  {symbol} · {estimate or 'Model estimate unavailable for this close.'}")
+            displayed_symbols.add(symbol)
+
     benchmark = plan["benchmark"]
     if benchmark:
         close, low, high = format_watch_prices(benchmark)
@@ -360,7 +378,7 @@ def format_price_watch(plan: dict, *, forecast_symbols: Sequence[str] = ()) -> l
                 move += f" Watch for a close below its latest 20-session closing low of {levels[0]}."
                 if not (benchmark["shock"] or benchmark["entry_triggered"]):
                     move += f" Its closing high over that window is {levels[1]}."
-        lines.append(move)
+        append_reading(benchmark, move)
     for heading, items, total, render in (
         ("Exit / avoid watch", plan["downside_watch"], plan["downside_count"], _downside_line),
         ("Entry watch", plan["entry_watch"], plan["entry_count"], _entry_line),
@@ -376,7 +394,8 @@ def format_price_watch(plan: dict, *, forecast_symbols: Sequence[str] = ()) -> l
                 "If held, review an exit on a break of the 20-session closing low. "
                 "For a new entry, watch the recovery or breakout level shown."
             )
-        lines.extend(render(item) for item in items)
+        for item in items:
+            append_reading(item, render(item))
     if universe <= 5:
         neutral = [
             item for item in plan["observations"]
@@ -392,6 +411,9 @@ def format_price_watch(plan: dict, *, forecast_symbols: Sequence[str] = ()) -> l
                     line += f" Prior 20-session closing range {low}–{high}. Next-close levels unavailable."
                 else:
                     line += f" Review downside below {levels[0]} or recheck for a breakout above {levels[1]} on a close."
-                lines.append(line)
-    lines.extend(_technical_lines(plan, forecast_symbols))
+                append_reading(item, line)
+    technical_summary, readings = _technical_readings(plan, forecast_symbols)
+    lines.extend(technical_summary)
+    for item in readings:
+        append_reading(item, *_technical_row(item))
     return lines

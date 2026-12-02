@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,11 @@ class GridAtlasAppTests(unittest.TestCase):
 
     def test_grid_atlas_defaults_to_ercot_without_hiding_other_regions(self):
         app = self._run_region()
+        chart = json.loads(app.get("plotly_chart")[0].proto.spec)
+        self.assertEqual(
+            chart["layout"]["map"]["style"],
+            "https://tiles.openfreemap.org/styles/dark",
+        )
         region_group = next(
             group
             for group in app.get("button_group")

@@ -123,6 +123,11 @@ class PortfolioAddressTests(unittest.TestCase):
         errors = _page_errors(REPOSITORY_ROOT / "index.html", REPOSITORY_ROOT)
         self.assertEqual(errors, [], "\n".join(errors))
 
+    def test_grid_atlas_loads_the_public_dark_basemap(self) -> None:
+        """Guard the style used by the embedded and full-screen MapLibre map."""
+        script = (REPOSITORY_ROOT / "grid-atlas.js").read_text(encoding="utf-8")
+        self.assertIn("style: 'https://tiles.openfreemap.org/styles/dark'", script)
+
     def test_northeast_arrows_request_text_presentation(self) -> None:
         content = unescape((REPOSITORY_ROOT / "index.html").read_text(encoding="utf-8"))
         self.assertNotRegex(content, "↗(?!\ufe0e)")

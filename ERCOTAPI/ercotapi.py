@@ -475,6 +475,7 @@ ERCOT_ORANGE = "#f59e0b"
 ERCOT_RED = "#dc2626"
 CHART_TEMPLATE = "plotly_white"
 PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True}
+GRID_ATLAS_BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/dark"
 
 
 def inject_dashboard_css() -> None:
@@ -2823,7 +2824,7 @@ def render_grid_atlas() -> None:
             margin={"l": 0, "r": 0, "t": 8, "b": 0},
             paper_bgcolor="#07111f",
             map={
-                "style": "carto-darkmatter",
+                "style": GRID_ATLAS_BASEMAP_STYLE,
                 "center": {"lat": 31.0, "lon": -99.25},
                 "zoom": 5.2,
             },
@@ -3393,7 +3394,7 @@ def render_north_american_grid_atlas() -> None:
             margin={"l": 0, "r": 0, "t": 8, "b": 0},
             paper_bgcolor="#07111f",
             map={
-                "style": "carto-darkmatter",
+                "style": GRID_ATLAS_BASEMAP_STYLE,
                 "center": {
                     "lat": float(map_center.get("lat") or 46.0),
                     "lon": float(map_center.get("lon") or -101.0),

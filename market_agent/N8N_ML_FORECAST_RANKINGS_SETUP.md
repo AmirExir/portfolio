@@ -268,6 +268,15 @@ The message shows five symbols per side by default. A positive
 usable observation. Reports created before this feature retain their original
 forecast data.
 
+In scheduled outlooks and on-demand Telegram analysis, the first mention of
+each symbol in the price watch or technical readings includes its model's
+signed return estimate from that close, the forecast horizon, and the asset's
+target date. A negative estimate means a projected loss at the target close.
+Estimated error, when available, is shown separately in percentage points.
+An estimate labeled **unqualified** did not pass the rules for the upside or
+downside forecast watchlist. Closing levels still appear when a matching
+price estimate is unavailable.
+
 ### Technical readings in Telegram
 
 The report gives the benchmark, displayed watch and forecast symbols, newly

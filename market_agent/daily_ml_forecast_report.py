@@ -2422,6 +2422,45 @@ def format_telegram_forecast(row: dict) -> str:
     return f"{symbol}: forecast {forecast_return:+.2f}%{target_text}"
 
 
+def _watch_model_estimates(
+    rows: list[dict], horizon: int, qualified_closes: set[tuple[str, str]],
+) -> dict[tuple[str, str], str]:
+    """Index point-to-point price estimates by report symbol and forecast origin."""
+    estimates = {}
+    seen = set()
+    for row in rows:
+        symbol = str(row_value(row, "Symbol", "symbol", default="")).strip()
+        try:
+            origin = dt.date.fromisoformat(str(row.get("As Of Session")))
+            target = dt.date.fromisoformat(str(row.get("Target Session")))
+        except ValueError:
+            continue
+        key = (symbol, origin.isoformat())
+        if key in seen:
+            # A display alias alone cannot distinguish two forecasts for the same close.
+            estimates.pop(key, None)
+            continue
+        seen.add(key)
+        value = row_value(row, "forecast_return_pct", "Forecast Return %")
+        forecast_return = finite_row_float(row, "forecast_return_pct", "Forecast Return %")
+        if (
+            target <= origin or isinstance(value, (bool, np.bool_)) or not np.isfinite(forecast_return)
+            or row_value(row, "forecast_outlier", "Forecast Outlier", default=False)
+            or row_value(row, "selected_model", "Selected Model") == "RL Policy"
+        ):
+            continue
+        status = "qualified" if key in qualified_closes else "unqualified"
+        text = (
+            f"{horizon}-session model estimate {forecast_return:+.2f}% "
+            f"by {format_session_date(target)} ({status})"
+        )
+        error = finite_row_float(row, "expected_error_pct", "Expected Error %")
+        if np.isfinite(error) and error >= 0:
+            text += f" · estimated error {error:.1f} percentage points"
+        estimates[key] = text + "."
+    return estimates
+
+
 def format_telegram_signal_row(row: dict) -> str:
     """Format a qualified forecast without conflating it with execution approval."""
 
@@ -2934,7 +2973,7 @@ def build_telegram_text(
     timings: dict | None = None,
     short_horizon_reports: list[dict] | None = None,
 ) -> str:
-    """Show observed price conditions and qualified forecasts for the target session."""
+    """Pair observed levels with dated model estimates and list qualifying signals."""
 
     generated_at = format_report_timestamp(dt.datetime.now(dt.timezone.utc))
     sorted_rows = sorted(rows, key=ranking_score, reverse=True)
@@ -2968,7 +3007,14 @@ def build_telegram_text(
     ]
     if price_watch:
         forecast_symbols = [str(row_value(row, "Symbol", "symbol", default="")) for row in [*model_buys, *model_sells]]
-        lines.extend(["", *format_price_watch(price_watch, forecast_symbols=forecast_symbols)])
+        qualified_closes = {
+            (str(row_value(row, "Symbol", "symbol", default="")).strip(), str(row.get("As Of Session")))
+            for row in [*all_model_buys, *all_model_sells]
+        }
+        lines.extend(["", *format_price_watch(
+            price_watch, forecast_symbols=forecast_symbols,
+            model_estimates=_watch_model_estimates(rows, args.horizon, qualified_closes) if rows else None,
+        )])
     if not rows:
         lines.extend(["", "Forecast update unavailable."])
     elif not (model_buys or model_sells):
