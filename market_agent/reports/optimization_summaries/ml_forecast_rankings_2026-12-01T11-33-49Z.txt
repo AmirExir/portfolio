@@ -1,0 +1,55 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 1, 2026 at 5:25 AM CST (UTC-06:00)
+As of: Nov 30, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Nov 30, 2026).
+SPY benchmark (Nov 30, 2026) +0.63% in one session, closing at 732.92. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 766.81.
+
+Exit / avoid watch — no triggers in this scan.
+
+Entry watch (5 of 12 shown)
+TSLA (Nov 30, 2026) closed at 413.73. Already above the prior 20-session closing high of 403.82. Watch the next close for follow-through. A close back below 403.82 invalidates the breakout.
+RIOT (Nov 30, 2026) closed at 18.83. Already above the prior 20-session closing high of 18.28. Watch the next close for follow-through. A close back below 18.28 invalidates the breakout.
+PG (Nov 30, 2026) closed at 172.96. Watch for an entry on a close above 173.23, the latest 20-session closing high. A close below 162.06 invalidates the setup.
+TLT (Nov 30, 2026) closed at 81.51. Watch for an entry on a close above 82.24, the latest 20-session closing high. A close below 79.38 invalidates the setup.
+ORCA-USD (Nov 30, 2026) closed at 1.25. Watch for an entry on a close above 1.26, the latest 20-session closing high. A close below 1.09 invalidates the setup.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 21 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Nov 30, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 42.8 (neutral) | Rebound From 60-Day Low
+  Support 716.70 | Resistance 759.81
+TSLA (Nov 30, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 61.3 (neutral) | Near 60-Day High
+  Support 380.14 | Resistance unconfirmed above
+RIOT (Nov 30, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 56.3 (neutral)
+  Support 17.05 | Resistance 24.93
+PG (Nov 30, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 63.1 (neutral) | Near 60-Day High
+  Support 167.85 | Resistance 173.02
+TLT (Nov 30, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 46.8 (neutral) | Rebound From 60-Day Low
+  Support 81.11 | Resistance 81.74
+ORCA-USD (Nov 30, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 58.1 (neutral)
+  Support 1.201 | Resistance 1.252
+SLB (Nov 30, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 46.0 (neutral) | Bearish MA Crossover, Rebound From 60-Day Low
+  Support 48.66 | Resistance 50.28
+USO (Nov 30, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 42.6 (neutral)
+  Support 136.11 | Resistance 139.63
+SNDK (Nov 30, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 2.9 (oversold)
+  Support 73.61 | Resistance 886.51
+
+No downside forecast qualified for the 30-session horizon.
+
+UPSIDE WATCHLIST
+
+1. SLB: forecast +13.52% by Jan 13, 2027
+  Reliability: high; model-estimated chance of a rise: 87%; estimated error: 11.2 percentage points.
+
+2. USO: forecast +9.57% by Jan 13, 2027
+  Reliability: high; model-estimated chance of a rise: 79%; estimated error: 10.7 percentage points.
+
+Returns are estimates for the target date; prices may move against the forecast before then.
+
+Model forecasts, not trade instructions. Not financial advice.
