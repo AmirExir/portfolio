@@ -2,6 +2,66 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "13ca70e304ab571952f0dfbbeec4af6809eb660b65eaa60c0e0c14c1ee7f1b0b",
+      "title": "1357NPRR-01 As-Built GREDP Language for IRRs 120126",
+      "document_number": "NPRR1357",
+      "source": "NPRR",
+      "published_date": "Dec 1, 2026",
+      "downloaded_at": "2026-12-02T12:00:44Z",
+      "observed_at": "2026-12-02T12:00:44Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/01/1357NPRR-01-As-Built-GREDP-Language-for-IRRs-120126.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1357",
+      "revision_family": "NPRR",
+      "explanation": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
+      "issue_title": "As-Built GREDP Language for IRRs",
+      "affected_sections": "8.1.1.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "aa25ec4ad094565465c1761f6cb8ed37ef6c81bd46d3c81144bc8461b55ae2a2",
+      "title": "NPRR1357",
+      "document_number": "NPRR1357",
+      "source": "NPRR",
+      "published_date": "Dec 1, 2026",
+      "downloaded_at": "2026-12-02T12:00:43Z",
+      "observed_at": "2026-12-02T12:00:43Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1357",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1357",
+      "revision_family": "NPRR",
+      "explanation": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
+      "issue_title": "As-Built GREDP Language for IRRs",
+      "affected_sections": "8.1.1.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "cfb7a19abe20e3547e991c8c775052cf011da86d4063c97d7edf54d8cb8df509",
+      "title": "1357NPRR-02 Impact Analysis 120126",
+      "document_number": "NPRR1357",
+      "source": "NPRR",
+      "published_date": "Dec 1, 2026",
+      "downloaded_at": "2026-12-02T12:00:43Z",
+      "observed_at": "2026-12-02T12:00:43Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/01/1357NPRR-02-Impact-Analysis-120126.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1357",
+      "revision_family": "NPRR",
+      "explanation": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
+      "issue_title": "As-Built GREDP Language for IRRs",
+      "affected_sections": "8.1.1.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
       "content_sha256": "f08d7e78f3899f9cab14def676a54005014d886aa2840edb3b8e9924a5c8ac01",
       "title": "Section 23 Form Y: Attestation that Generation Firming Program Performance Obligations Do Not Apply to a Generation Resource Serving Load Within a Private Use Network",
       "document_number": "",
@@ -17692,8 +17752,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 901,
-  "generated_at": "2026-12-01T21:01:45.226993+00:00",
+  "count": 904,
+  "generated_at": "2026-12-02T12:01:34.331715+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -20055,6 +20115,29 @@
       },
       "source_downloaded_at": "2026-11-25T21:00:45Z",
       "source_observed_at": "2026-11-25T21:00:45Z"
+    },
+    "NPRR1357": {
+      "revision_id": "NPRR1357",
+      "revision_family": "NPRR",
+      "issue_title": "As-Built GREDP Language for IRRs",
+      "official_description": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
+      "status": "Pending",
+      "date_posted": "Dec 1, 2026",
+      "sponsor": "ERCOT",
+      "urgent": "Pending",
+      "affected_sections": "8.1.1.4.1",
+      "reason": "Regulatory requirements",
+      "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1357",
+      "effective_state": "pending_proposal",
+      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "explanation_source": "official_ercot_issue_page",
+      "next_group": "PRS",
+      "next_step": "Language Consideration",
+      "latest_action": {
+        "action": "No action posted"
+      },
+      "source_downloaded_at": "2026-12-02T12:00:43Z",
+      "source_observed_at": "2026-12-02T12:00:43Z"
     },
     "NPRR917": {
       "revision_id": "NPRR917",
