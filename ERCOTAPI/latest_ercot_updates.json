@@ -2,6 +2,40 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "f08d7e78f3899f9cab14def676a54005014d886aa2840edb3b8e9924a5c8ac01",
+      "title": "Section 23 Form Y: Attestation that Generation Firming Program Performance Obligations Do Not Apply to a Generation Resource Serving Load Within a Private Use Network",
+      "document_number": "",
+      "source": "PROTOCOLS",
+      "published_date": "Dec 1, 2026",
+      "downloaded_at": "2026-12-01T21:01:25Z",
+      "observed_at": "2026-12-01T21:01:25Z",
+      "status": "",
+      "url": "https://www.ercot.com/files/docs/2026/12/01/23Y-120126_Nodal.docx",
+      "sources": [
+        "PROTOCOLS"
+      ],
+      "revision_id": "",
+      "revision_family": "",
+      "explanation": "New protocols material that may update an ERCOT requirement or implementation detail."
+    },
+    {
+      "content_sha256": "c822670194d6a9fac671398c718bfe0f63cde0bd7956d5f8a26ba0d3fa7214e9",
+      "title": "Section 28: Generation Firming Program",
+      "document_number": "",
+      "source": "PROTOCOLS",
+      "published_date": "Dec 1, 2026",
+      "downloaded_at": "2026-12-01T21:01:24Z",
+      "observed_at": "2026-12-01T21:01:24Z",
+      "status": "",
+      "url": "https://www.ercot.com/files/docs/2026/12/01/28-120126_Nodal.docx",
+      "sources": [
+        "PROTOCOLS"
+      ],
+      "revision_id": "",
+      "revision_family": "",
+      "explanation": "New protocols material that may update an ERCOT requirement or implementation detail."
+    },
+    {
       "content_sha256": "5d9b5c4f8b4a7a6f5f91a4b8e92e657a2939e880bbc9b3fc827be12bb175d364",
       "title": "1322NPRR-10 PUCT Report 070926",
       "document_number": "NPRR1322",
@@ -17658,8 +17692,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 899,
-  "generated_at": "2026-11-29T12:33:50.793369+00:00",
+  "count": 901,
+  "generated_at": "2026-12-01T21:01:45.226993+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
