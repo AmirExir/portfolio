@@ -1,0 +1,25 @@
+Market brief — Dec 2, 2026, 4:05 AM CST
+
+What matters:
+1) NVIDIA (NVDA) remains at the center of a high-stakes U.S. congressional probe after CEO Jensen Huang’s Capitol Hill testimony. BBC reports Republicans said Huang was evasive and showed “wilful blindness” in a scandal tied to alleged Chinese espionage, while a separate BBC report says Huang told Congress he does not believe he shared sensitive information with an alleged China spy; these are reported allegations and denials, not proof of wrongdoing.  
+Source: BBC Business — Dec 1, 2026, 10:45 PM CST — https://www.bbc.co.uk/news/articles/ckjrej1x8zdno?at_medium=RSS&at_campaign=rss  
+Source: BBC Business — Dec 1, 2026, 10:40 PM CST — https://www.bbc.co.uk/news/articles/cj5y12ge4rd3o?at_medium=RSS&at_campaign=rss  
+Source: NPR — Dec 1, 2026, 4:00 AM CST — https://www.npr.org/2026/12/01/nx-s1-6059384/congress-nvidia-jensen-huang-hearings
+
+2) NVIDIA also issued a cluster of product and partnership announcements despite the governance overhang, including a multiyear collaboration with Cerebras on agentic inference and a new space-computing platform with SpaceX. The company says it is expanding infrastructure and open-model offerings across energy, robotics, healthcare and other fields, underscoring that its commercial roadmap is still advancing while scrutiny intensifies.  
+Source: NVIDIA Newsroom — Dec 1, 2026, 4:00 AM CST — https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference  
+Source: NVIDIA Newsroom — Dec 1, 2026, 4:00 AM CST — https://nvidianews.nvidia.com/news/nvidia-launches-vera-rubin-nvl72-space-computing-platform-in-partnership-with-spacex  
+Source: NVIDIA Newsroom — Dec 1, 2026, 4:00 AM CST — https://nvidianews.nvidia.com/news/nvidia-accelerates-us-leadership-with-infrastructure-across-energy-robotics-healthcare-and-quantum-research
+
+3) Crypto-linked markets face a demand and financing test. Cointelegraph reports U.S. spot Bitcoin ETFs saw record November outflows of $6.2 billion, while Trump Media said it borrowed about $450 million against Bitcoin holdings to help repurchase $883.5 million of convertible notes, increasing attention on leverage and collateral risk around crypto exposure.  
+Source: Cointelegraph — Dec 1, 2026, 2:49 AM CST — https://cointelegraph.com/markets/btc-etf-november-worst-month-6-2-billion-outflow  
+Source: Cointelegraph — Dec 1, 2026, 2:25 AM CST — https://cointelegraph.com/news/trump-media-borrows-450m-against-bitcoin-signals-btc-sales
+
+4) Berkshire Hathaway and broader U.S. markets may see a sentiment impact after BBC reported billionaire investor Warren Buffett has died at 96. The report points to Buffett’s stature and legacy, but the available article details do not yet address any immediate Berkshire succession or capital-allocation actions.  
+Source: BBC Business — Dec 2, 2026, 3:37 AM CST — https://www.bbc.co.uk/news/articles/cm1dvznyq7eko?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — watch whether congressional committees escalate from testimony to formal findings, sanctions, or export-control proposals; bearish if scrutiny starts constraining sales or leadership stability, mixed if operations continue unaffected.
+- NVDA/Cerebras/SpaceX — watch for customer deployments, contract specifics, or revenue contribution from the newly announced platforms; bullish only if announcements translate into measurable adoption.
+- Bitcoin ETFs / crypto-exposed equities — watch whether ETF outflows persist into December and whether collateral-backed borrowing grows; bearish if redemptions and leverage both deepen, mixed if flows stabilize.
+- Berkshire Hathaway (BRK.A/BRK.B) — watch for board or management communication on succession and capital allocation; uncertainty should fall if the company quickly clarifies continuity.
