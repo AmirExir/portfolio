@@ -1,4 +1,4 @@
-"""Shared calendar snapshot for the ERCOT dashboard and scheduled market alerts."""
+"""Shared calendar snapshot for the stock dashboard and scheduled market alerts."""
 
 from __future__ import annotations
 

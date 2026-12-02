@@ -3514,7 +3514,6 @@ def main():
         if st.button(
             "Refresh data",
             help=(
-                "Refresh the selected view, including sources in the Stock Market Calendar. "
                 "Clear cached API/news data and reload the saved document feed without "
                 "running document ingestion. Grid Atlas region "
                 "files remain packaged locally and do not trigger a bulk source download."
@@ -3522,8 +3521,6 @@ def main():
             type="primary",
             use_container_width=True,
         ):
-            if st.session_state.get("ercot_dashboard_view") == "Stock Market Calendar":
-                st.session_state["refresh_market_events"] = True
             st.cache_data.clear()
             st.rerun()
     with action_col_2:
@@ -3567,14 +3564,11 @@ def main():
         default_view = "Grid Atlas"
     elif requested_view in {"forecasts", "forecast", "load-comparison"}:
         default_view = "Load Forecast Comparison"
-    elif requested_view == "market-events":
-        default_view = "Stock Market Calendar"
     else:
         default_view = "Grid Operations & Analytics"
     dashboard_view = st.pills(
         "Dashboard view",
-        ["Grid Operations & Analytics", "Load Forecast Comparison", "Grid Atlas",
-         "ERCOT Documents & Changes", "Stock Market Calendar"],
+        ["Grid Operations & Analytics", "Load Forecast Comparison", "Grid Atlas", "ERCOT Documents & Changes"],
         default=default_view,
         selection_mode="single",
         label_visibility="collapsed",
@@ -3592,15 +3586,6 @@ def main():
         else:
             from forecast_comparison_panel import render_forecast_comparison
         render_forecast_comparison()
-        return
-    if dashboard_view == "Stock Market Calendar":
-        try:
-            from ERCOTAPI.market_events_panel import render_market_events
-        except ModuleNotFoundError as exc:
-            if exc.name != "ERCOTAPI":
-                raise
-            from market_events_panel import render_market_events
-        render_market_events(force=st.session_state.pop("refresh_market_events", False))
         return
 
     # Unified news prefixes (ERCOT + regulatory updates in one panel)

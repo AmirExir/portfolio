@@ -1383,6 +1383,13 @@ st.set_page_config(
 inject_market_css()
 render_market_hero()
 
+if st.query_params.get("view") == "market-events":
+    from market_agent.market_events_panel import render_market_events
+
+    st.button("Back to dashboard", on_click=st.query_params.pop, args=("view", None))
+    render_market_events()
+    st.stop()
+
 SYMBOL_OPTIONS = [
     "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN", "META", "TSLA", "RIOT", "AVGO", "STX", "SPCX",
     *AI_INFRASTRUCTURE_EQUITIES,
@@ -3269,6 +3276,7 @@ with top_portfolio_tab:
                 st.error(f"Could not load orders: {order_error}")
 
 with top_analysis_tab:
+    st.button("Stock Market Calendar", on_click=st.query_params.update, args=({"view": "market-events"},))
     with st.expander("Forecast settings"):
         settings = render_forecast_settings()
         forecast_work_paused = st.checkbox(

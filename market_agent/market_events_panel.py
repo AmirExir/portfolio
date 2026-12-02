@@ -1,21 +1,13 @@
-"""Present the stock agent's event calendar in the public ERCOT dashboard."""
+"""Present Fed decisions and watchlist earnings in the stock market dashboard."""
 
 from __future__ import annotations
 
 from datetime import date, datetime
-from pathlib import Path
 import sqlite3
-import sys
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import streamlit as st
-
-if not __package__:
-    # A launch from inside ERCOTAPI puts only that directory on the import path.
-    repository = str(Path(__file__).resolve().parents[1])
-    if repository not in sys.path:
-        sys.path.append(repository)
 
 from market_agent.market_event_report import (
     DEFAULT_DIRECTORY, LOOKAHEAD_DAYS, LOOKBACK_DAYS, get_market_event_report,
@@ -65,9 +57,10 @@ def _render_event(event: dict[str, Any], *, expanded: bool) -> None:
         st.link_button(event["source"], event["url"])
 
 
-def render_market_events(*, force: bool = False) -> None:
+def render_market_events() -> None:
     """Load the shared calendar when this view opens and show dated evidence."""
     st.subheader("Stock Market Calendar")
+    force = st.button("Refresh calendar", help="Check Fed decisions and the full equity watchlist again.")
     try:
         with st.spinner("Checking Fed decisions and watchlist earnings…"):
             report = get_market_event_report(DEFAULT_DIRECTORY, force=force)

@@ -36,17 +36,18 @@ for a new analysis. The saved AI brief has its own publication timestamp.
 
 ### Fed decisions and earnings calendar
 
-Open **Stock Market Calendar** in the ERCOT dashboard, or use its
-`?view=market-events` link. The calendar covers scheduled FOMC decisions and the
-stock agent's equity watchlist from three calendar days ago through fourteen
-days ahead. Dates use U.S. Eastern time. Set `MARKET_EVENT_SYMBOLS` to a
-comma-separated list of equity tickers to override that host's watchlist.
+In the stock dashboard, open **Market Analysis → Stock Market Calendar**.
+To bookmark the calendar, add `?view=market-events` to the stock dashboard URL.
+It shows scheduled FOMC decisions and watchlist earnings from three calendar
+days ago through fourteen days ahead. Dates use U.S. Eastern time. Set
+`MARKET_EVENT_SYMBOLS` to a comma-separated list of equity tickers to override
+that host's watchlist.
 
 The half-hour n8n timer checks the Fed calendar, previously failed sources and
 earnings due by tomorrow, including recent results. A full equity discovery
 runs every six hours. The first poll after service startup also checks for due
 alerts. A dashboard on a separate host fetches its own snapshot when opened.
-**Refresh data** forces a full discovery. Each host stores its snapshot, source
+**Refresh calendar** forces a full discovery. Each host stores its snapshot, source
 check times and warnings in `market_agent/reports/market_events/calendar.sqlite`.
 Previously verified rows retained during a failure are marked as cached.
 

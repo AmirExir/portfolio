@@ -25,6 +25,10 @@ class DashboardPresentationTests(unittest.TestCase):
             patch("agent.data.get_ohlcv", return_value=frame),
             patch("agent.forecast.compare_forecast_models") as fit,
             patch("agent.broker.submit_order") as submit,
+            patch("market_agent.market_events_panel.get_market_event_report", return_value={
+                "schema_version": 1, "as_of": "2026-04-04T02:00:00Z",
+                "symbols": [], "events": [], "warnings": [],
+            }) as calendar,
             patch("agent.earnings.load_earnings_payload_file", return_value=Mock(available=False, error_code="fixture")),
             patch("requests.get", return_value=Mock(status_code=404)),
             patch("yfinance.download", return_value=pd.DataFrame()),
@@ -63,6 +67,15 @@ class DashboardPresentationTests(unittest.TestCase):
                     self.assertIn(company, label)
                     self.assertIn(ticker, label)
                     self.assertIn(label, picker.options)
+            calendar.assert_not_called()
+            analysis = next(tab for tab in app.tabs if tab.label == "Market Analysis")
+            next(button for button in analysis.button if button.label == "Stock Market Calendar").click().run(timeout=60)
+            self.assertEqual(app.query_params["view"], ["market-events"])
+            self.assertIn("Stock Market Calendar", [heading.value for heading in app.subheader])
+            calendar.assert_called_once()
+            next(button for button in app.button if button.label == "Back to dashboard").click().run(timeout=60)
+            self.assertNotIn("view", app.query_params)
+            calendar.assert_called_once()
             app.selectbox(key="scheduled_archive").set_value(earlier).run(timeout=60)
             scheduled = next(tab for tab in app.tabs if tab.label == "Scheduled outlook")
             historical = next(table for table in scheduled.dataframe if "LSTM Return %" in table.value.columns)
