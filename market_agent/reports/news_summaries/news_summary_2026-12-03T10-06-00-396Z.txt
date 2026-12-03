@@ -1,0 +1,24 @@
+Market brief — Dec 3, 2026, 4:05 AM CST
+
+What matters:
+1. Nvidia (NVDA) faces escalating governance and policy scrutiny after CEO Jensen Huang returned to lead the company on Nov. 23, while BBC reports he is due to face a livestreamed U.S. public hearing Thursday. Separate reports say U.S. lawmakers have questioned him over chip diversion to China; that is a reported investigation and testimony dispute, not proof of wrongdoing in these articles.  
+Source: BBC Business, Dec 3, 2026, 3:48 AM CST, https://www.bbc.co.uk/news/articles/cw1l0r63np6qo?at_medium=RSS&at_campaign=rss  
+Source: BBC Business, Dec 2, 2026, 6:31 PM CST, https://www.bbc.co.uk/news/articles/cr62pdz2d67eo?at_medium=RSS&at_campaign=rss  
+Source: The Punch, Dec 2, 2026, 3:21 AM CST, https://punchng.com/nvidia-chief-acknowledged-some-chips-diverted-to-china-us-lawmaker/  
+Source: NVIDIA Newsroom, Dec 2, 2026, 1:50 PM CST, https://blogs.nvidia.com/blog/jensen-huang-agent-safety-panel-gtc-dc/
+
+2. Snowflake (SNOW) gave a strong sales outlook that, according to MarketWatch, outweighed an earnings miss and sent the stock higher. The report says product-revenue growth accelerated for a fourth straight quarter, but profitability was pressured by less-profitable AI workloads, keeping margin quality in focus.  
+Source: MarketWatch, Dec 2, 2026, 7:06 PM CST, https://www.marketwatch.com/story/snowflakes-stock-pops-as-blowout-sales-forecast-outweighs-earnings-miss-d5003983?mod=mw_rss_topstories
+
+3. Salesforce (CRM) beat earnings and revenue estimates, but MarketWatch says its stock fell after management projected a fourth-quarter slowdown as acquisition tailwinds fade. That matters because it adds to investor concern that AI-related growth may not yet be offsetting normalization in core demand.  
+Source: MarketWatch, Dec 2, 2026, 7:05 PM CST, https://www.marketwatch.com/story/salesforces-stock-sinks-as-earnings-stoke-wall-streets-fears-about-ai-growth-a0e1d438?mod=mw_rss_topstories
+
+4. Big Tech names including OpenAI, Anthropic, Microsoft and Google have called for stronger encryption standards, and MarketWatch reports cybersecurity stocks rose while bitcoin fell after the warning. The near-term market implication is a possible bid for security vendors, though the underlying technical threat and timing remain uncertain from these reports alone.  
+Source: BBC Business, Dec 3, 2026, 3:38 AM CST, https://www.bbc.co.uk/news/articles/cm9w9xrkqk5no?at_medium=RSS&at_campaign=rss  
+Source: MarketWatch, Dec 3, 2026, 3:31 AM CST, https://www.marketwatch.com/story/cybersecurity-stocks-jump-bitcoin-slumps-after-big-tech-warns-on-encryption-danger-3538f69d?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — watch Thursday’s public hearing and any board or regulatory response; bearish if new, documented export-control failures emerge, mixed if scrutiny stays reputational.
+- SNOW — watch whether strong sales guidance translates into sustained product-revenue acceleration without further margin pressure; bullish if both hold.
+- CRM — watch next-quarter demand commentary and whether AI products reaccelerate growth after acquisition tailwinds fade; bearish if slowdown broadens.
+- Cybersecurity/crypto — watch for concrete standards, customer spending commitments, or regulator action on encryption risk; bullish for security vendors if budgets rise, bearish for bitcoin sentiment if threat messaging intensifies.
