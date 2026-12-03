@@ -1,0 +1,50 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 2, 2026 at 6:31 PM CST (UTC-06:00)
+As of: Dec 2, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 2, 2026).
+SPY benchmark (Dec 2, 2026) -0.03% in one session, closing at 738.86. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 766.81.
+  SPY · 30-session model estimate +3.26% by Jan 15, 2027 (unqualified) · estimated error 4.7 percentage points.
+
+Exit / avoid watch (1)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+SHIB-USD (Dec 2, 2026) closed at 0.000003640 (-9.00%). Loss reached the 2.00% alert threshold. Already below 0.000004000. Recovery needs a close back above that level.
+  SHIB-USD · Model estimate unavailable for this close.
+
+Entry watch (5 of 11 shown)
+TSLA (Dec 2, 2026) closed at 424.59. Already above the prior 20-session closing high of 424.46. Watch the next close for follow-through. A close back below 424.46 invalidates the breakout.
+  TSLA · 30-session model estimate -3.32% by Jan 15, 2027 (unqualified) · estimated error 21.4 percentage points.
+PG (Dec 2, 2026) closed at 174.32. Already above the prior 20-session closing high of 173.23. Watch the next close for follow-through. A close back below 173.23 invalidates the breakout.
+  PG · 30-session model estimate -4.04% by Jan 15, 2027 (unqualified) · estimated error 5.5 percentage points.
+RIOT (Dec 2, 2026) closed at 20.71. Already above the prior 20-session closing high of 19.89. Watch the next close for follow-through. A close back below 19.89 invalidates the breakout.
+  RIOT · 30-session model estimate -0.54% by Jan 15, 2027 (unqualified) · estimated error 38.8 percentage points.
+META (Dec 2, 2026) closed at 646.30. Watch for an entry on a close above 647.97, the latest 20-session closing high. A close below 560.84 invalidates the setup.
+  META · 30-session model estimate -0.44% by Jan 15, 2027 (unqualified) · estimated error 13.5 percentage points.
+COP (Dec 2, 2026) closed at 140.68. Watch for an entry on a close above 141.35, the latest 20-session closing high. A close below 132.19 invalidates the setup.
+  COP · 30-session model estimate +3.03% by Jan 15, 2027 (unqualified) · estimated error 9.6 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 17 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 2, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 42.0 (neutral) | Rebound From 60-Day Low
+  Support 733.00 | Resistance 759.81
+SHIB-USD (Dec 2, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+TSLA (Dec 2, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 60.8 (neutral) | Near 60-Day High
+  Support 380.14 | Resistance unconfirmed above
+PG (Dec 2, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 67.0 (neutral) | Near 60-Day High
+  Support 167.85 | Resistance unconfirmed above
+RIOT (Dec 2, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 61.5 (neutral) | Bullish MA Crossover
+  Support 19.70 | Resistance 24.93
+META (Dec 2, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 54.2 (neutral)
+  Support 623.61 | Resistance 741.90
+COP (Dec 2, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 57.3 (neutral) | Bearish MA Crossover
+  Support 134.40 | Resistance 141.22
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.
