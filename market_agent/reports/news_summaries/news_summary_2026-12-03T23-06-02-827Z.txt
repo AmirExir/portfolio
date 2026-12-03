@@ -1,0 +1,22 @@
+Market brief — Dec 3, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia (NVDA) faces escalating Washington scrutiny after CEO Jensen Huang’s Senate hearing on AI-chip smuggling into China and broader national-security questions. BBC reports Huang said AI chips were smuggled into China, while MarketWatch says several senators want more questioning and subpoenas; allegations around an alleged Chinese spy were aired in the hearing coverage, but those are reported claims, not proof.  
+Source: BBC Business, Dec 3, 2026, 5:02 PM CST, https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss  
+Source: MarketWatch, Dec 3, 2026, 3:26 PM CST, https://www.marketwatch.com/story/congress-is-fired-up-about-nvidia-jensen-huangs-washington-problems-are-just-beginning-3df0e255?mod=mw_rss_topstories  
+Source: BBC Business, Dec 3, 2026, 4:51 PM CST, https://www.bbc.co.uk/news/articles/cw1l0r63np6qo?at_medium=RSS&at_campaign=rss
+
+2. UK electricity system operator NESO has a leadership change after the government backed its board’s view that “fresh leadership” was needed. The resignation matters for UK power-market governance and grid investment oversight, though the supplied report does not detail any operational disruption or further board rationale.  
+Source: BBC Business, Dec 3, 2026, 11:49 AM CST, https://www.bbc.co.uk/news/articles/cr20vzlgq2z5o?at_medium=RSS&at_campaign=rss
+
+3. AMD (AMD) flagged pressure from high memory prices and a weakening desktop PC market, with CTO Mark Papermaster saying client revenue will decline over the next year. The report also says AMD sees tighter consumer memory supply potentially freeing more RAM for servers, which could soften supply strain in data-center markets but still implies near-term client weakness.  
+Source: Tom's Hardware UK, Dec 2, 2026, 3:00 PM CST, https://www.tomshardware.com/pc-components/cpus/amd-cto-says-high-ram-prices-will-free-up-for-memory-for-servers-as-desktop-pc-market-declines-warns-of-decline-across-its-entire-set-of-skus-due-to-memory-shortage
+
+4. UK North Sea policy remains unresolved as a decision on the Rosebank oil field is reportedly likely to slip into next year. That delay matters for companies exposed to UK upstream investment and energy-policy certainty, with BBC framing the approval debate as politically divisive within Labour.  
+Source: BBC Business, Dec 2, 2026, 4:37 PM CST, https://www.bbc.co.uk/news/articles/ck7823xn27q9o?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — bearish if subpoenas or formal regulatory steps follow; mixed if the issue stays at hearing level. New evidence: committee actions, company response, or confirmed enforcement measures.
+- UK power market/NESO — mixed. Watch whether the leadership reset triggers strategy changes, governance reviews, or operational commentary from the board or government.
+- AMD — bearish for client-PC exposure unless memory availability improves faster than expected. New evidence: management updates on client revenue, server demand, and DRAM pricing.
+- UK energy — mixed for Rosebank-linked names; a confirmed delay extends policy uncertainty, while a formal approval or rejection would clarify capital-spending assumptions.
