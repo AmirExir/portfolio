@@ -1,0 +1,68 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 3, 2026 at 6:32 PM CST (UTC-06:00)
+As of: Dec 3, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 3, 2026).
+SPY benchmark (Dec 3, 2026) +0.04% in one session, closing at 739.18. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 759.81.
+  SPY · 30-session model estimate +2.02% by Jan 19, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 18 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+SHIB-USD (Dec 3, 2026) closed at 0.000003390 (-15.25%). Loss reached the 2.00% alert threshold. Already below 0.000004000. Recovery needs a close back above that level.
+  SHIB-USD · 30-session model estimate +14.04% by Jan 2, 2027 (unqualified) · estimated error 22.2 percentage points.
+BTC-USD (Dec 3, 2026) closed at 52,792.85 (-10.32%). Loss reached the 4.56% alert threshold. Already below 58,798.98. Recovery needs a close back above that level.
+  BTC-USD · 30-session model estimate -1.39% by Jan 2, 2027 (unqualified) · estimated error 13.9 percentage points.
+BNB-USD (Dec 3, 2026) closed at 511.41 (-8.39%). Loss reached the 5.46% alert threshold. Already below 539.00. Recovery needs a close back above that level.
+  BNB-USD · 30-session model estimate +3.56% by Jan 2, 2027 (unqualified) · estimated error 12.7 percentage points.
+SOL-USD (Dec 3, 2026) closed at 64.51 (-8.42%). Loss reached the 6.94% alert threshold. Already below 68.75. Recovery needs a close back above that level.
+  SOL-USD · 30-session model estimate -2.82% by Jan 2, 2027 (unqualified) · estimated error 28.7 percentage points.
+ETH-USD (Dec 3, 2026) closed at 1,524.59 (-7.32%). Loss reached the 6.17% alert threshold. Already below 1,619.43. Recovery needs a close back above that level.
+  ETH-USD · 30-session model estimate +3.15% by Jan 2, 2027 (unqualified) · estimated error 20.2 percentage points.
+
+Entry watch (5 of 9 shown)
+TSLA (Dec 3, 2026) closed at 424.76. Already above the prior 20-session closing high of 424.59. Watch the next close for follow-through. A close back below 424.59 invalidates the breakout.
+  TSLA · 30-session model estimate -1.93% by Jan 19, 2027 (unqualified) · estimated error 21.4 percentage points.
+PG (Dec 3, 2026) closed at 175.15. Already above the prior 20-session closing high of 174.32. Watch the next close for follow-through. A close back below 174.32 invalidates the breakout.
+  PG · 30-session model estimate -0.80% by Jan 19, 2027 (unqualified) · estimated error 5.5 percentage points.
+DELL (Dec 3, 2026) closed at 376.18. Already above the prior 20-session closing high of 373.68. Watch the next close for follow-through. A close back below 373.68 invalidates the breakout.
+  DELL · 30-session model estimate +6.00% by Jan 19, 2027 (unqualified) · estimated error 19.1 percentage points.
+INTC (Dec 3, 2026) closed at 63.06. Already above the prior 20-session closing high of 62.54. Watch the next close for follow-through. A close back below 62.54 invalidates the breakout.
+  INTC · 30-session model estimate -0.45% by Jan 19, 2027 (unqualified) · estimated error 18.1 percentage points.
+GEV (Dec 3, 2026) closed at 841.39. Already above the prior 20-session closing high of 832.83. Watch the next close for follow-through. A close back below 832.83 invalidates the breakout.
+  GEV · 30-session model estimate +17.87% by Jan 19, 2027 (unqualified) · estimated error 18.6 percentage points.
+
+TECHNICAL READINGS
+RSI(14) across 83 symbols | 21 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 43.0 (neutral) | Rebound From 60-Day Low
+  Support 733.00 | Resistance 759.81
+SHIB-USD (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+BTC-USD (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 23.0 (oversold)
+  Support unconfirmed below | Resistance 59,959.48
+BNB-USD (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 27.1 (oversold)
+  Support unconfirmed below | Resistance 558.54
+SOL-USD (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 31.3 (oversold)
+  Support unconfirmed below | Resistance 71.58
+ETH-USD (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 26.7 (oversold)
+  Support unconfirmed below | Resistance 1,663.07
+TSLA (Dec 3, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 59.2 (neutral) | Near 60-Day High
+  Support 380.14 | Resistance unconfirmed above
+PG (Dec 3, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 67.7 (neutral) | Near 60-Day High
+  Support 172.02 | Resistance unconfirmed above
+DELL (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 50.9 (neutral)
+  Support 316.91 | Resistance 485.88
+INTC (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 52.4 (neutral)
+  Support 54.47 | Resistance 92.96
+GEV (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 53.0 (neutral)
+  Support 814.52 | Resistance 895.08
+DOT-USD (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 29.5 (oversold) | Confirmed Double Top (closed below neckline 0.6305)
+  Support unconfirmed below | Resistance 0.6678
+  DOT-USD · 30-session model estimate +9.68% by Jan 2, 2027 (unqualified) · estimated error 21.2 percentage points.
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.
