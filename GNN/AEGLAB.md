@@ -36,6 +36,8 @@ On one local single-threaded check of the public 9,241-bus PEGASE equivalent, th
 
 From the repository root use the existing app environment or install the pinned GNN requirements. Browser uploads are processed on the chosen Streamlit server. Run locally for controlled cases.
 
+The hosted environment pins SciPy 1.16.3 for the sparse AC and DC calculations. The graph learning pages use PyTorch and PyTorch Geometric.
+
 On a Mac with the app environment installed in `.venv`, double-click **Open AEGLab.command** in the GNN folder. It opens the private workspace at port 8540 and uses the optional `.venv-andes` environment if installed. The launcher works with VS Code closed. To use another port, set `AEGLAB_PORT`. [Mac launcher](Open%20AEGLab.command)
 
 ```sh
