@@ -2,6 +2,140 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "478523afd41e7535fb08a50b5a508a31137a9836056f30a86a0116cc865e9b51",
+      "title": "291NOGRR-06 ROS Report 120326",
+      "document_number": "NOGRR291",
+      "source": "NOGRR",
+      "published_date": "Dec 4, 2026",
+      "downloaded_at": "2026-12-05T12:00:51Z",
+      "observed_at": "2026-12-05T12:00:51Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/04/291NOGRR-06-ROS-Report-120326.docx",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR291",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) aligns criteria for Large Computational Loads (LCL) to be exempt from the frequency and voltage ride-through requirements that were approved in NOGRR282, Board Priority - Large Computational Load Ride-Through Requirements, with the eligibility criteria for inclusion in Batch Zero introduced in Planning Guide Revision Request (PGRR) 145, Batch Zero Process for Large Load Interconnections. In order to be exempt from frequency and voltage ride-through requirements, the LCL must also have been included in Batch Zero as base load in accordance with Planning Guide Section 9.2.1.1 Eligibility Criteria for Inclusion of a Large Load as Base Load not Subject to Additional Study in the Batch Zero Process.",
+      "issue_title": "Alignment of Criteria for Exemptions from LCL Ride-Through Requirements with Batch Zero",
+      "affected_sections": "2.6.4 and 2.15",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "83df5a0260eef970134f118499fc244513f0b86af29b9c185d4dd58d0a01e2e6",
+      "title": "DWG-Procedure-Manual-Revision-26 ROS Approved 20261203",
+      "document_number": "",
+      "source": "DWG",
+      "published_date": "Dec 4, 2026",
+      "downloaded_at": "2026-12-04T21:01:19Z",
+      "observed_at": "2026-12-04T21:01:19Z",
+      "status": "",
+      "url": "https://www.ercot.com/files/docs/2026/12/04/DWG-Procedure-Manual-Revision-26-ROS-Approved-20261203.docx",
+      "sources": [
+        "DWG"
+      ],
+      "revision_id": "",
+      "revision_family": "",
+      "explanation": "New working-group material relevant to dynamic or steady-state modeling and study procedures."
+    },
+    {
+      "content_sha256": "7e3b3f52c9f6a3331988849e2a8013b60efec5ede59d6c9d7f4ed515a537efa4",
+      "title": "NOGRR291",
+      "document_number": "NOGRR291",
+      "source": "NOGRR",
+      "published_date": "Nov 17, 2026",
+      "downloaded_at": "2026-12-04T21:00:46Z",
+      "observed_at": "2026-12-04T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NOGRR291",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR291",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) aligns criteria for Large Computational Loads (LCL) to be exempt from the frequency and voltage ride-through requirements that were approved in NOGRR282, Board Priority - Large Computational Load Ride-Through Requirements, with the eligibility criteria for inclusion in Batch Zero introduced in Planning Guide Revision Request (PGRR) 145, Batch Zero Process for Large Load Interconnections. In order to be exempt from frequency and voltage ride-through requirements, the LCL must also have been included in Batch Zero as base load in accordance with Planning Guide Section 9.2.1.1 Eligibility Criteria for Inclusion of a Large Load as Base Load not Subject to Additional Study in the Batch Zero Process.",
+      "issue_title": "Alignment of Criteria for Exemptions from LCL Ride-Through Requirements with Batch Zero",
+      "affected_sections": "2.6.4 and 2.15",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "a2d3008ccbeb46c2bd641d4c76706108dae4049f7b2dc3cf3c4607065ca726e4",
+      "title": "147PGRR-05 Rayburn Comments 110326",
+      "document_number": "PGRR147",
+      "source": "PGRR",
+      "published_date": "Nov 3, 2026",
+      "downloaded_at": "2026-12-04T12:00:53Z",
+      "observed_at": "2026-12-04T12:00:53Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/11/03/147PGRR-05-Rayburn-Comments-110326.docx",
+      "sources": [
+        "PGRR"
+      ],
+      "revision_id": "PGRR147",
+      "revision_family": "PGRR",
+      "explanation": "This Planning Guide Revision Request (PGRR) aligns current ERCOT guidelines with North American Electric Reliability Corporation (NERC) during a Category P6, N-1-1 contingency and ensures Market Participants are in compliance with both.",
+      "issue_title": "Allowable Non-Consequential Load Loss Alignment",
+      "affected_sections": "4.1.1.2 and 4.1.1.8",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "1634d73dd6df91e3c3f41a3caa66828a57a1eba1e28b6bbeec9538a35668441b",
+      "title": "Revision Request by Reason 2026 120326",
+      "document_number": "",
+      "source": "TAC",
+      "published_date": "Dec 3, 2026",
+      "downloaded_at": "2026-12-03T21:01:54Z",
+      "observed_at": "2026-12-03T21:01:54Z",
+      "status": "",
+      "url": "https://www.ercot.com/files/docs/2025/08/05/Revision-Request-by-Reason-2026-120326.xlsx",
+      "sources": [
+        "TAC"
+      ],
+      "revision_id": "",
+      "revision_family": "",
+      "explanation": "Archived ERCOT technical material. Open the official source to review its contents."
+    },
+    {
+      "content_sha256": "bbbf509915c005602045c10960faadc226229eb08c26c8fd49b900fc49df696a",
+      "title": "291NOGRR-03 ON.energy Comments 120226",
+      "document_number": "NOGRR291",
+      "source": "NOGRR",
+      "published_date": "Dec 2, 2026",
+      "downloaded_at": "2026-12-02T21:00:49Z",
+      "observed_at": "2026-12-02T21:00:49Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/02/291NOGRR-03-ON.energy-Comments-120226.docx",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR291",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) aligns criteria for Large Computational Loads (LCL) to be exempt from the frequency and voltage ride-through requirements that were approved in NOGRR282, Board Priority - Large Computational Load Ride-Through Requirements, with the eligibility criteria for inclusion in Batch Zero introduced in Planning Guide Revision Request (PGRR) 145, Batch Zero Process for Large Load Interconnections. In order to be exempt from frequency and voltage ride-through requirements, the LCL must also have been included in Batch Zero as base load in accordance with Planning Guide Section 9.2.1.1 Eligibility Criteria for Inclusion of a Large Load as Base Load not Subject to Additional Study in the Batch Zero Process.",
+      "issue_title": "Alignment of Criteria for Exemptions from LCL Ride-Through Requirements with Batch Zero",
+      "affected_sections": "2.6.4 and 2.15",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "1a07249577e32a3cd803053e590d1ca5f265e3c1d17390824e37094409fb3843",
+      "title": "291NOGRR-04 HGP Storage Comments 120226",
+      "document_number": "NOGRR291",
+      "source": "NOGRR",
+      "published_date": "Dec 2, 2026",
+      "downloaded_at": "2026-12-02T21:00:48Z",
+      "observed_at": "2026-12-02T21:00:48Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/02/291NOGRR-04-HGP-Storage-Comments-120226.docx",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR291",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) aligns criteria for Large Computational Loads (LCL) to be exempt from the frequency and voltage ride-through requirements that were approved in NOGRR282, Board Priority - Large Computational Load Ride-Through Requirements, with the eligibility criteria for inclusion in Batch Zero introduced in Planning Guide Revision Request (PGRR) 145, Batch Zero Process for Large Load Interconnections. In order to be exempt from frequency and voltage ride-through requirements, the LCL must also have been included in Batch Zero as base load in accordance with Planning Guide Section 9.2.1.1 Eligibility Criteria for Inclusion of a Large Load as Base Load not Subject to Additional Study in the Batch Zero Process.",
+      "issue_title": "Alignment of Criteria for Exemptions from LCL Ride-Through Requirements with Batch Zero",
+      "affected_sections": "2.6.4 and 2.15",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
       "content_sha256": "13ca70e304ab571952f0dfbbeec4af6809eb660b65eaa60c0e0c14c1ee7f1b0b",
       "title": "1357NPRR-01 As-Built GREDP Language for IRRs 120126",
       "document_number": "NPRR1357",
@@ -2093,26 +2227,6 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) continues the automation of outdated email-based form submissions by Market Participants to ERCOT, facilitating streamlined digital processing of these submissions via the Market Participant Service Portal (MPSP). These previously emailed forms will now be entered by MPs directly into the new portal. The forms themselves will remain in the Protocols so that stakeholders can see a visual of the information they will be prompted to enter into the portal and make revisions to the forms as needed.",
       "issue_title": "Revisions to Section 23 Forms for the Market Participant Service Portal (MPSP)",
       "affected_sections": "23A, 23B, 23C, 23D, 23F, 23G, 23H, 23I, 23J, 23K, 23L, 23M, 23N, 23O, 23P, 23Q, 23R, and 23U",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "0d2d4692c34ffeb8c7efe3b870853961642ac4d79eb626dd7669e7520d3452ab",
-      "title": "147PGRR-05 Rayburn Comments 110326",
-      "document_number": "PGRR147",
-      "source": "PGRR",
-      "published_date": "Nov 3, 2026",
-      "downloaded_at": "2026-11-04T12:00:52Z",
-      "observed_at": "2026-11-04T12:00:52Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/files/docs/2026/11/03/147PGRR-05-Rayburn-Comments-110326.docx",
-      "sources": [
-        "PGRR"
-      ],
-      "revision_id": "PGRR147",
-      "revision_family": "PGRR",
-      "explanation": "This Planning Guide Revision Request (PGRR) aligns current ERCOT guidelines with North American Electric Reliability Corporation (NERC) during a Category P6, N-1-1 contingency and ensures Market Participants are in compliance with both.",
-      "issue_title": "Allowable Non-Consequential Load Loss Alignment",
-      "affected_sections": "4.1.1.2 and 4.1.1.8",
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
@@ -17752,8 +17866,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 904,
-  "generated_at": "2026-12-02T12:01:34.331715+00:00",
+  "count": 910,
+  "generated_at": "2026-12-05T12:01:33.443567+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -18160,6 +18274,32 @@
       },
       "source_downloaded_at": "2026-10-14T11:00:46Z",
       "source_observed_at": "2026-10-14T11:00:46Z"
+    },
+    "NOGRR291": {
+      "revision_id": "NOGRR291",
+      "revision_family": "NOGRR",
+      "issue_title": "Alignment of Criteria for Exemptions from LCL Ride-Through Requirements with Batch Zero",
+      "official_description": "This Nodal Operating Guide Revision Request (NOGRR) aligns criteria for Large Computational Loads (LCL) to be exempt from the frequency and voltage ride-through requirements that were approved in NOGRR282, Board Priority - Large Computational Load Ride-Through Requirements, with the eligibility criteria for inclusion in Batch Zero introduced in Planning Guide Revision Request (PGRR) 145, Batch Zero Process for Large Load Interconnections. In order to be exempt from frequency and voltage ride-through requirements, the LCL must also have been included in Batch Zero as base load in accordance with Planning Guide Section 9.2.1.1 Eligibility Criteria for Inclusion of a Large Load as Base Load not Subject to Additional Study in the Batch Zero Process.",
+      "status": "Pending",
+      "date_posted": "Nov 17, 2026",
+      "sponsor": "ERCOT",
+      "urgent": "No",
+      "affected_sections": "2.6.4 and 2.15",
+      "reason": "General system and/or process improvement(s)",
+      "issue_url": "https://www.ercot.com/mktrules/issues/NOGRR291",
+      "effective_state": "pending_proposal",
+      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "explanation_source": "official_ercot_issue_page",
+      "next_group": "ROS",
+      "next_step": "ROS for consideration",
+      "latest_action": {
+        "date": "12/03/2026",
+        "governing_body": "ROS",
+        "action": "Deferred/Tabled",
+        "next_step": "ROS for consideration"
+      },
+      "source_downloaded_at": "2026-12-05T12:00:49Z",
+      "source_observed_at": "2026-12-05T12:00:49Z"
     },
     "NOGRR292": {
       "revision_id": "NOGRR292",
@@ -20612,8 +20752,8 @@
         "action": "Deferred/Tabled",
         "next_step": "Language Consideration"
       },
-      "source_downloaded_at": "2026-11-04T12:00:51Z",
-      "source_observed_at": "2026-11-04T12:00:51Z"
+      "source_downloaded_at": "2026-12-04T12:00:51Z",
+      "source_observed_at": "2026-12-04T12:00:51Z"
     },
     "RMGRR184": {
       "revision_id": "RMGRR184",
