@@ -1,0 +1,30 @@
+Market brief — Dec 5, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) remains the biggest single-company story after CEO Jensen Huang’s congressional testimony and a newly reported delay of a key filing. MarketWatch says a transcript of the closed-door hearing was released just after Nvidia acknowledged the filing delay, keeping governance, export-control, and disclosure risk in focus; separate reports say lawmakers questioned Huang about China ties and chip smuggling, which are allegations and scrutiny rather than proof of wrongdoing.
+Source: MarketWatch, Dec 4, 2026, 9:07 PM CST
+https://www.marketwatch.com/story/jensen-huang-said-i-do-not-recall-more-than-100-times-in-house-testimony-and-other-new-takeaways-3fbb2560?mod=mw_rss_topstories
+Source: BBC Business, Dec 4, 2026, 8:34 PM CST
+https://www.bbc.co.uk/news/articles/cm4gn0k3yl1do?at_medium=RSS&at_campaign=rss
+Source: Yahoo Entertainment, Dec 4, 2026, 3:53 AM CST
+https://finance.yahoo.com/technology/ai/article/nvidia-hearing-the-most-striking-things-we-heard-in-jensen-huangs-congressional-testimony-095357227.html
+
+2) U.S. labor data surprised to the downside just ahead of the Fed, with BBC reporting a 6,000 fall in November jobs versus expectations for a 90,000 gain. That matters because a weaker labor print can reshape rate expectations quickly, though one report alone does not settle the broader policy path.
+Source: BBC Business, Dec 4, 2026, 8:59 AM CST
+https://www.bbc.co.uk/news/articles/c5y4jgzp8n3mo?at_medium=RSS&at_campaign=rss
+
+3) U.S. equity market structure is changing this weekend as Nasdaq and NYSE Arca add overnight trading that expands access to 23 hours a day, five days a week. The shift could affect liquidity distribution, spreads, and price discovery, although broker participation may be uneven at launch.
+Source: MarketWatch, Dec 4, 2026, 8:02 PM CST
+https://www.marketwatch.com/story/you-will-soon-be-able-to-trade-stocks-almost-all-day-long-what-to-know-about-the-new-23-5-trading-ed3cc239?mod=mw_rss_topstories
+Source: Fortune, Dec 4, 2026, 2:00 AM CST
+https://fortune.com/2026/12/04/stock-trading-goes-23-5-starting-this-sunday-but-not-every-broker-is-getting-on-board/
+
+4) Index changes are set for Dec. 21, with Cheniere Energy (LNG) and Roivant Sciences (ROIV) joining the S&P 500, according to MarketWatch. Membership changes can drive passive-fund flows and near-term positioning even when they do not change fundamentals.
+Source: MarketWatch, Dec 4, 2026, 5:38 PM CST
+https://www.marketwatch.com/story/the-s-p-500-is-shaking-up-its-ranks-adding-these-stocks-from-the-energy-and-healthcare-sectors-70dc83f4?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed; watch for Nvidia’s next formal disclosure on the delayed filing and any board or regulator response. Clearer company documentation or regulatory action would shift risk assessment materially.
+- U.S. rates-sensitive assets — mixed; watch whether follow-up labor or inflation data confirm the weak jobs report. Confirmation would strengthen the case for a policy rethink, while a rebound would blunt it.
+- Brokers/exchanges — mixed; watch early 23/5 rollout quality, including broker support and overnight spreads. Smooth adoption would be constructive for trading venues; poor liquidity would undercut the benefit.
+- LNG, ROIV — mixed; watch for index-rebalance timing effects into Dec. 21. Flow-driven demand may support trading interest, but fundamentals would matter more after inclusion.
