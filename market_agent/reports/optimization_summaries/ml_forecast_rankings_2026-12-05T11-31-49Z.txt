@@ -1,0 +1,68 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 5, 2026 at 5:24 AM CST (UTC-06:00)
+As of: Dec 4, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 4, 2026).
+SPY benchmark (Dec 4, 2026) -1.50% in one session, closing at 728.08. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 759.81.
+  SPY · 30-session model estimate +2.80% by Jan 20, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 21 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+SHIB-USD (Dec 4, 2026) closed at 0.000003000 (-25.00%). Loss reached the 2.00% alert threshold. Already below 0.000004000. Recovery needs a close back above that level.
+  SHIB-USD · 30-session model estimate +19.78% by Jan 3, 2027 (unqualified) · estimated error 22.2 percentage points.
+COMP5692-USD (Dec 4, 2026) closed at 14.64 (-17.43%). Loss reached the 4.65% alert threshold. Already below 16.89. Recovery needs a close back above that level.
+  COMP5692-USD · 30-session model estimate +22.94% by Jan 3, 2027 (unqualified) · estimated error 23.4 percentage points.
+MNT27075-USD (Dec 4, 2026) closed at 0.2630 (-26.69%). Loss reached the 8.40% alert threshold. Already below 0.3585. Recovery needs a close back above that level.
+  MNT27075-USD · 30-session model estimate -2.24% by Jan 3, 2027 (unqualified) · estimated error 29.7 percentage points.
+BNB-USD (Dec 4, 2026) closed at 428.86 (-17.45%). Loss reached the 5.95% alert threshold. Already below 519.54. Recovery needs a close back above that level.
+  BNB-USD · 30-session model estimate +3.24% by Jan 3, 2027 (unqualified) · estimated error 12.7 percentage points.
+DOT-USD (Dec 4, 2026) closed at 0.5067 (-21.10%). Loss reached the 8.23% alert threshold. Already below 0.6305. Recovery needs a close back above that level.
+  DOT-USD · Model estimate unavailable for this close.
+
+Entry watch (5)
+LUV (Dec 4, 2026) closed at 47.23. Already above the prior 20-session closing high of 47.21. Watch the next close for follow-through. A close back below 47.21 invalidates the breakout.
+  LUV · 30-session model estimate -1.47% by Jan 20, 2027 (unqualified) · estimated error 14.8 percentage points.
+PG (Dec 4, 2026) closed at 175.88. Already above the prior 20-session closing high of 175.15. Watch the next close for follow-through. A close back below 175.15 invalidates the breakout.
+  PG · 30-session model estimate -1.73% by Jan 20, 2027 (unqualified) · estimated error 5.5 percentage points.
+V (Dec 4, 2026) closed at 430.97. Watch for an entry on a close above 433.11, the latest 20-session closing high. A close below 401.87 invalidates the setup.
+  V · 30-session model estimate +6.76% by Jan 20, 2027 (unqualified) · estimated error 6.6 percentage points.
+LLY (Dec 4, 2026) closed at 1,424.07. Watch for an entry on a close above 1,443.50, the latest 20-session closing high. A close below 1,347.11 invalidates the setup.
+  LLY · 30-session model estimate -0.83% by Jan 20, 2027 (unqualified) · estimated error 11.9 percentage points.
+XLV (Dec 4, 2026) closed at 185.38. Watch for an entry on a close above 188.95, the latest 20-session closing high. A close below 177.24 invalidates the setup.
+  XLV · 30-session model estimate -0.87% by Jan 20, 2027 (unqualified) · estimated error 5.6 percentage points.
+
+TECHNICAL READINGS
+RSI(14) across 83 symbols | 29 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 4, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 40.4 (neutral)
+  Support 716.70 | Resistance 759.81
+SHIB-USD (Dec 4, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+COMP5692-USD (Dec 4, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 31.9 (oversold)
+  Support unconfirmed below | Resistance 18.21
+MNT27075-USD (Dec 4, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 29.4 (oversold) | Confirmed Double Top (closed below neckline 0.3585)
+  Support unconfirmed below | Resistance 0.3913
+BNB-USD (Dec 4, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 21.1 (oversold)
+  Support unconfirmed below | Resistance 558.54
+DOT-USD (Dec 4, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 25.3 (oversold) | Confirmed Double Top (closed below neckline 0.6305)
+  Support unconfirmed below | Resistance 0.6678
+LUV (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 59.6 (neutral) | Near 60-Day High
+  Support 46.26 | Resistance unconfirmed above
+PG (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 66.0 (neutral) | Near 60-Day High
+  Support 172.02 | Resistance unconfirmed above
+V (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 53.8 (neutral) | Near 60-Day High
+  Support 424.97 | Resistance 433.11
+LLY (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 46.5 (neutral) | Near 60-Day High
+  Support 1,376.94 | Resistance 1,443.50
+XLV (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 44.5 (neutral)
+  Support 184.80 | Resistance 188.95
+ORCA-USD (Dec 4, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 44.8 (neutral) | Confirmed Double Top (closed below neckline 1.20)
+  Support unconfirmed below | Resistance 1.20
+  ORCA-USD · 30-session model estimate +2.46% by Jan 3, 2027 (unqualified) · estimated error 33.0 percentage points.
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.
