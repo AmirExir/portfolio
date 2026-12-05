@@ -2,6 +2,107 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "acf551a712436c4dff92ce31b8a164ded6d475489cd6a8d0b6a02cfc170db7ae",
+      "title": "1343NPRR-24 TAC Report 111826",
+      "document_number": "NPRR1343",
+      "source": "NPRR",
+      "published_date": "Nov 20, 2026",
+      "downloaded_at": "2026-12-05T21:00:46Z",
+      "observed_at": "2026-12-05T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/11/20/1343NPRR-24-TAC-Report-111826.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1343",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) proposes the introduction of a bid fee for each inefficient hourly Point-to-Point (PTP) Obligation bid in the Day-Ahead Market (DAM). The fee will be assessed per inefficient PTP hourly bid and will be modifiable. Changes to the fee will be recommended by WMS, approved by TAC, and communicated to Market Participants in advance of the DAM run in which the change will take effect.",
+      "issue_title": "Introduction of PTP Obligation Bid Fee in DAM",
+      "affected_sections": "4.6.3., 7.9.3.1, 9.2.3, and 16.11.4.3.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "d970ecfa9d6db32e140706f4056a305c2e551ba8831aa22bd68effb12dd8a4cd",
+      "title": "1301NPRR-22 Board Report 091526",
+      "document_number": "NPRR1301",
+      "source": "NPRR",
+      "published_date": "Sep 17, 2026",
+      "downloaded_at": "2026-12-05T21:00:46Z",
+      "observed_at": "2026-12-05T21:00:46Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/files/docs/2026/09/17/1301NPRR-22-Board-Report-091526.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1301",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols to ERCOT’s Transmission Security and Operating Procedure for constraint activation.",
+      "issue_title": "Align Protocols to Constraint Activation Procedure",
+      "affected_sections": "22P",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "177ddadcfc6a004e49841adb9018248f806d9f0274a45bd3b7f9ca1ce192c09b",
+      "title": "NPRR1281",
+      "document_number": "NPRR1281",
+      "source": "NPRR",
+      "published_date": "Apr 16, 2025",
+      "downloaded_at": "2026-12-05T21:00:45Z",
+      "observed_at": "2026-12-05T21:00:45Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1281",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1281",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) strengthens the relationship between the Settlement of Firm Fuel Supply Service (FFSS) and operations by clarifying the FFSS Hourly Rolling Equivalent Availability Factor language to ensure the accurate calculation of the Firm Fuel Supply Service Standby Fee.",
+      "issue_title": "Improvements to Alternate FFSS Resource Designation",
+      "affected_sections": "3.14.5 and 8.1.1.2.1.6",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "f480b91929aad1d75d4c25ab93ed57fd3e486642445af2b2eb0cf8098d5f79a4",
+      "title": "NPRR1301",
+      "document_number": "NPRR1301",
+      "source": "NPRR",
+      "published_date": "Sep 12, 2025",
+      "downloaded_at": "2026-12-05T21:00:44Z",
+      "observed_at": "2026-12-05T21:00:44Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1301",
+      "sources": [
+        "NPRR",
+        "TAC"
+      ],
+      "revision_id": "NPRR1301",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols to ERCOT’s Transmission Security and Operating Procedure for constraint activation.",
+      "issue_title": "Align Protocols to Constraint Activation Procedure",
+      "affected_sections": "22P",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "c661339447c7c8d5fe5e11ffae19f42e982705efdaebe4ab14c417903cb7c2a8",
+      "title": "NPRR1351",
+      "document_number": "NPRR1351",
+      "source": "NPRR",
+      "published_date": "Sep 29, 2026",
+      "downloaded_at": "2026-12-05T21:00:42Z",
+      "observed_at": "2026-12-05T21:00:42Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1351",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1351",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) continues the automation of outdated email-based form submissions by Market Participants to ERCOT, facilitating streamlined digital processing of these submissions via the Market Participant Service Portal (MPSP). These previously emailed forms will now be entered by MPs directly into the new portal. The forms themselves will remain in the Protocols so that stakeholders can see a visual of the information they will be prompted to enter into the portal and make revisions to the forms as needed.",
+      "issue_title": "Revisions to Section 23 Forms for the Market Participant Service Portal (MPSP)",
+      "affected_sections": "23A, 23B, 23C, 23D, 23F, 23G, 23H, 23I, 23J, 23K, 23L, 23M, 23N, 23O, 23P, 23Q, 23R, and 23U",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
       "content_sha256": "478523afd41e7535fb08a50b5a508a31137a9836056f30a86a0116cc865e9b51",
       "title": "291NOGRR-06 ROS Report 120326",
       "document_number": "NOGRR291",
@@ -1020,26 +1121,6 @@
       "observed_at": "2026-11-20T21:00:48Z",
       "status": "Pending",
       "url": "https://www.ercot.com/files/docs/2026/11/20/1351NPRR-08-Vistra-Comments-112026.docx",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1351",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) continues the automation of outdated email-based form submissions by Market Participants to ERCOT, facilitating streamlined digital processing of these submissions via the Market Participant Service Portal (MPSP). These previously emailed forms will now be entered by MPs directly into the new portal. The forms themselves will remain in the Protocols so that stakeholders can see a visual of the information they will be prompted to enter into the portal and make revisions to the forms as needed.",
-      "issue_title": "Revisions to Section 23 Forms for the Market Participant Service Portal (MPSP)",
-      "affected_sections": "23A, 23B, 23C, 23D, 23F, 23G, 23H, 23I, 23J, 23K, 23L, 23M, 23N, 23O, 23P, 23Q, 23R, and 23U",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "9d2b64ea931d99fb0ea43e0434b9bbd7a867030c59f926d0b3c8ed16959de107",
-      "title": "NPRR1351",
-      "document_number": "NPRR1351",
-      "source": "NPRR",
-      "published_date": "Sep 29, 2026",
-      "downloaded_at": "2026-11-20T21:00:45Z",
-      "observed_at": "2026-11-20T21:00:45Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1351",
       "sources": [
         "NPRR"
       ],
@@ -5055,26 +5136,6 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) creates the granular Congestion Revenue Right (CRR) Time Of Use (TOU) blocks to align with the current resource mix and improve auction speed and efficiency. Currently, CRRs are traded as weekday/weekend peak and off-peak, with no opportunity to further shape hedges. More granular CRR TOU blocks will divide weekday/weekend peak between solar and non-solar hours, providing a more targeted hedging product.",
       "issue_title": "Granular Product Type for CRR TOU",
       "affected_sections": "7.3, 7.5.5.3, and 16.11.4.5",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "f019d561dcd6966477af105f1625357c9168ecf63763c5504a06978a954cce5a",
-      "title": "NPRR1301",
-      "document_number": "NPRR1301",
-      "source": "TAC",
-      "published_date": "Sep 12, 2025",
-      "downloaded_at": "2026-09-11T11:01:50Z",
-      "observed_at": "2026-09-11T11:01:50Z",
-      "status": "",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1301",
-      "sources": [
-        "TAC"
-      ],
-      "revision_id": "NPRR1301",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols to ERCOT’s Transmission Security and Operating Procedure for constraint activation.",
-      "issue_title": "Align Protocols to Constraint Activation Procedure",
-      "affected_sections": "22P",
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
@@ -17866,8 +17927,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 910,
-  "generated_at": "2026-12-05T12:01:33.443567+00:00",
+  "count": 913,
+  "generated_at": "2026-12-05T21:01:39.060040+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -18635,6 +18696,29 @@
       "source_downloaded_at": "2026-08-15T20:00:45Z",
       "source_observed_at": "2026-08-15T20:00:45Z"
     },
+    "NPRR1281": {
+      "revision_id": "NPRR1281",
+      "revision_family": "NPRR",
+      "issue_title": "Improvements to Alternate FFSS Resource Designation",
+      "official_description": "This Nodal Protocol Revision Request (NPRR) strengthens the relationship between the Settlement of Firm Fuel Supply Service (FFSS) and operations by clarifying the FFSS Hourly Rolling Equivalent Availability Factor language to ensure the accurate calculation of the Firm Fuel Supply Service Standby Fee.",
+      "status": "Approved",
+      "date_posted": "Apr 16, 2025",
+      "sponsor": "LCRA",
+      "urgent": "No",
+      "affected_sections": "3.14.5 and 8.1.1.2.1.6",
+      "reason": "General system and/or process improvement(s)",
+      "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1281",
+      "effective_state": "approved_not_independently_governing",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text.",
+      "explanation_source": "official_ercot_issue_page",
+      "latest_action": {
+        "date": "11/06/2025",
+        "governing_body": "PUCT",
+        "action": "Approved"
+      },
+      "source_downloaded_at": "2026-12-05T21:00:45Z",
+      "source_observed_at": "2026-12-05T21:00:45Z"
+    },
     "NPRR1283": {
       "revision_id": "NPRR1283",
       "revision_family": "NPRR",
@@ -18925,26 +19009,23 @@
       "revision_family": "NPRR",
       "issue_title": "Align Protocols to Constraint Activation Procedure",
       "official_description": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols to ERCOT’s Transmission Security and Operating Procedure for constraint activation.",
-      "status": "Pending",
+      "status": "Approved",
       "date_posted": "Sep 12, 2025",
       "sponsor": "LCRA",
       "urgent": "No",
       "affected_sections": "22P",
       "reason": "Strategic Plan Objective 2",
       "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1301",
-      "effective_state": "pending_proposal",
-      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "effective_state": "approved_not_independently_governing",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
-      "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "07/29/2026",
-        "governing_body": "TAC",
-        "action": "Recommended for Approval",
-        "next_step": "Revision Request Consideration"
+        "date": "11/05/2026",
+        "governing_body": "PUCT",
+        "action": "Approved"
       },
-      "source_downloaded_at": "2026-09-11T11:01:50Z",
-      "source_observed_at": "2026-09-11T11:01:50Z"
+      "source_downloaded_at": "2026-12-05T21:00:44Z",
+      "source_observed_at": "2026-12-05T21:00:44Z"
     },
     "NPRR1302": {
       "revision_id": "NPRR1302",
@@ -19935,8 +20016,8 @@
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-11-28T21:00:44Z",
-      "source_observed_at": "2026-11-28T21:00:44Z"
+      "source_downloaded_at": "2026-12-05T21:00:44Z",
+      "source_observed_at": "2026-12-05T21:00:44Z"
     },
     "NPRR1344": {
       "revision_id": "NPRR1344",
@@ -20135,8 +20216,8 @@
         "action": "Deferred/Tabled",
         "next_step": "Impact Analysis Consideration"
       },
-      "source_downloaded_at": "2026-11-20T21:00:45Z",
-      "source_observed_at": "2026-11-20T21:00:45Z"
+      "source_downloaded_at": "2026-12-05T21:00:42Z",
+      "source_observed_at": "2026-12-05T21:00:42Z"
     },
     "NPRR1352": {
       "revision_id": "NPRR1352",
