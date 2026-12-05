@@ -1,0 +1,30 @@
+Market brief — Dec 4, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) faces escalating political and governance scrutiny after CEO Jensen Huang told a Senate hearing that AI chips were smuggled into China, according to BBC Business. Separate reports say senators questioned Huang over how advanced chips reached China and over alleged ties raising national-security concerns; those are allegations and reported investigations, not proof of wrongdoing.  
+Source: BBC Business — Dec 4, 2026, 1:16 AM CST  
+https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss  
+Source: NPR — Dec 3, 2026, 4:00 AM CST  
+https://www.npr.org/2026/12/03/nx-s1-6058837/nvidia-jensen-huang-senate-hearing  
+Source: NBC News — Dec 3, 2026, 4:00 AM CST  
+https://www.nbcnews.com/business/corporations/jensen-huang-senate-testimony-nvidia-saga-rcna612539
+
+2) The UK government backed a leadership change at electricity grid operator Neso, with the chief executive resigning after the board concluded fresh leadership was needed, BBC Business reports. The change matters for UK power-market oversight and grid investment execution, though the report snippet does not detail a financial impact or broader operational disruption.  
+Source: BBC Business — Dec 3, 2026, 11:49 AM CST  
+https://www.bbc.co.uk/news/articles/cr20vzlgq2z5o?at_medium=RSS&at_campaign=rss
+
+3) Bitcoin fell to a two-year low amid fears around AI-era encryption risks, according to BBC Business. That move follows a separate report that Anthropic, Google, Microsoft and other tech groups backed a US push for organizations to adopt post-quantum cryptography standards, linking a policy and technology shift to crypto-market anxiety.  
+Source: BBC Business — Dec 4, 2026, 3:37 AM CST  
+https://www.bbc.co.uk/news/articles/cw5y12262y5no?at_medium=RSS&at_campaign=rss  
+Source: Cointelegraph — Dec 3, 2026, 3:13 AM CST  
+https://cointelegraph.com/news/anthropic-google-microsoft-back-quantum-resistant-cryptography
+
+4) The OECD upgraded its UK growth forecast for next year, while warning that higher energy costs and interest rates will remain headwinds, BBC Business reports. That combination is modestly supportive for UK macro sentiment but keeps pressure on rate-sensitive sectors if financing and utility costs stay elevated.  
+Source: BBC Business — Dec 4, 2026, 4:02 AM CST  
+https://www.bbc.co.uk/news/articles/ckj05n9p4v3mo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — watch for any formal regulatory, DOJ, or export-control follow-up after the Senate hearing; bearish if restrictions broaden or customer shipments are impaired, mixed if scrutiny stays political without operational limits.
+- UK power market/Neso — watch for a permanent leadership plan and any sign of project or policy delays; mixed, turning bearish if governance upheaval disrupts grid decisions.
+- Bitcoin/crypto — watch whether encryption concerns lead to concrete protocol, custody, or regulatory responses; bearish if the issue expands beyond sentiment into infrastructure changes, mixed if it remains a narrative shock.
+- UK markets — watch whether the upgraded OECD forecast is accompanied by changing rate expectations; bullish for domestic cyclicals if growth improves without renewed tightening pressure.

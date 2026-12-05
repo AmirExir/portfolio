@@ -1,0 +1,30 @@
+Market brief — Dec 2, 2026, 5:05 PM CST
+
+What matters:
+1. Snowflake (SNOW) issued a strong sales outlook that, according to MarketWatch, outweighed an earnings miss and supported a stock gain. The report says product-revenue growth accelerated for a fourth straight quarter, but lower-margin AI workloads pressured profitability, leaving a mixed read on growth quality despite the stronger forecast.
+Source: MarketWatch — Dec 2, 2026, 3:53 PM CST
+https://www.marketwatch.com/story/snowflakes-stock-pops-as-blowout-sales-forecast-outweighs-earnings-miss-d5003983?mod=mw_rss_topstories
+
+2. Salesforce (CRM) beat earnings and revenue estimates, but MarketWatch reports the stock fell after guidance implied a fourth-quarter slowdown as acquisition tailwinds fade. That matters because it adds to investor concern about whether AI-related demand is translating into durable growth for large software vendors.
+Source: MarketWatch — Dec 2, 2026, 3:49 PM CST
+https://www.marketwatch.com/story/salesforces-stock-sinks-as-earnings-stoke-wall-streets-fears-about-ai-growth-a0e1d438?mod=mw_rss_topstories
+
+3. Nvidia (NVDA) remains under political and regulatory scrutiny ahead of CEO Jensen Huang’s public Senate testimony Thursday, with MarketWatch saying the hearing could build momentum for tighter rules on access to advanced U.S. chips. Nvidia’s own newsroom, published earlier, highlighted Huang’s appearance on an AI safety panel in Washington; that is company framing, not a response to the Senate scrutiny itself.
+Source: MarketWatch — Dec 2, 2026, 2:33 PM CST
+https://www.marketwatch.com/story/whats-at-stake-as-nvidia-ceo-jensen-huang-faces-public-senate-grilling-on-thursday-fa83a16e?mod=mw_rss_topstories
+Source: NVIDIA Newsroom — Dec 2, 2026, 1:50 PM CST
+https://blogs.nvidia.com/blog/jensen-huang-agent-safety-panel-gtc-dc/
+
+4. Ford (F) is recalling more than 700,000 vehicles over a potential carbon-monoxide leak risk, BBC Business reports. The company reportedly said owners can keep driving the vehicles but should watch for issues including exhaust-fume smells; recalls of this size can raise cost, legal, and brand-risk questions until remedy details are clearer.
+Source: BBC Business — Dec 2, 2026, 3:35 PM CST
+https://www.bbc.co.uk/news/articles/cq98x906k86go?at_medium=RSS&at_campaign=rss
+
+5. South Korea’s November CPI slowed to a seven-month low of 2.7% year over year, below market expectations, according to CNA citing government data. The softer inflation print matters for regional rates and demand-sensitive equities, though policy implications depend on upcoming central-bank communication.
+Source: CNA — Dec 1, 2026, 5:02 PM CST
+https://www.channelnewsasia.com/business/south-korea-november-inflation-softens-7-month-low-6597591
+
+What to watch:
+- SNOW — watch whether management sustains product-revenue acceleration without further margin pressure from AI workloads; bullish if growth stays strong and profitability stabilizes.
+- CRM — watch follow-through on fourth-quarter guidance and whether AI monetization offsets fading acquisition tailwinds; bearish for an existing holding if slowdown signals broaden.
+- NVDA — watch Thursday’s Senate testimony for any concrete push toward tighter chip-access rules; bearish if scrutiny turns into actionable export or compliance constraints, mixed if it remains rhetorical.
+- F — watch recall remedy scope and any escalation beyond the current owner guidance; bearish if repair costs or safety findings expand materially.

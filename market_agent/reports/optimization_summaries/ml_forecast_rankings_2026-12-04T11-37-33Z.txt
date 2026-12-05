@@ -1,0 +1,66 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 4, 2026 at 5:29 AM CST (UTC-06:00)
+As of: Dec 3, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 3, 2026).
+SPY benchmark (Dec 3, 2026) +0.04% in one session, closing at 739.18. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 759.81.
+  SPY · 30-session model estimate +1.89% by Jan 19, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 10 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+BTC-USD (Dec 3, 2026) closed at 52,760.89 (-10.37%). Loss reached the 4.56% alert threshold. Already below 58,798.98. Recovery needs a close back above that level.
+  BTC-USD · 30-session model estimate -2.21% by Jan 2, 2027 (unqualified) · estimated error 13.9 percentage points.
+BNB-USD (Dec 3, 2026) closed at 519.54 (-6.94%). Loss reached the 5.46% alert threshold. Already below 539.00. Recovery needs a close back above that level.
+  BNB-USD · 30-session model estimate -2.24% by Jan 2, 2027 (unqualified) · estimated error 12.7 percentage points.
+XRP-USD (Dec 3, 2026) closed at 0.8507 (-8.14%). Loss reached the 6.51% alert threshold. Already below 0.9097. Recovery needs a close back above that level.
+  XRP-USD · 30-session model estimate +18.77% by Jan 2, 2027 (unqualified) · estimated error 17.9 percentage points.
+FLOKI-USD (Dec 3, 2026) closed at 0.00001500 (-6.25%). Already below 0.00001600. Recovery needs a close back above that level.
+  FLOKI-USD · 30-session model estimate -14.87% by Jan 2, 2027 (unqualified) · estimated error 37.0 percentage points.
+MSFT (Dec 3, 2026) closed at 467.11 (-1.98%). Already below 475.46. Recovery needs a close back above that level.
+  MSFT · 30-session model estimate +5.56% by Jan 19, 2027 (unqualified) · estimated error 9.3 percentage points.
+
+Entry watch (5 of 9 shown)
+TSLA (Dec 3, 2026) closed at 424.76. Already above the prior 20-session closing high of 424.59. Watch the next close for follow-through. A close back below 424.59 invalidates the breakout.
+  TSLA · 30-session model estimate -2.45% by Jan 19, 2027 (unqualified) · estimated error 21.4 percentage points.
+PG (Dec 3, 2026) closed at 175.15. Already above the prior 20-session closing high of 174.32. Watch the next close for follow-through. A close back below 174.32 invalidates the breakout.
+  PG · 30-session model estimate -0.75% by Jan 19, 2027 (unqualified) · estimated error 5.5 percentage points.
+DELL (Dec 3, 2026) closed at 376.18. Already above the prior 20-session closing high of 373.68. Watch the next close for follow-through. A close back below 373.68 invalidates the breakout.
+  DELL · 30-session model estimate +5.83% by Jan 19, 2027 (unqualified) · estimated error 19.1 percentage points.
+INTC (Dec 3, 2026) closed at 63.06. Already above the prior 20-session closing high of 62.54. Watch the next close for follow-through. A close back below 62.54 invalidates the breakout.
+  INTC · 30-session model estimate +0.79% by Jan 19, 2027 (unqualified) · estimated error 18.1 percentage points.
+GEV (Dec 3, 2026) closed at 841.39. Already above the prior 20-session closing high of 832.83. Watch the next close for follow-through. A close back below 832.83 invalidates the breakout.
+  GEV · 30-session model estimate +17.82% by Jan 19, 2027 (unqualified) · estimated error 18.6 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 18 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 43.0 (neutral) | Rebound From 60-Day Low
+  Support 733.00 | Resistance 759.81
+BTC-USD (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 23.0 (oversold)
+  Support unconfirmed below | Resistance 59,959.48
+BNB-USD (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 28.7 (oversold)
+  Support unconfirmed below | Resistance 558.54
+XRP-USD (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 27.2 (oversold)
+  Support unconfirmed below | Resistance 0.9396
+FLOKI-USD (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 33.3 (oversold)
+  Support unconfirmed below | Resistance 0.00001700
+MSFT (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 20.2 (oversold)
+  Support unconfirmed below | Resistance 496.13
+TSLA (Dec 3, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 59.2 (neutral) | Near 60-Day High
+  Support 380.14 | Resistance unconfirmed above
+PG (Dec 3, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 67.7 (neutral) | Near 60-Day High
+  Support 172.02 | Resistance unconfirmed above
+DELL (Dec 3, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 50.9 (neutral)
+  Support 316.91 | Resistance 485.88
+INTC (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 52.4 (neutral)
+  Support 54.47 | Resistance 92.96
+GEV (Dec 3, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 53.0 (neutral)
+  Support 814.52 | Resistance 895.08
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.
