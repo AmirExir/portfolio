@@ -815,10 +815,11 @@
           </section>
 
           <article class="project-card">
-            <div class="media-carousel" data-carousel aria-label="GNN benchmark results and historical graph visualizer screenshots">
+            <div class="media-carousel" data-carousel aria-label="GNN benchmark, AEGLab network atlas and graph visualizer screenshots">
               <button class="carousel-control prev" type="button" data-prev aria-label="Previous GNN screenshot">&lsaquo;</button>
               <div class="carousel-track">
                 <div class="carousel-slide"><img src="assets/images/gnn-thermal-benchmark.webp" alt="Streamlit comparison of precision and recall on 73 held-out ACTIVSg2000 cases with 12 AC-confirmed overload observations" width="1026" height="634" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/aeglab-network-atlas.webp" alt="AEGLab showing 15 synthetic buses and 23 circuits around source bus 5375 after AC power flow, over a map of the Fort Worth area" width="1280" height="900" loading="lazy" decoding="async" /></div>
                 <div class="carousel-slide"><img src="GNN_Graph_Visualizer.png" alt="Earlier GNN graph visualizer showing the source topology" loading="lazy" decoding="async" /></div>
                 <div class="carousel-slide"><img src="GNN_Graph_Visualizer2.png" alt="Earlier GNN graph visualizer detail" loading="lazy" decoding="async" /></div>
               </div>
@@ -828,10 +829,11 @@
             <div class="project-body">
               <h3 id="gnn-predictor">Power Grid GNN</h3>
               <p>A graph neural network predicts voltage excursions and thermal overloads. Pandapower solves the balanced AC reference cases with Newton–Raphson. The unbalanced IEEE 13-node feeder uses DSS-Extensions, and ANDES simulates voltage recovery and oscillation damping on the Kundur system.</p>
-              <p>On 48 held-out operating points of the 320-bus Oberrhein feeder, the model caught 990 of 1,001 overloads and raised 15 false alarms. The transmission study compares the GNN with a DC approximation on 73 held-out operating points of the 2,000-bus synthetic Texas system.</p>
+              <p>On 48 held-out operating points of the 320-bus Oberrhein feeder, the model caught 990 of 1,001 overloads and raised 15 false alarms. The transmission study compares the GNN with a DC approximation on 73 held-out operating points of the 2,000-bus synthetic Texas system. AEGLab lets you explore that grid, switch equipment, run AC and individual outage studies, and export the voltages and loadings.</p>
+              <p>Atlas basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The network overlay comes from the public synthetic case.</p>
               <div class="card-actions">
                 <a class="btn" href="gnn-study.html">Explore the test results</a>
-                <a class="btn light" href="gnn-study.html#network">Inspect the solved one-line</a>
+                <a class="btn light" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab">Open AEGLab · study a network</a>
                 <a class="btn light" href="gnn-study.html#case-formats">Explore vendor cases</a>
                 <a class="btn light" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/" target="_blank" rel="noopener noreferrer">Open Power Grid GNN</a>
                 <a class="btn light" href="https://github.com/AmirExir/portfolio/blob/main/GNN/README.md">Run a case locally</a>

@@ -1,0 +1,84 @@
+# AEGLab network studies
+
+AEGLab is the interactive engineering workspace in the Power Grid GNN Streamlit app. The selected network, service edits, displayed study, diagram and result tables share one session. The AC and dynamic engines calculate the electrical quantities shown here. The separate GNN screens compare learned estimates against solver results. [Open AEGLab](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab)
+
+## First study
+
+1. In **Study case**, choose **IEEE RTS 24-bus**. This example has continuous circuit ratings. Select **Equipment** to search buses, branches, loads, generators and shunts. Select a row and **Open on diagram**. In **One-line & atlas**, choose **Grow one hop**, **Add to view**, **Previous view** or **Whole case**. Open equipment stays available for inspection. ACTIVSg2000 also has a geographic atlas with synthetic station locations. [Geographic sources](NETWORK_GEOGRAPHY.md)
+2. Click **Run AC power flow**. Under **Study results** inspect the applied criteria, number of assessed elements, source limit warnings, voltages, terminal MW/Mvar and circuit loading. The RTS example with the default settings produces six low buses and one high bus out of 24, with zero overloads among 38 assessed circuits.
+3. Under **N−1 contingencies**, choose `line:2` and **Run selected contingencies**. Select the new study on the diagram. The default RTS example assesses 37 circuits in that outage. Each selected element gets its own solve from the working base. Under **Equipment**, **Take out of service** and **Place in service** edit the working base itself. A service or criteria change invalidates earlier results.
+4. Blue buses are below the selected voltage band, red buses above it and orange circuits above the thermal threshold. Select **Bus and overload labels** for percentages or hover for details. The schematic preserves parallel circuit IDs. The atlas connects known terminal locations when route geometry is unavailable.
+5. Download each results table as CSV or download all retained studies as JSON. In the sidebar, **Save or reopen a working scenario** exports a small JSON with edits, criteria and the source SHA-256. To restore it, load the identical original and choose **Replace working scenario**. Run the solver again after restoration.
+
+**Study assistant** runs the same working-case commands as the buttons. It uses a local command parser. Try `show bus 10`, `grow`, `open line:3`, `undo edit`, `run power flow`, `which buses have low voltage?`, `run contingency on line:2` or `show overloads`. A bus view and a bus outage are different actions. Use `open bus view 10` to inspect and `take bus 10 out of service` to switch. Enter an exact source ID when several circuits share terminals. Each reply identifies the selected case or study when reporting engineering results.
+
+For networks with up to 100 circuits, open **Study results → All-circuit N−1 sweep** or type `run all circuit outages` in the assistant. Each in-service line and transformer is opened independently. Export the full summary or select an outage for detailed inspection. A rerun on RTS-24 with default screening criteria attempted all 38 circuits. Thirty-six converged with full supply, one left a bus unsupplied, and one did not converge. Three outages produced thermal overloads. The highest assessed loading was 101.42% of the continuous rating. The intact base also had six source P/Q limit violations reported by the solver. For larger networks, use the sidebar to study a selected set of outages.
+
+## Inputs, assumptions and scale
+
+| Source | Available workflow |
+| --- | --- |
+| IEEE 14, RTS-24, IEEE 118, synthetic Texas ACTIVSg2000, CIGRE MV, Oberrhein and PEGASE 9241 | Editable balanced AC cases. The case notes identify source numbering, voltage control assumptions, geographic coordinates and ratings. IEEE 14, IEEE 118 and PEGASE have no qualified thermal limits in this workflow. |
+| MATPOWER literal v2 `.m` | Load a static case containing supported bus, generator and branch arrays. Circuit and generator keys use source row IDs. MATPOWER lacks a frequency field, and this import uses 60 Hz. Electrical inputs outside the supported conversion stop the import. |
+| PSS®E PTI v32/v33 `.raw` | Load the supported static subset with its original source buses and circuit IDs. Native SAV, DLLs and other device/control classes require the appropriate vendor workflow. |
+| GE PSLF `.epc` | Eligible full cases load after device checks and reproduction of the recorded bus state at the fixed source controls. The Case workbench provides additional inspection. [PSLF scope](PSLF_CASES.md) |
+| PowerWorld `.aux` | The archived February 2018 ACTIVSg2000 AUX loads into the editor after the source hash, bus voltages and terminal flows match. The working case identifies all 544 units, 1,350 loads, 157 shunts and 3,206 circuits. Other supported AUX inputs open in Case workbench for inspection. [PowerWorld study](POWERWORLD_CASES.md) |
+| PowerWorld `.pwb`, ASPEN `.olx` | Case workbench provides inventory and the documented saved-state PWB replay. ASPEN OLX supports equipment inspection. Native OLR uses an export from a licensed installation. [Vendor import matrix](CASE_FORMATS.md) |
+| Positive-sequence models and PSCAD channels | **Stability & EMT** has separate source selection and engines, described below. |
+
+The editable inventory covers buses, two-terminal lines, two-winding transformers, equivalent impedances, loads, regulated and fixed-power generation, external references, shunts and supported switches when present in the source. Built-in feeders expose their original controllable switches. Balanced AC results describe the positive-sequence equivalent. Three-phase unbalance, protection coordination, automatically operating native controls, proprietary dynamic libraries and switching-level EMT require their respective models and engines. The separate IEEE 13-node benchmark exercises an unbalanced feeder. [Unbalanced feeder results](UNBALANCED_FEEDER.md)
+
+Pandapower 3.2.1 runs Newton–Raphson AC power flow. Study outputs identify the source, settings, edits, outage, limits and solver version. Default bands are 0.95–1.05 pu pre-contingency and 0.90–1.05 pu post-contingency at buses above 0 kV. These are editable screening settings. For the applicable ERCOT voltage scope set the nominal kV filter and review the event and facility criteria. Continuous and available emergency ratings are separate selections. AC uses the larger terminal MVA on source-MVA-rated circuits. Native feeder lines use ampacity and feeder transformers use their specified current loading basis. Missing qualified ratings remain unassessed. [Criteria and scope](ERCOT_CRITERIA.md)
+
+On one local single-threaded check of the public 9,241-bus PEGASE equivalent, the intact solver and report took 1.08 s. The `line:0` outage took 1.35 s. Both converged with all 9,241 buses supplied. The drawing includes 16,049 circuits. The published equivalent fixes certain line-end shunts as nodal shunts. Its outage results therefore reflect that representation. These timings concern the steady-state engine and exclude browser rendering, file ingestion and GNN training. [PEGASE case description](https://matpower.org/docs/ref/matpower6.0/case9241pegase.html)
+
+## Local launch
+
+From the repository root use the existing app environment or install the pinned GNN requirements. Browser uploads are processed on the chosen Streamlit server. Run locally for controlled cases.
+
+On a Mac with the app environment installed in `.venv`, double-click **Open AEGLab.command** in the GNN folder. It opens the private workspace at port 8540 and uses the optional `.venv-andes` environment if installed. The launcher works with VS Code closed. To use another port, set `AEGLAB_PORT`. [Mac launcher](Open%20AEGLab.command)
+
+```sh
+python -m pip install -r GNN/requirements.txt
+GNN_ENABLE_CASE_UPLOAD=1 python -m streamlit run GNN/app_streamlit_gnn_powergrid.py --server.address=127.0.0.1
+```
+
+Select **AEGLab** in the sidebar or open `/AEGLab` on the printed local URL. Editable text cases accept gzip compression. Both the uploaded file and the decompressed case are limited to 8 MiB. The vendor inspection workbench accepts files up to 32 MiB on a private instance. All edits apply to a session copy.
+
+## Stability and EMT
+
+**Kundur fault** displays a checksum-verified, previously executed 2,888-sample ANDES record from the ten-bus benchmark. With the optional ANDES environment, **Run Kundur fault and eigenanalysis** executes a fresh 1/120 s requested-step simulation. Each display identifies the source, event, samples and solver. Download bus voltage trajectories, recovery timings and modal damping. [Benchmark and assumptions](DYNAMICS.md)
+
+**RAW + DYR fault** runs a matched static and dynamic pair up to 150 buses. The adapter checks the base, machine IDs and model inventory. Supported models are GENROU or GENCLS, EXDC2 and TGOV1. Embedded event records and user-written models require a different workflow. Select the source fault bus and a duration from 0.01 to 0.50 s. The temporary balanced fault begins at 1 s and clears to the intact network. Results include a 12 s voltage trajectory and an eigenanalysis of the intact operating point. Events in these studies have no assigned NERC contingency category. Workspace switching edits apply only to the steady-state study. For dynamics, provide the corresponding initialized RAW and DYR.
+
+The uploaded dynamic study uses the frequency from the RAW header. Both P and Q of the dynamic loads use constant impedance after initialization. The fault has zero resistance and 0.0001 pu reactance. EXDC2 requires Switch=0 in this adapter. The output includes intact swing MW/Mvar, declared bounds, dynamic load fractions and mutually exclusive pole counts.
+
+Set up the ANDES environment once, then launch Streamlit using the app environment.
+
+```sh
+python3.12 -m venv .venv-andes
+.venv-andes/bin/python -m pip install -r GNN/requirements-dynamics.txt
+.venv-andes/bin/andes prepare --nomp --pycode-path .venv-andes/pycode
+AEGLAB_ANDES_PYTHON="$PWD/.venv-andes/bin/python" AEGLAB_ANDES_PYCODE="$PWD/.venv-andes/pycode" GNN_ENABLE_CASE_UPLOAD=1 \
+  python -m streamlit run GNN/app_streamlit_gnn_powergrid.py --server.address=127.0.0.1
+```
+
+An existing trusted generated-code directory can be selected using `AEGLAB_ANDES_PYCODE`. The app runs each dynamic job in an independent temporary directory with a four-minute timeout.
+
+**PSCAD EMT** accepts one channel-index INF and all numbered ASCII OUT files from a single run, up to 32 MiB total. The reader validates channel counts, sample times and finite values across blocks. It plots channels with source units and exports CSV plus a JSON index with file hashes. For PSOUT use the vendor ASCII export. [PSCAD EMTDC output formats](https://www.pscad.com/webhelp-v5-ol/PSCAD/Features_and_Operations/EMTDC_Output_Files.htm)
+
+**Native PSCAD execution** requires a private Windows host with PSCAD V5, a licensed compiler/runtime and the compatible MHI Automation Library. Set `AEGLAB_PSCAD_PROJECTS` to an operator-managed directory. Each immediate child represents one trusted, self-contained project and includes a `study.json` such as the following:
+
+```json
+{"project":"example.pscx","libraries":["controls.pslx"],"output_stem":"signals","end_time_s":1.0}
+```
+
+The example identifies input and output names for an existing project. Configure the actual project to save single-run ASCII channels with the specified output stem and a final output sample at the expected time. Keep inputs and relative library resources inside the project directory and reserve the output stem for generated channel files. Set optional `project_name` or `pscad_version` if needed. The adapter copies the bundle, starts a new PSCAD session, checks reported load/build errors, and verifies fresh output files and their end time before showing results. The study assistant also accepts `run PSCAD project <configured name>`. A licensed end-to-end Windows acceptance run is outstanding. Mac and public deployments can inspect completed EMT channels. [PSCAD launch API](https://www.pscad.com/webhelp-v502-al/reference/launching.html) · [PSCAD project automation](https://www.pscad.com/webhelp-v502-al/reference/project.html)
+
+## Verification
+
+```sh
+python -m unittest GNN.tests.test_aeg_case GNN.tests.test_aeg_studies GNN.tests.test_aeg_sweep GNN.tests.test_aeg_workbench GNN.tests.test_aeg_specialist GNN.tests.test_aeg_dynamic_inputs -v
+```
+
+The tests cover case imports and original IDs, independent steady-state solves, unsupplied buses, parallel circuits, missing ratings, reversible edits, changing criteria, invalidation of old results, output files, commands and GUI navigation. The larger PEGASE check exercises the public case loader and AC runner. The PSCAD adapter test uses an automation test double to exercise build failures, stale outputs and incomplete traces. It does not establish native software equivalence or production qualification.

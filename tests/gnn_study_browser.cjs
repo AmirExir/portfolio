@@ -26,6 +26,7 @@ async function verifyOneLine(page, width) {
   assert.deepEqual(await bus.locator('option').allTextContents(), ['5026', '5199', '5346', '5375', '5441', '5443']);
   assert.match(await reading.innerText(), /^Bus 5375 · 161 kV · AC voltage [\d.]+ pu,/);
   await bus.selectOption('5441');
+  assert.equal(new URL(await network.locator('#open-network-study').getAttribute('href')).searchParams.get('bus'), '5441');
   assert.match(await reading.innerText(), /^Bus 5441 · 161 kV · AC voltage [\d.]+ pu,/);
 
   // Select the second terminal of the open circuit on each layout.
@@ -114,7 +115,10 @@ async function verifyOneLine(page, width) {
     await missingNetwork.goto(url);
     await missingNetwork.getByText(/verified case excerpt could not be displayed/).waitFor();
     assert.equal(await missingNetwork.getByLabel('Inspect bus').isDisabled(), true);
-    assert.match(await missingNetwork.getByRole('link', { name: /Explore the full model/ }).getAttribute('href'), /Network_explorer$/);
+    const fallback = new URL(await missingNetwork.getByRole('link', { name: /Open AEGLab · explore any bus/ }).getAttribute('href'));
+    assert.equal(fallback.pathname, '/AEGLab');
+    assert.equal(fallback.searchParams.get('case'), 'activsg2000');
+    assert.equal(fallback.searchParams.get('bus'), '5375');
     await missingNetwork.waitForFunction(() => !document.querySelector('#study').disabled);
     assert.equal(await missingNetwork.locator('#study option').count(), 6);
     await missingNetwork.close();

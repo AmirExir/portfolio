@@ -37,7 +37,7 @@
           </p>
           <p class="actions">
             <a class="button" href="#results">Explore the results <span aria-hidden="true">↓</span></a
-            ><a class="text-link" href="#testing">Test a case</a>
+            ><a class="text-link" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab">Open AEGLab ↗</a>
           </p>
         </div>
         <figure class="chart-card" aria-labelledby="chart-title">
@@ -100,13 +100,15 @@
           </div>
           <a
             class="text-link"
-            href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/Network_explorer"
-            >Explore the full model ↗</a
+            id="open-network-study"
+            href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=activsg2000&amp;bus=5375"
+            >Open AEGLab · explore any bus or circuit ↗</a
           >
         </div>
         <p class="note">
-          This one-line shows the two ends of the sampled open circuit and their immediate neighbors.
-          Positions are schematic. The simulation included the full 2,000-bus case.
+          This schematic excerpt shows the sampled open circuit and its immediate neighbors. Open AEGLab to
+          start at the selected bus in the original case, choose any circuit, grow the diagram, switch equipment and solve the entire network.
+          The atlas shows calculated bus voltages and circuit loading for the selected study.
         </p>
         <div class="network-panel">
           <div class="network-legend"><span>In service</span><span>Opened in this case</span></div>
@@ -160,6 +162,18 @@
             to test another operating point.
           </li>
         </ol>
+      </section>
+      <section class="wrap network-section" id="contingencies" aria-labelledby="contingency-heading">
+        <div class="section-head">
+          <div><p class="kicker">IEEE Reliability Test System · 24 buses</p>
+            <h2 id="contingency-heading">What changes when one circuit opens?</h2>
+          </div>
+          <a class="text-link" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=ieee24">Open the RTS-24 study ↗</a>
+        </div>
+        <p>Of 38 independent line and transformer outages, 36 power flows converged with every bus supplied.
+          One outage left a bus unsupplied and one failed to converge. Three outages exceeded continuous ratings.
+          The highest calculated loading was 101.42%.</p>
+        <p class="source-line"><a href="assets/data/gnn-rts24-sweep.json" download>Download all 38 results and solver settings (JSON)</a></p>
       </section>
       <section id="case-formats" class="wrap network-section" aria-labelledby="case-formats-heading">
         <h2 id="case-formats-heading">Open a vendor case</h2>

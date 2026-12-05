@@ -5,6 +5,7 @@
   const selector = document.querySelector('#network-bus');
   const reading = document.querySelector('#bus-reading');
   const circuits = document.querySelector('#network-circuits');
+  const workspaceLink = document.querySelector('#open-network-study');
   if (!canvas || !selector || !reading || !circuits) return;
 
   function show(caseData) {
@@ -133,6 +134,11 @@
       const outcome = bus.verified_violation
         ? 'outside the study voltage band'
         : 'inside the study voltage band';
+      if (workspaceLink) {
+        const target = new URL(workspaceLink.href);
+        target.searchParams.set('bus', String(id));
+        workspaceLink.href = target.href;
+      }
       reading.textContent =
         'Bus ' +
         id +

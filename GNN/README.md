@@ -16,6 +16,10 @@ Train a grid-specific screening model, predict bus voltage or branch loading, an
 | What dynamic response was actually simulated? | [Kundur voltage recovery, damping and time-step comparison](DYNAMICS.md) |
 | How do I run inference on my own compatible, labeled CSV study and future inputs? | [Classifier model packages and prediction contracts](INFERENCE.md) |
 
+## AEGLab interactive network studies
+
+Open a public network or load a supported case, search the equipment inventory, grow a one-line from any bus, edit service states and run AC or N−1 studies. The workspace includes a local command assistant, voltage and loading overlays, CSV and JSON exports, positive-sequence dynamic studies, and PSCAD channel review. [Open AEGLab](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab) · [Supported cases, engines and local setup](AEGLAB.md)
+
 ## Run
 
 For the Streamlit and balanced AC workflows, use Python 3.13. From the repository root run

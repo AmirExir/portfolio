@@ -25,7 +25,7 @@ The 1/240-second run saved 2,888 samples. All six 230 kV buses reached the thres
 
 Buses 9 and 10 were already above 0.90 pu at the first post-clearing sample. The independent 1/120-second run saved 1,449 samples and produced the same six within-window outcomes. Halving the step changed the largest sampled first-return time from 0.45802 to 0.45843 s. Across buses, the largest change in an individual first-return time was 0.00375 s. Both runs used implicit trapezoidal integration with a nonlinear convergence tolerance of 0.000001.
 
-The initial-equilibrium linearization produced 52 eigenvalues with negative real parts and one reference zero within the solver tolerance. Three conjugate pairs fell in the reference frequency band. For each positive-imaginary member, the damped frequency equals the imaginary part divided by 2π and damping ratio equals the negative real part divided by pole magnitude.
+The initial-equilibrium linearization produced 52 eigenvalues. With a real-part tolerance of ±0.000001 per second, 51 had negative real parts and one was a reference zero. The original ANDES 2.0.0 aggregate counted the near-zero pole in its negative total as well. AEGLab recomputes mutually exclusive counts from the raw eigenvalues. Three conjugate pairs fell in the reference frequency band. For each positive-imaginary member, the damped frequency equals the imaginary part divided by 2π and damping ratio equals the negative real part divided by pole magnitude.
 
 | Damped frequency (Hz) | Damping (%) |
 | ---: | ---: |

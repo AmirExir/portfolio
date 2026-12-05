@@ -10,7 +10,7 @@ site and independently launched Python applications.
 | --- | --- | --- |
 | Hourly load forecasting | Causal load features, chronological evaluation, seasonal baselines, recursive forecasts | [Forecasting guide](energy_forcast/README.md) |
 | Power Fault Classifier | Validated current/voltage inputs, stratified model selection, held-out per-class metrics | [Classifier guide](fault_classifier/README.md) |
-| Power Grid GNN | AC-verified voltage and thermal screening on distribution feeders and the synthetic 2,000-bus Texas case | [Study results](https://amirexirpe.com/gnn-study.html) · [Local testing guide](GNN/README.md) |
+| Power Grid GNN and AEGLab | GNN voltage and thermal screening, interactive AC power flow and contingency studies on public networks up to 9,241 buses | [Open AEGLab](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab) · [Study results](https://amirexirpe.com/gnn-study.html) · [Local testing guide](GNN/AEGLAB.md) |
 | ERCOT Grid Intelligence Dashboard | Grid views and hourly load forecasting with explicit evaluation scope | [Dashboard guide](ERCOTAPI/README.md) |
 | ERCOT knowledge assistants | Persistent document ingestion, retrieval, source evidence, and revision tracking | [RAG architecture](ERCOTAPI/RAG_INGESTION.md) |
 | Grid Atlas | Regional infrastructure map, source metadata, and dataset boundaries | [Atlas guide](ERCOTAPI/GRID_ATLAS.md) |
