@@ -3,6 +3,7 @@ newsapi_query_expanded.txt
 __pycache__/
 *.py[cod]
 .streamlit/secrets.toml
+/.venv-andes/
 # Generated market-agent outputs. The scheduled commit helper force-adds only
 # immutable timestamped report artifacts; mutable latest/cache files stay local.
 market_agent/reports/

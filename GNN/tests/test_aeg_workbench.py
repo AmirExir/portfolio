@@ -119,8 +119,10 @@ class GuiTests(unittest.TestCase):
     def test_base_and_outage_selection_atlas_assistant_and_upload_entry(self):
         app = open_workspace(90)
         widget(app.selectbox, "Network model").select("mv_oberrhein").run()
-        widget(app.button, "Whole case").click().run()
         widget(app.radio, "Drawing").set_value("Geographic atlas").run()
+        widget(app.button, "Whole case").click().run()
+        self.assertEqual(widget(app.radio, "Drawing").value, "Geographic atlas")
+        self.assertEqual(len(app.session_state.aeg_workspace.visible), 320)
         spec = json.loads(app.get("plotly_chart")[0].proto.spec)
         self.assertEqual(spec["layout"]["mapbox"]["style"], "open-street-map")
         widget(app.button, "Run AC power flow").click().run()

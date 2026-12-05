@@ -26,7 +26,9 @@ def andes_python() -> str | None:
     """Resolve the operator-configured interpreter or the installed ANDES environment."""
     executable = os.getenv("AEGLAB_ANDES_PYTHON")
     if executable:
-        return executable if Path(executable).is_file() and os.access(executable, os.X_OK) else None
+        # Keep the venv interpreter path, even when its executable is a symlink.
+        path = Path(executable).expanduser().absolute()
+        return str(path) if path.is_file() and os.access(path, os.X_OK) else None
     return sys.executable if find_spec("andes") else None
 
 

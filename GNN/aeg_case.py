@@ -16,7 +16,8 @@ import pandas as pd
 from .activs_geography import DEMO_CASE
 from .activs_source import SOURCE_SHA256, load_activs
 from .aeg_matpower import MAX_UPLOAD_BYTES, read_matpower
-from .network_explorer import feeder_network, load_network
+from .feeder_drawing import feeder_network
+from .network_explorer import load_network
 
 
 DEMO_CASES = {

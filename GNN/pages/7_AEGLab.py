@@ -18,7 +18,7 @@ from GNN.aeg_case import AegCase, DEMO_CASES, MAX_UPLOAD_BYTES, UPLOAD_EXTENSION
 from GNN.aeg_scenario import scenario_controls
 from GNN.aeg_studies import StudyLimits, contingency_batch_limit
 from GNN.aeg_workspace import Workspace
-from GNN.network_plot import network_figure
+from GNN.network_drawing import network_figure
 
 EQUIPMENT_GROUPS = {"gen": "Voltage-controlled generators", "sgen": "Fixed-power generators",
                     "ext_grid": "Reference sources", "shunt": "Shunts", "switch": "Switches", "load": "Loads"}
@@ -182,16 +182,16 @@ def network_view(ws: Workspace) -> None:
     key = f"aeg_diagram_{ws.case.source_sha256}"
     selected = equipment_picker(ws, key=key)
     buttons = st.columns(5)
-    if buttons[0].button("Open one-line", disabled=selected is None, use_container_width=True):
-        invoke(ws, "focus", equipment_id=selected)
-    if buttons[1].button("Add to view", disabled=selected is None, use_container_width=True):
-        invoke(ws, "append", equipment_id=selected)
-    if buttons[2].button("Grow one hop", use_container_width=True):
-        invoke(ws, "grow")
-    if buttons[3].button("Previous view", disabled=not ws.view_history, use_container_width=True):
-        invoke(ws, "shrink")
-    if buttons[4].button("Whole case", use_container_width=True):
-        invoke(ws, "all")
+    # Resolve navigation before drawing the controls. This preserves the selected
+    # atlas mode across a change of extent and updates the back button immediately.
+    for col, label, action, params, disabled in (
+        (buttons[0], "Open one-line", "focus", {"equipment_id": selected}, selected is None),
+        (buttons[1], "Add to view", "append", {"equipment_id": selected}, selected is None),
+        (buttons[2], "Grow one hop", "grow", {}, False),
+        (buttons[3], "Previous view", "shrink", {}, not ws.view_history),
+        (buttons[4], "Whole case", "all", {}, False),
+    ):
+        col.button(label, disabled=disabled, use_container_width=True, on_click=ws.execute, args=(action,), kwargs=params)
     buses, branches = ws.diagram()
     geo = buses[["lon", "lat"]].notna().all().all()
     cols = st.columns([2, 2, 3])
