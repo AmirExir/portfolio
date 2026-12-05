@@ -89,6 +89,7 @@ def show_overview() -> None:
         st.error(f"Cannot display the benchmark summary. {exc}")
 
     st.subheader("Test an operating point")
+    _route(st, "5_Network_explorer.py", "Explore the network model")
     st.write("Choose a saved model, enter a seed and scenario index, select AC verification, then run the screen. "
              "Each screen uses its own dispatch profile. The live screens require the case and checkpoint files.")
     cols = st.columns(3)

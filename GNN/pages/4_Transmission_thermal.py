@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 from GNN.activs_source import SOURCE_SHA256
 from GNN.demo_assets import screen_directory
+from GNN.network_screen_link import SEED_HELP, inspect_screen
 from GNN.activs_thermal_features import THERMAL_TARGET
 from GNN.predict_activs_thermal import predict
 
@@ -50,7 +51,7 @@ except (OSError, ValueError) as exc:
     st.stop()
 
 seed_col, index_col = st.columns(2)
-seed = int(seed_col.number_input("Thermal operating-point seed", min_value=0, value=890123, step=1))
+seed = int(seed_col.number_input("Thermal operating-point seed", min_value=0, value=890123, step=1, help=SEED_HELP))
 index = int(index_col.number_input("Scenario index", min_value=0, value=1, step=1))
 verify = st.checkbox("Verify proposed dispatch with AC power flow")
 key = (directory, case_hash, model_hash, seed, index, verify)
@@ -70,6 +71,7 @@ if state_key not in st.session_state:
     st.stop()
 
 rows = st.session_state[state_key][1]
+inspect_screen("activsg2000", "transmission_thermal", seed, index)
 first = rows.iloc[0]
 st.caption(f"{len(rows):,} source branches · scheduled demand {first.scheduled_total_demand_mw:,.1f} MW · "
            f"model group: {first.model_group_membership} · GNN alert score ≥ {first.gnn_validation_cutoff:.6f} · "

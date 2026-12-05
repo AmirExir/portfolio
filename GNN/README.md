@@ -5,6 +5,8 @@ Train a grid-specific screening model, predict bus voltage or branch loading, an
 | Engineering question | Workflow |
 | --- | --- |
 | How well does it work, and where does it fail? | [Measured results, equipment coverage and qualification limits](RESULTS.md) |
+| Which simulator can read my PSS®E or PSCAD case, and what does a scenario seed do? | [File support, assumptions and a tested RAW/DYR example](CASE_FORMATS.md) |
+| Where do the buses, circuit IDs, ratings and map locations come from? | [Network one-line, source geography and equipment checks](NETWORK_GEOGRAPHY.md) |
 | Can it score a new load and generation schedule in physical units? | [Feeder training, prediction and AC verification](AC_BENCHMARK.md) |
 | How does the trained feeder model perform over a calendar year? | [Hourly load and solar evaluation](CHRONOLOGICAL_FEEDER.md) |
 | How does a thermal GNN compare with a power-flow approximation on 2,000 buses? | [Intact thermal benchmark](ACTIVS_THERMAL.md) |
@@ -33,6 +35,10 @@ The first workspace, **Benchmark results**, opens six recorded studies with solv
 ### Reproduce a solver check
 
 From **Transmission screen**, choose seed `12345`, scenario index `0`, `line-open`, and **Verify against AC power flow**. Run the screen. The packaged model flags 67 of the 1,551 eligible buses. The independent pandapower AC solution finds 43 excursions. The overlap is 35, with 32 false alerts and eight misses. The GNN scores the scheduled condition before the optional AC verification. A failed solve has no reference labels.
+
+Choose **Inspect this network** on the result to open the same operating point in **Network explorer**. The sampled opening in this example is MATPOWER branch row **1493**, from bus **5375** to **5346**, both at **161 kV**. Search by source bus or branch ID, set the number of branch hops, or select **Whole network** to view all 2,000 buses and 3,206 branches. Switch from **Electrical one-line** to **Geographic map** to see the case's synthetic substation locations. The map draws straight connections between terminals. Opening the explorer directly starts with the base configuration.
+
+The [interactive portfolio one-line](https://amirexirpe.com/gnn-study.html#network) shows six buses and seven source circuits from that AC-verified opening. Choose a bus to read its voltage or expand the circuit table to distinguish parallel circuits. To reproduce its published values locally, run `.venv/bin/python -m GNN.export_public_oneline --check` from the repository root.
 
 To inspect the 320-bus feeder visually, open **Feeder screen**, select `mv_oberrhein-voltage.gmodel`, use seed `302` and index `0`, and enable AC verification. The result shows 86 AC voltage excursions, five misses and four false alerts. Open **Feeder topology** to locate them or inspect the prediction-versus-AC scatter plot.
 

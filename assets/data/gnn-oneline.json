@@ -1,0 +1,134 @@
+{
+  "case": "ACTIVSg2000",
+  "seed": 12345,
+  "index": 0,
+  "condition": "line-open",
+  "opened_row": 1493,
+  "source_sha256": "8d00618de8fd10bf35a599f59d2deebfecd0d86e28fcff73219ad7c4ebab860b",
+  "model_sha256": "bf86cfef8b3d1d06a13f86e96be510b9ffbff1977016bb3a267edc4536ac21d0",
+  "source_release": "MATPOWER 8.1",
+  "source_code_sha256": {
+    "activs_source.py": "07a2d16b5035bdb7b3e94ffe5099bae8b43aa96b0ada7e07563a89a23687dd57",
+    "predict_activs.py": "b0a2a8c53a2abb44b8cb18aeafd90c4e6ebda15e62dc543e414cfbe74ba2d3b9",
+    "ieee_benchmark.py": "4af3e26a748d08bec91b2ade7df0fa13884afb8af2de4805ef95925478123f9c",
+    "export_public_oneline.py": "ec0f2bd33b34b38fb3e1d3d27d1484d933d1fd2232ddb2f505e7d85f7b644cd6"
+  },
+  "solver": {
+    "engine": "pandapower",
+    "version": "3.2.1",
+    "options": {
+      "algorithm": "nr",
+      "init": "dc",
+      "max_iteration": 50,
+      "tolerance_mva": 1e-08,
+      "numba": false,
+      "enforce_q_lims": true,
+      "check_connectivity": true,
+      "calculate_voltage_angles": true,
+      "run_control": false
+    }
+  },
+  "rating_basis": "MATPOWER RATE_A, continuous MVA",
+  "verification": "solved_within_study_acceptance",
+  "voltage_limits_pu": [
+    0.9,
+    1.05
+  ],
+  "comparison_tolerance_pu": 1e-08,
+  "buses": [
+    {
+      "id": 5026,
+      "nominal_kv": 161.0,
+      "verified_voltage_pu": 0.996549,
+      "predicted_violation": false,
+      "verified_violation": false
+    },
+    {
+      "id": 5199,
+      "nominal_kv": 161.0,
+      "verified_voltage_pu": 1.000755,
+      "predicted_violation": false,
+      "verified_violation": false
+    },
+    {
+      "id": 5346,
+      "nominal_kv": 161.0,
+      "verified_voltage_pu": 1.017075,
+      "predicted_violation": false,
+      "verified_violation": false
+    },
+    {
+      "id": 5375,
+      "nominal_kv": 161.0,
+      "verified_voltage_pu": 0.996575,
+      "predicted_violation": false,
+      "verified_violation": false
+    },
+    {
+      "id": 5441,
+      "nominal_kv": 161.0,
+      "verified_voltage_pu": 1.011811,
+      "predicted_violation": false,
+      "verified_violation": false
+    },
+    {
+      "id": 5443,
+      "nominal_kv": 161.0,
+      "verified_voltage_pu": 1.01335,
+      "predicted_violation": false,
+      "verified_violation": false
+    }
+  ],
+  "branches": [
+    {
+      "row": 891,
+      "from_bus": 5026,
+      "to_bus": 5375,
+      "in_service": true,
+      "rating_mva": 251.0
+    },
+    {
+      "row": 1285,
+      "from_bus": 5199,
+      "to_bus": 5375,
+      "in_service": true,
+      "rating_mva": 187.0
+    },
+    {
+      "row": 1493,
+      "from_bus": 5375,
+      "to_bus": 5346,
+      "in_service": false,
+      "rating_mva": 251.0
+    },
+    {
+      "row": 1494,
+      "from_bus": 5346,
+      "to_bus": 5441,
+      "in_service": true,
+      "rating_mva": 310.0
+    },
+    {
+      "row": 1495,
+      "from_bus": 5346,
+      "to_bus": 5441,
+      "in_service": true,
+      "rating_mva": 310.0
+    },
+    {
+      "row": 1496,
+      "from_bus": 5443,
+      "to_bus": 5346,
+      "in_service": true,
+      "rating_mva": 310.0
+    },
+    {
+      "row": 1497,
+      "from_bus": 5443,
+      "to_bus": 5346,
+      "in_service": true,
+      "rating_mva": 310.0
+    }
+  ],
+  "generated_at_utc": "2026-12-05T22:30:05.278664+00:00"
+}

@@ -16,6 +16,7 @@ if str(ROOT) not in sys.path:
 from GNN.activs_model import TARGET
 from GNN.activs_source import SOURCE_SHA256
 from GNN.demo_assets import screen_directory
+from GNN.network_screen_link import SEED_HELP, inspect_screen
 from GNN.predict_activs import predict
 from GNN.study_results import checkpoint_voltage_evaluation
 
@@ -64,7 +65,7 @@ if evidence.is_file():
         st.warning(f"Saved evaluation unavailable for this checkpoint. {exc}")
 
 inputs = st.columns(3)
-seed = inputs[0].number_input("Operating-point seed", min_value=0, value=12345, step=1)
+seed = inputs[0].number_input("Operating-point seed", min_value=0, value=12345, step=1, help=SEED_HELP)
 index = inputs[1].number_input("Scenario index", min_value=0, value=0, step=1)
 condition = inputs[2].selectbox("Study condition", ["intact", "line-open"])
 bounds = TARGET["intact_limits_pu" if condition == "intact" else "post_opening_limits_pu"]
@@ -90,6 +91,7 @@ if st.button("Run transmission screen", type="primary"):
 
 if "activs_screen_result" in st.session_state:
     rows = st.session_state["activs_screen_result"]
+    inspect_screen("activsg2000", "transmission_voltage", seed, index)
     first = rows.iloc[0]
     predicted = rows.predicted_voltage_violation
     columns = st.columns(3)

@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from GNN.model_artifact import load_package
+from GNN.network_screen_link import SEED_HELP, inspect_screen
 from GNN.demo_assets import screen_directory
 from GNN.predict_radial import predict_feeder
 from GNN.residual_screen import load_screen
@@ -85,7 +86,7 @@ if find_spec('pandapower') is None:
     st.error('Feeder screening requires pandapower. Install GNN/requirements-ac.txt in the Streamlit environment and reload this page.')
     st.stop()
 cols = st.columns(2)
-seed = cols[0].number_input('Operating-point seed', min_value=0, value=302, step=1)
+seed = cols[0].number_input('Operating-point seed', min_value=0, value=302, step=1, help=SEED_HELP)
 index = cols[1].number_input('Scenario index', min_value=0, value=0, step=1)
 verify = st.checkbox('Verify against AC power flow', help='Solve the selected operating point and compare each prediction with the reference.')
 config = (str(path), digest, seed, index, verify)
@@ -105,6 +106,7 @@ if st.button('Run feeder screen', type='primary'):
 
 if 'feeder_result' in st.session_state:
     rows = st.session_state['feeder_result']
+    inspect_screen(case, f"feeder_{mode}", seed, index)
     counts = st.columns(4)
     counts[0].metric('Equipment scored', len(rows))
     counts[1].metric('Predicted violations', int(rows.point_violation.sum()))
