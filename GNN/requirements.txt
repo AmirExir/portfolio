@@ -6,6 +6,7 @@ networkx==3.5
 scikit-learn==1.7.1
 watchdog==6.0.0
 plotly==5.18.0
+powerio==0.12.5
 -r requirements-ac.txt
 
 torch==2.8.0

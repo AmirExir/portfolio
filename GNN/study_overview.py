@@ -90,6 +90,7 @@ def show_overview() -> None:
 
     st.subheader("Test an operating point")
     _route(st, "5_Network_explorer.py", "Explore the network model")
+    _route(st, "6_Case_workbench.py", "Open the vendor case workbench")
     st.write("Choose a saved model, enter a seed and scenario index, select AC verification, then run the screen. "
              "Each screen uses its own dispatch profile. The live screens require the case and checkpoint files.")
     cols = st.columns(3)

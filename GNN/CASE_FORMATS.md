@@ -10,7 +10,26 @@ The Streamlit transmission voltage screen loads the public synthetic ACTIVSg2000
 
 For seed **12345** and index **0**, the global load multiplier is **0.9454672** before individual load adjustments. Comparing **intact** with **line-open** keeps the load and dispatch schedule fixed. The latter opens source branch row **1493** (MATPOWER, counting from 1), between buses **5375** and **5346**. Reproducing this example requires the same case and scenario-generator version. [Scenario generator](activs_source.py)
 
-## Which files can the engines read?
+## Vendor case workbench
+
+Open **Case workbench** in the Streamlit sidebar and select a format. Select a bus to draw its immediate neighbors, including parallel circuits and open devices where the reader exposes them. The source tables and downloadable report retain the case hash. Use **Replay saved AC state** on an eligible EPC or the fingerprinted public PowerWorld examples to compare calculated voltages with the archived state. The hosted workbench serves public examples. [Open the workbench](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/Case_workbench)
+
+| Source model | Tested use and scope |
+| --- | --- |
+| GE PSLF `.epc` | Read a full counted EPC network and inspect original bus, circuit and equipment records. Pandapower independently replays eligible fixed-control states. The June 2016 public example has 2,007 buses and 3,043 branches. Its AC terminal flows were also checked against a separate MATPOWER export from the same release. PSLF dynamic `.dyd` libraries and automatic native control sequences require their own simulation. [PSLF setup and validation](PSLF_CASES.md) |
+| PowerWorld `.pwb` and `.aux` | Read recognized PWB binaries and complete AUX files on Mac, Windows or Linux. The June 2016 PWB example retains 2,007 buses and 3,043 branches, but the binary reader omits the reference-bus designation. A replay restricted to this exact binary uses bus 1 from the matching publisher export and compares all 3,043 circuit flows against that file. The February 2018 AUX example independently solves 2,000 buses and 3,206 branches and reports both-end MW/Mvar and loading against source Rate A. A licensed Windows SimAuto path can export PWB to PTI33 RAW. [PowerWorld setup and validation](POWERWORLD_CASES.md) |
+| ASPEN OneLiner `.olx` and `.olr` | Inspect full v15 OLX XML exports. The example contains four synthetic buses, parallel circuits, a transformer and an open switch. Original GUIDs identify equipment. Unsupported display classes appear in the record inventory. Native OLR requires an export from a licensed OneLiner installation on Windows. The bridge was tested with a simulated API. Fault currents, relay timing and coordination require native protection studies. [ASPEN setup and validation](ASPEN_CASES.md) |
+
+To open a controlled file, run a private instance, select **My case**, choose the appropriate format and press **Read my case**. Private input is processed in the selected instance and kept out of the shared example cache. The upload interface accepts up to 32 MiB. Each CLI documents its own limits.
+
+```sh
+.venv/bin/python -m pip install -r GNN/requirements.txt
+GNN_ENABLE_CASE_UPLOAD=1 .venv/bin/python -m streamlit run GNN/app_streamlit_gnn_powergrid.py
+```
+
+The three vendor readers are independent of the case-specific GNN checkpoints. Establish source-matched AC references, equipment mappings and held-out performance before training or scoring a new grid. The June 2016 and February 2018 synthetic Texas releases have different electrical inventories.
+
+## Which other files can the engines read?
 
 | File | Available route |
 | --- | --- |
@@ -21,6 +40,17 @@ For seed **12345** and index **0**, the global load multiplier is **0.9454672** 
 | OpenDSS `.dss` | The project's unbalanced feeder workflow uses DSS-Python and pinned OpenDSS input files. [Feeder study](UNBALANCED_FEEDER.md) · [DSS-Python example](https://dss-extensions.org/DSS-Python/examples/GettingStarted.html) |
 
 Before using a converted engineering case, reconcile source bus numbers, parallel circuit and machine IDs, statuses, equipment counts, taps and phase shifts, control modes, and normal/emergency ratings. Compare bus voltage magnitudes and angles, terminal MW/Mvar and slack output against the native solved case. For dynamics, also compare the model inventory, initialization and responses to the same disturbance. Preserve any omitted devices or model warnings in the study record.
+
+### Replay a supported static RAW export
+
+Use the project's isolated ANDES 2.0.0 Python environment. This extra route accepts PTI32/33 text base cases with one swing, locally regulating generators, constant-power loads and supported fixed branches. It rejects populated unsupported sections, remote generation regulation, line terminal shunt admittance, and unsupported transformer/control combinations before publishing results. ANDES runs with PV reactive-limit conversion enabled and automatic constant-impedance load conversion disabled. Area schedules are descriptive. This is a voltage replay of a static network. It reports the maximum difference against the voltage values present in the RAW file and preserves original bus IDs. An unsolved source may contain initialization values only. A converged replay requires separate review of native branch flows, limits, control behavior, and study criteria.
+
+```sh
+/tmp/gnn-dynamics/bin/python -m GNN.raw_interchange /path/to/export.raw --output /tmp/new-voltage-replay.json
+/tmp/gnn-dynamics/bin/python -m unittest GNN.tests.test_raw_interchange -v
+```
+
+The ANDES-distributed Kundur revision-32 case reproduced all ten source buses and fifteen branch and transformer records. Maximum departure from the stored voltage magnitudes was 0.0000081 pu for this static replay. [Pinned ANDES RAW importer](https://github.com/CURENT/andes/blob/v2.0.0/andes/io/psse.py)
 
 ## Reproduce the PSS/E import test
 

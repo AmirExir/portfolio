@@ -6,6 +6,7 @@ Train a grid-specific screening model, predict bus voltage or branch loading, an
 | --- | --- |
 | How well does it work, and where does it fail? | [Measured results, equipment coverage and qualification limits](RESULTS.md) |
 | Which simulator can read my PSS®E or PSCAD case, and what does a scenario seed do? | [File support, assumptions and a tested RAW/DYR example](CASE_FORMATS.md) |
+| How do I open a GE PSLF, ASPEN OneLiner or PowerWorld case? | [Case workbench, supported native formats, examples and private file imports](CASE_FORMATS.md#vendor-case-workbench) |
 | Where do the buses, circuit IDs, ratings and map locations come from? | [Network one-line, source geography and equipment checks](NETWORK_GEOGRAPHY.md) |
 | Can it score a new load and generation schedule in physical units? | [Feeder training, prediction and AC verification](AC_BENCHMARK.md) |
 | How does the trained feeder model perform over a calendar year? | [Hourly load and solar evaluation](CHRONOLOGICAL_FEEDER.md) |
