@@ -159,6 +159,7 @@ def show_workbench() -> None:
 
 st.set_page_config(page_title="Case workbench · Power Grid GNN", layout="wide")
 st.title("Case workbench")
+st.page_link(st.Page(Path(__file__).with_name("7_AEGLab.py")), label="Open AEGLab · switch equipment and run a study")
 st.write("Inspect source equipment in PSLF, PowerWorld and ASPEN cases. Use AC replay on supported cases to compare "
          "a saved operating point with a new power-flow calculation. Imported grids need separate GNN training and validation.")
 with st.expander("Open your own case"):

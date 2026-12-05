@@ -194,6 +194,7 @@ def show_network() -> None:
 
 st.set_page_config(page_title="Network explorer · Power Grid GNN", layout="wide")
 st.title("Network explorer")
+st.page_link(st.Page(Path(__file__).with_name("7_AEGLab.py")), label="Open AEGLab · switch equipment and run a study")
 st.write("Find a bus, circuit or screened violation on the electrical one-line. Choose Geographic map to see station locations where the case supplies them.")
 try:
     show_network()

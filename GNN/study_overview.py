@@ -83,6 +83,7 @@ def _show_study() -> None:
 def show_overview() -> None:
     """Show recorded evidence first and keep live screening and training directly accessible."""
     st.write("Compare grid-model predictions with independent power-system calculations on public test cases.")
+    _route(st, "7_AEGLab.py", "Open AEGLab · explore equipment and run a study")
     try:
         _show_study()
     except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:

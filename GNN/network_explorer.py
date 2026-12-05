@@ -7,6 +7,7 @@ from io import BytesIO
 import json
 from numbers import Integral
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import networkx as nx
 import numpy as np
@@ -14,6 +15,9 @@ import pandas as pd
 
 from .activs_geography import DEMO_CASE, STATION_FILE, matpower_topology
 from .activs_source import SOURCE_SHA256
+
+if TYPE_CHECKING:
+    from .public_feeder import PublicFeeder
 
 
 STATION_SHA256 = "3a92096b6b50ef5d1ee20597fc33b7b0e7a60e963a244f730f1c21d259a89080"
@@ -78,10 +82,9 @@ def _transmission(path: Path, opened: int | None) -> NetworkModel:
                         buses, branches, pd.DataFrame(columns=SWITCH_COLUMNS), len(buses))
 
 
-def _feeder(case: str) -> NetworkModel:
-    from .public_feeder import load_public_feeder
-
-    feeder = load_public_feeder(case)
+def feeder_network(feeder: PublicFeeder) -> NetworkModel:
+    """Attach drawing provenance to the exact public feeder used by the solver."""
+    case = feeder.name
     net = feeder.net
     buses = pd.DataFrame({"bus_id": net.bus.index, "name": net.bus.name.to_numpy(),
                           "nominal_kv": net.bus.vn_kv.to_numpy(), "in_service": net.bus.in_service.to_numpy()})
@@ -146,7 +149,9 @@ def load_network(case: str, *, source_case: Path | None = None, opened_branch_ro
         return _transmission(source_case if source_case is not None else DEMO_CASE, opened_branch_row)
     if opened_branch_row is not None or source_case is not None:
         raise ValueError("Only the ACTIVSg2000 study accepts a MATPOWER file or sampled opening.")
-    return _feeder(case)
+    from .public_feeder import load_public_feeder
+
+    return feeder_network(load_public_feeder(case))
 
 
 def neighborhood(model: NetworkModel, bus_id: int, hops: int = 2, max_buses: int = 80) -> NetworkModel:

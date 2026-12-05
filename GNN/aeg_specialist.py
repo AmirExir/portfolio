@@ -1,0 +1,259 @@
+"""Session-scoped stability and EMT studies for the Streamlit workspace."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+from importlib.util import find_spec
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from typing import Any
+
+import pandas as pd
+import streamlit as st
+
+from .aeg_emt import MAX_BYTES, project_catalog, read_channels, run_project
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORDED = ROOT / "GNN/demo/dynamics"
+
+
+def andes_python() -> str | None:
+    """Resolve the operator-configured interpreter or the installed ANDES environment."""
+    executable = os.getenv("AEGLAB_ANDES_PYTHON")
+    if executable:
+        return executable if Path(executable).is_file() and os.access(executable, os.X_OK) else None
+    return sys.executable if find_spec("andes") else None
+
+
+def checked_trace(report: dict, data: bytes) -> pd.DataFrame:
+    """Verify identity and sample count before exposing a successful trajectory."""
+    if hashlib.sha256(data).hexdigest() != report.get("trace_csv_sha256"):
+        raise ValueError("The voltage trajectory checksum does not match the study report.")
+    trace = pd.read_csv(io.BytesIO(data))
+    if len(trace) != report["simulation"]["number_of_samples"] or "time_s" not in trace:
+        raise ValueError("The voltage trajectory does not match the reported sample inventory.")
+    return trace
+
+
+def live_stability(pair: tuple[bytes, bytes] | None = None, *, bus: int = 5, duration: float = 0.1) -> tuple[dict, bytes]:
+    """Execute the configured ANDES worker in a fresh study directory with bounded runtime."""
+    executable = andes_python()
+    if executable is None:
+        raise ValueError("Live stability needs the ANDES environment configured on this server.")
+    if pair is not None and any(not 0 < len(data) <= 8 * 1024**2 for data in pair):
+        raise ValueError("Use a nonempty RAW and DYR file, each up to 8 MiB.")
+    with TemporaryDirectory(prefix="aeg-andes-") as temp:
+        work = Path(temp)
+        report_path, trace_path = work / "report.json", work / "trace.csv"
+        name = "GNN.dynamic_benchmark" if pair is None else "GNN.aeg_dynamic_case"
+        args = [executable, "-m", name, "--report", str(report_path), "--trace", str(trace_path)]
+        if pair is not None:
+            raw, dyr = work / "input.raw", work / "input.dyr"
+            raw.write_bytes(pair[0])
+            dyr.write_bytes(pair[1])
+            args.extend(["--raw", str(raw), "--dyr", str(dyr), "--bus", str(bus), "--duration", str(duration)])
+        pycode = os.getenv("AEGLAB_ANDES_PYCODE")
+        if pycode:
+            args.extend(["--pycode-dir", str(Path(pycode).resolve())])
+        env = {**os.environ, "PYTHONPATH": str(ROOT), "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
+               "VECLIB_MAXIMUM_THREADS": "1", "MPLCONFIGDIR": str(work / "matplotlib")}
+        try:
+            run = subprocess.run(args, cwd=work, env=env, capture_output=True, text=True, timeout=240, check=False)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise RuntimeError("ANDES could not finish on this host within the four-minute study window.") from exc
+        if run.returncode:
+            lines = (run.stderr or run.stdout).strip().splitlines()
+            detail = lines[-1][:500] if lines else f"exit code {run.returncode}"
+            raise ValueError(f"ANDES study failed. {detail}")
+        report, data = json.loads(report_path.read_text(encoding="utf-8")), trace_path.read_bytes()
+        checked_trace(report, data)
+        return report, data
+
+
+def specialist_command(command: str) -> str:
+    """Apply a chat action only when the user has identified the separate dynamic study."""
+    words = command.casefold()
+    if words == "run kundur stability":
+        st.session_state.pop("aeg_live_kundur", None)
+        st.session_state["aeg_live_kundur"] = live_stability()
+        return "Completed the 10-bus Kundur fault and intact-equilibrium modes. Open Stability & EMT → Kundur fault to see the live result."
+    if words.startswith("run pscad project "):
+        selected = words.removeprefix("run pscad project ").strip()
+        catalog = project_catalog()
+        matches = [k for k in catalog if k.casefold() == selected]
+        if len(matches) != 1:
+            return "Choose an installed project name: " + (", ".join(catalog) or "no native PSCAD projects configured on this host.")
+        choice = matches[0]
+        st.session_state.pop("aeg_live_emt", None)
+        st.session_state["aeg_live_emt"] = (choice, run_project(catalog[choice]))
+        return f"Completed the native PSCAD project {choice}. Its checked waveforms are under Stability & EMT → PSCAD EMT."
+    if words in ("run emt", "run pscad"):
+        return ("Open Stability & EMT → PSCAD EMT and select a configured project before running. "
+                f"This host has {len(project_catalog())} configured native projects.")
+    return ("Choose the dynamic case. Use “run Kundur stability” for the ten-bus example, "
+            "or supply the matching RAW and DYR under Stability & EMT.")
+
+
+def _dynamic_result(report: dict, data: bytes, key: str) -> None:
+    trace = checked_trace(report, data)
+    event = report["event"]
+    st.write(f"ANDES {report['versions']['andes']} · bus {event['bus']} fault from {event['applied_s']:g} to "
+             f"{event['cleared_s']:g} s · {len(trace):,} samples through {trace.time_s.iloc[-1]:g} s")
+    y = trace.columns.drop("time_s").tolist()
+    pick = st.multiselect("Voltage channels (pu)", y, default=[f"bus_{event['bus']}_vm_pu"], key=key+"_channels")
+    if pick:
+        st.line_chart(trace, x="time_s", y=pick, x_label="Time (s)", y_label="Voltage magnitude (pu)")
+    st.write("Post-fault recovery at buses above 100 kV")
+    st.dataframe(pd.DataFrame(report["recovery"]), hide_index=True)
+    counts = report["eigenvalue_counts"]
+    tolerance = report.get("eigenvalue_real_tolerance_per_s")
+    st.write("Intact-equilibrium eigenanalysis")
+    st.caption(f"Real parts across all poles · {counts['positive_real']} positive, {counts['zero_real']} near zero, "
+               f"{counts['negative_real']} negative." +
+               (f" Zero tolerance ±{tolerance:g} s⁻¹." if tolerance is not None else ""))
+    if counts["positive_real"]:
+        st.warning("The positive-real pole count indicates a growing perturbation at the intact equilibrium.")
+    st.write("Oscillatory modes from 0.2 through 2 Hz")
+    st.dataframe(pd.DataFrame(report["modes"]), hide_index=True)
+    initial = report.get("initial_ac", {})
+    swing = pd.DataFrame(initial.get("swing", []))
+    if not swing.empty and not swing.within_declared_bounds.all():
+        st.warning("The pre-event swing injection is outside a declared generator limit.")
+    with st.expander("Initial power flow and dynamic load assumptions"):
+        fractions = report.get("dynamic_load_fraction")
+        if fractions:
+            st.write(f"Machine frequency · {report['machine_frequency_hz']:g} Hz")
+            st.dataframe(pd.DataFrame({
+                "Load component": ["Active power", "Reactive power"],
+                "Constant power (%)": [100 * fractions[k] for k in ("p2p", "q2q")],
+                "Constant current (%)": [100 * fractions[k] for k in ("p2i", "q2i")],
+                "Constant impedance (%)": [100 * fractions[k] for k in ("p2z", "q2z")],
+            }), hide_index=True)
+        if not swing.empty:
+            st.write("Swing injection at the pre-event operating point")
+            st.dataframe(swing.rename(columns={"bus_id": "Bus", "device_id": "Device", "p_mw": "P (MW)",
+                         "q_mvar": "Q (Mvar)", "min_p_mw": "Min P (MW)", "max_p_mw": "Max P (MW)",
+                         "min_q_mvar": "Min Q (Mvar)", "max_q_mvar": "Max Q (Mvar)",
+                         "within_declared_bounds": "Within declared limits"}), hide_index=True)
+        delta = initial.get("max_abs_delta_from_raw_vm_pu")
+        if delta is not None:
+            st.caption(f"Largest pre-event voltage magnitude difference from the RAW starting state · {delta:.6g} pu")
+        if not initial and fractions is None:
+            st.caption("This earlier run did not record dynamic load composition or pre-event swing measurements.")
+    st.caption("Source case SHA-256 · " + report["case_sha256"])
+    st.download_button("Download voltage trajectories (CSV)", data, "bus_voltages.csv", "text/csv", key=key+"_csv")
+    st.download_button("Download stability report (JSON)", json.dumps(report, indent=2), "stability.json",
+                       "application/json", key=key+"_json")
+
+
+def _kundur() -> None:
+    st.caption("Independent public ten-bus Kundur two-area system. The source includes four machines, exciters and governors.")
+    if st.button("Run Kundur fault and eigenanalysis", disabled=not andes_python()):
+        st.session_state.pop("aeg_live_kundur", None)
+        with st.spinner("Running ANDES time-domain and modal analyses…"):
+            st.session_state["aeg_live_kundur"] = live_stability()
+    if "aeg_live_kundur" in st.session_state:
+        st.subheader("Live Kundur result")
+        report, data = st.session_state["aeg_live_kundur"]
+    else:
+        st.subheader("Recorded Kundur result")
+        if not andes_python():
+            st.caption("The recorded benchmark is available on this server. Live runs require the optional ANDES installation.")
+        report = json.loads((RECORDED / "kundur.json").read_text(encoding="utf-8"))
+        data = gzip.decompress((RECORDED / "kundur.csv.gz").read_bytes())
+    _dynamic_result(report, data, "aeg_kundur")
+
+
+def _pair() -> None:
+    st.caption("Load the matching original positive-sequence model and dynamics for this study. Steady-state workspace edits are separate. "
+               "Supported DYR models are GENROU, GENCLS, EXDC2 and TGOV1. Choose one temporary balanced fault. Maximum 150 buses.")
+    if not andes_python():
+        st.info("A live run needs the optional ANDES installation on this host. See the AEGLab guide for private setup.")
+        return
+    raw = st.file_uploader("Dynamic study base (PTI 32/33 RAW)", type="raw")
+    dyr = st.file_uploader("Matching machine and control models (DYR)", type="dyr")
+    if not raw or not dyr:
+        return
+    if max(raw.size, dyr.size) > 8 * 1024**2:
+        raise ValueError("Each input is limited to 8 MiB.")
+    from .aeg_dynamic_case import _check_dynamic_raw, validate_dyr
+    from .raw_interchange import _source_records
+    data = (raw.getvalue(), dyr.getvalue())
+    _, tables = _source_records(data[0])
+    _check_dynamic_raw(tables)
+    validate_dyr(data[1], {(int(r[0]), r[1].strip()) for r in tables["generator"]})
+    if len(tables["bus"]) > 150:
+        raise ValueError("The interactive stability worker accepts up to 150 source buses.")
+    bus = st.selectbox("Fault bus", [int(r[0]) for r in tables["bus"]])
+    duration = st.number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01)
+    identity = (hashlib.sha256(data[0]).hexdigest(), hashlib.sha256(data[1]).hexdigest(), bus, duration)
+    if st.button("Run uploaded dynamic study"):
+        st.session_state.pop("aeg_live_pair", None)
+        with st.spinner("Solving the uploaded dynamic study…"):
+            report, csv_bytes = live_stability(data, bus=bus, duration=duration)
+            report["source_files"] = [raw.name, dyr.name]
+            st.session_state["aeg_live_pair"] = (identity, report, csv_bytes)
+    saved = st.session_state.get("aeg_live_pair")
+    if saved and saved[0] == identity:
+        _dynamic_result(saved[1], saved[2], "aeg_pair_" + identity[0][:12] + identity[1][:12])
+
+
+def _channels(meta: dict, frame: pd.DataFrame, key: str) -> None:
+    labels = {f"PGB_{r['number']}": f"{r['number']} · {r['description']} ({r['unit'] or 'unit unspecified'})"
+              for r in meta["channels"]}
+    st.write(f"{meta['samples']:,} samples · {meta['first_time_s']:g}–{meta['last_time_s']:g} s · {len(labels)} channels")
+    selected = st.selectbox("EMT channel", list(labels), format_func=labels.get, key=key+"_channel")
+    st.line_chart(frame, x="time_s", y=selected, x_label="Time (s)", y_label=labels[selected])
+    st.download_button("Download EMT channels (CSV)", frame.to_csv(index=False), "emt_channels.csv", "text/csv", key=key+"_csv")
+    st.download_button("Download channel index and provenance (JSON)", json.dumps(meta, indent=2), "emt_channels.json",
+                       "application/json", key=key+"_json")
+
+
+def _emt() -> None:
+    catalog = project_catalog()
+    st.write("Native PSCAD execution")
+    if catalog:
+        saved = st.session_state.get("aeg_live_emt")
+        source = list(catalog)
+        choice = st.selectbox("Configured EMT project", source, index=source.index(saved[0]) if saved and saved[0] in source else 0)
+        if st.button("Run native PSCAD project"):
+            st.session_state.pop("aeg_live_emt", None)
+            with st.spinner("Building and running the selected PSCAD project…"):
+                result = run_project(catalog[choice])
+                st.session_state["aeg_live_emt"] = (choice, result)
+        run = st.session_state.get("aeg_live_emt")
+        if run and run[0] == choice:
+            _channels(*run[1], key="aeg_native_emt_"+choice)
+    else:
+        st.info("Native EMT execution requires a configured licensed Windows PSCAD host and project.")
+    st.write("Inspect a completed PSCAD run")
+    st.caption("Select the channel index (.inf) and all matching ASCII output blocks (.out) from one run. For binary .psout, export legacy ASCII first.")
+    uploads = st.file_uploader("EMT channel files", type=["inf", "out"], accept_multiple_files=True)
+    if uploads:
+        if sum(f.size for f in uploads) > MAX_BYTES or len({f.name.casefold() for f in uploads}) != len(uploads):
+            raise ValueError("Use unique filenames up to 32 MiB in total.")
+        identity = tuple((f.name, f.file_id) for f in uploads)
+        saved = st.session_state.get("aeg_import_emt")
+        if not saved or saved[0] != identity:
+            result = read_channels({f.name: f.getvalue() for f in uploads})
+            st.session_state["aeg_import_emt"] = (identity, result)
+        st.caption("Imported channel output")
+        _channels(*st.session_state["aeg_import_emt"][1], key="aeg_imported_channels")
+
+
+def show_specialist_studies(case: Any) -> None:
+    """Launch or inspect an explicitly identified study and render session-local outputs."""
+    st.subheader("Stability & EMT")
+    st.caption(f"Active steady-state model · {case.name}. Each study below identifies its own model and event. "
+               "Uploaded files are processed by this Streamlit server.")
+    selection = st.radio("Study engine and source", ["Kundur fault", "RAW + DYR fault", "PSCAD EMT"], horizontal=True)
+    import csv
+    try:
+        {"Kundur fault": _kundur, "RAW + DYR fault": _pair, "PSCAD EMT": _emt}[selection]()
+    except (ValueError, RuntimeError, OSError, KeyError, IndexError, csv.Error) as exc:
+        st.error(f"Study unavailable. {exc}")

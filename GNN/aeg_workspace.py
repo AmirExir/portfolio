@@ -1,0 +1,250 @@
+"""Study-session navigation, reversible case changes and result selection for AEGLab."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import pandas as pd
+
+from .aeg_case import AegCase
+from .aeg_studies import StudyLimits, run_contingencies, solve_case
+
+
+@dataclass
+class Workspace:
+    """Keep source identity, user edits, diagram history and solve results in one session."""
+
+    case: AegCase
+    visible: frozenset[int] = field(init=False)
+    focus_bus: int = field(init=False)
+    focus_branch: str | None = None
+    edits: dict[str, bool] = field(default_factory=dict)
+    view_history: list = field(default_factory=list)
+    edit_history: list = field(default_factory=list)
+    reports: dict[str, dict] = field(default_factory=dict)
+    sweep_report: dict | None = None
+    selected_report: str | None = None
+    limits: StudyLimits = field(default_factory=StudyLimits)
+    _items: pd.DataFrame = field(init=False, repr=False)
+    _links: pd.DataFrame = field(init=False, repr=False)
+    _all_buses: frozenset[int] = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        self._items = self.case.equipment.set_index("equipment_id", drop=False, verify_integrity=True)
+        self._links = self.case.branches.set_index("branch_id", drop=False, verify_integrity=True)
+        self._all_buses = frozenset(map(int, self.case.buses.bus_id))
+        self.focus_bus = int(self.case.buses.bus_id.iloc[0])
+        self.visible = self._neighbors(frozenset([self.focus_bus]))
+
+    def _neighbors(self, seed: frozenset[int]) -> frozenset[int]:
+        """Traverse physical connectivity, including open equipment for inspection."""
+        links = self._links
+        incident = links[links.from_bus.isin(seed) | links.to_bus.isin(seed)]
+        return seed.union(map(int, incident.from_bus), map(int, incident.to_bus))
+
+    def _set_view(self, buses: frozenset[int], center: int, branch: str | None = None) -> None:
+        if (buses, center, branch) == (self.visible, self.focus_bus, self.focus_branch):
+            return
+        self.view_history.append((self.visible, self.focus_bus, self.focus_branch))
+        self.visible, self.focus_bus, self.focus_branch = buses, center, branch
+
+    def _item(self, equipment_id: str) -> pd.Series:
+        if equipment_id not in self._items.index:
+            raise ValueError(f"Unknown equipment ID {equipment_id!r}. Search the equipment inventory.")
+        return self._items.loc[equipment_id]
+
+    def _terminals(self, equipment_id: str) -> tuple[list[int], str | None]:
+        item = self._item(equipment_id)
+        branch = equipment_id if equipment_id in self._links.index else item.get("branch_id")
+        branch = str(branch) if pd.notna(branch) and branch in self._links.index else None
+        record = self._links.loc[branch] if branch else item
+        ends = [int(record[key]) for key in ("from_bus", "to_bus", "bus_id") if pd.notna(record.get(key))]
+        if not ends:
+            raise ValueError(f"The source contains no mapped bus for {equipment_id}.")
+        return ends, branch
+
+    def focus(self, equipment_id: str, *, append: bool = False) -> None:
+        """Open or add an item's actual source bus or terminal pair to the current drawing."""
+        ends, branch = self._terminals(equipment_id)
+        seed = frozenset(ends)
+        self._set_view(seed | self.visible if append else seed, ends[0], branch)
+
+    def active(self, equipment_id: str) -> bool:
+        """Return the edited switching/service flag or its original case value."""
+        return self.edits.get(equipment_id, bool(self._item(equipment_id).in_service))
+
+    def _clear_results(self) -> None:
+        self.reports.clear()
+        self.sweep_report = None
+        self.selected_report = None
+
+    def set_limits(self, limits: StudyLimits) -> None:
+        """Invalidate study outputs whenever the assessment criteria change."""
+        if limits != self.limits:
+            self.limits = limits
+            self._clear_results()
+
+    def set_service(self, equipment_id: str, in_service: bool) -> None:
+        """Record a working-copy change and clear all earlier electrical results."""
+        item = self._item(equipment_id)
+        if type(in_service) is not bool:
+            raise ValueError("Service state must be true or false.")
+        if in_service == self.active(equipment_id):
+            return
+        self.edit_history.append(self.edits.copy())
+        if bool(item.in_service) == in_service:
+            self.edits.pop(equipment_id, None)
+        else:
+            self.edits[equipment_id] = in_service
+        self._clear_results()
+
+    def execute(self, action: str, **params: Any) -> str:
+        """Dispatch explicit GUI or assistant actions against the active case only."""
+        if action == "list":
+            kind = str(params.get("kind", "all")).casefold()
+            items = self._items
+            if kind in ("bus", "buses"):
+                ids = self.case.buses.equipment_id
+            elif kind in ("branch", "branches"):
+                ids = self.case.branches.branch_id
+            elif kind == "generation":
+                ids = items.loc[items.pp_table.isin(["gen", "sgen", "ext_grid"]), "equipment_id"]
+            else:
+                if kind != "all":
+                    items = items[items.kind.str.casefold().eq(kind) | items.pp_table.str.casefold().eq(kind)]
+                ids = items.equipment_id
+            return f"{len(ids):,} items. " + ", ".join(map(str, ids.iloc[:25])) + (" …" if len(ids) > 25 else "")
+        if action == "state":
+            return f"{self.case.name} · {len(self.visible):,} visible buses · {len(self.edits)} working changes."
+        if action == "focus_bus":
+            bus = int(params["bus_id"])
+            if bus not in self._all_buses:
+                raise ValueError(f"Bus {bus} is absent from this case.")
+            self._set_view(frozenset([bus]), bus)
+        elif action in ("focus", "focus_branch", "append"):
+            equipment_id = str(params["equipment_id"])
+            if action == "focus_branch" and equipment_id not in self._links.index:
+                raise ValueError(f"{equipment_id} is not a branch in this case.")
+            self.focus(equipment_id, append=action == "append")
+        elif action == "grow_at":
+            ends, branch = self._terminals(str(params["equipment_id"]))
+            self._set_view(self.visible | self._neighbors(frozenset(ends)), ends[0], branch)
+        elif action == "grow":
+            self._set_view(self._neighbors(self.visible), self.focus_bus, self.focus_branch)
+        elif action == "shrink":
+            if self.view_history:
+                self.visible, self.focus_bus, self.focus_branch = self.view_history.pop()
+        elif action == "all":
+            self._set_view(self._all_buses, self.focus_bus, self.focus_branch)
+        elif action == "set_service":
+            key = str(params["equipment_id"])
+            state = params["in_service"]
+            self.set_service(key, state)
+            return f"{key} is {'in service / closed' if state else 'out of service / open'} in the working case."
+        elif action == "undo_edit":
+            if self.edit_history:
+                self.edits = self.edit_history.pop()
+                self._clear_results()
+            return f"{len(self.edits)} working changes."
+        elif action == "run_ac":
+            report = solve_case(self.case, dict(self.edits), limits=self.limits)
+            self.selected_report = "Base case"
+            self.reports[self.selected_report] = report
+            return self.execute("results")
+        elif action == "run_sweep":
+            from .aeg_sweep import run_sweep
+
+            self.sweep_report = None
+            self.sweep_report = run_sweep(self.case, self.edits, limits=self.limits, progress=params.get("progress"))
+            outcomes = ", ".join(f"{n} {label}" for label, n in self.sweep_report["status_counts"].items())
+            return (f"{self.case.name} · {self.sweep_report['attempted']} independent circuit outages · {outcomes}. "
+                    "Open Study results for the full sweep and downloads.")
+        elif action == "run_contingencies":
+            outages = list(params["outages"])
+            reports = run_contingencies(self.case, dict(self.edits), outages, limits=self.limits)
+            if not reports:
+                raise ValueError("Select at least one contingency.")
+            self.reports = {key: value for key, value in self.reports.items() if key == "Base case"}
+            for key, report in zip(outages, reports, strict=True):
+                self.reports[f"N−1 · {key}"] = report
+            self.selected_report = f"N−1 · {outages[0]}"
+            return f"Completed {len(reports)} individual outage studies. " + self.execute("results")
+        elif action == "violations":
+            if not self.report:
+                return "Run power flow or a contingency to see calculated violations."
+            kind = str(params.get("kind", "all"))
+            if kind not in ("all", "high", "low", "thermal"):
+                raise ValueError("Choose low, high, thermal or all.")
+            coverage = self.report["summary"]
+            scope = (f"{coverage['monitored_buses']} buses and {coverage['monitored_branches']} circuits assessed."
+                     if kind == "all" else f"{coverage['monitored_branches']} circuits assessed."
+                     if kind == "thermal" else f"{coverage['monitored_buses']} buses assessed.")
+            hits = []
+            for row in self.report["buses"]:
+                status = row["voltage_status"].lower()
+                if status in ("low", "high") and kind in ("all", status):
+                    hits.append(f"{row['equipment_id']} {row['vm_pu']:.4f} pu ({status})")
+            if kind in ("all", "thermal"):
+                hits.extend(f"{row['equipment_id']} {row['loading_percent']:.1f}%"
+                            for row in self.report["branches"] if row["thermal_status"] == "Overloaded")
+            return (f"{self.selected_report} · {self.report['status']} · {scope} {len(hits)} observed violations. "
+                    + ", ".join(hits[:20]) + (" …" if len(hits) > 20 else ""))
+        elif action == "results":
+            if self.selected_report is None:
+                return "Run power flow or a contingency to see calculated results."
+            report = self.reports[self.selected_report]
+            summary = report["summary"]
+            voltage = (f"{summary['low_buses']} low and {summary['high_buses']} high among "
+                       f"{summary['monitored_buses']} assessed buses" if summary["monitored_buses"] else "voltage unassessed")
+            thermal = (f"{summary['overloaded_branches']} overloaded among {summary['monitored_branches']} assessed circuits"
+                       if summary["monitored_branches"] else "thermal loading unassessed")
+            return (f"{self.selected_report} · {report['status']}. {voltage}, {thermal}, "
+                    f"unsupplied buses {summary['unsupplied_buses']}.")
+        else:
+            raise ValueError(f"Unknown study action {action!r}.")
+        return f"The one-line shows {len(self.visible):,} of {len(self._all_buses):,} buses."
+
+    @property
+    def report(self) -> dict | None:
+        """Return the selected result for the current working copy."""
+        return self.reports.get(self.selected_report)
+
+    def diagram(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Attach the selected solve to the displayed source IDs without modifying the model."""
+        buses = self.case.buses[self.case.buses.bus_id.isin(self.visible)].copy()
+        branches = self._links[self._links.from_bus.isin(self.visible) & self._links.to_bus.isin(self.visible)].copy()
+        buses["AC status"] = "Unsolved"
+        branches["status"] = "In service"
+        for frame, key in ((buses, "equipment_id"), (branches, "branch_id")):
+            override = frame[key].map(self.edits).astype("boolean")
+            base = frame[key].map(self._items.in_service)
+            frame["in_service"] = override.where(override.notna(), base).astype(bool)
+        offline_buses = set(buses.loc[~buses.in_service, "bus_id"])
+        offline_ends = branches.from_bus.isin(offline_buses) | branches.to_bus.isin(offline_buses)
+        branches.loc[offline_ends & branches.in_service, ["status", "in_service"]] = ["Bus out of service", False]
+        switches = self._items[self._items.pp_table.eq("switch")]
+        if "branch_id" in switches:
+            closed = switches.in_service.copy()
+            for key, value in self.edits.items():
+                if key in closed.index:
+                    closed.at[key] = value
+            open_branches = branches.branch_id.isin(switches.loc[~closed, "branch_id"])
+            branches.loc[open_branches, ["status", "in_service"]] = ["Open switch", False]
+        branches.loc[~branches.in_service & branches.status.eq("In service"), "status"] = "Out of service"
+        buses.loc[~buses.in_service, "AC status"] = "Out of service"
+        if self.report:
+            bv = pd.DataFrame(self.report["buses"])
+            br = pd.DataFrame(self.report["branches"])
+            if not bv.empty:
+                lookup = bv.set_index("bus_id")
+                buses["AC voltage (pu)"] = buses.bus_id.map(lookup.vm_pu)
+                buses["AC status"] = buses.bus_id.map(lookup.voltage_status)
+            if not br.empty:
+                lookup = br.set_index("branch_id")
+                branches["AC loading (%)"] = branches.branch_id.map(lookup.loading_percent)
+                branches["AC thermal status"] = branches.branch_id.map(lookup.thermal_status)
+                connection = branches.branch_id.map(lookup.connection_status)
+                off = connection.isin(["Out of service", "Open switch", "Bus out of service", "Unsupplied"])
+                branches.loc[off, "status"] = connection[off]
+                branches.loc[off, "in_service"] = False
+        return buses, branches.reset_index(drop=True)

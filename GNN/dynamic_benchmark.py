@@ -75,6 +75,43 @@ def modal_damping(eigenvalues: np.ndarray) -> list[dict[str, float | bool]]:
     return sorted(results, key=lambda row: row["damped_hz"])
 
 
+def count_poles(eigenvalues: np.ndarray, tolerance: float) -> dict[str, int]:
+    """Partition all finite poles by the real part using one symmetric zero tolerance."""
+    poles = np.asarray(eigenvalues, dtype=complex)
+    if (poles.ndim != 1 or not poles.size or not np.isfinite(poles).all()
+            or not np.isfinite(tolerance) or tolerance < 0):
+        raise ValueError("Provide finite eigenvalues and a nonnegative real-part tolerance.")
+    real = poles.real
+    return {"positive_real": int(np.sum(real > tolerance)),
+            "zero_real": int(np.sum(np.abs(real) <= tolerance)),
+            "negative_real": int(np.sum(real < -tolerance))}
+
+
+def initial_ac(system: Any, source_limits: dict[int, tuple] | None = None) -> dict:
+    """Capture solved swing MW/Mvar and voltage phasors before dynamic initialization."""
+    base = system.config.mva
+    slack = system.Slack
+    swing = []
+    for i, bus in enumerate(slack.bus.v):
+        p, q = float(slack.p.v[i] * base), float(slack.q.v[i] * base)
+        if source_limits is None:
+            device = str(slack.idx.v[i])
+            pmin, pmax, qmin, qmax = (float(getattr(slack, col).v[i] * base)
+                                      for col in ("pmin", "pmax", "qmin", "qmax"))
+        else:
+            device, pmin, pmax, qmin, qmax = source_limits[int(bus)]
+        if not np.isfinite([p, q, pmin, pmax, qmin, qmax]).all() or pmin > pmax or qmin > qmax:
+            raise ValueError("The starting swing injection or its declared limits are invalid.")
+        swing.append(dict(bus_id=int(bus), device_id=device, p_mw=p, q_mvar=q,
+                          min_p_mw=pmin, max_p_mw=pmax, min_q_mvar=qmin, max_q_mvar=qmax,
+                          within_declared_bounds=pmin-1e-6 <= p <= pmax+1e-6 and qmin-1e-6 <= q <= qmax+1e-6))
+    vm, va = np.asarray(system.Bus.v.v), np.rad2deg(system.Bus.a.v)
+    if not np.isfinite([vm, va]).all() or np.any(vm <= 0):
+        raise ValueError("The pre-event AC solution contains an invalid bus voltage.")
+    return dict(swing=swing, buses=[dict(bus_id=int(bus), vm_pu=float(v), angle_degree=float(a))
+                                    for bus, v, a in zip(system.Bus.idx.v, vm, va, strict=True)])
+
+
 def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None) -> tuple[dict[str, Any], pd.DataFrame]:
     """Run the public ANDES tutorial disturbance and an independent initial-equilibrium EIG."""
     if not np.isfinite(step_s) or not 0 < step_s <= 1 / 30:
@@ -95,11 +132,12 @@ def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None) -> tuple
     ss.add("Fault", bus=5, tf=FAULT_START_S, tc=FAULT_CLEAR_S, rf=0.0, xf=1e-4)
     if not ss.setup() or not ss.PFlow.run() or not ss.PFlow.converged:
         raise RuntimeError("The public case failed setup or power-flow initialization.")
+    starting = initial_ac(ss)
     ss.TDS.config.tf = END_S
     ss.TDS.config.tstep = step_s
     ss.TDS.config.tol = 1e-6
     ss.TDS.config.no_tqdm = 1
-    if not ss.TDS.run() or ss.exit_code or not ss.TDS.initialized or ss.TDS.busted:
+    if not ss.TDS.run() or ss.exit_code or not ss.TDS.initialized or ss.TDS.busted or not ss.TDS.test_ok:
         raise RuntimeError(f"The time-domain study failed: {ss.TDS.err_msg}")
     t = np.asarray(ss.dae.ts.t)
     volts = ss.dae.ts.y[:, ss.Bus.v.a]
@@ -109,7 +147,7 @@ def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None) -> tuple
     rows = voltage_recovery(t, volts, ids, ss.Bus.Vn.v, FAULT_CLEAR_S)
     eig = andes.load(str(case), **options)
     if (eig is None or not eig.PFlow.run() or not eig.PFlow.converged or not eig.EIG.run()
-            or eig.exit_code):
+            or eig.exit_code or not eig.TDS.test_ok):
         raise RuntimeError("Initial-equilibrium eigenanalysis failed.")
     summary = {
         "executed_at_utc": datetime.now(timezone.utc).isoformat(), "case": CASE,
@@ -128,12 +166,15 @@ def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None) -> tuple
         "criteria_reference": {"source": SOURCE, "compiled_guide_date": "2026-12-01",
                                "section_revision_date": "2026-10-29", "page": "4-7",
                                "voltage": "4.1.1.5(1)(a)-(b)", "damping": "4.1.1.6(1)"},
+        "initial_ac": starting, "machine_frequency_hz": float(ss.GENROU.fn.v[0]),
+        "dynamic_load_fraction": {key: float(getattr(ss.PQ.config, key))
+                                  for key in ("p2p", "p2i", "p2z", "q2q", "q2i", "q2z")},
         "threshold_pu": 0.90, "voltage_scope": "transmission-level buses above 100 kV",
         "eligible_buses": len(rows), "all_buses": len(ids), "recovery": rows,
         "modal_scope": "all intact pre-event equilibrium modes with damped frequency from 0.2 through 2 Hz",
         "modes": modal_damping(eig.EIG.mu),
-        "eigenvalue_counts": {"positive_real": int(eig.EIG.n_positive), "zero_real": int(eig.EIG.n_zeros),
-                              "negative_real": int(eig.EIG.n_negative)},
+        "eigenvalue_real_tolerance_per_s": eig.EIG.config.tol,
+        "eigenvalue_counts": count_poles(eig.EIG.mu, eig.EIG.config.tol),
     }
     frame = pd.DataFrame(volts, columns=[f"bus_{name}_vm_pu" for name in ids])
     frame.insert(0, "time_s", t)

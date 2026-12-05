@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from GNN.dynamic_benchmark import modal_damping, voltage_recovery
+from GNN.dynamic_benchmark import count_poles, modal_damping, voltage_recovery
 
 
 class DynamicMetricTests(unittest.TestCase):
@@ -28,6 +28,13 @@ class DynamicMetricTests(unittest.TestCase):
         for bad in ([0, 1, 2, 10], [0, 1, 1, 11], [0, np.nan, 2, 11]):
             with self.subTest(times=bad), self.assertRaises(ValueError):
                 voltage_recovery(bad, y, ["a"], [230], 1)
+
+    def test_pole_counts_partition_the_zero_tolerance_band(self):
+        tol = 1e-6
+        values = np.array([-2*tol, -tol, -tol/2, 0., tol, 2*tol], dtype=complex)
+        counts = count_poles(values, tol)
+        self.assertEqual(counts, {"positive_real": 1, "zero_real": 4, "negative_real": 1})
+        self.assertEqual(sum(counts.values()), len(values))
 
     def test_eigenfrequency_and_damping(self) -> None:
         z = complex(-0.5, 2 * np.pi)

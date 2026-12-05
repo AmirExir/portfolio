@@ -13,6 +13,9 @@ import plotly.graph_objects as go
 DECISIONS = {"Detected violation": "#b62430", "Missed violation": "#9b3488", "False alert": "#d37a16",
              "In range": "#649387", "GNN alert": "#b62430", "No GNN alert": "#649387"}
 KV_COLORS = ["#347d91", "#8863a7", "#568354", "#af7631", "#2b60a6", "#ab4c5c", "#665cb0"]
+AC_BUS_COLORS = {"Low": "#115bc4", "High": "#c12c40", "In range": "#277867",
+                 "Outside kV scope": "#828d93", "Out of service": "#9a9d9e",
+                 "Unsupplied": "#734e91", "Unavailable": "#747b80"}
 
 
 def screen_values(rows: pd.DataFrame, kind: str, case_hash: str) -> tuple[str, pd.DataFrame]:
@@ -85,7 +88,7 @@ def _view_zoom(lon: np.ndarray, lat: np.ndarray) -> float:
 
 
 def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: int,
-                   focused_branch: str | None, geographic: bool, labels: bool) -> go.Figure:
+                   focused_branch: str | None, geographic: bool, labels: bool, selectable: bool = False) -> go.Figure:
     """Draw all source circuits, with independent midpoint hover and curved parallel schematic paths."""
     fig = go.Figure()
     group = go.Scattermapbox if geographic else go.Scattergl
@@ -107,6 +110,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
     seen = defaultdict(int)
     segments = {}
     mids_x, mids_y, titles = [], [], []
+    overload_x, overload_y, overload_labels = [], [], []
     transformer_x, transformer_y = [], []
     screening_fields = {"Screen", "GNN score", "Band intersects violation", "Flagged before AC solve"}
     extra_cols = [k for k in branches.columns if k in screening_fields or k.startswith(("AC ", "DC ", "GNN loading"))]
@@ -123,8 +127,14 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
             my += (xb - xa) * ordinal * .18 * direction
         status = row["status"]
         decision = row.get("Screen")
-        if not row["in_service"]:
-            name, color, width = status, "#d54834", 3
+        if row.get("AC thermal status") == "Overloaded":
+            name, color, width = "Overloaded", "#ce5614", 4
+        elif not row["in_service"]:
+            name = status
+            color = "#80868a" if "AC status" in buses else "#d54834"
+            width = 3
+        elif row.get("AC thermal status") in ("Unsupplied", "Unavailable", "Unrated"):
+            name, color, width = row["AC thermal status"], "#a2a9af", 2
         elif row["branch_id"] == focused_branch:
             name, color, width = "Selected branch", "#145cb3", 4
         elif decision in DECISIONS and decision not in ("In range", "No GNN alert"):
@@ -145,6 +155,10 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
             ys.extend((ya, my, yb, None))
         mids_x.append(mx)
         mids_y.append(my)
+        if row.get("AC thermal status") == "Overloaded" and pd.notna(row.get("AC loading (%)")):
+            overload_x.append(mx)
+            overload_y.append(my)
+            overload_labels.append(f"{row['AC loading (%)']:.1f}%")
         if not geographic and len(nodes) <= 100 and "transformer" in str(row["kind"]).lower():
             transformer_x.append(mx)
             transformer_y.append(my)
@@ -169,12 +183,19 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
     if titles:
         fig.add_trace(group(**position(mids_x, mids_y), mode="markers", showlegend=False,
                             marker={"size": 10, "color": "rgba(0,0,0,0.02)"}, text=titles,
+                            customdata=branches.branch_id.tolist() if selectable else None,
                             hovertemplate="%{text}<extra></extra>"))
+    if overload_labels and labels:
+        fig.add_trace(group(**position(overload_x, overload_y), mode="text", name="Branch loading",
+                            text=overload_labels, textfont=dict(size=12, color="#963700"), hoverinfo="skip"))
     bus_fields = [k for k in buses.columns if k in screening_fields or k.startswith(("AC ", "GNN voltage"))]
     node_groups = defaultdict(list)
     for row in nodes.to_dict("records"):
         decision = row.get("Screen")
-        if decision in DECISIONS:
+        if row.get("AC status") in AC_BUS_COLORS:
+            label = row["AC status"]
+            color = AC_BUS_COLORS[label]
+        elif decision in DECISIONS:
             label, color = decision, DECISIONS[decision]
         else:
             label = f"{row['nominal_kv']:g} kV"
@@ -190,17 +211,21 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                 heading += f"<br>{escape(str(r['name']))}"
             detail = _details(r, bus_fields)
             info.append(heading + ("<br>" + detail if detail else ""))
+        ids = [r["equipment_id"] for r in members] if selectable else info
         fig.add_trace(group(**position(x, y), mode="markers+text" if labels else "markers",
                             name=label, marker={"color": color, "size": 9 if len(nodes) < 100 else 6},
                             text=[str(r["bus_id"]) for r in members] if labels else None,
-                            textposition="top center", customdata=info, hovertemplate="%{customdata}<extra></extra>"))
+                            textposition="top center", customdata=ids, hovertext=info if selectable else None,
+                            hovertemplate="%{hovertext}<extra></extra>" if selectable else "%{customdata}<extra></extra>"))
     if center_bus in nodes.index and len(nodes) <= 100:
         center = nodes.loc[center_bus]
         fig.add_trace(group(**position([center[xkey]], [center[ykey]]), mode="markers", name="Focus bus",
+                            customdata=[center["equipment_id"]] if selectable else None,
                             marker=({"size": 17, "color": "rgba(36,60,118,0.35)"} if geographic
                                     else {"size": 16, "symbol": "circle-open", "color": "#243c76", "line": {"width": 2}}),
                             hoverinfo="skip"))
     fig.update_layout(height=510, margin=dict(l=4, r=4, t=4, b=2), hovermode="closest",
+                      clickmode="event+select" if selectable else "event",
                       legend=dict(orientation="h", yanchor="top", y=-.015), showlegend=True)
     if geographic:
         lon, lat = xy.T
