@@ -219,9 +219,9 @@
             <a class="work-image project-window" href="#ercot-dashboard" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>ERCOT Grid Intelligence Dashboard</span><span>&#x2197;&#xFE0E;</span></span><img src="ERCOT_Dashboard.png" alt="" loading="lazy" decoding="async" width="640" height="400" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
             <div class="work-body"><p class="work-kind">GRID ANALYTICS</p><h3><a href="#ercot-dashboard">ERCOT Grid Intelligence Dashboard</a></h3><p>Load forecasting, renewable generation, market pricing, and outage views in one interactive dashboard.</p><span class="work-stack">ERCOT API · Forecasting · Streamlit</span><a class="work-link" href="#ercot-dashboard">View the dashboard <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
           </article>
-          <article class="work-card" data-project-card data-category="ai data">
-            <a class="work-image project-window" href="#gnn-predictor" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>Power Grid GNN · Scenario analysis</span><span>&#x2197;&#xFE0E;</span></span><img src="GNN_Graph_Visualizer.png" alt="" loading="lazy" decoding="async" width="640" height="400" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
-            <div class="work-body"><p class="work-kind">APPLIED MACHINE LEARNING</p><h3><a href="#gnn-predictor">Power Grid GNN</a></h3><p>Train graph neural networks and inspect voltage and thermal classes across simulated grid scenarios.</p><span class="work-stack">PyTorch Geometric · GNN · Scenario analysis</span><a class="work-link" href="#gnn-predictor">Explore the model <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
+          <article class="work-card" data-project-card data-category="engineering ai data" data-search="GraphSAGE AC power flow distribution transmission voltage thermal benchmark OpenDSS ANDES">
+            <a class="work-image project-window" href="gnn-study.html" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>Power Grid GNN · Transmission thermal benchmark</span><span>&#x2197;&#xFE0E;</span></span><img src="assets/images/gnn-thermal-benchmark.webp" alt="" loading="lazy" decoding="async" width="1026" height="634" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
+            <div class="work-body"><p class="work-kind">POWER SYSTEMS &amp; MACHINE LEARNING</p><h3><a href="#gnn-predictor">Power Grid GNN</a></h3><p>On a synthetic 2,000-bus grid, the GNN caught 10 of 12 overloads with 288 false alarms. A DC approximation caught nine with two false alarms.</p><span class="work-stack">PyTorch Geometric · pandapower</span><a class="work-link" href="gnn-study.html">Explore the test results <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
           </article>
           <article class="work-card" data-project-card data-category="ai data">
             <a class="work-image project-window" href="#market-agent" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>Market intelligence · Workflow orchestration</span><span>&#x2197;&#xFE0E;</span></span><img src="Market_Intelligence_Agent.jpg" alt="" loading="lazy" decoding="async" width="640" height="400" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
@@ -734,7 +734,7 @@
 
         <div class="cinematic-chapter learning-chapter">
           <div class="motion-scene cinematic-scene" data-scene="learning" aria-hidden="true"><canvas width="1240" height="460"></canvas><div class="field-static"></div></div>
-          <div class="cinematic-copy"><span class="section-kicker">LEARNING FROM CONNECTIONS</span><h3>Every connection<br><em>holds a signal.</em></h3><p>Local features. Network structure.<br>Models that learn from both.</p><a class="text-link" href="#gnn-predictor">Explore graph learning <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
+          <div class="cinematic-copy"><span class="section-kicker">GRAPH LEARNING</span><h3>Can a model<br><em>spot an overload?</em></h3><p>Compare predicted alerts with solved AC power flows on public distribution and transmission cases.</p><a class="text-link" href="gnn-study.html">See the benchmark <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
           <div class="cinematic-legend" aria-hidden="true"><span>FEATURES</span><span>MESSAGES</span><span>PREDICTIONS</span></div>
           <span class="art-caption">CONCEPTUAL NEURAL FIELD · NOT STUDY DATA</span>
         </div>
@@ -815,27 +815,29 @@
           </section>
 
           <article class="project-card">
-            <div class="media-carousel" data-carousel aria-label="GNN graph visualizer screenshots">
+            <div class="media-carousel" data-carousel aria-label="GNN benchmark results and historical graph visualizer screenshots">
               <button class="carousel-control prev" type="button" data-prev aria-label="Previous GNN screenshot">&lsaquo;</button>
               <div class="carousel-track">
-                <div class="carousel-slide"><img src="GNN_Graph_Visualizer.png" alt="Power grid GNN graph visualizer" loading="lazy" decoding="async" /></div>
-                <div class="carousel-slide"><img src="GNN_Graph_Visualizer2.png" alt="Power grid GNN graph visualizer detail" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/gnn-thermal-benchmark.webp" alt="Streamlit comparison of precision and recall on 73 held-out ACTIVSg2000 cases with 12 AC-confirmed overload observations" width="1026" height="634" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="GNN_Graph_Visualizer.png" alt="Earlier GNN graph visualizer showing the source topology" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="GNN_Graph_Visualizer2.png" alt="Earlier GNN graph visualizer detail" loading="lazy" decoding="async" /></div>
               </div>
               <button class="carousel-control next" type="button" data-next aria-label="Next GNN screenshot">&rsaquo;</button>
               <div class="carousel-dots" data-dots aria-label="GNN gallery pagination"></div>
             </div>
             <div class="project-body">
               <h3 id="gnn-predictor">Power Grid GNN</h3>
-              <p>Explore voltage and thermal class prediction across simulated grid scenarios with GCN, GAT, GIN, and Graph Transformer models. Compare held-out scenario results with a baseline and inspect per-class errors, graph structure, and source-data limitations.</p>
+              <p>A graph neural network predicts voltage excursions and thermal overloads. Pandapower solves the balanced AC reference cases with Newton–Raphson. The unbalanced IEEE 13-node feeder uses DSS-Extensions, and ANDES simulates voltage recovery and oscillation damping on the Kundur system.</p>
+              <p>On 48 held-out operating points of the 320-bus Oberrhein feeder, the model caught 990 of 1,001 overloads and raised 15 false alarms. The transmission study compares the GNN with a DC approximation on 73 held-out operating points of the 2,000-bus synthetic Texas system.</p>
               <div class="card-actions">
-                <a class="btn" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/" target="_blank" rel="noopener noreferrer">Open Power Grid GNN</a>
-                <a class="btn light" href="GNN/README.md">Methods &amp; validation</a>
+                <a class="btn" href="gnn-study.html">Explore the test results</a>
+                <a class="btn light" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/" target="_blank" rel="noopener noreferrer">Open Power Grid GNN</a>
+                <a class="btn light" href="https://github.com/AmirExir/portfolio/blob/main/GNN/README.md">Run a case locally</a>
               </div>
               <div class="tag-row">
                 <span class="tag">PyTorch Geometric</span>
-                <span class="tag">Scenario analysis</span>
-                <span class="tag">Grid topology</span>
-                <span class="tag">Classification</span>
+                <span class="tag">Power flow</span>
+                <span class="tag">Voltage and thermal limits</span>
               </div>
             </div>
           </article>

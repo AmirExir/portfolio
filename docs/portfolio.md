@@ -7,6 +7,7 @@ The public portfolio is a static site served from the repository root. It presen
 | Location | Purpose |
 | --- | --- |
 | `index.html` | Page content, project links, navigation, SEO metadata, and embedded media |
+| `gnn-study.html` | Public case study comparing GNN predictions, physical approximations and AC reference results |
 | `assets/css/portfolio.css` | Colors, typography, layouts, responsive rules, and print styles |
 | `assets/css/portfolio-motion.css` | Bounded scene layouts, motion controls, and progressive visual enhancement |
 | `assets/css/portfolio-cinematic.css` | Immersive hero, field-story composition, project windows, and large illustration chapters |
@@ -21,6 +22,7 @@ The public portfolio is a static site served from the repository root. It presen
 | `assets/js/portfolio-motion.js` | Shared animation scheduling, viewport visibility, pointer interaction, pause control, and canvas sizing |
 | `assets/fonts/` | Self-hosted Instrument Serif font files and their license |
 | `assets/images/grid-horizon-concept.jpg` | Labeled, AI-generated conceptual grid landscape in Field Notes |
+| `assets/images/gnn-thermal-benchmark.webp` | Cropped browser capture of the Streamlit ACTIVSg2000 thermal benchmark, with the AC engine, held-out counts, recall and precision visible |
 | `docs/visual-assets.md` | Artwork prompt, provenance, font source, and visual-content boundaries |
 | `assets/favicon.svg` | Local browser icon |
 | `grid-atlas.html`, `grid-atlas.js` | Existing standalone and embedded Grid Atlas |
@@ -99,12 +101,13 @@ one capability of the ERCOT dashboard, not a second dashboard. The separate
 **Hourly Load Forecast App** uses the historical AEP/PJM dataset and remains a
 different project.
 
-The GNN card has one launch action pointing to the scenario app. Its former
-"Open Analyzer" destination exposed a different, older alarm-classification
-prototype. All three local GNN Streamlit entry scripts now launch the shared
-application; the old deployment URL is retained only as an existing bookmark,
-not advertised as a separate product. See [application deployment mapping](app-deployments.md)
-for the script paths and how to distinguish local changes from hosted versions.
+The Power Grid GNN card opens the [public results page](../gnn-study.html). Its
+detail section links to the results, the Streamlit application and instructions
+for running a case locally. The published results cover solver-verified research
+on public cases. When updating headline counts, check test support, the alert
+threshold and the comparison method against the [engineering evaluation](../GNN/RESULTS.md).
+The three local GNN Streamlit launchers share one implementation. See the
+[deployment mapping](app-deployments.md) for the existing app address and entry points.
 
 - Edit the six selected-work cards in `index.html` under `#projects`. Each card has `data-project-card` and a space-separated `data-category` using `engineering`, `ai`, or `data`. Search matches the text in these cards. Additional searchable terms can be supplied in `data-search`.
 - Search and category filters apply to selected work. The complete project descriptions remain below and are linked through the “Go deeper” navigation. To feature another existing project, add a selected-work card linking to its section or heading ID.

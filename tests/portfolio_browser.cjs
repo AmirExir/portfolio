@@ -437,8 +437,11 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   const originalCardMediaHeights = await page.locator('[data-project-card] .work-image').evaluateAll(images => images.map(image => image.clientHeight));
   assert.equal(await page.locator('[data-project-tools][hidden]').count(), 0);
   await page.locator('[data-project-filter="engineering"]').click();
-  assert.equal(await visibleCards(), 2);
+  assert.equal(await visibleCards(), 3);
   await page.locator('#searchInput').fill('GNN');
+  assert.equal(await visibleCards(), 1);
+  assert.equal(await page.locator('[data-project-card]:not([hidden]) .work-link').getAttribute('href'), 'gnn-study.html');
+  await page.locator('#searchInput').fill('document retrieval');
   assert.equal(await visibleCards(), 0);
   assert.equal(await page.locator('#projectEmpty').isVisible(), true);
   await page.locator('#clearSearch').click();
@@ -1020,7 +1023,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await fallbackPage.locator('#navLinks').isVisible(), true, 'Navigation must work if rendering cannot initialize');
   await fallbackPage.keyboard.press('Escape');
   await fallbackPage.locator('[data-project-filter="engineering"]').click();
-  assert.equal(await fallbackPage.locator('[data-project-card]:not([hidden])').count(), 2, 'Project filtering must work independently of decorative rendering');
+  assert.equal(await fallbackPage.locator('[data-project-card]:not([hidden])').count(), 3, 'Project filtering must work independently of decorative rendering');
   assert.equal(await fallbackPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await noCanvasContext.close();
 

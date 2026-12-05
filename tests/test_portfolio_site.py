@@ -6,6 +6,7 @@ import os
 import re
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html import unescape
 from html.parser import HTMLParser
@@ -177,6 +178,22 @@ class PortfolioAddressTests(unittest.TestCase):
         )])
         self.assertNotIn("portfolio-kucwkosbrixdtcgkae7yvm.streamlit.app", content)
         self.assertNotIn("ERCOT Load Forecast Dashboard</h3>", content)
+
+    def test_gnn_study_is_reachable_from_the_card_and_sitemap(self) -> None:
+        """Keep the public study reachable without running a solver or hosted app."""
+        home = (REPOSITORY_ROOT / "index.html").read_text(encoding="utf-8")
+        card = next(section for section in re.findall(r"<article\b.*?</article>", home, re.DOTALL)
+                    if "data-project-card" in section and "Power Grid GNN" in section)
+        detail = next(section for section in re.findall(r"<article\b.*?</article>", home, re.DOTALL)
+                      if 'id="gnn-predictor"' in section)
+        for section in (card, detail):
+            self.assertIn('href="gnn-study.html"', section)
+            self.assertIn('src="assets/images/gnn-thermal-benchmark.webp"', section)
+        sitemap = ET.parse(REPOSITORY_ROOT / "sitemap.xml")
+        self.assertIn("https://amirexirpe.com/gnn-study.html",
+                      [entry.text for entry in sitemap.findall(".//{*}loc")])
+        errors = _page_errors(REPOSITORY_ROOT / "gnn-study.html", REPOSITORY_ROOT)
+        self.assertEqual(errors, [], "\n".join(errors))
 
 
 class AddressValidatorTests(unittest.TestCase):

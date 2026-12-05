@@ -10,7 +10,7 @@ site and independently launched Python applications.
 | --- | --- | --- |
 | Hourly load forecasting | Causal load features, chronological evaluation, seasonal baselines, recursive forecasts | [Forecasting guide](energy_forcast/README.md) |
 | Power Fault Classifier | Validated current/voltage inputs, stratified model selection, held-out per-class metrics | [Classifier guide](fault_classifier/README.md) |
-| Power Grid GNN | Scenario graphs, supplied violation labels, train-only preprocessing, held-out scenario evaluation | [GNN guide](GNN/README.md) |
+| Power Grid GNN | AC-verified voltage and thermal screening on distribution feeders and the synthetic 2,000-bus Texas case | [Study results](https://amirexirpe.com/gnn-study.html) · [Local testing guide](GNN/README.md) |
 | ERCOT Grid Intelligence Dashboard | Grid views and hourly load forecasting with explicit evaluation scope | [Dashboard guide](ERCOTAPI/README.md) |
 | ERCOT knowledge assistants | Persistent document ingestion, retrieval, source evidence, and revision tracking | [RAG architecture](ERCOTAPI/RAG_INGESTION.md) |
 | Grid Atlas | Regional infrastructure map, source metadata, and dataset boundaries | [Atlas guide](ERCOTAPI/GRID_ATLAS.md) |
@@ -39,8 +39,10 @@ priorities, resolved defects, remaining limitations, and reproducible checks.
 Source datasets and previously saved models are retained. Historical plots and
 artifacts are not evidence of the revised pipelines' performance.
 
-ML results in this repository are research evaluations. The GNN CSVs lack
+ML results in this repository are research evaluations. The original GNN CSVs lack
 complete preprocessing/physical-study provenance, the fault dataset lacks
 event grouping, and short-window load forecasts lack operational validation.
+The separate [solver-backed GNN benchmarks](GNN/RESULTS.md) record the source
+case, physical units, screening criteria and accepted AC solves.
 Each project guide describes those boundaries and how its results can be
 independently checked.

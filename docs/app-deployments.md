@@ -36,10 +36,12 @@ That changes the classification task and cannot support the selected label.
 The portfolio now offers one GNN launch link. The older script path is a
 compatibility launcher for the shared **Power Grid GNN** app, as is
 `GNN/app_streamlit_gnn_powergrid.py`. Existing deployments using either path
-can continue to launch after their source updates. The unified app preserves
-supplied voltage/thermal class labels and reports missing schema fields as
-errors. The old synthetic combined-alarm workflow is retired; its source remains
-in Git history.
+can continue to launch after their source updates. The [public portfolio study](../gnn-study.html)
+gives visitors access to measured results independently of Streamlit. The
+updated workspace opens to **Benchmark results** and provides a separate
+**Training and topology** workspace for the original labeled scenarios. Running
+a fresh physical case requires the solver and matching case/model files
+described in the [GNN guide](../GNN/README.md).
 
 ## Why the fault warning can remain online
 
@@ -65,8 +67,10 @@ a separate project and retains its own launch link.
 
 ## Verify a published update
 
-- GNN: browser and page title read **Power Grid GNN**; voltage uses bus classes
-  and thermal uses line classes, with no fallback to a combined alarm label.
+- Power Grid GNN opens to **Benchmark results**. Select **Transmission thermal
+  loading** and check that the ACTIVSg2000 view identifies 73 held-out operating
+  points and 12 AC-confirmed violations. On a solver-enabled installation,
+  **Transmission thermal** runs a fresh case with optional AC verification.
 - Fault classifier: page title reads **Power Fault Classifier**; analysis is the
   first view and model details are separate. Default startup shows no legacy
   model-version warnings.
