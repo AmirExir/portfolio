@@ -1,15 +1,21 @@
 # Power Grid GNN
 
-This project explores bus voltage classes and line thermal classes with GCN, GAT,
-GIN, and graph Transformer models. It provides inspectable CSV graph construction,
-scenario-separated evaluation, and a Streamlit interface for training and topology
-inspection. It is an exploratory machine-learning example, not a validated
-power-flow solver, contingency screen, or compliance assessment.
+Train a grid-specific screening model, predict bus voltage or branch loading, and compare its decisions with an AC power-flow solution. The project has separate workflows for historical class labels, physical distribution-feeder estimates, IEEE transmission benchmarks and a dynamic stability example. Each workflow records its case, criteria and evidence.
+
+| Engineering question | Workflow |
+| --- | --- |
+| How well does it work, and where does it fail? | [Measured results, equipment coverage and qualification limits](RESULTS.md) |
+| Can it score a new load and generation schedule in physical units? | [Feeder training, prediction and AC verification](AC_BENCHMARK.md) |
+| How does the trained feeder model perform over a calendar year? | [Hourly load and solar evaluation](CHRONOLOGICAL_FEEDER.md) |
+| How does a thermal GNN compare with a power-flow approximation on 2,000 buses? | [Intact thermal benchmark](ACTIVS_THERMAL.md) |
+| How well does it handle unbalanced phase voltages and regulator taps? | [IEEE 13-node OpenDSS benchmark](UNBALANCED_FEEDER.md) |
+| How do the IEEE cases perform under ERCOT transmission voltage bands? | [IEEE studies, rating policy and effective ERCOT criteria](ERCOT_CRITERIA.md) |
+| What dynamic response was actually simulated? | [Kundur voltage recovery, damping and time-step comparison](DYNAMICS.md) |
+| How do I run inference on my own compatible, labeled CSV study and future inputs? | [Classifier model packages and prediction contracts](INFERENCE.md) |
 
 ## Run
 
-Use Python 3.13 with the existing dependencies in `requirements.txt`. From the
-repository root:
+For the Streamlit and balanced AC workflows, use Python 3.13. From the repository root run
 
 ```sh
 python3 -m venv .venv
@@ -17,21 +23,36 @@ python3 -m venv .venv
 .venv/bin/python -m streamlit run GNN/app_streamlit_gnn_powergrid.py
 ```
 
-All three existing entry points now run the same **Power Grid GNN** application:
+All three existing entry points run the same **Power Grid GNN** application, including
 `app_gnn_streamlit.py`, `app_streamlit_gnn_powergrid.py`, and
 `app_streamlit_gnn_powergrid_GCN_N_2.py`. Source files resolve relative to the
 project directory, so the working directory does not determine the data loaded.
 
-The last entry point previously served a separate node-alarm experiment with
-different CSVs. Selecting voltage or thermal could substitute `alarm_flag` when
-the requested class column was missing, and its noisy graph copies were not
-independent scenarios. It now delegates to the shared scenario application;
-missing class columns stop loading with an explicit error. Combined alarms and
-noise augmentation are no longer exposed by any app launcher. Original source
-data are retained, and the historical implementation remains in Git history.
-Existing deployments can keep their entry-point path, but must receive these
-changes and restart to serve the shared app. Multiple hosted URLs are deployment
-aliases, not separate GNN products.
+The first workspace, **Benchmark results**, opens six recorded studies with solver versions, detection and miss counts, and an hourly feeder chart. Use **Training and topology** in the sidebar for the original 118-bus dataset. The [public results explorer](https://amirexirpe.com/gnn-study.html) shows the same aggregate evidence without starting Python.
+
+### Reproduce a solver check
+
+From **Transmission screen**, choose seed `12345`, scenario index `0`, `line-open`, and **Verify against AC power flow**. Run the screen. The packaged model flags 67 of the 1,551 eligible buses. The independent pandapower AC solution finds 43 excursions. The overlap is 35, with 32 false alerts and eight misses. The GNN scores the scheduled condition before the optional AC verification. A failed solve has no reference labels.
+
+To inspect the 320-bus feeder visually, open **Feeder screen**, select `mv_oberrhein-voltage.gmodel`, use seed `302` and index `0`, and enable AC verification. The result shows 86 AC voltage excursions, five misses and four false alerts. Open **Feeder topology** to locate them or inspect the prediction-versus-AC scatter plot.
+
+Run the packaged examples from the repository root. The test checks the same voltage walkthrough, a second 2,000-bus thermal case and both 320-bus models against independent AC solves. The export check verifies the published JSON against the full reports on machines that retain those reports.
+
+```sh
+.venv/bin/python -m unittest GNN.tests.test_public_demo -v
+# With the full study reports available locally
+.venv/bin/python -m GNN.export_public_results --check
+```
+
+Balanced steady-state reference values are produced by pandapower 3.2.1 using Newton–Raphson AC power flow. Unbalanced phase voltages and regulator behavior are solved with DSS-Python 0.15.7 and DSS C-API 0.14.5. The Kundur benchmark uses ANDES 2.0.0 for time-domain fault recovery and small-signal eigenvalue analysis. The PyTorch Geometric GNN predicts screening outcomes. The 2,000-bus thermal study also compares a physics approximation using a fixed AC base and changes in DC branch transfers. The bundled historical class labels have no verified originating solver.
+
+Open **Transmission screen** in the sidebar to score an intact or sampled line-opening operating point on the saved ACTIVSg2000 model. Select **Verify against AC power flow** to see accepted AC voltages, missed violations and false alerts. The page uses the checkpoint and source case in `ieee/` under `GNN/runs/reference/` or `GNN_STUDY_DIR`. [Source and checkpoint reproduction](ERCOT_CRITERIA.md)
+
+Open **Transmission thermal** to compare the GNN and both DC alert rules on all 3,206 source branches under a seeded intact dispatch. Select **Verify proposed dispatch with AC power flow** for AC branch loading, false alerts and misses after a successful solve. This page uses the thermal study's zonal dispatch profile and `ieee/thermal/activsg2000-thermal.gmodel`. [Intact thermal study and reproduction](ACTIVS_THERMAL.md)
+
+Open **Study results** in the sidebar to inspect transmission voltage predictions, the [2,000-bus thermal comparison](ACTIVS_THERMAL.md), hourly feeder results, unbalanced phase voltages, and Kundur voltage recovery and damping. It reads reports under `GNN/runs/reference/` or `GNN_STUDY_DIR`. A voltage waveform uses the CSV with the same filename stem as the selected dynamic JSON and a matching SHA-256.
+
+The published [demo packages](demo/README.md) include the 320-bus voltage and thermal models, the source-identified synthetic transmission case and its two checkpoints. An unconfigured fresh checkout reads these files from `GNN/demo`. A machine with local reference studies can use the six feeder checkpoints in `GNN/runs/reference/feeder/`. `GNN_SCREEN_DIR` and `GNN_STUDY_DIR` still select an explicit study location.
 
 Use **Train & compare** for model training and validation history, **Explore
 topology** for source graph inspection, and **Evaluation** for held-out metrics.
@@ -55,9 +76,7 @@ A longer experiment can save a report at a **new** path:
 The report includes source CSV SHA-256 hashes, feature names, source limitations,
 random seed, hyperparameters, package versions, execution time, scenario IDs in
 each split, normalization parameters, selected epoch, held-out metrics, per-class
-support/precision/recall/F1, confusion matrix, and a training-majority baseline.
-The UI offers the same report for download. Model weights are not automatically
-exported; rerunning with the recorded configuration is required to recreate them.
+support/precision/recall/F1, confusion matrix, and global and per-entity training-history baselines. The UI exports the selected model and report. The CLI accepts `--save-model` for deployment on compatible inputs.
 Torch seeds improve repeatability but do not guarantee bitwise agreement across
 hardware or package versions.
 
@@ -79,7 +98,7 @@ branch count. Supplied `voltage_class` integers 0–4 are preserved exactly.
 
 Thermal input requires `edge_scenarios.csv` columns `scenario`, `from_bus`,
 `to_bus`, `in_service`, `x_pu`, `length_km`, and `thermal_class`. Line predictors
-are source reactance and source length. Supplied `thermal_class` integers 0–3
+include source reactance and length. The hash-identified bundled dataset also supplies source endpoint load and injection for each scenario. Other custom CSVs use their declared contract. Supplied `thermal_class` integers 0–3
 are preserved exactly. Every scenario needs at least one active line.
 
 Missing/non-finite required values, duplicate bus IDs, unknown branch endpoints,
@@ -90,9 +109,7 @@ or `1`/`0` (case-insensitive text is accepted).
 ### Topology policy
 
 Only rows explicitly marked `in_service=True` belong to the active graph. The
-bundled edge CSV contains 776 open-line rows across its 200 scenarios; these rows
-are excluded from message-passing topology, and from thermal classification
-samples. The UI reports the excluded count. Source CSVs remain unchanged.
+bundled edge CSV contains two matching blocks per scenario with reversed endpoints. The loader checks the published file digests and verifies every mirrored field (including matching missing values) before using the first block. This gives 173 branch records per scenario across 166 endpoint pairs. Of 34,600 paired records across all scenarios, 388 are open and 34,212 are active. Parallel records remain distinct. Arbitrary external CSVs retain their original record multiplicity. `--legacy-demo` replays the earlier representation for comparison. No source case or CSV was rewritten.
 
 Each active branch has message edges in both directions. Parallel branches remain
 parallel in the bus graph and each contributes to the incident branch count.
@@ -121,8 +138,7 @@ node/class weights across batches. Missing training classes are reported. Macro
 F1 and confusion matrices include all declared classes, including unsupported
 ones; inspect class support before interpreting a score.
 
-A majority classifier is fitted from training labels and evaluated on the same
-test labels. Metrics shown as test results are no longer taken from the last
+The `auto` option fits a GCN and a residual GraphSAGE candidate and selects between them on validation loss. The per-entity comparator learns the most frequent class for each training bus, branch ID or demo corridor. Unknown identities fall back to the global training mode. The fixed-grid comparator pools parallel demo rows by unordered bus endpoints because the source lacks circuit IDs. Metrics shown as test results are no longer taken from the last
 validation epoch. Changing UI mode, training settings, or source-file revision
 clears the previous experiment's results. Repeated architecture/parameter
 selection against the test report uses up its independence: use separate external
@@ -147,12 +163,7 @@ establish the independence of unknown upstream preprocessing. Thus scores remain
 exploratory, even with disjoint scenario IDs. Feature availability before a
 contingency is also not established by the bundled provenance.
 
-Thermal predictors contain line properties and topology only, with no scenario
-load or dispatch inputs. Identical inputs can correspond to different loading
-classes. This limits predictive information and makes this model an exploratory
-baseline. Meaningful engineering validation needs traceable raw cases, ratings,
-contingency definitions, label criteria, load/dispatch features, and independent
-studies with known solver convergence. No accuracy ranges are claimed here.
+The legacy thermal features were reactance and constant zero source length. Corrected demo graphs add the two endpoint buses' source load and active injection. Available metadata cannot establish whether those values were scheduled before the study. The four thermal classes retain their original encoding. Independent physical studies use known pre-solve schedules and explicit limits.
 
 The original `.pt` artifacts are preserved but are not automatically loaded by
 training or the app. Pickled graph artifacts can execute code when loaded; use
@@ -164,11 +175,7 @@ files and refuse to overwrite existing paths:
 .venv/bin/python GNN/create_graph_dataset_thermal.py --output /tmp/thermal_graphs_v2.pt
 ```
 
-The old notebooks and `generate_dataset.py` remain historical experiments outside this validated entry
-path. In particular, `generate_dataset.py` emits a different schema and is not a
-compatible way to regenerate these labeled CSVs. Do not overwrite the bundled
-sources with its output. Its simulation dependencies are not part of the app's
-supported execution path.
+The older notebooks and `generate_dataset.py` implement historical experiments with different schemas. The legacy writer now requires an explicit new directory. Use the AC or IEEE workflow above to generate physical benchmark data.
 
 ## Verification
 
@@ -179,14 +186,14 @@ OMP_NUM_THREADS=1 .venv/bin/python -m unittest discover -s GNN/tests -v
 .venv/bin/python -m compileall -q GNN
 ```
 
-Deterministic tests cover preserved source labels, exclusion of target features,
+Tests cover preserved source labels, exclusion of target features,
 active/undirected topology, parallel lines, isolated buses, malformed data,
 disjoint scenario groups, training-only scaling, source immutability, restoration
-of the selected checkpoint, batch-independent evaluation loss, all four model
+of the selected checkpoint, batch-independent evaluation loss, all five classifier
 architectures, all three Streamlit launchers in both modes, rejection of missing
 class columns even when `alarm_flag` exists, actual training, retained metrics
 after topology selection, and clearing stale results on a mode switch.
-They also cover a successful run followed by a failed retry with unchanged settings.
+They also exercise a successful run followed by a failed retry, portable checkpoint round trips, optional history blending, physical error calibration and the Streamlit feeder screen. Installing the AC dependency enables the power-flow integration tests.
 
 ## Traceable raw study data
 
@@ -241,11 +248,9 @@ Disagreeing labels stop loading; they are never silently replaced.
 Raw thermal predictors include reactance, length, each endpoint's load MW/Mvar
 and net injection MW/Mvar, and the selected MVA rating. Actual line flow, loading
 percent and labels remain excluded. This adds scenario information but does not
-claim that local endpoint inputs fully determine network flows. Voltage predictors
-remain unchanged. Open-line exclusion follows the existing documented policy.
+claim that local endpoint inputs fully determine network flows. Raw voltage predictors also include scheduled load and net reactive injection in Mvar. Open-line exclusion follows the existing documented policy.
 
 Reports carry the manifest/hash, source hashes, split groups, feature list and
 normalization. The UI exposes the manifest. These checks establish consistency
 of declared data; they cannot authenticate the case files, solver run, independence
-of study families, or feature availability. No real study cases were manufactured
-or validated in this change. New tests use explicitly synthetic two-bus fixtures.
+of study families, or feature availability. The raw import contract tests use synthetic two-bus fixtures. Public solver benchmarks use their own case-specific schemas, units and criteria.

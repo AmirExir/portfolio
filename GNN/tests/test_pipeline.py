@@ -8,7 +8,7 @@ import torch
 from torch_geometric.data import Data
 
 from GNN.data_pipeline import build_graphs, thermal_graph, voltage_graph
-from GNN.gnn_clean import _evaluate, split_scenarios, train_gnn_multi_graph
+from GNN.gnn_clean import GCN, ResidualSAGE, _evaluate, entity_majority_baseline, split_scenarios, train_gnn_multi_graph
 from torch_geometric.loader import DataLoader
 
 
@@ -115,6 +115,9 @@ class TrainingTests(unittest.TestCase):
         sets = [{graphs[i].scenario_id for i in indices} for indices in first.values()]
         self.assertTrue(all(not left & right for index, left in enumerate(sets) for right in sets[index + 1:]))
         self.assertEqual(sorted(i for indices in first.values() for i in indices), list(range(11)))
+        graphs[-1].split_group_id = "could-cross-splits"
+        with self.assertRaisesRegex(ValueError, "conflicting split groups"):
+            split_scenarios(graphs)
 
     def test_train_scaling_excludes_holdouts_and_source_is_unchanged(self):
         graphs = training_graphs()
@@ -144,7 +147,8 @@ class TrainingTests(unittest.TestCase):
             if len(calls) == 3:
                 for key, tensor in model.state_dict().items():
                     torch.testing.assert_close(tensor, snapshot[key])
-            return [0.1, 0.9, 0.2][len(calls) - 1], np.array([0, 1]), np.array([0, 1])
+            labels = torch.cat([graph.y for graph in loader.dataset]).numpy()
+            return [0.1, 0.9, 0.2][len(calls) - 1], labels, labels
         with patch("GNN.gnn_clean._evaluate", side_effect=fake_evaluation):
             _, history = train_gnn_multi_graph(training_graphs(), epochs=2)
         self.assertEqual(len(calls), 3)
@@ -160,12 +164,65 @@ class TrainingTests(unittest.TestCase):
         self.assertAlmostEqual(first[0], second[0], places=6)
         np.testing.assert_equal(first[2], second[2])
 
+    def test_auto_selects_by_validation_before_testing_either_candidate(self):
+        graphs = training_graphs()
+        splits = split_scenarios(graphs)
+        visits = []
+
+        def evaluation(model, loader, weights, device):
+            samples = [int(graph.x[0, 0]) for graph in loader.dataset]
+            visits.append((type(model), samples))
+            # The test score favors GCN. It must not affect the selection.
+            lower = isinstance(model, ResidualSAGE) == (samples == splits["validation"])
+            labels = torch.cat([graph.y for graph in loader.dataset]).numpy()
+            return (0.1 if lower else 0.9), labels, labels
+
+        with patch("GNN.gnn_clean._evaluate", side_effect=evaluation):
+            model, history = train_gnn_multi_graph(graphs, epochs=1, model_type="auto")
+        self.assertIsInstance(model, ResidualSAGE)
+        self.assertEqual(visits, [(GCN, splits["validation"]), (ResidualSAGE, splits["validation"]),
+                                  (ResidualSAGE, splits["test"]), (GCN, splits["test"])])
+        report = history.attrs["evaluation"]
+        self.assertEqual(report["settings"]["model"], "residual")
+        self.assertEqual(report["gcn_reference"]["loss"], 0.1)
+
+    def test_entity_baseline_uses_training_only_and_falls_back_across_cases(self):
+        train, match, other = training_graphs()[:3]
+        for graph in (train, match, other):
+            graph.baseline_entity_scope = "case-A"
+            graph.baseline_entity_keys = ["A", "B"]
+        match.baseline_entity_keys = ["B", "unseen"]
+        match.y = torch.tensor([1, 0])
+        other.baseline_entity_scope = "case-B"
+        other.y = torch.tensor([0, 0])
+        report = entity_majority_baseline([train], [match, other], 2,
+                                          model_predictions=np.array([1, 0, 1, 0]))
+        self.assertEqual(report["matched_test_rows"], 1)
+        self.assertEqual(report["total_test_rows"], 4)
+        self.assertEqual(report["accuracy"], 1.0)
+        self.assertEqual(report["matched_test_labels"]["same_as_training_mode"]["support"], 1)
+        self.assertIsNone(report["matched_test_labels"]["differs_from_training_mode"]["model_accuracy"])
+        match.y = torch.tensor([0, 1])
+        report = entity_majority_baseline([train], [match], 2)
+        self.assertEqual(report["confusion_matrix"], [[0, 1], [1, 0]])
+
     def test_invalid_training_inputs_fail_before_training(self):
         for kwargs in ({"epochs": 0}, {"batch_size": 0}, {"lr": -1}, {"weight_decay": -1}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 train_gnn_multi_graph(training_graphs(), **kwargs)
         with self.assertRaisesRegex(ValueError, "five"):
             train_gnn_multi_graph(training_graphs()[:4], epochs=1)
+
+    def test_mixed_construction_contracts_or_sources_cannot_share_one_model_package(self):
+        for key, a, b in (("graph_contract_id", "paired_demo_v2", "legacy_demo_v1"),
+                          ("source_hashes", {"input": "a"}, {"input": "b"})):
+            with self.subTest(key=key):
+                graphs = training_graphs()
+                for graph in graphs:
+                    setattr(graph, key, a)
+                setattr(graphs[-1], key, b)
+                with self.assertRaisesRegex(ValueError, "contract and source digests"):
+                    train_gnn_multi_graph(graphs, epochs=1)
 
     def test_all_four_architectures_train_and_infer(self):
         for name in ("gcn", "gat", "gin", "transformer"):

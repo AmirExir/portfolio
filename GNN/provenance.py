@@ -34,8 +34,8 @@ def _values(data: pd.DataFrame, names: list[str]) -> np.ndarray:
 
 
 def validate_study_manifest(path: Path, buses: pd.DataFrame, edges: pd.DataFrame,
-                            hashes: dict[str, str], mode: str) -> dict[str, Any]:
-    """Require hashes, study identity and exact source-label agreement for raw data."""
+                            hashes: dict[str, str], mode: str, *, labeled: bool = True) -> dict[str, Any]:
+    """Validate pre-study inputs and, for labeled studies, solver and outcome evidence."""
     manifest_bytes = path.read_bytes()
     manifest = json.loads(manifest_bytes)
     if not isinstance(manifest, dict) or manifest.get("schema_version") != 1 or manifest.get("data_kind") != "raw_physical":
@@ -88,16 +88,19 @@ def validate_study_manifest(path: Path, buses: pd.DataFrame, edges: pd.DataFrame
     for scenario, definition in definitions.items():
         if not isinstance(definition, dict):
             raise ValueError("Every scenario requires an object with study provenance.")
-        for field in ("source_case", "split_group_id", "topology_assumptions", "load_dispatch_assumptions", "solver_version"):
+        for field in ("source_case", "topology_assumptions", "load_dispatch_assumptions"):
             _text(definition.get(field), field)
         digest = definition.get("source_case_sha256", "")
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("Each scenario requires a source case SHA-256.")
-        timestamp = datetime.fromisoformat(_text(definition.get("executed_at"), "executed_at").replace("Z", "+00:00"))
-        if timestamp.utcoffset() is None:
-            raise ValueError("Study execution timestamps must identify their timezone.")
-        if definition.get("solver_converged") is not True:
-            raise ValueError("Unconverged or unverified scenarios cannot enter the raw training path.")
+        if labeled:
+            for field in ("split_group_id", "solver_version"):
+                _text(definition.get(field), field)
+            timestamp = datetime.fromisoformat(_text(definition.get("executed_at"), "executed_at").replace("Z", "+00:00"))
+            if timestamp.utcoffset() is None:
+                raise ValueError("Study execution timestamps must identify their timezone.")
+            if definition.get("solver_converged") is not True:
+                raise ValueError("Unconverged or unverified scenarios cannot enter the raw training path.")
         condition = definition.get("condition")
         if condition not in ("pre_contingency", "post_contingency"):
             raise ValueError("Specify pre_contingency or post_contingency explicitly.")
@@ -108,6 +111,8 @@ def validate_study_manifest(path: Path, buses: pd.DataFrame, edges: pd.DataFrame
         scenario_edges = edges.loc[edges.scenario.astype(str) == scenario]
         if not {"from_bus", "to_bus"} <= set(scenario_edges.columns) or not set(scenario_edges.from_bus).union(scenario_edges.to_bus) <= set(scenario_buses.bus):
             raise ValueError("Every raw branch endpoint, including open branches, must exist in its bus scenario.")
+        if not labeled:
+            continue
         if mode == "voltage":
             values = _values(scenario_buses, ["voltage_pu"]).ravel()
             if (values <= 0).any():

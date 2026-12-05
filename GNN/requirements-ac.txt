@@ -1,0 +1,2 @@
+# Optional dependency for the balanced AC benchmark only. Install alongside the GNN requirements.
+pandapower==3.2.1

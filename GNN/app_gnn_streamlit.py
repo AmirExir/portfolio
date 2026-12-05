@@ -1,19 +1,11 @@
 """Power Grid GNN: exploratory source-class training and topology inspection."""
 import streamlit as st
-import torch
-import numpy as np
-import pandas as pd
-import plotly.graph_objects as go
-import networkx as nx
 from pathlib import Path
 import sys
 import json
 import os
 
-# Add parent directory to path to import from gnn_clean
 sys.path.append(str(Path(__file__).parent))
-from gnn_clean import train_gnn_multi_graph
-from data_pipeline import load_csv_graphs, SOURCE_NOTE
 
 # Page configuration
 st.set_page_config(
@@ -24,6 +16,22 @@ st.set_page_config(
 )
 
 st.title("Power Grid GNN")
+workspace = st.sidebar.radio("Workspace", ["Benchmark results", "Training and topology"])
+if workspace == "Benchmark results":
+    from study_overview import show_overview
+    show_overview()
+    st.stop()
+
+import torch
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+import networkx as nx
+from gnn_clean import ARCHITECTURES, train_gnn_multi_graph
+from model_artifact import package_model
+from predict import score_entities
+from data_pipeline import load_csv_graphs, SOURCE_NOTE
+
 st.write("Train graph models, explore grid scenarios, and compare results on held-out scenarios.")
 st.caption("By Amir Exir · Research models using supplied class labels. Inspect data provenance before interpreting results.")
 
@@ -41,20 +49,22 @@ with st.sidebar:
     # Model selection
     model_type = st.selectbox(
         "GNN Architecture",
-        ["gcn", "gat", "gin", "transformer"],
+        ["auto", *ARCHITECTURES],
         format_func=lambda x: x.upper(),
-        help="Choose the graph neural network architecture"
+        help="Auto compares GCN and residual GraphSAGE using validation loss."
     )
     
     st.divider()
     
     # Training parameters
     st.subheader("Training Parameters")
-    epochs = st.slider("Epochs", 10, 200, 50, 10)
+    epochs = st.slider("Epochs per candidate", 10, 200, 40, 10)
     lr = st.select_slider("Learning Rate", options=[1e-4, 5e-4, 1e-3, 5e-3, 1e-2], value=1e-3, format_func=lambda x: f"{x:.0e}")
     weight_decay = st.select_slider("Weight Decay", options=[1e-5, 5e-5, 1e-4, 5e-4, 1e-3], value=5e-4, format_func=lambda x: f"{x:.0e}")
-    batch_size = st.select_slider("Batch Size", options=[8, 16, 32, 64], value=32)
+    batch_size = st.select_slider("Batch Size", options=[8, 16, 32, 64], value=16)
     use_relu = st.checkbox("Use ReLU Activation", value=True)
+    use_history = st.checkbox("Blend equipment history", value=False,
+                              help="Learn class frequencies from training identities and choose their weight on validation scenarios.")
     seed = st.number_input("Random Seed", value=42, min_value=0)
     
     st.divider()
@@ -74,7 +84,7 @@ def load_dataset(mode, source_revision, directory=None):
         return None, f"Cannot load scenario CSVs: {exc}"
 
 # Train model
-def train_model(data, model_type, epochs, lr, weight_decay, seed, use_relu, batch_size):
+def train_model(data, model_type, epochs, lr, weight_decay, seed, use_relu, batch_size, use_history):
     """Train the GNN model with progress tracking"""
     progress_bar = st.progress(0)
     status_text = st.empty()
@@ -89,7 +99,7 @@ def train_model(data, model_type, epochs, lr, weight_decay, seed, use_relu, batc
         seed=seed,
         use_relu=use_relu,
         batch_size=batch_size,
-        model_type=model_type,
+        model_type=model_type, entity_history=use_history,
         progress_callback=lambda epoch, total: (progress_bar.progress(epoch / total), status_text.text(f"Epoch {epoch}/{total}"))
     )
     
@@ -185,7 +195,7 @@ def visualize_graph(graph_data, scenario_id, mode, show_edge_labels=False, node_
                        hovermode='closest',
                        margin=dict(b=20, l=5, r=5, t=40),
                        annotations=[dict(
-                           text=f"Graph topology for contingency scenario {scenario_id}",
+                           text=f"Source graph for scenario {scenario_id}",
                            showarrow=False,
                            xref="paper", yref="paper",
                            x=0.005, y=-0.002
@@ -199,16 +209,13 @@ def visualize_graph(graph_data, scenario_id, mode, show_edge_labels=False, node_
         for start, end in G.edges():
             fig.add_annotation(x=(pos[start][0] + pos[end][0]) / 2,
                                y=(pos[start][1] + pos[end][1]) / 2,
-                               text=f"{start}–{end}", showarrow=False, font=dict(size=9))
+                               text=f"{graph_data.entity_ids[start]} – {graph_data.entity_ids[end]}", showarrow=False, font=dict(size=9))
     return fig
 
 # Load dataset
 configured_data = os.environ.get("GNN_DATA_DIR")
 source_dir = Path(configured_data) if configured_data else Path(__file__).resolve().parent
-source_paths = [source_dir / "edge_scenarios.csv"]
-if mode == "voltage" or (source_dir / "study_manifest.json").exists():
-    source_paths.append(source_dir / "bus_scenarios.csv")
-source_paths.append(source_dir / "study_manifest.json")
+source_paths = [source_dir / name for name in ("edge_scenarios.csv", "bus_scenarios.csv", "study_manifest.json")]
 source_revision = tuple((str(path), path.stat().st_mtime_ns, path.stat().st_size) for path in source_paths if path.exists())
 data, error = load_dataset(mode, source_revision, configured_data)
 
@@ -220,12 +227,14 @@ if error:
 scenario_ids = [graph.scenario_id for graph in data]
 scenario_id = st.sidebar.selectbox("Scenario ID", scenario_ids)
 scenario_to_view = scenario_ids.index(scenario_id)
-configuration = (mode, model_type, epochs, lr, weight_decay, seed, use_relu, batch_size, source_revision)
+configuration = (mode, model_type, epochs, lr, weight_decay, seed, use_relu, batch_size, use_history, source_revision)
 if st.session_state.get("training_configuration") != configuration:
     for state_key in ("model", "hist_df", "trained"):
         st.session_state.pop(state_key, None)
 
-if mode == "thermal" and not hasattr(data[0], "study_manifest"):
+if mode == "thermal" and data[0].graph_contract_id == "paired_demo_v2":
+    st.warning("The thermal demo uses endpoint load and injection. Their pre-study availability and physical units are unverified.")
+elif mode == "thermal" and len(data[0].feature_names) == 2:
     st.warning("Thermal demo: scenario dispatch and load are absent from the predictors, limiting what the model can learn.")
 
 # Dataset info
@@ -234,13 +243,15 @@ with st.expander("Data and research assumptions", expanded=False):
     if hasattr(data[0], "study_manifest"):
         st.json(data[0].study_manifest)
     st.caption("Supplied class IDs are preserved. Declared study criteria do not establish governing compliance requirements.")
-    if mode == "thermal" and not hasattr(data[0], "study_manifest"):
+    if mode == "thermal" and len(data[0].feature_names) == 2:
         st.write("Thermal predictors contain line properties and topology only. Identical predictors can have different thermal classes, so this is an exploratory baseline.")
     col1, col2, col3, col4 = st.columns(4)
     with col1:
         st.metric("Total Graphs", len(data))
     with col2:
-        st.metric("Nodes per Graph", data[0].num_nodes)
+        sizes = [graph.num_nodes for graph in data]
+        size_range = str(min(sizes)) if min(sizes) == max(sizes) else f"{min(sizes)}–{max(sizes)}"
+        st.metric("Nodes per Graph", size_range)
     with col3:
         st.metric("Features per Node", data[0].num_features)
     with col4:
@@ -292,7 +303,7 @@ with tab1:
             with st.spinner("Training model... This may take a few minutes."):
                 try:
                     model, hist_df = train_model(
-                        data, model_type, epochs, lr, weight_decay, seed, use_relu, batch_size
+                        data, model_type, epochs, lr, weight_decay, seed, use_relu, batch_size, use_history
                     )
                     
                     # Store in session state
@@ -307,8 +318,10 @@ with tab1:
                     st.error(f"Training failed: {str(e)}")
 
         if 'hist_df' in st.session_state:
-            final = st.session_state.hist_df.attrs['evaluation']['test']
-            st.caption('Held-out test results from the checkpoint selected by validation loss')
+            final_report = st.session_state.hist_df.attrs["evaluation"]
+            final = final_report["entity_history_blend"]["test"] if use_history else final_report["test"]
+            st.caption("Held-out test results for the selected blend" if use_history
+                       else "Held-out test results from the checkpoint selected by validation loss")
             metric_columns = st.columns(4)
             for column, (label, metric) in zip(metric_columns, (
                 ("Accuracy", "accuracy"), ("Precision", "precision_weighted"),
@@ -371,7 +384,7 @@ with tab2:
         with col1:
             st.metric("Nodes", graph_data.num_nodes)
         with col2:
-            st.metric("Edges", graph_data.edge_index.shape[1])
+            st.metric("Directed message edges", graph_data.edge_index.shape[1])
         with col3:
             st.metric("Features", graph_data.num_features)
         with col4:
@@ -379,8 +392,13 @@ with tab2:
             st.metric("Unique Classes", unique_labels)
         
         # Visualize graph
-        fig = visualize_graph(graph_data, scenario_id, mode, show_edge_labels, node_size)
-        st.plotly_chart(fig, use_container_width=True)
+        if graph_data.num_nodes <= 500 and graph_data.edge_index.shape[1] <= 3000:
+            fig = visualize_graph(graph_data, scenario_id, mode, show_edge_labels, node_size)
+            st.plotly_chart(fig, use_container_width=True)
+        else:
+            st.info("The interactive layout supports up to 500 nodes and 3,000 directed message edges. "
+                    "Training and statistics use the entire scenario.")
+
         
         # Show node statistics
         with st.expander("Node Statistics"):
@@ -423,13 +441,36 @@ with tab3:
         test = report["test"]
         baseline = report["majority_baseline"]
         st.caption(f"Selected epoch {report['best_epoch']} by validation loss. Test scenarios were excluded from training, scaling, and checkpoint selection.")
+        entity_baseline = report["entity_baseline"]
+        comparisons = [(f"Selected {report['settings']['model'].upper()}", test),
+                       (f"Training majority class ({baseline['class']})", baseline),
+                       ("Training majority by equipment identity", entity_baseline)]
+        if "entity_history_blend" in report:
+            blend = report["entity_history_blend"]
+            comparisons.insert(0, (f"GNN plus equipment history ({blend['weight']:.0%} history)", blend["test"]))
+        if report.get("gcn_reference") and report["settings"]["model"] != "gcn":
+            comparisons.append(("GCN reference", report["gcn_reference"]))
         st.dataframe(pd.DataFrame([
-            {"Model": "Selected GNN", "Test accuracy": test["accuracy"], "Test macro F1": test["f1_macro"]},
-            {"Model": f"Training majority class ({baseline['class']})", "Test accuracy": baseline["accuracy"], "Test macro F1": baseline["f1_macro"]},
+            {"Model": name, "Test accuracy": metrics["accuracy"], "Test macro F1": metrics["f1_macro"]}
+            for name, metrics in comparisons
         ]), hide_index=True, use_container_width=True)
+        st.caption(f"Equipment history uses {entity_baseline['identity']}. "
+                   f"{entity_baseline['matched_test_rows']:,} of {entity_baseline['total_test_rows']:,} "
+                   "test rows matched a training identity. Unseen identities use the global training majority.")
+        subset = "differs_from_training_mode"
+        changed = entity_baseline["matched_test_labels"][subset]
+        if changed["support"]:
+            st.write(f"Of the matched test rows, {changed['support']:,} had a source class different from "
+                     f"their training majority. The GNN predicted {changed['model_accuracy']:.1%} of these correctly.")
+            if "entity_history_blend" in report:
+                change_rate = report["entity_history_blend"]["matched_test_labels"][subset]["model_accuracy"]
+                st.write(f"The selected blend predicted {change_rate:.1%} of the changed-class rows correctly.")
         st.write({name: len(ids) for name, ids in report["splits"].items()})
         if report["missing_training_classes"]:
             st.warning(f"Classes absent from training: {report['missing_training_classes']}")
+        if "entity_history_blend" in report:
+            test = report["entity_history_blend"]["test"]
+            st.caption("The class metrics, confusion matrix and individual predictions below use the selected blend.")
         st.subheader("Per-class Test Metrics")
         rows = {label: values for label, values in test["per_class"].items() if label.isdigit()}
         st.dataframe(pd.DataFrame(rows).T, use_container_width=True)
@@ -437,6 +478,15 @@ with tab3:
         matrix = test["confusion_matrix"]
         st.dataframe(pd.DataFrame(matrix, index=[f"Actual {i}" for i in range(len(matrix))],
                                    columns=[f"Predicted {i}" for i in range(len(matrix))]), use_container_width=True)
+        st.subheader("Inspect held-out predictions")
+        held_out_id = st.selectbox("Held-out scenario", report["splits"]["test"])
+        held_out = data[scenario_ids.index(held_out_id)]
+        scores = score_entities(st.session_state.model, held_out, mode)
+        scores.insert(3, "source_class", held_out.y.cpu().numpy())
+        st.caption("Each row is a bus or active branch. Class scores are uncalibrated model outputs.")
+        st.dataframe(scores, hide_index=True, use_container_width=True)
+        st.download_button("Download scenario predictions", scores.to_csv(index=False),
+                           file_name=f"held_out_{mode}_predictions.csv", mime="text/csv")
         st.subheader("Validation Metrics Over Epochs")
         metrics_to_plot = st.multiselect("Select metrics to plot",
             ['val_acc', 'val_prec', 'val_rec', 'val_f1', 'val_f1_macro'], default=['val_acc', 'val_f1_macro'])
@@ -448,8 +498,11 @@ with tab3:
             st.plotly_chart(fig, use_container_width=True)
         st.download_button("Download evaluation report", json.dumps(report, indent=2),
                            file_name=f"gnn_{mode}_evaluation.json", mime="application/json")
+        st.download_button("Download selected model", package_model(st.session_state.model, report, mode),
+                           file_name=f"gnn_{mode}.gmodel", mime="application/octet-stream")
+        st.caption("Use the model with GNN/predict.py. The package includes training normalization and the class contract.")
         st.caption("Reusing this test set for architecture or parameter selection turns it into validation data; an independent external dataset is needed for a final generalization claim.")
 
 # Footer
 st.divider()
-st.caption("Power Grid GNN · Amir Exir · GCN, GAT, GIN, and Transformer models")
+st.caption("Power Grid GNN · Amir Exir")

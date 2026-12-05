@@ -1,0 +1,3 @@
+# Optional backend for the unbalanced IEEE 13-node public benchmark.
+dss-python==0.15.7
+dss-python-backend==0.14.5
