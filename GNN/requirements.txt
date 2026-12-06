@@ -6,6 +6,8 @@ matplotlib==3.10.5
 networkx==3.5
 scikit-learn==1.7.1
 watchdog==6.0.0
+# Finder launcher checks the owner and creation time of an existing local server.
+psutil==7.1.3; sys_platform == "darwin"
 plotly==5.18.0
 powerio==0.12.5
 -r requirements-ac.txt

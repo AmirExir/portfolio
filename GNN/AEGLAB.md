@@ -48,7 +48,7 @@ From the repository root use the existing app environment or install the pinned 
 
 The hosted environment pins SciPy 1.16.3 for the sparse AC and DC calculations. The graph learning pages use PyTorch and PyTorch Geometric.
 
-On a Mac with the app environment installed in `.venv`, double-click **Open AEGLab.command** in the GNN folder. It opens the private workspace at port 8540 and uses the optional `.venv-andes` environment if installed. The launcher works with VS Code closed. To use another port, set `AEGLAB_PORT`. [Mac launcher](Open%20AEGLab.command)
+On a Mac with the app environment installed in `.venv`, double-click **Open AEGLab.command** in the GNN folder. It starts its search at port 8540 and opens a current instance for this checkout or starts a fresh one on an available port. Existing study sessions stay open. Terminal prints the address it chose. The launcher works with VS Code closed and uses the optional `.venv-andes` environment if installed. Set `AEGLAB_PORT` to change the starting port. [Mac launcher](Open%20AEGLab.command)
 
 ```sh
 python -m pip install -r GNN/requirements.txt
