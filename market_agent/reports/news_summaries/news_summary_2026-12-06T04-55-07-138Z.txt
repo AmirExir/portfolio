@@ -1,0 +1,32 @@
+Market brief — Dec 5, 2026, 10:54 PM CST
+
+What matters:
+1) Nvidia (NVDA) faces the most consequential company-specific risk in this set after reports that it delayed its quarterly filing and said prior internal-control assessments cannot be relied on. Digitimes reports the delay is tied to material weaknesses and an ongoing board investigation of CEO Jensen Huang, while Livemint says Nvidia missed its filing deadline for the first time in nearly 20 years and expects to submit by Wednesday; the allegations and timeline still need fuller corroboration.
+Source: Digitimes, Dec 4, 2026, 9:46 PM CST
+https://www.digitimes.com/news/a20261205VL202/nvidia-taiwan-investigation-2026-shipments.html
+Source: Livemint, Dec 4, 2026, 7:42 PM CST
+https://www.livemint.com/companies/news/nvidia-misses-quarterly-filing-deadline-for-first-time-in-20-years-amid-jensen-huang-controversy-what-we-know-so-far-11796433618680.html
+
+2) Separate reports say U.S. lawmakers released the transcript of Huang’s closed-door testimony, intensifying governance scrutiny around Nvidia’s export-control and customer questions. ABC News and CBS News report the transcript release by House committees, while Al Jazeera says Huang was accused of “willful blindness”; a released transcript is a reported fact, but accusations are not proof of wrongdoing.
+Source: ABC News, Dec 4, 2026, 6:42 PM CST
+https://abcnews.com/Politics/transcript-nvidia-ceo-jensen-huangs-closed-door-testimony/story?id=138681086
+Source: CBS News, Dec 4, 2026, 6:11 PM CST
+https://www.cbsnews.com/news/jensen-huang-transcript-release/
+Source: Al Jazeera English, Dec 4, 2026, 9:48 PM CST
+https://www.aljazeera.com/news/2026/12/5/nvidia-ceo-accused-of-willful-blindness-after-transcript-released
+
+3) Macro risk remains centered on the coming Federal Reserve decision, with Economictimes reporting expectations for another rate increase and warning that a hawkish outlook could test the recent U.S. stock rebound. That matters across equities, especially high-valuation AI names already described as volatile in the same report.
+Source: Economictimes.com, Dec 4, 2026, 9:43 PM CST
+https://m.economictimes.com/markets/us-stocks/news/wall-st-week-ahead-fed-interest-rate-outlook-set-to-test-us-stocks-fragile-rebound/articleshow/136470089.cms
+Source: Economictimes.com, Dec 4, 2026, 9:53 PM CST
+https://m.economictimes.com/markets/us-stocks/news/5-world-market-themes-for-the-week-ahead/articleshow/136470268.cms
+
+4) In India, the RBI partially rolled back October forex support measures, including allowing state-run oil retailers to source 50% of dollar needs from the open market. The move matters for the rupee, imported-energy demand and bank liquidity conditions as policymakers recalibrate emergency support.
+Source: Economictimes.com, Dec 4, 2026, 9:51 PM CST
+https://m.economictimes.com/markets/forex/forex-news/rbi-partially-rolls-back-forex-measures/articleshow/136470244.cms
+
+What to watch:
+- NVDA — watch for the actual 10-Q filing by Wednesday and any company disclosure on board findings; bearish if control weaknesses expand, mixed if the filing lands with limited restatement impact.
+- NVDA — watch whether lawmakers or regulators escalate from testimony scrutiny to formal enforcement steps; bearish if official actions broaden beyond document release.
+- U.S. equities — watch the Fed statement and rate-path language; bearish for duration-sensitive growth if guidance turns more hawkish than expected, mixed if inflation language softens.
+- INR/India energy importers — watch whether the RBI rollback stabilizes FX funding without renewed rupee stress; mixed, and would turn more negative if open-market dollar demand tightens sharply.
