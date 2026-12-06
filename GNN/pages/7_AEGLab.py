@@ -322,34 +322,20 @@ def main() -> None:
     desk_style()
     initial_case()
     ws = st.session_state.aeg_workspace
-    doc = st.session_state.get("aeg_pscad_document")
-    document_title(doc.filename if doc else ws.case.name, "PSCAD project" if doc else
+    doc = st.session_state.get("aeg_native_document")
+    if doc is not None:
+        from GNN.aeg_native_desk import native_desk
+        native_desk(doc)
+        return
+    document_title(ws.case.name,
                    f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {len(ws.case.equipment):,} equipment records",
-                   len(doc.edits) if doc else ws.change_count)
+                   ws.change_count)
     with st.container(key="aeg_toolbar"):
-        if doc:
-            buttons = st.columns([1, 1, 2, 3], gap="small")
-        else:
-            buttons = st.columns([1.1, 1, 1.15, 1.6, 1.5, 1.15], gap="small")
+        buttons = st.columns([1.1, 1, 1.15, 1.6, 1.5, 1.15], gap="small")
         with buttons[0].popover("Open case", icon=":material/folder_open:", use_container_width=True):
             open_menu()
         with buttons[1].popover("Save As", icon=":material/save:", use_container_width=True):
-            if doc:
-                from GNN.aeg_pscad_ui import project_save_controls
-                project_save_controls(doc)
-            else:
-                save_menu(ws)
-        if doc:
-            from GNN.aeg_pscad_ui import project_view
-            from GNN.aeg_specialist import show_emt
-            with buttons[2].popover("EMT execution", icon=":material/play_arrow:", use_container_width=True):
-                show_emt(doc)
-            if buttons[3].button("Return to network case", disabled=bool(doc.edits),
-                                  help="Open case can replace a project with unsaved edits."):
-                st.session_state.pop("aeg_pscad_document")
-                st.rerun()
-            project_view(doc)
-            return
+            save_menu(ws)
         if buttons[2].button("Edit equipment", icon=":material/edit:", use_container_width=True):
             st.session_state.aeg_pending_section = "Equipment"
         if buttons[3].button("Run AC power flow", icon=":material/play_arrow:", type="primary", use_container_width=True):
