@@ -1,0 +1,157 @@
+"""Signed terminal readings and label placement for the electrical one-line and atlas."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from html import escape
+from math import isfinite
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import plotly.graph_objects as go
+
+
+@dataclass(frozen=True)
+class MeterLayers:
+    """Independent display settings for quantities calculated by the selected AC study."""
+    mw: bool = False
+    mvar: bool = False
+    thermal: bool = False
+    voltage: bool = False
+    terminal: str = "From bus"
+    devices: bool = False
+
+    def __post_init__(self) -> None:
+        if self.terminal not in ("From bus", "To bus", "Both ends"):
+            raise ValueError("Choose the source from bus, to bus, or both ends.")
+
+
+@dataclass(frozen=True)
+class MeterCallout:
+    """An identifiable meter at a device, circuit midpoint or atlas location."""
+    uid: str
+    x: float
+    y: float
+    lines: tuple[str, ...]
+    overloaded: bool
+
+
+def _available(value: Any) -> bool:
+    return pd.notna(value) and isfinite(float(value))
+
+
+def _signed(value: float, unit: str) -> str:
+    shown = f"{value:+.4g}"
+    if abs(value) < 1e-6:
+        shown = "0" if value == 0 else "≈0"
+    return f"{shown} {unit}"
+
+
+def device_meter(item: Any) -> str:
+    """Read calculated device injection fields exclusively, retaining their bus-oriented sign."""
+    powers = []
+    for field, unit in (("solved_p_mw", "MW"), ("solved_q_mvar", "Mvar")):
+        value = getattr(item, field, None)
+        if _available(value):
+            powers.append(_signed(value, unit))
+    return " / ".join(powers)
+
+
+def bus_meter(row: dict, numbers: bool, layers: MeterLayers) -> str:
+    """Display solved bus voltage as a percent of nominal voltage."""
+    parts = [str(row["bus_id"])] if numbers else []
+    voltage = row.get("AC voltage (pu)")
+    if (layers.voltage and _available(voltage) and voltage > 0
+            and row.get("AC status") not in {"Unavailable", "Out of service", "Unsupplied"}):
+        parts.append(f"V {100 * voltage:.2f}%")
+    return " · ".join(parts)
+
+
+def branch_meter(row: dict, layers: MeterLayers, *, parallel: bool) -> tuple[str, ...]:
+    """Use actual source-oriented terminal injections and the study's applied rating."""
+    lines = []
+    ends = {"From bus": ("from",), "To bus": ("to",), "Both ends": ("from", "to")}[layers.terminal]
+    if layers.mw or layers.mvar:
+        for end in ends:
+            powers = []
+            for enabled, unit in ((layers.mw, "MW"), (layers.mvar, "Mvar")):
+                value = row.get(f"AC {end} ({unit})")
+                if enabled and _available(value):
+                    powers.append(_signed(value, unit))
+            if powers:
+                lines.append(f"Bus {int(row[end + '_bus'])} · " + " / ".join(powers))
+    loading = row.get("AC loading (%)")
+    if layers.thermal and _available(loading):
+        lines.append(f"{loading:.1f}% load")
+    if lines and parallel:
+        ckt = row.get("circuit_id")
+        source = f"Ckt {ckt}" if pd.notna(ckt) and str(ckt).strip() else str(row["branch_id"])
+        lines[0] = f"{source} · {lines[0]}"
+    return tuple(lines)
+
+
+def _overlap(box: tuple, other: tuple) -> float:
+    return max(0., min(box[2], other[2]) - max(box[0], other[0])) * max(
+        0., min(box[3], other[3]) - max(box[1], other[1]))
+
+
+def add_meter_callouts(fig: go.Figure, readings: list[MeterCallout], symbol_xy: np.ndarray,
+                       *, geographic: bool, selectable: bool, webgl: bool) -> None:
+    """Place compact readable callouts on small schematics and batch labels on wider views."""
+    if not readings:
+        return
+    if geographic or len(readings) > 80:
+        # A map or whole-system view needs a small number of traces while panning and zooming.
+        for overloaded, color in ((False, "#193e53"), (True, "#a7370a")):
+            rows = [r for r in readings if r.overloaded == overloaded]
+            if not rows:
+                continue
+            x, y = [r.x for r in rows], [r.y for r in rows]
+            coords = dict(lon=x, lat=y) if geographic else dict(x=x, y=y)
+            trace = go.Scattermapbox if geographic else (go.Scattergl if webgl else go.Scatter)
+            separator = "\n" if geographic else "<br>"
+            fig.add_trace(trace(**coords, mode="text", name="AC measurements", showlegend=False,
+                                text=[separator.join(escape(line) for line in r.lines) for r in rows],
+                                textposition="top center", textfont=dict(size=11, color=color),
+                                customdata=[r.uid for r in rows] if selectable else None, hoverinfo="skip"))
+        return
+
+    # Estimate text bounds in the fitted viewport, then anchor leaders in data coordinates.
+    xrange, yrange = fig.layout.xaxis.range, fig.layout.yaxis.range
+    origin = np.array([np.mean(xrange), np.mean(yrange)])
+    has_power = any("MW" in line or "Mvar" in line for label in readings for line in label.lines)
+    # Allow a deeper sheet when both circuits and their meters fill the working viewport.
+    height = min(850, max(470, 330 + 17 * len(readings))) if has_power else 470
+    fig.update_layout(height=height)
+    width_px, height_px = 840, height - 65
+    scale = min(width_px / np.ptp(xrange), height_px / np.ptp(yrange))
+    points = (symbol_xy - origin) * [scale, -scale]
+    occupied = [(x - 39, y - 7, x + 39, y + 17) for x, y in points]
+    border = (-width_px / 2 + 3, -height_px / 2 + 3, width_px / 2 - 3, height_px / 2 - 3)
+    annotations = []
+    for reading in readings:
+        width = max(len(line) for line in reading.lines) * 6.2 + 10
+        height = len(reading.lines) * 14 + 5
+        x, y = (np.array([reading.x, reading.y]) - origin) * [scale, -scale]
+        offsets = [(0, -height / 2 - 8), (0, height / 2 + 8),
+                   (width / 2 + 7, 0), (-width / 2 - 7, 0)]
+        for gap in (8, 30, 59, 95, 145):
+            offsets.extend((sx * (width / 2 + 4), sy * (height / 2 + gap))
+                           for sx in (0, 1, -1) for sy in (-1, 1))
+        choices = []
+        for dx, dy in offsets:
+            box = (x + dx - width / 2, y + dy - height / 2, x + dx + width / 2, y + dy + height / 2)
+            cost = sum(_overlap(box, other) for other in occupied)
+            cost += width * height - _overlap(box, border) + .05 * (abs(dx) + abs(dy))
+            choices.append((cost, dx, dy, box))
+        _, dx, dy, box = min(choices, key=lambda c: c[0])
+        occupied.append(box)
+        accent = "#a7370a" if reading.overloaded else "#315463"
+        annotations.append(dict(name=reading.uid, x=reading.x, y=reading.y,
+                                ax=reading.x + dx / scale, ay=reading.y - dy / scale, xref="x", yref="y",
+                                axref="x", ayref="y", xanchor="center", yanchor="middle",
+                                text="<br>".join(escape(line) for line in reading.lines), align="left",
+                                showarrow=True, arrowhead=0, arrowwidth=.8, arrowcolor=accent, captureevents=False,
+                                font=dict(size=11, color=accent), bgcolor="rgba(255,255,255,.94)", borderpad=2,
+                                bordercolor="#d68661" if reading.overloaded else "#c4d4db", borderwidth=1))
+    fig.update_layout(annotations=annotations)

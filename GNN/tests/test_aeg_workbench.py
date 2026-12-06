@@ -81,17 +81,49 @@ class WorkspaceTests(unittest.TestCase):
 def widget(items, label):
     return next(element for element in items if element.label == label)
 
-def open_workspace(timeout: int) -> AppTest:
+def open_workspace(timeout: int, case: str | None = None) -> AppTest:
     """Enter through the real multipage app so the test exercises Streamlit route discovery."""
-    app = AppTest.from_file(str(PAGE.parents[1] / "app_streamlit_gnn_powergrid.py"), default_timeout=timeout).run()
+    app = AppTest.from_file(str(PAGE.parents[1] / "app_streamlit_gnn_powergrid.py"), default_timeout=timeout)
+    if case is not None:
+        app.query_params["case"] = case
+    app.run()
     return app.switch_page("pages/7_AEGLab.py").run()
 
 
 class GuiTests(unittest.TestCase):
-    def test_equipment_row_opens_diagram_and_edit_requires_new_solve(self):
+    def test_open_library_case_through_dialog(self):
         app = open_workspace(60)
-        widget(app.selectbox, "Network model").select("ieee24").run()
+        widget(app.button, "Open case").click().run()
+        self.assertEqual({d.proto.label for d in app.get("download_button")
+                          if d.proto.label.startswith("Example")}, {"Example RAW file", "Example dynamics file"})
+        widget(app.selectbox, "Network model").select("raw3").run()
         widget(app.button, "Open library case").click().run()
+        self.assertEqual(app.session_state.aeg_workspace.case.case_id, "raw3")
+        self.assertFalse(app.session_state.aeg_open_dialog)
+        self.assertFalse(app.error or app.exception)
+
+    def test_cancel_open_preserves_native_and_background_working_cases(self):
+        from GNN.aeg_open_study import NetlistDocument
+
+        app = open_workspace(60)
+        ws = app.session_state.aeg_workspace
+        ws.set_service("line:0", False)
+        source = (PAGE.parents[1] / "demo" / "emt" / "series_energization.cir").read_bytes()
+        doc = NetlistDocument("example.cir", source)
+        app.session_state.aeg_native_document = doc
+        app.run()
+        widget(app.button, "Open case").click().run()
+        self.assertTrue(any("1 unsaved network change" in w.value for w in app.warning))
+        self.assertTrue(widget(app.button, "Open uploaded case").disabled)
+        widget(app.selectbox, "Network model").select("raw3").run()
+        widget(app.button, "Cancel").click().run()
+        self.assertFalse(app.session_state.aeg_open_dialog)
+        self.assertEqual(app.session_state.aeg_native_document, doc)
+        self.assertEqual(app.session_state.aeg_workspace.edits, {"line:0": False})
+        self.assertFalse(app.error or app.exception)
+
+    def test_equipment_row_opens_diagram_and_edit_requires_new_solve(self):
+        app = open_workspace(60, "ieee24")
         app.radio(key="aeg_section").set_value("Equipment").run()
         widget(app.selectbox, "Equipment table").select("Branches").run()
         widget(app.text_input, "Filter IDs, names or terminal buses").set_value("line:10").run()
@@ -118,9 +150,7 @@ class GuiTests(unittest.TestCase):
         self.assertFalse(app.error)
 
     def test_base_and_outage_selection_atlas_assistant_and_upload_entry(self):
-        app = open_workspace(90)
-        widget(app.selectbox, "Network model").select("mv_oberrhein").run()
-        widget(app.button, "Open library case").click().run()
+        app = open_workspace(90, "mv_oberrhein")
         widget(app.radio, "Drawing").set_value("Geographic atlas").run()
         widget(app.button, "Whole case").click().run()
         self.assertEqual(widget(app.radio, "Drawing").value, "Geographic atlas")
@@ -141,7 +171,11 @@ class GuiTests(unittest.TestCase):
         app.radio(key="aeg_section").set_value("Stability & EMT").run()
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
+        widget(app.button, "Open case").click().run()
         uploader = next(u.proto for u in app.get("file_uploader") if u.proto.label == "Open a case file")
+        companions = next(u.proto for u in app.get("file_uploader") if u.proto.label == "Companion models and libraries")
         self.assertIn(".raw", uploader.type)
         self.assertIn(".m", uploader.type)
+        self.assertNotIn(".f90", uploader.type)
+        self.assertIn(".f90", companions.type)
         self.assertFalse(app.exception)

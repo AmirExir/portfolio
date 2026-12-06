@@ -13,10 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from GNN.aeg_file_menu import activate_demo, initial_case, open_menu, save_menu
+from GNN.aeg_file_menu import activate_demo, initial_case, open_case_button, save_menu
 from GNN.aeg_scenario import scenario_controls
 from GNN.aeg_studies import StudyLimits, contingency_batch_limit
 from GNN.aeg_workspace import Workspace
+from GNN.aeg_meter_ui import meter_caption, meter_controls
 from GNN.network_drawing import network_figure
 
 EQUIPMENT_GROUPS = {"gen": "Voltage-controlled generators", "sgen": "Fixed-power generators",
@@ -131,8 +132,10 @@ def property_editor(ws: Workspace, uid: str, key: str) -> None:
 def network_view(ws: Workspace) -> None:
     """Coordinate the equipment browser, fitted one-line drawing and selected properties."""
     key = f"aeg_diagram_{ws.case.source_sha256}_{st.session_state.aeg_file_revision}"
-    items = ws.working_equipment()
+    items = ws.working_equipment(include_readings=True)
     items["working_in_service"] = items.equipment_id.map(ws.edits).astype("boolean").fillna(items.in_service)
+    if ws.report and ws.report["outage"]:
+        items.loc[items.equipment_id.eq(ws.report["outage"]), "working_in_service"] = False
     with st.container(key="aeg_network"):
         explorer, canvas = st.columns([1, 3.7], gap="medium")
         with explorer:
@@ -153,15 +156,16 @@ def network_view(ws: Workspace) -> None:
             geo = buses[["lon", "lat"]].notna().all().all()
             views = ["One-line", "Geographic atlas"] if geo else ["One-line"]
             geographic = st.radio("Drawing", views, horizontal=True, key=key+"_mode") == "Geographic atlas" if geo else False
-            labels = st.checkbox("Bus and overload labels", value=len(buses) <= 100, key=key+f"_labels_{len(buses) <= 100}")
+            labels = st.checkbox("Bus numbers", value=len(buses) <= 100, key=key+f"_labels_{len(buses) <= 100}")
         with canvas:
             st.caption(f"{'GEOGRAPHIC ATLAS' if geographic else 'ELECTRICAL ONE-LINE'}　 /　 "
                        f"{len(buses):,} of {len(ws.case.buses):,} buses · {len(branches):,} circuits in view")
+            layers = meter_controls(len(buses))
             fig = network_figure(buses, branches, center_bus=ws.focus_bus, focused_branch=ws.focus_branch,
-                                 geographic=geographic, labels=labels, selectable=True, equipment=items)
-            fig.update_layout(height=465)
+                                 geographic=geographic, labels=labels, selectable=True, equipment=items, meters=layers)
             chart = st.plotly_chart(fig, use_container_width=True, theme=None, config={"scrollZoom": True, "displaylogo": False},
                                     on_select="rerun", selection_mode="points", key=key+"_plot")
+            st.caption(meter_caption(ws, branches, layers))
             point = next((p.get("customdata") for p in reversed(chart.selection.points)
                           if isinstance(p.get("customdata"), str)), None)
             visible_items = items.bus_id.isin(buses.bus_id) | items.equipment_id.isin(branches.branch_id)
@@ -327,13 +331,11 @@ def main() -> None:
         from GNN.aeg_native_desk import native_desk
         native_desk(doc)
         return
-    document_title(ws.case.name,
-                   f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {len(ws.case.equipment):,} equipment records",
-                   ws.change_count)
+    header = st.container()
     with st.container(key="aeg_toolbar"):
         buttons = st.columns([1.1, 1, 1.15, 1.6, 1.5, 1.15], gap="small")
-        with buttons[0].popover("Open case", icon=":material/folder_open:", use_container_width=True):
-            open_menu()
+        with buttons[0]:
+            open_case_button()
         with buttons[1].popover("Save As", icon=":material/save:", use_container_width=True):
             save_menu(ws)
         if buttons[2].button("Edit equipment", icon=":material/edit:", use_container_width=True):
@@ -360,11 +362,26 @@ def main() -> None:
     elif "aeg_section" not in st.session_state and "aeg_last_section" in st.session_state:
         # A sidebar solve may rerun the page before the workspace widget is drawn.
         st.session_state.aeg_section = st.session_state.aeg_last_section
-    section = st.radio("Workspace", ["One-line & atlas", "Equipment", "Study results", "GNN screening", "Stability & EMT", "Study assistant"],
-                       horizontal=True, label_visibility="collapsed", key="aeg_section")
+    with header:
+        document_title(ws.case.name,
+                       f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {ws.case.net.sn_mva:g} MVA base",
+                       ws.change_count, status=ws.report["status"] if ws.report else "Unsolved",
+                       scenario=ws.selected_report or "Working case")
+    with st.container(key="aeg_nav"):
+        section = st.radio("Workspace", ["One-line & atlas", "Equipment", "Model files", "Study results",
+                           "Short circuit", "Stability & EMT", "GNN screening", "Study assistant"],
+                           horizontal=True, label_visibility="collapsed", key="aeg_section")
     st.session_state.aeg_last_section = section
     if section == "One-line & atlas":
+        from GNN.aeg_shell import study_readouts
+        study_readouts(ws)
         network_view(ws)
+    elif section == "Short circuit":
+        from GNN.aeg_fault_ui import render_fault_example
+        render_fault_example()
+    elif section == "Model files":
+        from GNN.aeg_models_ui import model_files_view
+        model_files_view(st.session_state.get("aeg_model_set"), ws.case)
     elif section == "Equipment":
         inventory_view(ws)
     elif section == "Study results":

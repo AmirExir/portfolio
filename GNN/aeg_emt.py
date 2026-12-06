@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 if TYPE_CHECKING:
+    from .aeg_model_set import ModelSet
     from .aeg_pscad_file import ProjectDocument
 
 MAX_BYTES = 32 * 1024 * 1024
@@ -154,12 +155,70 @@ def _matches(study: _Study, document: ProjectDocument) -> bool:
             and p.stat().st_size == len(document.source) and p.read_bytes() == document.source)
 
 
-def matching_project_catalog(document: ProjectDocument) -> dict[str, Path]:
+def _library_match(study: _Study, expected: dict[str, str] | None, folder: Path) -> bool:
+    if expected is None:
+        return True
+    actual = {p.name.casefold(): hashlib.sha256((folder / p).read_bytes()).hexdigest() for p in study.libraries}
+    return len(actual) == len(study.libraries) and actual == expected
+
+
+@dataclass(frozen=True)
+class NativeProjectInputs:
+    """Identities of one registered project's source, execution settings and ordered libraries."""
+    manifest_sha256: str
+    project_sha256: str
+    libraries: tuple[tuple[str, str], ...]
+
+    def matches_report(self, report: dict) -> bool:
+        """Check whether the displayed execution used the current registered inputs."""
+        return (report.get("manifest_sha256") == self.manifest_sha256
+                and report.get("source_project_sha256") == self.project_sha256
+                and list(report.get("library_sha256", {}).items()) == list(self.libraries))
+
+
+def project_run_inputs(manifest: Path, group: ModelSet | None = None) -> NativeProjectInputs:
+    """Resolve the selected project's own approved dependency order and verify attached library bytes."""
+    verify_pscad_assets(group)
+    study = _read_study(manifest)
+    libraries = tuple((str(p), hashlib.sha256((study.root / p).read_bytes()).hexdigest()) for p in study.libraries)
+    required = {Path(p).name.casefold(): h for p, h in libraries}
+    if len(required) != len(libraries):
+        raise ValueError("The project manifest contains ambiguous library filenames.")
+    if group is not None and (group.names(".pswx") or group.names(".pslx")):
+        attached = {n.casefold(): group.projects[n] for n in group.names(".pslx")}
+        # A PSWX may declare other projects' libraries. They are outside this run.
+        declared = {r["filename"].casefold() for r in group.references if r["role"] == "library"}
+        unexpected = attached.keys() - required.keys() - declared
+        if unexpected:
+            raise ValueError("Library outside the selected project or workspace: " + ", ".join(sorted(unexpected)))
+        for name, digest in required.items():
+            if name not in attached:
+                raise ValueError(f"Attach the required library {name} for this registered project.")
+            if attached[name].edits:
+                raise ValueError(f"Save and register the edited library {name} before running.")
+            if attached[name].digest != digest:
+                raise ValueError(f"The attached {name} differs from the registered project library.")
+    return NativeProjectInputs(study.digest, hashlib.sha256((study.root / study.project).read_bytes()).hexdigest(), libraries)
+
+
+def verify_pscad_assets(group: ModelSet | None) -> None:
+    """Reject a native run whose uploaded external model dependencies are inventory-only."""
+    if group is None:
+        return
+    from .aeg_model_set import PSCAD_EXTERNAL_ROLES
+    external = [r["filename"] for r in group.records if Path(r["filename"]).suffix.lower() in PSCAD_EXTERNAL_ROLES]
+    if external:
+        raise ValueError("External model assets require dependency and build validation on the native PSCAD host. "
+                         "This file set supports inventory and recorded waveforms. Attached assets: " + ", ".join(external))
+
+
+def matching_project_catalog(document: ProjectDocument, library_hashes: dict[str, str] | None = None) -> dict[str, Path]:
     """List installed runnable manifests with exactly the uploaded filename, namespace and source bytes."""
     matches = {}
     for name, path in project_catalog().items():
         try:
-            if _matches(_read_study(path), document):
+            study = _read_study(path)
+            if _matches(study, document) and _library_match(study, library_hashes, study.root):
                 matches[name] = path
         except (OSError, ValueError, RuntimeError):
             # Incomplete or dangling operator entries cannot authorize a document.
@@ -203,11 +262,14 @@ def _stage_document(path: Path, document: ProjectDocument) -> None:
         raise ValueError("The staged PSCAD project changed a schematic ID, parameter or connection.")
 
 
-def run_project(manifest: Path, *, document: ProjectDocument | None = None) -> tuple[dict[str, Any], pd.DataFrame]:
+def run_project(manifest: Path, *, document: ProjectDocument | None = None, expected_libraries: dict[str, str] | None = None,
+                inputs: NativeProjectInputs | None = None) -> tuple[dict[str, Any], pd.DataFrame]:
     """Run a configured copy, optionally using numeric edits to its byte-identical approved source."""
     if document is not None and manifest.resolve() not in {p.resolve() for p in project_catalog().values()}:
         raise ValueError("The PSCAD document requires an operator-installed project manifest.")
     study = _read_study(manifest)
+    if inputs is not None and study.digest != inputs.manifest_sha256:
+        raise ValueError("Registered PSCAD run settings changed. Review the current selection and run again.")
     if document is not None and not _matches(study, document):
         raise ValueError("The installed PSCAD filename, namespace or source bytes differ from the open project.")
     project, libraries, output, horizon, root = study.project, study.libraries, study.output, study.horizon, study.root
@@ -225,10 +287,16 @@ def run_project(manifest: Path, *, document: ProjectDocument | None = None) -> t
                     or re.fullmatch(re.escape(output) + r"(?:_\d+)?\.(?:inf|out|psout)", name, re.I)}
         shutil.copytree(root, copy, ignore=prior_outputs)
         original_hash = hashlib.sha256((copy / project).read_bytes()).hexdigest()
+        if inputs is not None and original_hash != inputs.project_sha256:
+            raise ValueError("The staged PSCAD source differs from the selected project.")
         if document is not None:
             _stage_document(copy / project, document)
         case_hash = hashlib.sha256((copy / project).read_bytes()).hexdigest()
+        if not _library_match(study, expected_libraries, copy):
+            raise ValueError("The staged PSCAD libraries differ from the attached library set.")
         library_hashes = {str(p): hashlib.sha256((copy / p).read_bytes()).hexdigest() for p in libraries}
+        if inputs is not None and tuple(library_hashes.items()) != inputs.libraries:
+            raise ValueError("The staged PSCAD libraries differ from the selected project.")
         from mhi import pscad
         application = pscad.launch(silence=True, load_user_profile=False, version=study.pscad_version)
         if application is None:

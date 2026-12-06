@@ -85,9 +85,7 @@ class SweepGuiTests(unittest.TestCase):
     def test_real_study_results_sweep_and_detail(self) -> None:
         from GNN.tests.test_aeg_workbench import open_workspace, widget
 
-        app = open_workspace(60)
-        widget(app.selectbox, "Network model").select("ieee24").run()
-        widget(app.button, "Open library case").click().run()
+        app = open_workspace(60, "ieee24")
         app.radio(key="aeg_section").set_value("Study results").run()
         widget(app.button, "Run all circuit outages").click().run()
         saved = app.session_state.aeg_workspace.sweep_report

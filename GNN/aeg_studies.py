@@ -253,9 +253,26 @@ def _references(case: AegCase, net: Any, solved: bool) -> list[dict]:
     return rows
 
 
+def _device_bus_injections(case: AegCase, net: Any, solved: bool) -> dict:
+    """Read energized one-terminal device results, positive when injecting into their bus."""
+    readings = {}
+    if not solved:
+        return readings
+    supplied = net.bus.index[net.bus.in_service & net.res_bus.vm_pu.gt(0)]
+    # pandapower uses generator signs for sources and consumer signs for loads and shunts.
+    for table, sign in (("ext_grid", 1), ("gen", 1), ("sgen", 1), ("load", -1), ("shunt", -1)):
+        devices = net[table]
+        active = devices.index[devices.in_service & devices.bus.isin(supplied)]
+        ids = case.equipment.loc[case.equipment.pp_table.eq(table)].set_index("pp_index").equipment_id
+        results = sign * net["res_" + table].loc[active, ["p_mw", "q_mvar"]]
+        for index, p_mw, q_mvar in results.itertuples():
+            readings[str(ids.at[index])] = {"p_mw": _number(p_mw), "q_mvar": _number(q_mvar)}
+    return readings
+
+
 def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
                outage: str | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None,
-               include_injections: bool = False) -> dict:
+               include_injections: bool = False, include_device_readings: bool = False) -> dict:
     """Solve one model copy, retaining original IDs, explicit unsupplied buses and applied ratings."""
     limits = limits or StudyLimits()
     edits = {} if edits is None else dict(edits)
@@ -329,6 +346,9 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
                 case_notes=list(case.notes), summary=summary, diagnostics=diagnostics,
                 reference_sources=_references(case, net, solved), source_limit_violations=source_violations,
                 buses=buses, branches=branches)
+    if include_device_readings:
+        report["device_bus_injections"] = _device_bus_injections(case, net, solved)
+        report["assumptions"].append("Device bus injections are solved MW and Mvar, positive into the device's bus.")
     if include_injections:
         # EPC saved snapshots contain actual terminal injections for each unit.
         report["generator_injections"] = {
@@ -341,7 +361,8 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
 
 
 def run_contingencies(case: AegCase, edits: Mapping[str, bool] | None, outages: Sequence[str],
-                      *, limits: StudyLimits | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None) -> list[dict]:
+                      *, limits: StudyLimits | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None,
+                      include_device_readings: bool = False) -> list[dict]:
     """Run selected single outages independently on the same edited base, in requested order."""
     if not outages:
         raise ValueError("Select at least one equipment ID for a contingency study.")
@@ -349,4 +370,5 @@ def run_contingencies(case: AegCase, edits: Mapping[str, bool] | None, outages: 
     if len(outages) > maximum:
         raise ValueError(f"Select at most {maximum} outages per batch on this case.")
     _validate_selection(case, edits or {}, outages)
-    return [solve_case(case, edits, limits=limits, outage=uid, parameters=parameters) for uid in outages]
+    return [solve_case(case, edits, limits=limits, outage=uid, parameters=parameters,
+                       include_device_readings=include_device_readings) for uid in outages]

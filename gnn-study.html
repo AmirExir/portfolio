@@ -108,7 +108,7 @@
         <p class="note">
           This schematic excerpt shows the sampled open circuit and its immediate neighbors. Open AEGLab to
           start at the selected bus in the original case, choose any circuit, grow the diagram, switch equipment and solve the entire network.
-          The atlas shows calculated bus voltages and circuit loading for the selected study. The case editor opens supported PSS®E RAW and PSLF EPC files. The newer RAW and RAWX views preserve the original load and circuit IDs when saving load edits. Use <strong>Open case</strong> for your file, or <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3">try the editable three-bus RAW example</a>.
+          The one-line and atlas can display signed MW and Mvar at either terminal, bus voltage as a percentage of nominal, and thermal loading as a percentage of the applied rating. Toggle each reading directly on the drawing. The case editor opens supported PSS®E RAW and PSLF EPC files. The newer RAW and RAWX views preserve the original load and circuit IDs when saving load edits. Use <strong>Open case</strong> for your file, or <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3">try the editable three-bus RAW example</a>.
         </p>
         <div class="network-panel">
           <div class="network-legend"><span>In service</span><span>Opened in this case</span></div>
@@ -177,10 +177,19 @@
       </section>
       <section id="case-formats" class="wrap network-section" aria-labelledby="case-formats-heading">
         <h2 id="case-formats-heading">Open a vendor case</h2>
+        <figure class="case-preview">
+          <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3">
+            <img src="assets/images/aeglab-case-editor.webp" width="1480" height="1040" loading="lazy" decoding="async"
+              alt="Open the solved three-bus RAW example in AEGLab. Its one-line shows terminal MW and Mvar, bus voltages, equipment injections and thermal loading." />
+          </a>
+          <figcaption>Three-bus teaching case. Bus 330 operates at 99.70% of nominal voltage and its transformer carries 82.9% of its continuous rating.</figcaption>
+        </figure>
         <p>Explore a GE PSLF EPC, a PowerWorld PWB or AUX, and an ASPEN OneLiner OLX. Select a bus to inspect its
           neighboring circuits and equipment identifiers. The PSLF and PowerWorld examples also let you replay
           the saved operating point and compare calculated voltages with the source.</p>
-        <p class="source-line"><a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/Case_workbench">Open the case workbench ↗</a></p>
+        <p>In AEGLab, open a RAW with its DYR and user-model libraries, or a PSCAD workspace with its project and library files. A supported RAW/DYR pair runs in ANDES on the configured local installation. The free circuit EMT study runs a linear RLC netlist and exports instantaneous voltage and current waveforms.</p>
+        <p>Under <strong>Short circuit</strong>, the two-bus ASPEN OLX example gives 1.6652 kA per phase for a bolted three-phase fault at bus 102. The independent OpenDSS check agrees within 0.000001 kA. Binary OLR studies and ADX/CHF changes use a licensed Windows OneLiner installation.</p>
+        <p class="source-line"><a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/Case_workbench">Open the case workbench ↗</a> · <a href="https://github.com/AmirExir/portfolio/blob/main/GNN/FREE_EMT.md">EMT benchmark and supported components</a></p>
       </section>
     </main>
     <footer>

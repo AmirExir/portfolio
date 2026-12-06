@@ -27,6 +27,9 @@ def validate_dyr(data: bytes, generators: set[tuple[int, str]]) -> Counter:
         raise ValueError("DYR must end each model record with a slash.")
     found, machines, counts = set(), set(), Counter()
     for record in text[:-1].split("/"):
+        if re.match(r"""\s*\w+[,\s]+['"]Toggle['"][,\s]+""", record, re.I):
+            raise ValueError("The DYR contains an embedded Toggle event. This study applies its own bus fault. "
+                             "Use a verified fault-only dynamics input or run the original event sequence in ANDES.")
         match = re.fullmatch(r"\s*(\d+)[,\s]+\s*'([^']+)'[,\s]+([A-Za-z0-9]+)[,\s]+(.+?)\s*", record, re.S)
         if not match:
             raise ValueError("Expected an unambiguous numeric DYR record with one model per slash.")

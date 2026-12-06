@@ -16,7 +16,8 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
-from .aeg_emt import MAX_BYTES, project_catalog, read_channels, run_project
+from .aeg_emt import MAX_BYTES, project_catalog, project_run_inputs, read_channels, run_project, verify_pscad_assets
+from .aeg_model_set import ModelSet
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDED = ROOT / "GNN/demo/dynamics"
@@ -171,34 +172,62 @@ def _kundur() -> None:
     _dynamic_result(report, data, "aeg_kundur")
 
 
-def _pair() -> None:
-    st.caption("Load the matching original positive-sequence model and dynamics for this study. Steady-state workspace edits are separate. "
-               "Supported DYR models are GENROU, GENCLS, EXDC2 and TGOV1. Choose one temporary balanced fault. Maximum 150 buses.")
-    if not andes_python():
-        st.info("A live run needs the optional ANDES installation on this host. See the AEGLab guide for private setup.")
+def warn_original_study(base_hashes: set[str]) -> None:
+    """Identify working edits on a matching case before an original-file dynamics study."""
+    doc = st.session_state.get("aeg_native_document")
+    ws = st.session_state.get("aeg_workspace")
+    if doc is None and ws and ws.case.source_sha256 in base_hashes:
+        dirty = ws.change_count
+    elif getattr(doc, "report", {}).get("source_file_sha256") in base_hashes:
+        dirty = len(doc.edits)
+    else:
         return
-    raw = st.file_uploader("Dynamic study base (PTI 32/33 RAW)", type="raw")
-    dyr = st.file_uploader("Matching machine and control models (DYR)", type="dyr")
-    if not raw or not dyr:
-        return
-    if max(raw.size, dyr.size) > 8 * 1024**2:
-        raise ValueError("Each input is limited to 8 MiB.")
+    if dirty:
+        st.warning(f"The matching case has {dirty} working edit(s). This study reads the original case files. "
+                   "Save and reopen the edited case with matching dynamics to study those changes.")
+
+
+def _pair(model_set: ModelSet | None = None) -> None:
+    st.caption("Positive-sequence stability uses the original RAW/DYR operating point. Supported models are GENROU, GENCLS, EXDC2 and TGOV1, up to 150 buses.")
+    if model_set is not None:
+        raw_names, dyr_names = model_set.names(".raw"), model_set.names(".dyr")
+        if model_set.names(".dll") or model_set.names(".snp"):
+            st.info("This set includes a native library or snapshot. Use its matching PSS®E environment to study those dynamics.")
+            return
+        if len(raw_names) != 1 or len(dyr_names) != 1:
+            st.info("Select one matching PTI 32/33 RAW and DYR to run this study in ANDES.")
+            return
+        names = [raw_names[0], dyr_names[0]]
+        data = tuple(model_set.data[n] for n in names)
+    else:
+        raw = st.file_uploader("Dynamic study base (PTI 32/33 RAW)", type="raw")
+        dyr = st.file_uploader("Matching machine and control models (DYR)", type="dyr")
+        if not raw or not dyr:
+            return
+        if max(raw.size, dyr.size) > 8 * 1024**2:
+            raise ValueError("Each input is limited to 8 MiB.")
+        names = [raw.name, dyr.name]
+        data = (raw.getvalue(), dyr.getvalue())
     from .aeg_dynamic_case import _check_dynamic_raw, validate_dyr
     from .raw_interchange import _source_records
-    data = (raw.getvalue(), dyr.getvalue())
     _, tables = _source_records(data[0])
     _check_dynamic_raw(tables)
     validate_dyr(data[1], {(int(r[0]), r[1].strip()) for r in tables["generator"]})
     if len(tables["bus"]) > 150:
         raise ValueError("The interactive stability worker accepts up to 150 source buses.")
+    st.caption("Matched inputs · " + " + ".join(names))
+    if not andes_python():
+        st.info("The files passed the input checks. A live run needs the optional ANDES installation on this host.")
+        return
     bus = st.selectbox("Fault bus", [int(r[0]) for r in tables["bus"]])
     duration = st.number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01)
-    identity = (hashlib.sha256(data[0]).hexdigest(), hashlib.sha256(data[1]).hexdigest(), bus, duration)
+    identity = (hashlib.sha256(data[0]).hexdigest(), hashlib.sha256(data[1]).hexdigest(), bus, duration, tuple(names))
+    warn_original_study({identity[0]})
     if st.button("Run uploaded dynamic study"):
         st.session_state.pop("aeg_live_pair", None)
         with st.spinner("Solving the uploaded dynamic study…"):
             report, csv_bytes = live_stability(data, bus=bus, duration=duration)
-            report["source_files"] = [raw.name, dyr.name]
+            report["source_files"] = names
             st.session_state["aeg_live_pair"] = (identity, report, csv_bytes)
     saved = st.session_state.get("aeg_live_pair")
     if saved and saved[0] == identity:
@@ -216,35 +245,52 @@ def _channels(meta: dict, frame: pd.DataFrame, key: str) -> None:
                        "application/json", key=key+"_json")
 
 
-def show_emt(document: Any = None) -> None:
+def show_emt(document: Any = None, *, group: ModelSet | None = None) -> None:
     """Run a configured native project or inspect an existing waveform file set."""
-    if document is None:
-        catalog = project_catalog()
+    catalog = {}
+    dependencies_ready = True
+    try:
+        verify_pscad_assets(group)
+    except ValueError as exc:
+        dependencies_ready = False
+        st.warning(str(exc))
     else:
-        from .aeg_emt import matching_project_catalog
-        catalog = matching_project_catalog(document)
+        if document is None:
+            catalog = project_catalog()
+        else:
+            from .aeg_emt import matching_project_catalog
+            catalog = matching_project_catalog(document)
     st.write("Native PSCAD execution")
     if catalog:
-        scope = (document.digest, tuple(document.edits.items())) if document else None
+        scope = (document.digest, tuple(document.edits.items()), group.identity if group else None) if document else None
         saved = st.session_state.get("aeg_live_emt")
         source = list(catalog)
         choice = st.selectbox("Configured EMT project", source, index=source.index(saved[0]) if saved and saved[0] in source else 0)
-        if st.button("Run native PSCAD project"):
+        try:
+            inputs = project_run_inputs(catalog[choice], group)
+        except (OSError, ValueError) as exc:
+            inputs = None
+            st.warning(f"Project inputs unavailable. {exc}")
+        if inputs is not None:
+            libraries = " → ".join(p for p, _ in inputs.libraries) or "No external project libraries"
+            st.caption(f"Registered project libraries in load order · {libraries}")
+        if st.button("Run native PSCAD project", disabled=inputs is None):
             st.session_state.pop("aeg_live_emt", None)
             with st.spinner("Building and running the selected PSCAD project…"):
                 try:
-                    result = run_project(catalog[choice], document=document)
+                    result = run_project(catalog[choice], document=document, inputs=inputs)
                 except (ValueError, RuntimeError, OSError, KeyError) as exc:
                     st.error(f"PSCAD run failed. {exc}")
                 else:
                     st.session_state["aeg_live_emt"] = (choice, result, scope)
         run = st.session_state.get("aeg_live_emt")
-        if run and run[0] == choice and (run[2] if len(run)>2 else None) == scope:
+        if (run and run[0] == choice and (run[2] if len(run) > 2 else None) == scope
+                and inputs is not None and inputs.matches_report(run[1][0])):
             _channels(*run[1], key="aeg_native_emt_"+choice)
-    elif document is not None:
+    elif dependencies_ready and document is not None:
         st.info("To run this working project, register its matching original and required libraries on a licensed Windows PSCAD host. "
                 "This host has no matching configured project.")
-    else:
+    elif dependencies_ready:
         st.info("Native EMT execution requires a configured licensed Windows PSCAD host and project.")
     st.write("Inspect a completed PSCAD run")
     st.caption("Select the channel index (.inf) and all matching ASCII output blocks (.out) from one run. For binary .psout, export legacy ASCII first.")
@@ -266,9 +312,18 @@ def show_specialist_studies(case: Any) -> None:
     st.subheader("Stability & EMT")
     st.caption(f"Active steady-state model · {case.name}. Each study below identifies its own model and event. "
                "Uploaded files are processed by this Streamlit server.")
-    selection = st.radio("Study engine and source", ["Kundur fault", "RAW + DYR fault", "PSCAD EMT"], horizontal=True)
+    selection = st.radio("Study engine and source", ["Kundur fault", "RAW + DYR fault", "Free EMT", "PSCAD EMT"], horizontal=True)
     import csv
     try:
-        {"Kundur fault": _kundur, "RAW + DYR fault": _pair, "PSCAD EMT": show_emt}[selection]()
+        if selection == "Free EMT":
+            from .aeg_free_emt import show_free_emt
+            show_free_emt()
+        elif selection == "RAW + DYR fault":
+            group = st.session_state.get("aeg_model_set")
+            _pair(group if group is not None and group.family == "PSS®E" and group.names(".dyr") else None)
+        elif selection == "PSCAD EMT":
+            show_emt()
+        else:
+            _kundur()
     except (ValueError, RuntimeError, OSError, KeyError, IndexError, csv.Error) as exc:
         st.error(f"Study unavailable. {exc}")

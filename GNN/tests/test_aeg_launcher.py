@@ -30,6 +30,9 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(launcher.runtime_mtime(self.root), 120)
         self.touch("GNN/demo/weights.gmodel", 140)
         self.assertEqual(launcher.runtime_mtime(self.root), 140)
+        for epoch, extension in enumerate(("cir", "olx", "dyr"), start=141):
+            self.touch(f"GNN/demo/study.{extension}", epoch)
+            self.assertEqual(launcher.runtime_mtime(self.root), epoch)
 
     def test_same_repo_entrypoint_and_process_start_required(self) -> None:
         process = Mock()

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from .one_line_meters import MeterCallout, device_meter
 
 PAPER = "#fbfcfd"
 INK = "#233447"
@@ -90,7 +91,7 @@ def _glyph(table: str) -> list[np.ndarray]:
 
 
 def add_equipment(fig: go.Figure, nodes: pd.DataFrame, branches: pd.DataFrame, equipment: pd.DataFrame,
-                  size: float, selectable: bool) -> np.ndarray:
+                  size: float, selectable: bool, readings: list[MeterCallout] | None = None) -> np.ndarray:
     """Connect visible one-terminal devices and return their centers for fitting the viewport."""
     devices = equipment[equipment.pp_table.isin(_DEVICE_NAMES) & equipment.bus_id.isin(nodes.index)]
     neighbors = defaultdict(list)
@@ -130,6 +131,11 @@ def add_equipment(fig: go.Figure, nodes: pd.DataFrame, branches: pd.DataFrame, e
             ids.append(item.equipment_id)
             status = "In service" if live else "Bus out of service" if enabled else "Out of service"
             title = [escape(str(item.equipment_id)), f"{escape(str(item.kind))} · Bus {int(bus)}", status]
+            power = device_meter(item)
+            if power:
+                title.append(f"Solved injection into bus {int(bus)} · {power}")
+                if readings is not None:
+                    readings.append(MeterCallout(str(item.equipment_id), *center, (str(item.equipment_id), power), False))
             for field, unit in (("p_mw", "MW"), ("q_mvar", "Mvar"), ("vm_pu", "pu")):
                 value = getattr(item, field, None)
                 if pd.notna(value):

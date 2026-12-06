@@ -18,7 +18,7 @@ Train a grid-specific screening model, predict bus voltage or branch loading, an
 
 ## AEGLab interactive network studies
 
-Open a public network or load a supported case, search the equipment inventory, grow a one-line from any bus, edit service states and setpoints, save a derived case and run AC or N−1 studies. The same workspace includes PSCAD XML project editing and device-selectable GNN inference for supported feeder models. The workspace includes a local command assistant, voltage and loading overlays, CSV and JSON exports, positive-sequence dynamic studies, and PSCAD channel review. [Open AEGLab](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab) · [Supported cases, engines and local setup](AEGLAB.md)
+Open a public network or load a supported case, search the equipment inventory, grow a one-line from any bus, edit service states and setpoints, save a derived case and run AC or N−1 studies. The one-line displays signed terminal power, bus voltage and rated loading. Companion models, portable ASPEN OLX short-circuit studies and license-free RLC circuit EMT are available from the case desk. The workspace also includes PSCAD XML project editing and device-selectable GNN inference for supported feeder models. The workspace includes a local command assistant, voltage and loading overlays, CSV and JSON exports, positive-sequence dynamic studies, and PSCAD channel review. [Open AEGLab](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab) · [Supported cases, engines and local setup](AEGLAB.md)
 
 ## Run
 

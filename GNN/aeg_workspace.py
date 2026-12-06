@@ -94,12 +94,16 @@ class Workspace:
         """Count working service flags and individual setpoint overrides."""
         return len(self.edits) + sum(len(fields) for fields in self.parameters.values())
 
-    def working_equipment(self) -> pd.DataFrame:
-        """Return equipment with current nominal setpoints, retaining source IDs and service flags."""
+    def working_equipment(self, *, include_readings: bool = False) -> pd.DataFrame:
+        """Return current inputs and optionally attach separately identified solved device readings."""
         data = self._items.copy()
         for uid, fields in self.parameters.items():
             for key, value in fields.items():
                 data.at[uid, key] = value
+        if include_readings and self.report:
+            readings = self.report.get("device_bus_injections", {})
+            for quantity in ("p_mw", "q_mvar"):
+                data["solved_" + quantity] = data.index.map({uid: row[quantity] for uid, row in readings.items()})
         return data.reset_index(drop=True)
 
     def editable_values(self, equipment_id: str) -> dict[str, float]:
@@ -192,7 +196,8 @@ class Workspace:
                 self._clear_results()
             return f"{self.change_count} working changes."
         elif action == "run_ac":
-            report = solve_case(self.case, dict(self.edits), limits=self.limits, parameters=self.parameters)
+            report = solve_case(self.case, dict(self.edits), limits=self.limits, parameters=self.parameters,
+                                include_device_readings=True)
             self.selected_report = "Base case"
             self.reports[self.selected_report] = report
             return self.execute("results")
@@ -206,7 +211,8 @@ class Workspace:
                     "Open Study results for the full sweep and downloads.")
         elif action == "run_contingencies":
             outages = list(params["outages"])
-            reports = run_contingencies(self.case, dict(self.edits), outages, limits=self.limits, parameters=self.parameters)
+            reports = run_contingencies(self.case, dict(self.edits), outages, limits=self.limits,
+                                        parameters=self.parameters, include_device_readings=True)
             if not reports:
                 raise ValueError("Select at least one contingency.")
             self.reports = {key: value for key, value in self.reports.items() if key == "Base case"}
@@ -286,8 +292,11 @@ class Workspace:
                 buses["AC status"] = buses.bus_id.map(lookup.voltage_status)
             if not br.empty:
                 lookup = br.set_index("branch_id")
-                branches["AC loading (%)"] = branches.branch_id.map(lookup.loading_percent)
-                branches["AC thermal status"] = branches.branch_id.map(lookup.thermal_status)
+                for field, label in (("p_from_mw", "AC from (MW)"), ("q_from_mvar", "AC from (Mvar)"),
+                                     ("p_to_mw", "AC to (MW)"), ("q_to_mvar", "AC to (Mvar)"),
+                                     ("loading_percent", "AC loading (%)"), ("rating_type", "AC rating type"),
+                                     ("thermal_status", "AC thermal status")):
+                    branches[label] = branches.branch_id.map(lookup[field])
                 connection = branches.branch_id.map(lookup.connection_status)
                 off = connection.isin(["Out of service", "Open switch", "Bus out of service", "Unsupplied"])
                 branches.loc[off, "status"] = connection[off]

@@ -30,7 +30,8 @@ def _active_ids(case: AegCase, edits: Mapping[str, bool]) -> list[str]:
     return [uid for uid in case.branches.branch_id if edits.get(uid, flags.at[uid])]
 
 
-def _overview(report: dict) -> dict:
+def study_overview(report: dict) -> dict:
+    """Summarize only assessed quantities for the selected AC case or outage."""
     buses = [r for r in report["buses"] if r["voltage_status"] in ("Low", "High", "In range")]
     branches = [r for r in report["branches"] if r["loading_percent"] is not None]
     low = min(buses, key=lambda b: b["vm_pu"], default={})
@@ -68,7 +69,7 @@ def run_sweep(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits:
         post = solve_case(case, edits, limits=limits, outage=uid, parameters=parameters)
         branch = connections[uid]
         records.append(dict(outage=uid, kind=branch["kind"], from_bus=branch["from_bus"],
-                            to_bus=branch["to_bus"], base_connection=branch["connection_status"], **_overview(post)))
+                            to_bus=branch["to_bus"], base_connection=branch["connection_status"], **study_overview(post)))
         if progress:
             progress(count, len(selected), uid)
     return dict(schema_version=1, case_id=case.case_id, source_sha256=case.source_sha256, case_name=case.name,
@@ -79,7 +80,7 @@ def run_sweep(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits:
                 selection="One independent outage per in-service circuit, in source order, including transformer branches. "
                           "Terminal switch positions and bus availability are retained from the working case.",
                 total_circuits=len(case.branches), attempted=len(records),
-                status_counts=dict(Counter(row["status"] for row in records)), base=_overview(base), outages=records)
+                status_counts=dict(Counter(row["status"] for row in records)), base=study_overview(base), outages=records)
 
 
 def sweep_csv(report: dict) -> bytes:

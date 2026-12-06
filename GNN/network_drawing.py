@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from .one_line_meters import MeterCallout, MeterLayers, add_meter_callouts, branch_meter, bus_meter, device_meter
 from .one_line_symbols import (INK, PAPER, add_busbars, add_equipment, add_switches, add_windings,
                                bus_switch_links, place_schematic, winding_paths)
 
@@ -38,7 +39,7 @@ def _view_zoom(lon: np.ndarray, lat: np.ndarray) -> float:
 
 def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: int,
                    focused_branch: str | None, geographic: bool, labels: bool, selectable: bool = False,
-                   equipment: pd.DataFrame | None = None) -> go.Figure:
+                   equipment: pd.DataFrame | None = None, meters: MeterLayers | None = None) -> go.Figure:
     """Draw all source circuits, with independent midpoint hover and curved parallel schematic paths."""
     fig = go.Figure()
     group = go.Scattermapbox if geographic else (go.Scatter if len(buses) <= 500 else go.Scattergl)
@@ -72,6 +73,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
     view_span = max(float(np.ptp(xy, axis=0).max()), .001)
     sample_density = min(80., 4500 / max(len(branches), 1))
     overload_x, overload_y, overload_labels = [], [], []
+    readings = []
     windings = defaultdict(list)
     transformer_markers = []
     screening_fields = {"Screen", "GNN score", "Band intersects violation", "Flagged before AC solve"}
@@ -130,6 +132,11 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
             ys.extend((ya, my, yb, None))
         mids_x.append(mx)
         mids_y.append(my)
+        if meters is not None:
+            lines = branch_meter(row, meters, parallel=totals[pair] > 1)
+            if lines:
+                readings.append(MeterCallout(str(row["branch_id"]), mx, my, lines,
+                                            row.get("AC thermal status") == "Overloaded"))
         if detailed and selectable:
             # Plotly line traces are batched by status. Pick source circuits along the wire
             # while keeping their bus endpoints free for direct bus selection.
@@ -172,15 +179,28 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                             marker=dict(symbol="diamond", size=8, color=PAPER, line=dict(width=1.5, color="#63547c")),
                             hoverinfo="skip"))
     if detailed:
-        devices_xy = add_equipment(fig, nodes, branches, equipment, size, selectable)
+        devices_xy = add_equipment(fig, nodes, branches, equipment, size, selectable,
+                                   readings=readings if meters and meters.devices else None)
         xy = np.vstack((xy, devices_xy))
         add_switches(fig, nodes, equipment, dict(zip(branches.branch_id, zip(mids_x, mids_y))), size, selectable)
+    elif meters and meters.devices and equipment is not None:
+        # Whole-network and geographic views have bus locations but no separate symbol positions.
+        visible_devices = equipment[equipment.bus_id.isin(nodes.index)]
+        for bus, devices in visible_devices.groupby("bus_id", sort=False):
+            lines = []
+            for item in devices.itertuples():
+                power = device_meter(item)
+                if power:
+                    lines.append(f"{item.equipment_id} · {power}")
+            if lines:
+                node = nodes.loc[bus]
+                readings.append(MeterCallout(str(node.equipment_id), node[xkey], node[ykey], tuple(lines), False))
     if titles:
         fig.add_trace(group(**position(mids_x, mids_y), mode="markers", showlegend=False,
                             marker={"size": 10, "color": "rgba(0,0,0,0.02)"}, text=titles,
                             customdata=branches.branch_id.tolist() if selectable else None,
                             hovertemplate="%{text}<extra></extra>"))
-    if overload_labels and labels:
+    if overload_labels and labels and meters is None:
         fig.add_trace(group(**position(overload_x, overload_y), mode="text", name="Branch loading",
                             text=overload_labels, textfont=dict(size=12, color="#963700"), hoverinfo="skip"))
     bus_fields = [k for k in buses.columns if k in screening_fields or k.startswith(("AC ", "GNN voltage"))]
@@ -210,13 +230,16 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         if detailed:
             add_busbars(fig, x, y, color, size)
         bus_labels = [str(r["bus_id"]) for r in members]
-        if detailed and labels and len(nodes) <= 40:
+        if meters is not None:
+            bus_labels = [bus_meter(r, labels, meters) for r in members]
+        elif detailed and labels and len(nodes) <= 40:
             for i, row in enumerate(members):
                 if pd.notna(row.get("AC voltage (pu)")):
                     bus_labels[i] += f" · {row['AC voltage (pu)']:.3f} pu"
-        fig.add_trace(group(**position(x, y), mode="markers+text" if labels else "markers",
+        show_text = any(bus_labels) if meters is not None else labels
+        fig.add_trace(group(**position(x, y), mode="markers+text" if show_text else "markers",
                             name=label, marker={"color": color, "size": 5 if detailed else 9 if len(nodes) < 100 else 6},
-                            text=bus_labels if labels else None,
+                            text=bus_labels if show_text else None,
                             textposition="bottom center" if detailed else "top center",
                             textfont=None if geographic else dict(color=INK, size=13),
                             customdata=ids, hovertext=info if selectable else None,
@@ -228,7 +251,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                             marker=({"size": 17, "color": "rgba(36,60,118,0.35)"} if geographic
                                     else {"size": 16, "symbol": "circle-open", "color": "#243c76", "line": {"width": 2}}),
                             hoverinfo="skip"))
-    fig.update_layout(height=510, margin=dict(l=4, r=4, t=4, b=2), hovermode="closest",
+    fig.update_layout(height=465 if meters is not None else 510, margin=dict(l=4, r=4, t=4, b=2), hovermode="closest",
                       clickmode="event+select" if selectable else "event",
                       legend=dict(orientation="h", yanchor="top", y=-.015), showlegend=True)
     if geographic:
@@ -249,4 +272,5 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                           paper_bgcolor=PAPER, plot_bgcolor=PAPER, font=dict(color=INK),
                           legend=dict(font=dict(color=INK), bgcolor=PAPER),
                           hoverlabel=dict(bgcolor="#fff", font=dict(color=INK)))
+    add_meter_callouts(fig, readings, xy, geographic=geographic, selectable=selectable, webgl=group is go.Scattergl)
     return fig
