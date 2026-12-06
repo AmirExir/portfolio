@@ -2,6 +2,26 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "2cd3dcdf6898a53cc577e2c430423a581738b6e0d7445c382ce4895d358b9cc9",
+      "title": "NPRR1198",
+      "document_number": "NPRR1198",
+      "source": "NPRR",
+      "published_date": "Aug 31, 2023",
+      "downloaded_at": "2026-12-06T12:00:45Z",
+      "observed_at": "2026-12-06T12:00:45Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1198",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1198",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) defines Extended Action Plan (EAP), adds EAP as a type of Constraint Management Plan (CMP) suitable for managing congestion that is resolvable by Security-Constrained Economic Dispatch (SCED), and removes language limiting the application of EAPs to congestion issues for which there exists no feasible SCED. The related NOGRR258 proposes changes that add language to allow the use of EAPs to address congestion that is resolvable by SCED, adds guardrails to ensure that topology reconfiguration requests meet basic reliability and economic criteria, and defines the process for submission, review, and approval of EAPs. This NPRR and NOGRR258 leverage ERCOT’s existing CMP process to quickly mitigate critical transmission congestion impacts by establishing a scalable process for topology reconfiguration requests that is transparent, predictable, equitable, workable, reliable, and compatible with existing planning processes. ERCOT already leverages topology optimization in the CMP processes. Since NPRR529, Congestion Management Plan, was introduced in 2013 with the limitations that this NPRR proposes to revise, the power industry has evolved and there have been technological improvements that make transmission topology reconfigurations a powerful option to mitigate congestion beyond just use cases for which there is no feasible SCED solution.",
+      "issue_title": "Congestion Mitigation Using Topology Reconfigurations",
+      "affected_sections": "2, 3.10.7.4 and 6.5.1.1",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
       "content_sha256": "acf551a712436c4dff92ce31b8a164ded6d475489cd6a8d0b6a02cfc170db7ae",
       "title": "1343NPRR-24 TAC Report 111826",
       "document_number": "NPRR1343",
@@ -17927,8 +17947,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 913,
-  "generated_at": "2026-12-05T21:01:39.060040+00:00",
+  "count": 914,
+  "generated_at": "2026-12-06T12:01:37.589406+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -18407,6 +18427,29 @@
       },
       "source_downloaded_at": "2026-10-10T11:00:45Z",
       "source_observed_at": "2026-10-10T11:00:45Z"
+    },
+    "NPRR1198": {
+      "revision_id": "NPRR1198",
+      "revision_family": "NPRR",
+      "issue_title": "Congestion Mitigation Using Topology Reconfigurations",
+      "official_description": "This Nodal Protocol Revision Request (NPRR) defines Extended Action Plan (EAP), adds EAP as a type of Constraint Management Plan (CMP) suitable for managing congestion that is resolvable by Security-Constrained Economic Dispatch (SCED), and removes language limiting the application of EAPs to congestion issues for which there exists no feasible SCED. The related NOGRR258 proposes changes that add language to allow the use of EAPs to address congestion that is resolvable by SCED, adds guardrails to ensure that topology reconfiguration requests meet basic reliability and economic criteria, and defines the process for submission, review, and approval of EAPs. This NPRR and NOGRR258 leverage ERCOT’s existing CMP process to quickly mitigate critical transmission congestion impacts by establishing a scalable process for topology reconfiguration requests that is transparent, predictable, equitable, workable, reliable, and compatible with existing planning processes. ERCOT already leverages topology optimization in the CMP processes. Since NPRR529, Congestion Management Plan, was introduced in 2013 with the limitations that this NPRR proposes to revise, the power industry has evolved and there have been technological improvements that make transmission topology reconfigurations a powerful option to mitigate congestion beyond just use cases for which there is no feasible SCED solution.",
+      "status": "Approved",
+      "date_posted": "Aug 31, 2023",
+      "sponsor": "EDF Renewables, Inc.",
+      "urgent": "No",
+      "affected_sections": "2, 3.10.7.4 and 6.5.1.1",
+      "reason": "Strategic Plan Objective 2",
+      "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1198",
+      "effective_state": "approved_not_independently_governing",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text.",
+      "explanation_source": "official_ercot_issue_page",
+      "latest_action": {
+        "date": "07/25/2024",
+        "governing_body": "PUCT",
+        "action": "Approved"
+      },
+      "source_downloaded_at": "2026-12-06T12:00:45Z",
+      "source_observed_at": "2026-12-06T12:00:45Z"
     },
     "NPRR1214": {
       "revision_id": "NPRR1214",
