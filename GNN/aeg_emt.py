@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 from importlib.metadata import version
@@ -13,10 +14,13 @@ from pathlib import Path
 import re
 import shutil
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pandas as pd
+
+if TYPE_CHECKING:
+    from .aeg_pscad_file import ProjectDocument
 
 MAX_BYTES = 32 * 1024 * 1024
 FILE_LIMIT = 101
@@ -103,38 +107,135 @@ def project_catalog() -> dict[str, Path]:
         available = False
     if not available:
         return {}
-    return {p.parent.name: p for p in sorted(Path(location).glob("*/study.json"))}
+    root = Path(location).resolve()
+    return {p.parent.name: p for p in sorted(root.glob("*/study.json"))
+            if p.is_file() and p.resolve().is_relative_to(p.parent.resolve()) and p.parent.resolve().parent == root}
 
 
-def run_project(manifest: Path) -> tuple[dict[str, Any], pd.DataFrame]:
-    """Run one trusted self-contained case in a fresh copy and verify new recorded channels."""
-    from mhi import pscad
-    config = json.loads(manifest.read_text(encoding="utf-8"))
+@dataclass(frozen=True)
+class _Study:
+    root: Path
+    project: Path
+    libraries: list[Path]
+    output: str
+    horizon: float
+    name: str
+    pscad_version: str | None
+    digest: str
+
+
+def _read_study(manifest: Path) -> _Study:
     root = manifest.parent.resolve()
-    project = Path(config["project"])
-    libraries = [Path(p) for p in config.get("libraries", [])]
-    horizon = float(config["end_time_s"])
-    output = str(config["output_stem"])
-    if (project.suffix.lower() != ".pscx" or any(p.suffix.lower() != ".pslx" for p in libraries)
-            or any(p.is_absolute() or '..' in p.parts or not (root / p).is_file() for p in [project, *libraries])
-            or not math.isfinite(horizon) or horizon <= 0 or not re.fullmatch(r"[\w .-]+", output)):
-        raise ValueError("Invalid PSCAD study manifest. Check relative model paths, output stem and horizon.")
+    if not manifest.resolve().is_relative_to(root):
+        raise ValueError("The manifest resolves outside its project directory.")
+    raw = manifest.read_bytes()
+    try:
+        config = json.loads(raw)
+        project = Path(config["project"])
+        libraries = [Path(p) for p in config.get("libraries", [])]
+        horizon = float(config["end_time_s"])
+        output = config["output_stem"]
+        name = config.get("project_name", project.stem)
+        if (project.suffix.lower() != ".pscx" or any(p.suffix.lower() != ".pslx" for p in libraries)
+                or any(p.anchor or ".." in p.parts or not (root / p).resolve().is_relative_to(root)
+                       or not (root / p).is_file() for p in [project, *libraries])
+                or isinstance(config["end_time_s"], bool) or not math.isfinite(horizon) or horizon <= 0
+                or not re.fullmatch(r"[\w .-]+", output) or not isinstance(name, str) or not name):
+            raise ValueError("Invalid path, output stem, project name or horizon.")
+        return _Study(root, project, libraries, output, horizon, name, config.get("pscad_version"),
+                      hashlib.sha256(raw).hexdigest())
+    except (KeyError, TypeError, ValueError, AttributeError, RecursionError, OverflowError) as exc:
+        raise ValueError("Invalid PSCAD study manifest. Check relative model paths, output stem and horizon.") from exc
+
+
+def _matches(study: _Study, document: ProjectDocument) -> bool:
+    p = study.root / study.project
+    return (document.filename == study.project.name and document.name == study.project.stem == study.name
+            and p.stat().st_size == len(document.source) and p.read_bytes() == document.source)
+
+
+def matching_project_catalog(document: ProjectDocument) -> dict[str, Path]:
+    """List installed runnable manifests with exactly the uploaded filename, namespace and source bytes."""
+    matches = {}
+    for name, path in project_catalog().items():
+        try:
+            if _matches(_read_study(path), document):
+                matches[name] = path
+        except (OSError, ValueError, RuntimeError):
+            # Incomplete or dangling operator entries cannot authorize a document.
+            continue
+    return matches
+
+
+def _stage_document(path: Path, document: ProjectDocument) -> None:
+    """Validate numeric overrides from the source model, write private copy, and verify all schematic data."""
+    from mhi.xml.pscad import ProjectFile
+    from .aeg_pscad_file import NUMBER, open_project
+
+    original = path.read_bytes()
+    if original != document.source or path.name != document.filename:
+        raise ValueError("The staged source differs from the open PSCAD document.")
+    verified = open_project(path.name, original)
+    if verified.name != document.name or verified.name != path.stem or verified.sheets != document.sheets:
+        raise ValueError("The installed PSCAD namespace or schematic IDs differ from the document.")
+    if not document.edits:
+        return
+    project = ProjectFile(path)
+    for key, literal in document.edits.items():
+        token = NUMBER.fullmatch(literal) if isinstance(literal, str) else None
+        if token is None or not isinstance(key, tuple) or len(key) != 3:
+            raise ValueError("Invalid PSCAD numeric edit.")
+        sheet, uid, parameter = key
+        if sheet not in verified.sheets:
+            raise ValueError("Unknown PSCAD schematic for staged edit.")
+        verified.change(sheet, uid, parameter, token[2])
+        if verified.edits.get(key) != literal:
+            raise ValueError("PSCAD edit must preserve the source parameter unit and identity.")
+        project.definition[sheet].schematic.find_by_id(uid, raise_if_not_found=True)[parameter] = literal
+    project.save_as(path)
+    restored = open_project(path.name, path.read_bytes())
+    expected = verified.sheets
+    for sheet, rows in expected.items():
+        for row in rows:
+            for key in row["parameters"]:
+                row["parameters"][key] = verified.edits.get((sheet, row["id"], key), row["parameters"][key])
+    if restored.name != document.name or restored.sheets != expected:
+        raise ValueError("The staged PSCAD project changed a schematic ID, parameter or connection.")
+
+
+def run_project(manifest: Path, *, document: ProjectDocument | None = None) -> tuple[dict[str, Any], pd.DataFrame]:
+    """Run a configured copy, optionally using numeric edits to its byte-identical approved source."""
+    if document is not None and manifest.resolve() not in {p.resolve() for p in project_catalog().values()}:
+        raise ValueError("The PSCAD document requires an operator-installed project manifest.")
+    study = _read_study(manifest)
+    if document is not None and not _matches(study, document):
+        raise ValueError("The installed PSCAD filename, namespace or source bytes differ from the open project.")
+    project, libraries, output, horizon, root = study.project, study.libraries, study.output, study.horizon, study.root
     with TemporaryDirectory(prefix="aeg-emt-") as tmp:
         copy = Path(tmp) / "case"
         def prior_outputs(folder: str, names: list[str]) -> set[str]:
             # Retain input waveforms and resources with other names. Project output
             # stems must be reserved exclusively for new output in the manifest.
+            for name in names:
+                child = Path(folder, name)
+                if not child.resolve().is_relative_to(root) or (child.is_dir() and child.resolve() != child):
+                    raise ValueError("The project includes an external resource or linked directory.")
             return {name for name in names if
                     (Path(folder, name).is_dir() and re.search(r"\.(?:if|gf)\d", name, re.I))
                     or re.fullmatch(re.escape(output) + r"(?:_\d+)?\.(?:inf|out|psout)", name, re.I)}
         shutil.copytree(root, copy, ignore=prior_outputs)
+        original_hash = hashlib.sha256((copy / project).read_bytes()).hexdigest()
+        if document is not None:
+            _stage_document(copy / project, document)
         case_hash = hashlib.sha256((copy / project).read_bytes()).hexdigest()
-        application = pscad.launch(silence=True, load_user_profile=False, version=config.get("pscad_version"))
+        library_hashes = {str(p): hashlib.sha256((copy / p).read_bytes()).hexdigest() for p in libraries}
+        from mhi import pscad
+        application = pscad.launch(silence=True, load_user_profile=False, version=study.pscad_version)
         if application is None:
             raise RuntimeError("PSCAD could not start. Check the installed version and license.")
         try:
             application.load(*(str(copy / p) for p in [*libraries, project]))
-            model = application.project(config.get("project_name", project.stem))
+            model = application.project(study.name)
             model.run()
             messages = [{"status": str(m.status), "text": str(m.text)} for m in model.messages()]
             if any(m["status"].lower() in {"error", "fatal"} for m in messages):
@@ -153,8 +254,9 @@ def run_project(manifest: Path) -> tuple[dict[str, Any], pd.DataFrame]:
             if not math.isclose(meta["last_time_s"], horizon, rel_tol=1e-7, abs_tol=1e-9):
                 raise RuntimeError("The generated channel output did not end at the declared study horizon.")
             meta.update(source="Native PSCAD execution", project=project.name, project_sha256=case_hash,
-                        manifest_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest(),
-                        library_sha256={str(p): hashlib.sha256((copy / p).read_bytes()).hexdigest() for p in libraries},
+                        source_project_sha256=original_hash, manifest_sha256=study.digest, library_sha256=library_hashes,
+                        parameter_edits=[{"sheet": sheet, "component_id": uid, "parameter": key, "value": value}
+                                         for (sheet, uid, key), value in (document.edits.items() if document else [])],
                         automation_version=version("mhi.pscad"), expected_end_time_s=horizon,
                         messages=messages, runtime_messages=model.output(), executed_at_utc=datetime.now(timezone.utc).isoformat())
             return meta, frame

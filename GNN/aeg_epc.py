@@ -14,6 +14,16 @@ from .aeg_raw import _key
 from .pslf_case import STATE_VA_TOLERANCE_DEG, STATE_VM_TOLERANCE_PU, _source_rows, inspect_epc
 
 
+SNAPSHOT_NOTE = "! AEGLab fixed-control snapshot v1. Regulating bus VSCHED is the working voltage target."
+
+
+def _has_snapshot_note(data: bytes) -> bool:
+    """Identify the fixed-control working snapshot declaration in the EPC comment block."""
+    lines = data.decode("latin1").splitlines()
+    return any(line.strip().lower() == "comments" and lines[n + 1].strip() == SNAPSHOT_NOTE
+               for n, line in enumerate(lines[:-1]))
+
+
 def load_epc(name: str, data: bytes, digest: str) -> AegCase:
     """Require supported records, device-by-device mapping and a complete source bus-state replay."""
     import pandapower as pp
@@ -45,7 +55,17 @@ def load_epc(name: str, data: bytes, digest: str) -> AegCase:
     if not np.array_equal(bus[:, 0], source.bus_id):
         raise ValueError("Converted bus identities differ from the original EPC.")
     ppc["bus_name"] = source.name.tolist()
-    ppc["gen"][:, 5] = pd.Series(ppc["gen"][:, 0]).map(source.set_index("bus_id").source_voltage_pu)
+    if _has_snapshot_note(data):
+        # The derived format explicitly stores the working voltage *target* in
+        # VSCHED even when reactive limits drive the solved magnitude away from it.
+        targets = {int(key[0]): float(fields[1]) for key, fields in records["bus"]}
+        voltage_control = "AEGLab fixed-control snapshot: local voltage targets come from the bus VSCHED fields."
+    else:
+        targets = source.set_index("bus_id").source_voltage_pu.to_dict()
+        voltage_control = "Regulated voltages use the archived bus magnitudes."
+    ppc["gen"][:, 5] = pd.Series(ppc["gen"][:, 0]).map(targets)
+    if not np.isfinite(ppc["gen"][:, 5]).all() or np.any(ppc["gen"][:, 5] <= 0):
+        raise ValueError("The EPC generator voltage schedule contains an invalid target.")
     bus[:, 2:6] = 0  # Restore each original load and shunt as a separately switchable record below.
     net, buses, branches = _from_tables(ppc, 60.0)
     source_br = pd.DataFrame(inventory["branches"])
@@ -100,7 +120,8 @@ def load_epc(name: str, data: bytes, digest: str) -> AegCase:
             or vm_error > STATE_VM_TOLERANCE_PU or va_error > STATE_VA_TOLERANCE_DEG):
         raise ValueError(f"Editable EPC fails the saved-state comparison: {vm_error:g} pu and {va_error:g} degrees.")
     return _complete("upload-" + digest, name, digest, net, buses, branches,
-                     ("PowerIO 0.12.5 PSLF EPC. Positive-sequence fixed tap, shunt setting, generator MW and local voltage controls. Regulated voltages use the saved magnitudes. 60 Hz assumed.",
+                     ("PowerIO 0.12.5 PSLF EPC. Positive-sequence fixed tap, shunt setting, generator MW and local voltage controls. 60 Hz assumed.",
+                      voltage_control,
                       f"Editable base-case maximum saved-state differences: {vm_error:.3g} pu and {va_error:.3g} degrees relative to the reference bus.",
                       "Source load, generator, shunt and switched-shunt IDs are retained. Rate 1 is used where positive and below 9999 MVA. Emergency ratings are unqualified. Schematic coordinates.",
                       *inventory["diagnostics"]))

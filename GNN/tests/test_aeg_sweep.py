@@ -87,6 +87,7 @@ class SweepGuiTests(unittest.TestCase):
 
         app = open_workspace(60)
         widget(app.selectbox, "Network model").select("ieee24").run()
+        widget(app.button, "Open library case").click().run()
         app.radio(key="aeg_section").set_value("Study results").run()
         widget(app.button, "Run all circuit outages").click().run()
         saved = app.session_state.aeg_workspace.sweep_report

@@ -64,6 +64,12 @@ An evaluation on additional operating points of one case measures interpolation 
 
 ## Score a fresh operating point
 
+In AEGLab, open the **Oberrhein 320-bus distribution network** or **CIGRE medium-voltage feeder** and choose **GNN screening**. Edit load or static-generator MW/Mvar and service status in Equipment. **Run GNN on working case** reads those edits and applies the original device scaling. The screen requires the source file fingerprint, the original feeder configuration and a matching checkpoint. It rejects edits to the network topology or regulated voltage setpoints. Each estimate addresses a source bus or a through-connected line or transformer. Unqualified branch types and open circuits have no GNN estimate.
+
+The PyTorch selector lists the devices available to the Streamlit server. The GraphSAGE correction executes on the selected CPU, Apple Metal GPU or CUDA GPU. The radial estimate retains double precision on the host. **Verify against AC power flow** solves the same edited case with the AEGLab CPU Newton–Raphson engine and current study criteria. A successful run places the AC reference in Study results for the one-line. The two downloads identify units, criteria, source, working inputs, model, device and verification status.
+
+On December 5, 2026 the nominal Oberrhein case converged on this Mac. Across 320 buses, voltage MAE was 0.0008835 pu for the GNN and 0.001602 pu for the radial approximation. Across 318 energized circuits, loading MAE was 0.09449 and 1.191 percentage points respectively. The maximum CPU-to-Metal differences were 2.57 × 10⁻⁹ pu and 4.77 × 10⁻⁷ percentage points. Both runs agreed on all violation flags. This one nominal dispatch had zero AC violations. The grouped held-out study covers stressed dispatches. Run `python -m unittest GNN.tests.test_aeg_gnn` to reproduce the same-dispatch and available-accelerator checks.
+
 The study runner saves a physical correction checkpoint for each case and mode. Score a fresh independent public-case dispatch with either a seed and zero-based scenario index or a complete per-device CSV. Add `--verify-ac` to solve that same operating point after inference and attach the reference values and signed errors.
 
 ```sh

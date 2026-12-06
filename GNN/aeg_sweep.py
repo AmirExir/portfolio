@@ -48,6 +48,7 @@ def _overview(report: dict) -> dict:
 
 
 def run_sweep(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
+              parameters: Mapping[str, Mapping[str, float]] | None = None,
               progress: Callable[[int, int, str], None] | None = None) -> dict:
     """Solve the working base and independently trip each in-service two-terminal circuit once.
 
@@ -60,18 +61,18 @@ def run_sweep(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits:
     if not selected:
         raise ValueError("This working case has no in-service circuits to take out of service.")
     started = datetime.now(timezone.utc).isoformat()
-    base = solve_case(case, edits, limits=limits)
+    base = solve_case(case, edits, limits=limits, parameters=parameters)
     connections = {r["branch_id"]: r for r in base["branches"]}
     records = []
     for count, uid in enumerate(selected, start=1):
-        post = solve_case(case, edits, limits=limits, outage=uid)
+        post = solve_case(case, edits, limits=limits, outage=uid, parameters=parameters)
         branch = connections[uid]
         records.append(dict(outage=uid, kind=branch["kind"], from_bus=branch["from_bus"],
                             to_bus=branch["to_bus"], base_connection=branch["connection_status"], **_overview(post)))
         if progress:
             progress(count, len(selected), uid)
     return dict(schema_version=1, case_id=case.case_id, source_sha256=case.source_sha256, case_name=case.name,
-                edits=base["edits"], limits=base["limits"],
+                edits=base["edits"], parameters=base["parameters"], limits=base["limits"],
                 started_utc=started, completed_utc=datetime.now(timezone.utc).isoformat(),
                 sweep_sha256=sha256(Path(__file__).read_bytes()).hexdigest(), solver=base["solver"],
                 assumptions=base["assumptions"], case_notes=base["case_notes"],
@@ -94,6 +95,7 @@ def sweep_csv(report: dict) -> bytes:
     data["sweep_sha256"] = report["sweep_sha256"]
     data["study_limits"] = json.dumps(report["limits"], sort_keys=True)
     data["working_edits"] = json.dumps(report["edits"], sort_keys=True)
+    data["working_setpoints"] = json.dumps(report["parameters"], sort_keys=True)
     return data.to_csv(index=False).encode()
 
 

@@ -12,3 +12,6 @@ powerio==0.12.5
 
 torch==2.8.0
 torch-geometric==2.6.1
+
+# Official PSCAD project/library XML reader and writer (offline case editing).
+mhi-xml==1.5.0

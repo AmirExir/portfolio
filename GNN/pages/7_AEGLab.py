@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -14,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from GNN.aeg_case import AegCase, DEMO_CASES, MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, load_demo, load_upload
+from GNN.aeg_file_menu import activate_demo, initial_case, open_menu, save_menu
 from GNN.aeg_scenario import scenario_controls
 from GNN.aeg_studies import StudyLimits, contingency_batch_limit
 from GNN.aeg_workspace import Workspace
@@ -29,66 +28,6 @@ def table_label(key: str) -> str:
     return EQUIPMENT_GROUPS.get(key, key)
 
 
-@st.cache_resource(show_spinner=False, max_entries=6)
-def public_case(case_id: str) -> AegCase:
-    """Cache immutable public sources; each session owns its edits and solve results."""
-    return load_demo(case_id)
-
-
-def case_picker() -> Workspace | None:
-    """Load a working case only on selection or explicit upload activation."""
-    with st.sidebar:
-        st.header("Study case")
-        source = st.radio("Case source", ["Public library", "Upload a case"], horizontal=True)
-        if source == "Public library":
-            names = list(DEMO_CASES)
-            if "aeg_entry_case" not in st.session_state:
-                requested = st.query_params.get("case", "ieee14")
-                st.session_state.aeg_entry_case = requested if requested in DEMO_CASES else "ieee14"
-                try:
-                    bus = int(st.query_params.get("bus", ""))
-                except ValueError:
-                    bus = None
-                st.session_state.aeg_entry_bus = bus if requested in DEMO_CASES else None
-            initial = st.session_state.aeg_entry_case
-            selected = st.selectbox("Network model", names, index=names.index(initial), format_func=DEMO_CASES.get)
-            key = ("demo", selected)
-            if st.session_state.get("aeg_source") != key:
-                previous = st.session_state.get("aeg_workspace")
-                if previous and previous.edits:
-                    st.caption(f"Opening {DEMO_CASES[selected]} will replace {len(previous.edits)} current working changes.")
-                    if not st.button("Open selected case"):
-                        return previous
-                with st.spinner("Loading source equipment…"):
-                    workspace = Workspace(public_case(selected))
-                    entry_bus = st.session_state.pop("aeg_entry_bus", None)
-                    if entry_bus is not None and entry_bus in set(workspace.case.buses.bus_id):
-                        workspace.execute("focus_bus", bus_id=entry_bus)
-                        workspace.execute("grow")
-                        workspace.view_history.clear()
-                    st.session_state.aeg_workspace = workspace
-                st.session_state.aeg_source = key
-        else:
-            uploaded = st.file_uploader("Power-flow case", type=list(UPLOAD_EXTENSIONS),
-                                        help="Files are processed on this Streamlit server. Use a private instance for controlled data.")
-            st.caption("Editable inputs include supported MATPOWER, PSS®E RAW, PSLF EPC and the qualified February 2018 "
-                       "PowerWorld AUX case. The case limit is 8 MiB, including after gzip decompression. "
-                       "For additional vendor inspection and replay, open the [Case workbench](./Case_workbench).")
-            if uploaded is None:
-                return None
-            if not 0 < uploaded.size <= MAX_UPLOAD_BYTES:
-                raise ValueError("Supply a nonempty power-flow case of up to 8 MiB.")
-            payload = uploaded.getvalue()
-            key = ("upload", uploaded.name, hashlib.sha256(payload).hexdigest())
-            if st.session_state.get("aeg_source") != key:
-                if not st.button("Open uploaded case", type="primary"):
-                    return None
-                with st.spinner("Validating case file…"):
-                    st.session_state.aeg_workspace = Workspace(load_upload(uploaded.name, payload))
-                st.session_state.aeg_source = key
-        return st.session_state.aeg_workspace
-
-
 def invoke(ws: Workspace, action: str, *, refresh: bool = True, **params: object) -> None:
     """Apply a GUI action then refresh every view to the same state."""
     try:
@@ -97,6 +36,7 @@ def invoke(ws: Workspace, action: str, *, refresh: bool = True, **params: object
     except (ValueError, KeyError, RuntimeError) as exc:
         st.error(str(exc))
         return
+    st.session_state.aeg_output = [*st.session_state.get("aeg_output", []), message][-20:]
     st.toast(message)
     if refresh:
         st.rerun()
@@ -104,8 +44,7 @@ def invoke(ws: Workspace, action: str, *, refresh: bool = True, **params: object
 
 def study_controls(ws: Workspace) -> None:
     """Configure the working criteria and run independent contingencies from the sidebar."""
-    with st.sidebar:
-        st.divider()
+    with st.container():
         with st.expander("Study criteria"):
             st.caption("Engineering screening bands. Use limits and equipment ratings applicable to your study.")
             if st.button("Use ERCOT transmission voltage bands"):
@@ -130,8 +69,6 @@ def study_controls(ws: Workspace) -> None:
                         ws.set_limits(StudyLimits(**cfg))
                     except ValueError as exc:
                         st.error(str(exc))
-        if st.button("Run AC power flow", type="primary", use_container_width=True):
-            invoke(ws, "run_ac", refresh=False)
         with st.expander("N−1 contingencies"):
             inventory = ws.case.equipment
             flag = inventory.equipment_id.map(ws.edits).astype("boolean")
@@ -143,11 +80,13 @@ def study_controls(ws: Workspace) -> None:
             st.caption(f"Up to {limit} independent outages per batch.")
             if st.button("Run selected contingencies", disabled=not outages, use_container_width=True):
                 invoke(ws, "run_contingencies", refresh=False, outages=outages)
-        if ws.edits:
-            with st.expander(f"Working changes ({len(ws.edits)})"):
+        if ws.change_count:
+            with st.expander(f"Working changes ({ws.change_count})"):
                 st.dataframe(pd.DataFrame(ws.edits.items(), columns=["Equipment ID", "In service / closed"]),
                              hide_index=True, use_container_width=True)
-                if st.button("Undo last change"):
+                if ws.parameters:
+                    st.json(ws.parameters)
+                if st.button("Undo last change", disabled=not ws.edit_history):
                     invoke(ws, "undo_edit", refresh=False)
 
 
@@ -159,8 +98,7 @@ def equipment_picker(ws: Workspace, *, key: str) -> str | None:
         mask = inventory.pp_table.eq(table)
         if table != "bus" and not groups["Branches"][mask].all():
             groups[str(table)] = mask
-    row = st.columns([1, 3])
-    group = row[0].selectbox("Equipment group", list(groups), format_func=table_label, key=key + "_group")
+    group = st.selectbox("Equipment group", list(groups), format_func=table_label, key=key + "_group")
     rows = inventory[groups[group]]
     labels = {}
     for item in rows.itertuples(index=False):
@@ -172,72 +110,98 @@ def equipment_picker(ws: Workspace, *, key: str) -> str | None:
         labels[item.equipment_id] = " · ".join(dict.fromkeys(p for p in parts if p))
     options = list(labels)
     focused = ws.focus_branch if group == "Branches" else f"bus:{ws.focus_bus}"
-    return row[1].selectbox("Find equipment by ID, name or terminal", options,
+    return st.selectbox("Find equipment by ID, name or terminal", options,
                             index=options.index(focused) if focused in labels else 0, format_func=labels.get,
                             key=key + "_id")
 
 
+def property_editor(ws: Workspace, uid: str, key: str) -> None:
+    """Edit only independent electrical inputs supported by the active solver."""
+    fields = ws.editable_values(uid)
+    if not fields:
+        return
+    labels = {"p_mw": "Active power (MW)", "q_mvar": "Reactive power (Mvar)", "vm_pu": "Regulated voltage (pu)"}
+    # Refresh field values after undo or scenario replacement.
+    with st.form(key + repr(fields)):
+        values = {name: st.number_input(labels[name], value=value, format="%.6f") for name, value in fields.items()}
+        if st.form_submit_button("Apply setpoints"):
+            invoke(ws, "set_parameters", equipment_id=uid, values=values)
+
+
 def network_view(ws: Workspace) -> None:
-    """Navigate the full inventory, switch between one-line and sourced geographic views."""
-    key = f"aeg_diagram_{ws.case.source_sha256}"
-    selected = equipment_picker(ws, key=key)
-    buttons = st.columns(5)
-    # Resolve navigation before drawing the controls. This preserves the selected
-    # atlas mode across a change of extent and updates the back button immediately.
-    for col, label, action, params, disabled in (
-        (buttons[0], "Open one-line", "focus", {"equipment_id": selected}, selected is None),
-        (buttons[1], "Add to view", "append", {"equipment_id": selected}, selected is None),
-        (buttons[2], "Grow one hop", "grow", {}, False),
-        (buttons[3], "Previous view", "shrink", {}, not ws.view_history),
-        (buttons[4], "Whole case", "all", {}, False),
-    ):
-        col.button(label, disabled=disabled, use_container_width=True, on_click=ws.execute, args=(action,), kwargs=params)
-    buses, branches = ws.diagram()
-    geo = buses[["lon", "lat"]].notna().all().all()
-    cols = st.columns([2, 2, 3])
-    views = ["One-line", "Geographic atlas"] if geo else ["One-line"]
-    geographic = cols[0].radio("Drawing", views, horizontal=True, key=key + "_mode") == "Geographic atlas"
-    labels = cols[1].checkbox("Bus and overload labels", value=len(buses) <= 100, key=key + f"_labels_{len(buses) <= 100}")
-    cols[2].caption(f"{len(buses):,} of {len(ws.case.buses):,} buses · {len(branches):,} branches in view  \n"
-                    f"{ws.selected_report or 'Source topology · unsolved'}")
-    if not geo:
-        st.caption("The selected case provides a schematic layout. Geographic coordinates are unavailable for this view.")
-    fig = network_figure(buses, branches, center_bus=ws.focus_bus, focused_branch=ws.focus_branch,
-                         geographic=geographic, labels=labels, selectable=True)
-    chart = st.plotly_chart(fig, use_container_width=True, config={"scrollZoom": True, "displaylogo": False},
-                            on_select="rerun", selection_mode="points", key=key + "_plot")
-    point = next((p.get("customdata") for p in reversed(chart.selection.points)
-                  if isinstance(p.get("customdata"), str)), None)
-    if point and (point in set(buses.equipment_id) or point in set(branches.branch_id)):
-        active = ws.active(point)
-        st.write(f"Selected on drawing · **{point}** · {'In service' if active else 'Out of service'} in working case")
-        controls = st.columns(4)
-        if controls[0].button("Center here", use_container_width=True):
-            invoke(ws, "focus", equipment_id=point)
-        if controls[1].button("Grow here", use_container_width=True):
-            invoke(ws, "grow_at", equipment_id=point)
-        if controls[2].button("Take out of service" if active else "Place in service", use_container_width=True):
-            invoke(ws, "set_service", equipment_id=point, in_service=not active)
-        if controls[3].button("Study this outage", disabled=not active, use_container_width=True):
-            invoke(ws, "run_contingencies", outages=[point])
-    if ws.report:
-        st.caption("Blue buses are below the applied voltage band. Red buses are above it. Orange circuits exceed the thermal limit. Hover over an element to inspect its result.")
-    if geographic:
-        st.caption("Lines connect their mapped terminals wherever the source provides no geographic route.")
+    """Coordinate the equipment browser, fitted one-line drawing and selected properties."""
+    key = f"aeg_diagram_{ws.case.source_sha256}_{st.session_state.aeg_file_revision}"
+    items = ws.working_equipment()
+    items["working_in_service"] = items.equipment_id.map(ws.edits).astype("boolean").fillna(items.in_service)
+    with st.container(key="aeg_network"):
+        explorer, canvas = st.columns([1, 3.7], gap="medium")
+        with explorer:
+            st.markdown("**Network explorer**")
+            selected = equipment_picker(ws, key=key)
+            a, b = st.columns(2)
+            a.button("Open one-line", disabled=selected is None, on_click=ws.execute, args=("focus",),
+                     kwargs={"equipment_id": selected}, use_container_width=True)
+            b.button("Add to view", disabled=selected is None, on_click=ws.execute, args=("append",),
+                     kwargs={"equipment_id": selected}, use_container_width=True)
+            st.divider()
+            st.markdown("**Drawing extent**")
+            st.button("Grow one hop", icon=":material/hub:", on_click=ws.execute, args=("grow",), use_container_width=True)
+            a, b = st.columns(2)
+            a.button("Whole case", on_click=ws.execute, args=("all",), use_container_width=True)
+            b.button("Previous view", disabled=not ws.view_history, on_click=ws.execute, args=("shrink",), use_container_width=True)
+            buses, branches = ws.diagram()
+            geo = buses[["lon", "lat"]].notna().all().all()
+            views = ["One-line", "Geographic atlas"] if geo else ["One-line"]
+            geographic = st.radio("Drawing", views, horizontal=True, key=key+"_mode") == "Geographic atlas" if geo else False
+            labels = st.checkbox("Bus and overload labels", value=len(buses) <= 100, key=key+f"_labels_{len(buses) <= 100}")
+        with canvas:
+            st.caption(f"{'GEOGRAPHIC ATLAS' if geographic else 'ELECTRICAL ONE-LINE'}　 /　 "
+                       f"{len(buses):,} of {len(ws.case.buses):,} buses · {len(branches):,} circuits in view")
+            fig = network_figure(buses, branches, center_bus=ws.focus_bus, focused_branch=ws.focus_branch,
+                                 geographic=geographic, labels=labels, selectable=True, equipment=items)
+            fig.update_layout(height=465)
+            chart = st.plotly_chart(fig, use_container_width=True, theme=None, config={"scrollZoom": True, "displaylogo": False},
+                                    on_select="rerun", selection_mode="points", key=key+"_plot")
+            point = next((p.get("customdata") for p in reversed(chart.selection.points)
+                          if isinstance(p.get("customdata"), str)), None)
+            visible_items = items.bus_id.isin(buses.bus_id) | items.equipment_id.isin(branches.branch_id)
+            visible_items |= items.pp_table.eq("switch") & items.from_bus.isin(buses.bus_id) & items.to_bus.isin(buses.bus_id)
+            if point and point in set(items.loc[visible_items, "equipment_id"]):
+                st.caption(f"Drawing selection · {point}")
+                controls = st.columns(4)
+                active = ws.active(point)
+                if controls[0].button("Center here"):
+                    invoke(ws, "focus", equipment_id=point)
+                if controls[1].button("Grow here"):
+                    invoke(ws, "grow_at", equipment_id=point)
+                if controls[2].button("Take out of service" if active else "Place in service"):
+                    invoke(ws, "set_service", equipment_id=point, in_service=not active)
+                if controls[3].button("Study this outage", disabled=not active):
+                    invoke(ws, "run_contingencies", outages=[point])
+            if geographic:
+                st.caption("Mapped routes follow source coordinates. Unmapped routes join terminal locations.")
+            if ws.report:
+                st.caption("Low voltage · blue　 High voltage · red　 Thermal overload · orange")
+        with explorer:
+            if selected:
+                with st.expander("Equipment properties"):
+                    st.write(selected)
+                    active = ws.active(selected)
+                    if st.button("Take selected out of service" if active else "Place selected in service"):
+                        invoke(ws, "set_service", equipment_id=selected, in_service=not active)
+                    property_editor(ws, selected, key + selected)
     with st.expander(f"Equipment at bus {ws.focus_bus}"):
-        items = ws.case.equipment
         attached = items[items.bus_id.eq(ws.focus_bus).fillna(False)
                          | items.from_bus.eq(ws.focus_bus).fillna(False)
-                         | items.to_bus.eq(ws.focus_bus).fillna(False)].copy()
-        attached["working_in_service"] = attached.equipment_id.map(ws.edits).astype("boolean").fillna(attached.in_service)
-        columns = ["equipment_id", "kind", "name", "from_bus", "to_bus", "working_in_service"]
-        st.dataframe(attached[columns], hide_index=True, use_container_width=True)
+                         | items.to_bus.eq(ws.focus_bus).fillna(False)]
+        st.dataframe(attached[["equipment_id", "kind", "name", "from_bus", "to_bus", "working_in_service"]],
+                     hide_index=True, use_container_width=True)
 
 
 def inventory_view(ws: Workspace) -> None:
     """Present searchable source records and service controls, including terminal switches."""
     key = f"aeg_inventory_{ws.case.source_sha256}"
-    inventory = ws.case.equipment
+    inventory = ws.working_equipment()
     branch_ids = set(ws.case.branches.branch_id)
     other = inventory[~inventory.equipment_id.isin(branch_ids) & inventory.pp_table.ne("bus")]
     columns = st.columns([1, 3])
@@ -276,14 +240,17 @@ def inventory_view(ws: Workspace) -> None:
     active = ws.active(selected)
     st.write(f"**{selected}** · {('Closed' if active else 'Open') if is_switch else ('In service' if active else 'Out of service')}")
     cols = st.columns(3)
-    if cols[0].button("Open on diagram", use_container_width=True):
+    def open_selected_diagram() -> None:
+        ws.execute("focus", equipment_id=selected)
         st.session_state.aeg_pending_section = "One-line & atlas"
-        invoke(ws, "focus", equipment_id=selected)
+
+    cols[0].button("Open on diagram", use_container_width=True, on_click=open_selected_diagram)
     if cols[1].button(("Open switch" if active else "Close switch") if is_switch else
                       ("Take out of service" if active else "Place in service"), use_container_width=True):
         invoke(ws, "set_service", equipment_id=selected, in_service=not active)
     if cols[2].button("Undo last service edit", disabled=not ws.edit_history, use_container_width=True):
         invoke(ws, "undo_edit")
+    property_editor(ws, selected, key + selected + str(st.session_state.aeg_file_revision))
     st.caption("Switch service flags give the open/closed position. A closed switch or in-service element can still be de-energized.")
 
 
@@ -293,7 +260,7 @@ def results_view(ws: Workspace) -> None:
     show_sweep(ws)
     report = ws.report
     if not report:
-        st.info("Run AC power flow, select sidebar contingencies, or open a full outage result from the sweep.")
+        st.info("Run AC power flow, select N−1 contingencies, or open a full outage result from the sweep.")
         return
     rows = []
     for key, r in ws.reports.items():
@@ -336,7 +303,7 @@ def results_view(ws: Workspace) -> None:
         exported = frame.assign(case_id=report["case_id"], source_sha256=report["source_sha256"],
                                 created_utc=report["created_utc"], scenario=report["scenario"], outage=report["outage"],
                                 solver_version=solver["version"], runner_sha256=solver["runner_sha256"],
-                                working_edits=json.dumps(report["edits"]), limits=json.dumps(limits))
+                                working_edits=json.dumps(report["edits"]), working_setpoints=json.dumps(report["parameters"]), limits=json.dumps(limits))
         for col in exported.select_dtypes(include=["object", "string"]):
             exported[col] = exported[col].map(lambda v: "'" + v if isinstance(v, str) and
                                               v.lstrip().startswith(("=", "+", "-", "@")) else v)
@@ -350,16 +317,50 @@ def results_view(ws: Workspace) -> None:
 
 def main() -> None:
     """Render the active study case and its coordinated engineering views."""
-    st.set_page_config(page_title="AEGLab · Network studies", layout="wide")
-    st.title("AEGLab")
-    ws = case_picker()
-    if ws is None:
-        st.info("Choose a public model or open a power-flow case in the sidebar.")
-        return
-    study_controls(ws)
-    scenario_controls(ws)
-    st.subheader(ws.case.name)
-    st.caption(f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {len(ws.case.equipment):,} equipment records · {len(ws.edits)} working changes")
+    from GNN.aeg_shell import desk_style, document_title
+    st.set_page_config(page_title="AEGLab · Network studies", layout="wide", initial_sidebar_state="collapsed")
+    desk_style()
+    initial_case()
+    ws = st.session_state.aeg_workspace
+    doc = st.session_state.get("aeg_pscad_document")
+    document_title(doc.filename if doc else ws.case.name, "PSCAD project" if doc else
+                   f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {len(ws.case.equipment):,} equipment records",
+                   len(doc.edits) if doc else ws.change_count)
+    with st.container(key="aeg_toolbar"):
+        if doc:
+            buttons = st.columns([1, 1, 2, 3], gap="small")
+        else:
+            buttons = st.columns([1.1, 1, 1.15, 1.6, 1.5, 1.15], gap="small")
+        with buttons[0].popover("Open case", icon=":material/folder_open:", use_container_width=True):
+            open_menu()
+        with buttons[1].popover("Save As", icon=":material/save:", use_container_width=True):
+            if doc:
+                from GNN.aeg_pscad_ui import project_save_controls
+                project_save_controls(doc)
+            else:
+                save_menu(ws)
+        if doc:
+            from GNN.aeg_pscad_ui import project_view
+            from GNN.aeg_specialist import show_emt
+            with buttons[2].popover("EMT execution", icon=":material/play_arrow:", use_container_width=True):
+                show_emt(doc)
+            if buttons[3].button("Return to network case", disabled=bool(doc.edits),
+                                  help="Open case can replace a project with unsaved edits."):
+                st.session_state.pop("aeg_pscad_document")
+                st.rerun()
+            project_view(doc)
+            return
+        if buttons[2].button("Edit equipment", icon=":material/edit:", use_container_width=True):
+            st.session_state.aeg_pending_section = "Equipment"
+        if buttons[3].button("Run AC power flow", icon=":material/play_arrow:", type="primary", use_container_width=True):
+            invoke(ws, "run_ac", refresh=False)
+        with buttons[4].popover("N−1 / criteria", icon=":material/account_tree:", use_container_width=True):
+            study_controls(ws)
+            if st.button("All-circuit sweep and reports"):
+                st.session_state.aeg_pending_section = "Study results"
+                st.rerun()
+        if buttons[5].button("GNN screen", icon=":material/memory:", use_container_width=True):
+            st.session_state.aeg_pending_section = "GNN screening"
     if ws.reports:
         # The widget follows programmatic selection (new study or assistant action).
         options = list(ws.reports)
@@ -373,7 +374,7 @@ def main() -> None:
     elif "aeg_section" not in st.session_state and "aeg_last_section" in st.session_state:
         # A sidebar solve may rerun the page before the workspace widget is drawn.
         st.session_state.aeg_section = st.session_state.aeg_last_section
-    section = st.radio("Workspace", ["One-line & atlas", "Equipment", "Study results", "Stability & EMT", "Study assistant"],
+    section = st.radio("Workspace", ["One-line & atlas", "Equipment", "Study results", "GNN screening", "Stability & EMT", "Study assistant"],
                        horizontal=True, label_visibility="collapsed", key="aeg_section")
     st.session_state.aeg_last_section = section
     if section == "One-line & atlas":
@@ -382,12 +383,34 @@ def main() -> None:
         inventory_view(ws)
     elif section == "Study results":
         results_view(ws)
+    elif section == "GNN screening":
+        from GNN.aeg_gnn_ui import render_gnn
+        def open_gnn_case(case_id: str) -> None:
+            activate_demo(case_id)
+            st.session_state.aeg_pending_section = "GNN screening"
+            st.rerun()
+        if ws.change_count:
+            st.caption("Opening a model-supported library case replaces current working changes. Use Save As to retain them.")
+        render_gnn(ws, open_demo=open_gnn_case)
     elif section == "Stability & EMT":
         from GNN.aeg_specialist import show_specialist_studies
         show_specialist_studies(ws.case)
     elif section == "Study assistant":
         from GNN.aeg_assistant import show_study_assistant
         show_study_assistant(ws.case, ws.execute)
+    with st.container(key="aeg_output"):
+        st.markdown("**Study output**")
+        st.caption("AC power flow · pandapower Newton–Raphson · CPU")
+        if ws.report:
+            st.write(ws.execute("results"))
+        elif ws.change_count:
+            st.write("Working case changed. Run AC power flow to calculate current voltages and branch loadings.")
+        else:
+            st.write("Source topology loaded. Run AC power flow to calculate bus voltages and branch loadings.")
+        if len(st.session_state.aeg_output) > 1:
+            with st.expander("Session messages"):
+                st.text("\n".join(st.session_state.aeg_output))
+    scenario_controls(ws)
     with st.expander("Source and study assumptions"):
         st.code(ws.case.source_sha256, language=None)
         for note in ws.case.notes:

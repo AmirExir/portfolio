@@ -19,6 +19,7 @@ import pandapower as pp
 from pandapower.topology import unsupplied_buses
 
 from .ac_solver_settings import SOLVER
+from .aeg_parameters import apply_parameters
 from .activs_source import SOURCE_SHA256 as ACTIVS_SHA256
 
 if TYPE_CHECKING:
@@ -253,12 +254,14 @@ def _references(case: AegCase, net: Any, solved: bool) -> list[dict]:
 
 
 def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
-               outage: str | None = None) -> dict:
+               outage: str | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None,
+               include_injections: bool = False) -> dict:
     """Solve one model copy, retaining original IDs, explicit unsupplied buses and applied ratings."""
     limits = limits or StudyLimits()
     edits = {} if edits is None else dict(edits)
     inventory = _validate_selection(case, edits, [] if outage is None else [outage])
     net = deepcopy(case.net)
+    setpoints = apply_parameters(net, inventory, {} if parameters is None else parameters)
     changes = edits if outage is None else {**edits, outage: False}
     for uid, active in changes.items():
         equipment = inventory[uid]
@@ -311,9 +314,9 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
             inventory[k].pp_table in ("gen", "sgen", "ext_grid") for k in changes):
         diagnostics.append("Source unit controls follow the converted ACTIVS benchmark. Changing a generator's "
                            "status does not transfer voltage regulation or angle reference to a co-located unit.")
-    return dict(case_id=case.case_id, case_name=case.name, source_sha256=case.source_sha256,
+    report = dict(case_id=case.case_id, case_name=case.name, source_sha256=case.source_sha256,
                 created_utc=datetime.now(timezone.utc).isoformat(), scenario="post-contingency" if post else "base",
-                edits={k: bool(v) for k, v in edits.items()}, outage=outage, status=status,
+                edits={k: bool(v) for k, v in edits.items()}, parameters=setpoints, outage=outage, status=status,
                 solver=dict(engine="pandapower", version=pp.__version__, options=_OPTIONS.copy(),
                             runner_sha256=_implementation_hash(), base_mva=float(net.sn_mva), frequency_hz=float(net.f_hz)),
                 limits=asdict(limits), voltage_comparison_tolerance_pu=_VOLTAGE_EPSILON,
@@ -326,10 +329,19 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
                 case_notes=list(case.notes), summary=summary, diagnostics=diagnostics,
                 reference_sources=_references(case, net, solved), source_limit_violations=source_violations,
                 buses=buses, branches=branches)
+    if include_injections:
+        # EPC saved snapshots contain actual terminal injections for each unit.
+        report["generator_injections"] = {
+            uid: {key: _number(net["res_" + item.pp_table].at[item.pp_index, key])
+                  for key in ("p_mw", "q_mvar")}
+            for uid, item in inventory.items() if item.pp_table in ("ext_grid", "gen", "sgen")
+            and solved and net[item.pp_table].at[item.pp_index, "in_service"]
+        }
+    return report
 
 
 def run_contingencies(case: AegCase, edits: Mapping[str, bool] | None, outages: Sequence[str],
-                      *, limits: StudyLimits | None = None) -> list[dict]:
+                      *, limits: StudyLimits | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None) -> list[dict]:
     """Run selected single outages independently on the same edited base, in requested order."""
     if not outages:
         raise ValueError("Select at least one equipment ID for a contingency study.")
@@ -337,4 +349,4 @@ def run_contingencies(case: AegCase, edits: Mapping[str, bool] | None, outages: 
     if len(outages) > maximum:
         raise ValueError(f"Select at most {maximum} outages per batch on this case.")
     _validate_selection(case, edits or {}, outages)
-    return [solve_case(case, edits, limits=limits, outage=uid) for uid in outages]
+    return [solve_case(case, edits, limits=limits, outage=uid, parameters=parameters) for uid in outages]

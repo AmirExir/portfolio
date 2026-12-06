@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from .one_line_symbols import (INK, PAPER, add_busbars, add_equipment, add_switches, add_windings,
+                               bus_switch_links, place_schematic, winding_paths)
 
 DECISIONS = {"Detected violation": "#b62430", "Missed violation": "#9b3488", "False alert": "#d37a16",
              "In range": "#649387", "GNN alert": "#b62430", "No GNN alert": "#649387"}
@@ -35,16 +37,25 @@ def _view_zoom(lon: np.ndarray, lat: np.ndarray) -> float:
 
 
 def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: int,
-                   focused_branch: str | None, geographic: bool, labels: bool, selectable: bool = False) -> go.Figure:
+                   focused_branch: str | None, geographic: bool, labels: bool, selectable: bool = False,
+                   equipment: pd.DataFrame | None = None) -> go.Figure:
     """Draw all source circuits, with independent midpoint hover and curved parallel schematic paths."""
     fig = go.Figure()
-    group = go.Scattermapbox if geographic else go.Scattergl
+    group = go.Scattermapbox if geographic else (go.Scatter if len(buses) <= 500 else go.Scattergl)
     xkey, ykey = ("lon", "lat") if geographic else ("x", "y")
 
     def position(x, y) -> dict:
         return {"lon": x, "lat": y} if geographic else {"x": x, "y": y}
 
     nodes = buses.reset_index(drop=True).set_index("bus_id", drop=False)
+    if equipment is not None:
+        links = bus_switch_links(equipment, nodes)
+        if not links.empty:
+            branches = pd.concat([branches, links], ignore_index=True)
+    detailed = not geographic and equipment is not None and 0 < len(nodes) <= 80
+    size = 0.
+    if detailed:
+        nodes, size = place_schematic(nodes, branches)
     xy = nodes[[xkey, ykey]].to_numpy(dtype=float)
     if not len(nodes) or not np.isfinite(xy).all():
         raise ValueError("The displayed buses do not have complete coordinates for this view.")
@@ -57,8 +68,12 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
     seen = defaultdict(int)
     segments = {}
     mids_x, mids_y, titles = [], [], []
+    circuit_hits, circuit_rows = [], []
+    view_span = max(float(np.ptp(xy, axis=0).max()), .001)
+    sample_density = min(80., 4500 / max(len(branches), 1))
     overload_x, overload_y, overload_labels = [], [], []
-    transformer_x, transformer_y = [], []
+    windings = defaultdict(list)
+    transformer_markers = []
     screening_fields = {"Screen", "GNN score", "Band intersects violation", "Flagged before AC solve"}
     extra_cols = [k for k in branches.columns if k in screening_fields or k.startswith(("AC ", "DC ", "GNN loading"))]
     for pair, row in zip(unordered, branches.to_dict("records")):
@@ -97,18 +112,39 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
             # Locate the hover marker on the published route, including curved segments.
             distances = np.r_[0., np.cumsum(np.hypot(np.diff(path_x) * cos(radians(my)), np.diff(path_y)))]
             mx, my = (np.interp(distances[-1] / 2, distances, axis) for axis in (path_x, path_y))
+        elif detailed and ("transformer" in str(row["kind"]).lower() or row.get("pp_table") == "trafo"):
+            mid = np.array([mx, my])
+            start, end = np.array([xa, ya]), np.array([xb, yb])
+            delta = end - start
+            length = np.linalg.norm(delta)
+            if length > 0:
+                direction = delta / length
+                radius = min(size * .9, length / 6)
+                edge = direction * (1.65 * radius)
+                # Terminate each conductor at the outer edge of its winding.
+                xs.extend((xa, mx - edge[0], None, mx + edge[0], xb, None))
+                ys.extend((ya, my - edge[1], None, my + edge[1], yb, None))
+                windings[color].extend(winding_paths(mid, direction, radius))
         else:
             xs.extend((xa, mx, xb, None))
             ys.extend((ya, my, yb, None))
         mids_x.append(mx)
         mids_y.append(my)
+        if detailed and selectable:
+            # Plotly line traces are batched by status. Pick source circuits along the wire
+            # while keeping their bus endpoints free for direct bus selection.
+            for start in (np.array([xa, ya]), np.array([xb, yb])):
+                to_mid = np.array([mx, my]) - start
+                count = int(np.ceil(np.linalg.norm(to_mid) * sample_density / view_span))
+                for fraction in np.arange(1, count) / max(count, 1):
+                    circuit_hits.append(start + fraction * to_mid)
+                    circuit_rows.append(len(titles))
         if row.get("AC thermal status") == "Overloaded" and pd.notna(row.get("AC loading (%)")):
             overload_x.append(mx)
-            overload_y.append(my)
+            overload_y.append(my + 1.7 * size if detailed else my)
             overload_labels.append(f"{row['AC loading (%)']:.1f}%")
-        if not geographic and len(nodes) <= 100 and "transformer" in str(row["kind"]).lower():
-            transformer_x.append(mx)
-            transformer_y.append(my)
+        if not detailed and not geographic and len(nodes) <= 100 and "transformer" in str(row["kind"]).lower():
+            transformer_markers.append((mx, my))
         text = f"{escape(str(row['branch_id']))} · {escape(str(row['kind']))}<br>Bus {a} → bus {b}<br>{escape(status)}"
         if pd.notna(row.get("rating_mva")):
             basis = "Rate A" if pd.notna(row.get("source_row")) else "Nominal capacity"
@@ -123,10 +159,22 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         if not geographic:
             line["dash"] = "solid" if in_service else "dash"
         fig.add_trace(group(**position(x, y), mode="lines", name=name, line=line, hoverinfo="skip"))
-    if transformer_x:
-        fig.add_trace(go.Scattergl(x=transformer_x, y=transformer_y, mode="markers", name="Transformer location",
-                                   marker={"symbol": "diamond", "size": 8, "color": "#f5f8f5",
-                                           "line": {"width": 1.5, "color": "#63547c"}}, hoverinfo="skip"))
+    add_windings(fig, windings)
+    if circuit_hits:
+        hx, hy = np.array(circuit_hits).T
+        indices = branches.branch_id.to_numpy()
+        fig.add_trace(group(x=hx, y=hy, mode="markers", name="Circuit inspection", showlegend=False,
+                            marker=dict(size=11, color="rgba(0,0,0,0)"), customdata=indices[circuit_rows].tolist(),
+                            hovertext=[titles[i] for i in circuit_rows], hovertemplate="%{hovertext}<extra></extra>"))
+    if transformer_markers:
+        tx, ty = zip(*transformer_markers)
+        fig.add_trace(group(x=tx, y=ty, mode="markers", name="Transformer location",
+                            marker=dict(symbol="diamond", size=8, color=PAPER, line=dict(width=1.5, color="#63547c")),
+                            hoverinfo="skip"))
+    if detailed:
+        devices_xy = add_equipment(fig, nodes, branches, equipment, size, selectable)
+        xy = np.vstack((xy, devices_xy))
+        add_switches(fig, nodes, equipment, dict(zip(branches.branch_id, zip(mids_x, mids_y))), size, selectable)
     if titles:
         fig.add_trace(group(**position(mids_x, mids_y), mode="markers", showlegend=False,
                             marker={"size": 10, "color": "rgba(0,0,0,0.02)"}, text=titles,
@@ -159,10 +207,19 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
             detail = _details(r, bus_fields)
             info.append(heading + ("<br>" + detail if detail else ""))
         ids = [r["equipment_id"] for r in members] if selectable else info
+        if detailed:
+            add_busbars(fig, x, y, color, size)
+        bus_labels = [str(r["bus_id"]) for r in members]
+        if detailed and labels and len(nodes) <= 40:
+            for i, row in enumerate(members):
+                if pd.notna(row.get("AC voltage (pu)")):
+                    bus_labels[i] += f" · {row['AC voltage (pu)']:.3f} pu"
         fig.add_trace(group(**position(x, y), mode="markers+text" if labels else "markers",
-                            name=label, marker={"color": color, "size": 9 if len(nodes) < 100 else 6},
-                            text=[str(r["bus_id"]) for r in members] if labels else None,
-                            textposition="top center", customdata=ids, hovertext=info if selectable else None,
+                            name=label, marker={"color": color, "size": 5 if detailed else 9 if len(nodes) < 100 else 6},
+                            text=bus_labels if labels else None,
+                            textposition="bottom center" if detailed else "top center",
+                            textfont=None if geographic else dict(color=INK, size=13),
+                            customdata=ids, hovertext=info if selectable else None,
                             hovertemplate="%{hovertext}<extra></extra>" if selectable else "%{customdata}<extra></extra>"))
     if center_bus in nodes.index and len(nodes) <= 100:
         center = nodes.loc[center_bus]
@@ -179,6 +236,17 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         fig.update_layout(mapbox=dict(style="open-street-map", center={"lon": float(np.mean(lon)), "lat": float(np.mean(lat))},
                                       zoom=_view_zoom(lon, lat)))
     else:
-        fig.update_layout(dragmode="pan", xaxis=dict(visible=False), yaxis=dict(visible=False, scaleanchor="x"),
-                          plot_bgcolor="#f5f8f5")
+        # Plotly autorange can clip offline/isolated elements and scale a three-bus pocket to a few pixels.
+        minimum_span = max(float(np.ptp(xy, axis=0).max()) * .10, 8 * size, .01)
+        ranges = []
+        for axis in xy.T:
+            middle = (axis.min() + axis.max()) / 2
+            radius = max(float(np.ptp(axis)) / 2, minimum_span / 2)
+            padding = max(radius * .14, 2.2 * size)
+            ranges.append([middle - radius - padding, middle + radius + padding])
+        fig.update_layout(dragmode="pan", xaxis=dict(visible=False, range=ranges[0]),
+                          yaxis=dict(visible=False, range=ranges[1], scaleanchor="x", scaleratio=1),
+                          paper_bgcolor=PAPER, plot_bgcolor=PAPER, font=dict(color=INK),
+                          legend=dict(font=dict(color=INK), bgcolor=PAPER),
+                          hoverlabel=dict(bgcolor="#fff", font=dict(color=INK)))
     return fig

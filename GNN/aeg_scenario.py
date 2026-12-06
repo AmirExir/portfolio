@@ -6,30 +6,39 @@ from datetime import datetime, timezone
 import json
 
 from .aeg_case import AegCase
+from .aeg_parameters import parameter_overrides
 from .aeg_studies import StudyLimits
 from .aeg_workspace import Workspace
 
-FORMAT = "aeglab-switching-v1"
+LEGACY_FORMAT = "aeglab-switching-v1"
+FORMAT = "aeglab-scenario-v2"
 
 
 def save_scenario(ws: Workspace) -> bytes:
     """Serialize input assumptions, switching edits and the source identity."""
     return json.dumps({"format": FORMAT, "saved_utc": datetime.now(timezone.utc).isoformat(),
                        "case": ws.case.name, "source_sha256": ws.case.source_sha256,
-                       "edits": ws.edits, "criteria": asdict(ws.limits)}, indent=2, allow_nan=False).encode()
+                       "edits": ws.edits, "parameters": ws.parameters, "criteria": asdict(ws.limits)}, indent=2, allow_nan=False).encode()
+
+
+def _read_json(data: bytes) -> dict:
+    def unique(items: list) -> dict:
+        mapping = dict(items)
+        if len(mapping) != len(items):
+            raise ValueError("Duplicate field in saved file.")
+        return mapping
+    try:
+        return json.loads(data, object_pairs_hook=unique)
+    except (RecursionError, UnicodeDecodeError) as exc:
+        raise ValueError("Invalid saved JSON.") from exc
 
 
 def open_scenario(case: AegCase, data: bytes) -> Workspace:
     """Validate the entire overlay before creating a new working copy of the loaded case."""
     if not 0 < len(data) <= 4 * 1024**2:
         raise ValueError("Supply a nonempty scenario up to 4 MiB.")
-    def unique(items: list) -> dict:
-        mapping = dict(items)
-        if len(mapping) != len(items):
-            raise ValueError("Duplicate field in scenario.")
-        return mapping
-    record = json.loads(data, object_pairs_hook=unique)
-    if not isinstance(record, dict) or record.get("format") != FORMAT:
+    record = _read_json(data)
+    if not isinstance(record, dict) or record.get("format") not in (LEGACY_FORMAT, FORMAT):
         raise ValueError("Unrecognized AEGLab scenario format.")
     if record.get("source_sha256") != case.source_sha256:
         raise ValueError("Source fingerprint mismatch. Load the original case for this scenario.")
@@ -42,7 +51,18 @@ def open_scenario(case: AegCase, data: bytes) -> Workspace:
         raise ValueError("Scenario contains an unrecognized equipment ID or edit table.")
     if any(type(value) is not bool for value in edits.values()):
         raise ValueError("All scenario edits must be boolean.")
+    parameters = record.get("parameters", {} if record["format"] == LEGACY_FORMAT else None)
+    if not isinstance(parameters, dict):
+        raise ValueError("Expected an equipment setpoint table in the scenario.")
     ws = Workspace(case)
+    validated = {}
+    for uid, fields in parameters.items():
+        # Build only the final record; restoring large overlays must not create undo snapshots.
+        item = ws._item(uid)
+        changes = parameter_overrides(case.net, item, fields)
+        if changes:
+            validated[uid] = changes
+    ws.parameters = validated
     ws.edits = dict(edits)
     ws.limits = limits
     return ws

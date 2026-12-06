@@ -16,6 +16,7 @@ st.set_page_config(
 )
 
 st.title("Power Grid GNN")
+st.markdown("[Open a case in AEGLab ↗](./AEGLab)")
 workspace = st.sidebar.radio("Workspace", ["Benchmark results", "Training and topology"])
 if workspace == "Benchmark results":
     from study_overview import show_overview

@@ -1,7 +1,7 @@
 """Source-numbered editable cases for AEGLab's balanced, positive-sequence studies."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 import gzip
 import hashlib
 from io import BytesIO
@@ -25,6 +25,7 @@ DEMO_CASES = {
     "pegase9241": "PEGASE 9,241-bus European transmission equivalent",
     "activsg2000": "ACTIVSg2000 synthetic Texas", "cigre_mv": "CIGRE medium-voltage feeder",
     "mv_oberrhein": "Oberrhein 320-bus distribution network",
+    "raw3": "Three-bus teaching case · PSS®E RAW",
     "texas2000_epc": "Texas 2000 PSLF EPC · June 2016",
     "activsg2000_aux": "ACTIVSg2000 PowerWorld AUX · February 2018",
 }
@@ -46,6 +47,8 @@ class AegCase:
     branches: pd.DataFrame
     equipment: pd.DataFrame
     notes: tuple[str, ...]
+    source_data: bytes | None = field(default=None, repr=False, compare=False)
+    source_filename: str | None = None
 
 
 def _buses(net: Any, source_ids: np.ndarray) -> pd.DataFrame:
@@ -190,6 +193,9 @@ def load_demo(case_id: str) -> AegCase:
     if case_id not in DEMO_CASES:
         raise ValueError("Unknown public AEGLab case.")
     name = DEMO_CASES[case_id]
+    if case_id == "raw3":
+        path = Path(__file__).parent / "demo" / "psse" / "three_bus.raw"
+        return replace(load_upload(path.name, path.read_bytes()), case_id=case_id, name=name)
     if case_id in ("texas2000_epc", "activsg2000_aux"):
         from .powerworld_case import AUX_SHA256, DEMO_AUX
         from .pslf_case import DEMO_EPC, DEMO_SHA256
@@ -198,7 +204,7 @@ def load_demo(case_id: str) -> AegCase:
         case = load_upload(path.name, path.read_bytes())
         if case.source_sha256 != expected:
             raise ValueError("Packaged case failed its source fingerprint check.")
-        return AegCase(case_id, name, case.source_sha256, case.net, case.buses, case.branches, case.equipment, case.notes)
+        return replace(case, case_id=case_id, name=name)
     if case_id == "activsg2000":
         net, _ = load_activs(DEMO_CASE)
         _mark_generators(net)
@@ -280,6 +286,10 @@ def load_upload(filename: str, data: bytes) -> AegCase:
     if not isinstance(data, bytes) or not 0 < len(data) <= MAX_UPLOAD_BYTES:
         raise ValueError("Supply a non-empty input file of up to 8 MiB.")
     name = Path(filename).name
+    return replace(_read_upload(name, data), source_data=data, source_filename=name)
+
+
+def _read_upload(name: str, data: bytes) -> AegCase:
     ext = Path(name).suffix.lower()
     digest = hashlib.sha256(data).hexdigest()
     if ext == ".gz":

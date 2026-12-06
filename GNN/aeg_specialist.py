@@ -216,21 +216,34 @@ def _channels(meta: dict, frame: pd.DataFrame, key: str) -> None:
                        "application/json", key=key+"_json")
 
 
-def _emt() -> None:
-    catalog = project_catalog()
+def show_emt(document: Any = None) -> None:
+    """Run a configured native project or inspect an existing waveform file set."""
+    if document is None:
+        catalog = project_catalog()
+    else:
+        from .aeg_emt import matching_project_catalog
+        catalog = matching_project_catalog(document)
     st.write("Native PSCAD execution")
     if catalog:
+        scope = (document.digest, tuple(document.edits.items())) if document else None
         saved = st.session_state.get("aeg_live_emt")
         source = list(catalog)
         choice = st.selectbox("Configured EMT project", source, index=source.index(saved[0]) if saved and saved[0] in source else 0)
         if st.button("Run native PSCAD project"):
             st.session_state.pop("aeg_live_emt", None)
             with st.spinner("Building and running the selected PSCAD project…"):
-                result = run_project(catalog[choice])
-                st.session_state["aeg_live_emt"] = (choice, result)
+                try:
+                    result = run_project(catalog[choice], document=document)
+                except (ValueError, RuntimeError, OSError, KeyError) as exc:
+                    st.error(f"PSCAD run failed. {exc}")
+                else:
+                    st.session_state["aeg_live_emt"] = (choice, result, scope)
         run = st.session_state.get("aeg_live_emt")
-        if run and run[0] == choice:
+        if run and run[0] == choice and (run[2] if len(run)>2 else None) == scope:
             _channels(*run[1], key="aeg_native_emt_"+choice)
+    elif document is not None:
+        st.info("To run this working project, register its matching original and required libraries on a licensed Windows PSCAD host. "
+                "This host has no matching configured project.")
     else:
         st.info("Native EMT execution requires a configured licensed Windows PSCAD host and project.")
     st.write("Inspect a completed PSCAD run")
@@ -256,6 +269,6 @@ def show_specialist_studies(case: Any) -> None:
     selection = st.radio("Study engine and source", ["Kundur fault", "RAW + DYR fault", "PSCAD EMT"], horizontal=True)
     import csv
     try:
-        {"Kundur fault": _kundur, "RAW + DYR fault": _pair, "PSCAD EMT": _emt}[selection]()
+        {"Kundur fault": _kundur, "RAW + DYR fault": _pair, "PSCAD EMT": show_emt}[selection]()
     except (ValueError, RuntimeError, OSError, KeyError, IndexError, csv.Error) as exc:
         st.error(f"Study unavailable. {exc}")

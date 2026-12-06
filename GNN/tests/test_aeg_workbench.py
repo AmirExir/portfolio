@@ -91,13 +91,14 @@ class GuiTests(unittest.TestCase):
     def test_equipment_row_opens_diagram_and_edit_requires_new_solve(self):
         app = open_workspace(60)
         widget(app.selectbox, "Network model").select("ieee24").run()
+        widget(app.button, "Open library case").click().run()
         app.radio(key="aeg_section").set_value("Equipment").run()
         widget(app.selectbox, "Equipment table").select("Branches").run()
         widget(app.text_input, "Filter IDs, names or terminal buses").set_value("line:10").run()
         self.assertEqual(app.dataframe[0].value.equipment_id.tolist(), ["line:10"])
         widget(app.button, "Take out of service").click().run()
-        self.assertTrue(app.dataframe[0].value.source_in_service.iloc[0])
-        self.assertFalse(app.dataframe[0].value.working_in_service.iloc[0])
+        self.assertTrue(next(f.value for f in app.dataframe if "source_in_service" in f.value).source_in_service.iloc[0])
+        self.assertFalse(next(f.value for f in app.dataframe if "working_in_service" in f.value).working_in_service.iloc[0])
         widget(app.button, "Open on diagram").click().run()
         self.assertEqual(app.radio(key="aeg_section").value, "One-line & atlas")
         ws = app.session_state.aeg_workspace
@@ -119,6 +120,7 @@ class GuiTests(unittest.TestCase):
     def test_base_and_outage_selection_atlas_assistant_and_upload_entry(self):
         app = open_workspace(90)
         widget(app.selectbox, "Network model").select("mv_oberrhein").run()
+        widget(app.button, "Open library case").click().run()
         widget(app.radio, "Drawing").set_value("Geographic atlas").run()
         widget(app.button, "Whole case").click().run()
         self.assertEqual(widget(app.radio, "Drawing").value, "Geographic atlas")
@@ -139,8 +141,7 @@ class GuiTests(unittest.TestCase):
         app.radio(key="aeg_section").set_value("Stability & EMT").run()
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
-        widget(app.radio, "Case source").set_value("Upload a case").run()
-        uploader = app.get("file_uploader")[0].proto
+        uploader = next(u.proto for u in app.get("file_uploader") if u.proto.label == "Open a case file")
         self.assertIn(".raw", uploader.type)
         self.assertIn(".m", uploader.type)
         self.assertFalse(app.exception)

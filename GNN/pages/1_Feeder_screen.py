@@ -39,6 +39,7 @@ def clear_result() -> None:
 
 st.set_page_config(page_title='Feeder screening', layout='wide')
 st.title('Feeder screening')
+st.markdown("[Open a case in AEGLab ↗](./AEGLab)")
 st.write('Estimate bus voltages or equipment loading for a new operating point on a public test feeder.')
 screen_dir = screen_directory("feeder")
 try:

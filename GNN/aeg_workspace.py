@@ -7,6 +7,7 @@ from typing import Any
 import pandas as pd
 
 from .aeg_case import AegCase
+from .aeg_parameters import parameter_overrides, source_values
 from .aeg_studies import StudyLimits, run_contingencies, solve_case
 
 
@@ -19,6 +20,7 @@ class Workspace:
     focus_bus: int = field(init=False)
     focus_branch: str | None = None
     edits: dict[str, bool] = field(default_factory=dict)
+    parameters: dict[str, dict[str, float]] = field(default_factory=dict)
     view_history: list = field(default_factory=list)
     edit_history: list = field(default_factory=list)
     reports: dict[str, dict] = field(default_factory=dict)
@@ -34,13 +36,16 @@ class Workspace:
         self._links = self.case.branches.set_index("branch_id", drop=False, verify_integrity=True)
         self._all_buses = frozenset(map(int, self.case.buses.bus_id))
         self.focus_bus = int(self.case.buses.bus_id.iloc[0])
-        self.visible = self._neighbors(frozenset([self.focus_bus]))
+        self.visible = self._all_buses if len(self._all_buses) <= 64 else self._neighbors(frozenset([self.focus_bus]))
 
     def _neighbors(self, seed: frozenset[int]) -> frozenset[int]:
         """Traverse physical connectivity, including open equipment for inspection."""
         links = self._links
         incident = links[links.from_bus.isin(seed) | links.to_bus.isin(seed)]
-        return seed.union(map(int, incident.from_bus), map(int, incident.to_bus))
+        neighbors = seed.union(map(int, incident.from_bus), map(int, incident.to_bus))
+        switches = self._items.loc[self._items.pp_table.eq("switch"), ["from_bus", "to_bus"]].dropna()
+        connected = switches[switches.from_bus.isin(seed) | switches.to_bus.isin(seed)]
+        return neighbors.union(map(int, connected.from_bus), map(int, connected.to_bus))
 
     def _set_view(self, buses: frozenset[int], center: int, branch: str | None = None) -> None:
         if (buses, center, branch) == (self.visible, self.focus_bus, self.focus_branch):
@@ -84,6 +89,42 @@ class Workspace:
             self.limits = limits
             self._clear_results()
 
+    @property
+    def change_count(self) -> int:
+        """Count working service flags and individual setpoint overrides."""
+        return len(self.edits) + sum(len(fields) for fields in self.parameters.values())
+
+    def working_equipment(self) -> pd.DataFrame:
+        """Return equipment with current nominal setpoints, retaining source IDs and service flags."""
+        data = self._items.copy()
+        for uid, fields in self.parameters.items():
+            for key, value in fields.items():
+                data.at[uid, key] = value
+        return data.reset_index(drop=True)
+
+    def editable_values(self, equipment_id: str) -> dict[str, float]:
+        """Return editable independent inputs at their current working values."""
+        return {**source_values(self.case.net, self._item(equipment_id)), **self.parameters.get(equipment_id, {})}
+
+    def set_parameters(self, equipment_id: str, values: dict[str, float]) -> None:
+        """Apply a single reversible input transaction and invalidate all prior results."""
+        item = self._item(equipment_id)
+        if not isinstance(values, dict) or not values:
+            raise ValueError("Supply one or more setpoint fields.")
+        changes = parameter_overrides(self.case.net, item, {**self.parameters.get(equipment_id, {}), **values})
+        if changes == self.parameters.get(equipment_id, {}):
+            return
+        self._remember_edits()
+        if changes:
+            self.parameters[equipment_id] = changes
+        else:
+            self.parameters.pop(equipment_id)
+        self._clear_results()
+
+    def _remember_edits(self) -> None:
+        # Nested per-device records are always replaced as a unit.
+        self.edit_history.append((self.edits.copy(), self.parameters.copy()))
+
     def set_service(self, equipment_id: str, in_service: bool) -> None:
         """Record a working-copy change and clear all earlier electrical results."""
         item = self._item(equipment_id)
@@ -91,7 +132,7 @@ class Workspace:
             raise ValueError("Service state must be true or false.")
         if in_service == self.active(equipment_id):
             return
-        self.edit_history.append(self.edits.copy())
+        self._remember_edits()
         if bool(item.in_service) == in_service:
             self.edits.pop(equipment_id, None)
         else:
@@ -115,7 +156,7 @@ class Workspace:
                 ids = items.equipment_id
             return f"{len(ids):,} items. " + ", ".join(map(str, ids.iloc[:25])) + (" …" if len(ids) > 25 else "")
         if action == "state":
-            return f"{self.case.name} · {len(self.visible):,} visible buses · {len(self.edits)} working changes."
+            return f"{self.case.name} · {len(self.visible):,} visible buses · {self.change_count} working changes."
         if action == "focus_bus":
             bus = int(params["bus_id"])
             if bus not in self._all_buses:
@@ -141,13 +182,17 @@ class Workspace:
             state = params["in_service"]
             self.set_service(key, state)
             return f"{key} is {'in service / closed' if state else 'out of service / open'} in the working case."
+        elif action == "set_parameters":
+            key = str(params["equipment_id"])
+            self.set_parameters(key, params["values"])
+            return f"Updated the working setpoints for {key}."
         elif action == "undo_edit":
             if self.edit_history:
-                self.edits = self.edit_history.pop()
+                self.edits, self.parameters = self.edit_history.pop()
                 self._clear_results()
-            return f"{len(self.edits)} working changes."
+            return f"{self.change_count} working changes."
         elif action == "run_ac":
-            report = solve_case(self.case, dict(self.edits), limits=self.limits)
+            report = solve_case(self.case, dict(self.edits), limits=self.limits, parameters=self.parameters)
             self.selected_report = "Base case"
             self.reports[self.selected_report] = report
             return self.execute("results")
@@ -155,13 +200,13 @@ class Workspace:
             from .aeg_sweep import run_sweep
 
             self.sweep_report = None
-            self.sweep_report = run_sweep(self.case, self.edits, limits=self.limits, progress=params.get("progress"))
+            self.sweep_report = run_sweep(self.case, self.edits, limits=self.limits, parameters=self.parameters, progress=params.get("progress"))
             outcomes = ", ".join(f"{n} {label}" for label, n in self.sweep_report["status_counts"].items())
             return (f"{self.case.name} · {self.sweep_report['attempted']} independent circuit outages · {outcomes}. "
                     "Open Study results for the full sweep and downloads.")
         elif action == "run_contingencies":
             outages = list(params["outages"])
-            reports = run_contingencies(self.case, dict(self.edits), outages, limits=self.limits)
+            reports = run_contingencies(self.case, dict(self.edits), outages, limits=self.limits, parameters=self.parameters)
             if not reports:
                 raise ValueError("Select at least one contingency.")
             self.reports = {key: value for key, value in self.reports.items() if key == "Base case"}
