@@ -1,0 +1,69 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 6, 2026 at 5:24 AM CST (UTC-06:00)
+As of: Dec 4, 2026 to Dec 5, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 4, 2026 to Dec 5, 2026).
+SPY benchmark (Dec 4, 2026) -1.50% in one session, closing at 728.08. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 759.81.
+  SPY · 30-session model estimate +1.94% by Jan 20, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 14 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+COMP5692-USD (Dec 5, 2026) closed at 11.18 (-23.60%). Loss reached the 8.57% alert threshold. Already below 14.64. Recovery needs a close back above that level.
+  COMP5692-USD · Model estimate unavailable for this close.
+MSFT (Dec 4, 2026) closed at 450.00 (-3.66%). Loss reached the 3.29% alert threshold. Already below 467.11. Recovery needs a close back above that level.
+  MSFT · 30-session model estimate +8.16% by Jan 20, 2027 (unqualified) · estimated error 9.3 percentage points.
+ORCL (Dec 4, 2026) closed at 97.52 (-9.44%). Already below 101.19. Recovery needs a close back above that level.
+  ORCL · 30-session model estimate +6.82% by Jan 20, 2027 (unqualified) · estimated error 15.6 percentage points.
+HYPE32196-USD (Dec 5, 2026) closed at 57.04 (-7.04%). Already below 59.91. Recovery needs a close back above that level.
+  HYPE32196-USD · 30-session model estimate +11.94% by Jan 4, 2027 (unqualified) · estimated error 29.9 percentage points.
+ETH-USD (Dec 5, 2026) closed at 1,327.89 (-5.98%). Already below 1,412.35. Recovery needs a close back above that level.
+  ETH-USD · 30-session model estimate -4.05% by Jan 4, 2027 (unqualified) · estimated error 20.4 percentage points.
+
+Entry watch (5)
+LUV (Dec 4, 2026) closed at 47.23. Already above the prior 20-session closing high of 47.21. Watch the next close for follow-through. A close back below 47.21 invalidates the breakout.
+  LUV · 30-session model estimate -0.92% by Jan 20, 2027 (unqualified) · estimated error 14.8 percentage points.
+PG (Dec 4, 2026) closed at 175.88. Already above the prior 20-session closing high of 175.15. Watch the next close for follow-through. A close back below 175.15 invalidates the breakout.
+  PG · 30-session model estimate -2.12% by Jan 20, 2027 (unqualified) · estimated error 5.5 percentage points.
+V (Dec 4, 2026) closed at 430.97. Watch for an entry on a close above 433.11, the latest 20-session closing high. A close below 401.87 invalidates the setup.
+  V · 30-session model estimate +5.20% by Jan 20, 2027 (unqualified) · estimated error 6.6 percentage points.
+LLY (Dec 4, 2026) closed at 1,424.07. Watch for an entry on a close above 1,443.50, the latest 20-session closing high. A close below 1,347.11 invalidates the setup.
+  LLY · 30-session model estimate -0.14% by Jan 20, 2027 (unqualified) · estimated error 11.9 percentage points.
+XLV (Dec 4, 2026) closed at 185.38. Watch for an entry on a close above 188.95, the latest 20-session closing high. A close below 177.24 invalidates the setup.
+  XLV · 30-session model estimate -0.81% by Jan 20, 2027 (unqualified) · estimated error 5.6 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 27 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 4, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 40.4 (neutral)
+  Support 716.70 | Resistance 759.81
+COMP5692-USD (Dec 5, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 19.1 (oversold)
+  Support unconfirmed below | Resistance 18.21
+MSFT (Dec 4, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 16.3 (oversold)
+  Support unconfirmed below | Resistance 496.13
+ORCL (Dec 4, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 29.2 (oversold)
+  Support unconfirmed below | Resistance 110.44
+HYPE32196-USD (Dec 5, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 42.7 (neutral)
+  Support unconfirmed below | Resistance 63.71
+ETH-USD (Dec 5, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 14.0 (oversold)
+  Support unconfirmed below | Resistance 1,663.07
+LUV (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 59.6 (neutral) | Near 60-Day High
+  Support 46.26 | Resistance unconfirmed above
+PG (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 66.0 (neutral) | Near 60-Day High
+  Support 172.02 | Resistance unconfirmed above
+V (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 53.8 (neutral) | Near 60-Day High
+  Support 424.97 | Resistance 433.11
+LLY (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 46.5 (neutral) | Near 60-Day High
+  Support 1,376.94 | Resistance 1,443.50
+XLV (Dec 4, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 44.5 (neutral)
+  Support 184.80 | Resistance 188.95
+SHIB-USD (Dec 5, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+  SHIB-USD · 30-session model estimate +14.60% by Jan 4, 2027 (unqualified) · estimated error 22.2 percentage points.
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.
