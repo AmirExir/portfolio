@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
@@ -103,6 +104,61 @@ def _thermal(directory: Path, voltage: dict) -> dict:
                 rows=[_matrix_row("Thermal", key, label, evaluation["test"][src],
                                   support["branch_observations"], support["positives"])
                       for key, label, src in methods])
+
+
+def _residual(directory: Path, thermal: dict) -> dict:
+    """Publish continuous and alert metrics on the classifier's identical held-out dispatches."""
+    trained, training_digest = _read(directory, "residual-evaluation.json")
+    replay, replay_digest = _read(directory, "residual-original.json")
+    hashes = thermal["source_hashes"]
+    if (replay["panel"] != "original" or replay["case_sha256"] != hashes["case"]
+            or trained["case_sha256"] != hashes["case"] or replay["seed"] != trained["seed"]
+            or replay["residual_sha256"] != trained["checkpoint_sha256"]
+            or replay["legacy_classifier_sha256"] != trained["classifier_sha256"]
+            or replay["legacy_classifier_sha256"] != hashes["model"]):
+        raise ValueError("Residual training, AC replay and public classifier sources disagree")
+    attempted_ids = [f"intact-{r['index']:06d}" for r in replay["attempts"] if r["status"] == "accepted"]
+    cohort = replay["cohorts"]["original_test"]
+    coverage = thermal["coverage"]
+    if (attempted_ids != trained["split_ids"]["test"] or len(attempted_ids) != len(replay["attempts"])
+            or len(attempted_ids) != cohort["accepted"] or len(attempted_ids) != coverage["test_cases"]):
+        raise ValueError("Residual AC validation must replay the original accepted test groups")
+    old = thermal["rows"][0]
+    rows = []
+    for method, title, metrics in (("residual", "Residual GraphSAGE", cohort["residual"]),
+                                   ("dc", "Base AC + DC change", cohort["dc"]),
+                                   ("ridge", "Per-branch ridge", trained["test"]["branch_ridge"])):
+        mae = metrics["loading_mae_pp"]
+        if not isfinite(mae) or mae < 0 or metrics["observations"] != old["observations"]:
+            raise ValueError("Residual loading errors require valid paired AC branch observations")
+        review = metrics["validation_cutoff_percent"]
+        if not isfinite(review) or review <= 0:
+            raise ValueError("Expected a finite positive loading review threshold")
+        for key, label, name in (("physical", "100% rating", "fixed_100"),
+                                 ("validation", f"validation cutoff ({review:.3f}%)", "validation_threshold")):
+            m = metrics[name]
+            row = _row("Thermal", f"{method}_{key}", f"{title} · {label}",
+                       m["tp"], m["fp"], m["fn"], old["observations"], old["actual"],
+                       mae=mae, unit="percentage points")
+            if row["tn"] != m["tn"]:
+                raise ValueError("Residual alarm counts disagree with the AC test support")
+            row["cutoff_percent"] = 100 if key == "physical" else review
+            rows.append(row)
+    previous = cohort["previous_classifier"]
+    if any(old[key] != previous[key] for key in ("tp", "fp", "fn", "tn")):
+        raise ValueError("Original classifier alarm count changed on the paired AC replay")
+    rows.append({**old, "method_id": "previous_classifier", "method": "Earlier classifier · validation cutoff"})
+    return dict(id="tx_residual", title="Transmission thermal residual regression", case=CASE_2000,
+                solver=replay["solver"], criteria="Loading is the larger terminal MVA as a percentage of source Rate A. "
+                    "A physical overload exceeds 100% by more than 0.00000001 percentage point. "
+                    "Review cutoffs were selected using validation dispatches.",
+                scope=f"Signed terminal MW and Mvar models on the same {len(attempted_ids)} intact test dispatches. "
+                    f"AC found {old['actual']} overloads across {coverage['positive_test_groups']} dispatches. "
+                    "Loading MAE is mean absolute error in percentage points of Rate A.",
+                guide="GNN/ACTIVS_RESIDUAL.md", executed_at=replay["executed_at_utc"], report_sha256=replay_digest,
+                source_hashes={"case": hashes["case"], "model": replay["residual_sha256"],
+                               "classifier": hashes["model"], "training": training_digest},
+                coverage=dict(coverage), rows=rows)
 
 
 def _feeder(directory: Path) -> dict:
@@ -223,7 +279,8 @@ def build_snapshot(directory: Path) -> dict:
     """Read the selected local reports and construct the public aggregate schema."""
     voltage = _voltage(directory)
     feeder = _feeder(directory)
-    studies = [voltage, _thermal(directory, voltage), feeder, _annual(directory, feeder),
+    thermal = _thermal(directory, voltage)
+    studies = [voltage, thermal, _residual(PROJECT / "demo/ieee/thermal", thermal), feeder, _annual(directory, feeder),
                _phase(directory), _stability(directory)]
     for study in studies:
         if not all(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest)

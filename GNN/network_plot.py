@@ -23,9 +23,15 @@ def screen_values(rows: pd.DataFrame, kind: str, case_hash: str) -> tuple[str, p
         keys = "branch:" + rows.matpower_branch_row_1based.astype(str)
         prediction = rows.gnn_alarm
         verified = set(rows.verification_status) == {"accepted"}
-        measurements = {"GNN score": rows.uncalibrated_gnn_violation_score,
-                        "DC loading (% rating A)": rows.dc_estimated_loading_percent,
-                        "DC physical alert": rows.dc_physical_alarm, "DC validation alert": rows.dc_validation_alarm}
+        measurements = {"DC loading (% rating A)": rows.dc_estimated_loading_percent,
+                        "DC physical alert": rows.dc_physical_alarm}
+        if "predicted_loading_percent" in rows:
+            measurements.update({"GNN loading (% rating A)": rows.predicted_loading_percent,
+                                 "GNN from (MW)": rows.predicted_p_from_mw, "GNN from (Mvar)": rows.predicted_q_from_mvar,
+                                 "GNN to (MW)": rows.predicted_p_to_mw, "GNN to (Mvar)": rows.predicted_q_to_mvar})
+        else:
+            measurements.update({"GNN score": rows.uncalibrated_gnn_violation_score,
+                                 "DC validation alert": rows.dc_validation_alarm})
         if verified:
             actual = rows.verified_ac_thermal_violation
             measurements["AC loading (% rating A)"] = rows.verified_ac_loading_percent

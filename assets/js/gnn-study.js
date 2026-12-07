@@ -47,6 +47,9 @@ function showStudy(study) {
   panel.replaceChildren(header);
   if (study.rows.length) {
     const tableBox = element('div', null, 'table-scroll evidence-table');
+    const headers = ['Method', 'Target', 'Detected / actual', 'False alerts', 'Misses', 'Precision', 'Recall', 'Violation F1', 'Accuracy'];
+    const showLoadingError = study.id === 'tx_residual';
+    if (showLoadingError) headers.push('Loading MAE (pp)');
     const values = study.rows.map((row) => [
       row.method,
       row.target,
@@ -59,14 +62,9 @@ function showStudy(study) {
         ? ((2 * row.tp) / (2 * row.tp + row.fp + row.fn)).toFixed(3)
         : '—',
       formatRate(row.observations > 0 ? (row.tp + row.tn) / row.observations : null),
+      ...(showLoadingError ? [Number.isFinite(row.mae) ? row.mae.toFixed(3) : '—'] : []),
     ]);
-    tableBox.append(
-      makeTable(
-        ['Method', 'Target', 'Detected / actual', 'False alerts', 'Misses', 'Precision', 'Recall', 'Violation F1', 'Accuracy'],
-        values,
-        study.title,
-      ),
-    );
+    tableBox.append(makeTable(headers, values, study.title));
     panel.append(tableBox);
     const c = study.coverage;
     let count =

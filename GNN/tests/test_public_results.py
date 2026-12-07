@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from GNN.export_public_results import PROJECT, SNAPSHOT_PATH, _matrix_row, build_snapshot
+from GNN.export_public_results import PROJECT, SNAPSHOT_PATH, _matrix_row, _residual, build_snapshot
 
 
 class PublicResultsTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class PublicResultsTests(unittest.TestCase):
         snapshot = json.loads(SNAPSHOT_PATH.read_text())
         self.assertEqual(snapshot["schema_version"], 1)
         studies = {s["id"]: s for s in snapshot["studies"]}
-        self.assertEqual(set(studies), {"balanced_feeder", "annual_feeder", "tx_voltage", "tx_thermal",
+        self.assertEqual(set(studies), {"balanced_feeder", "annual_feeder", "tx_voltage", "tx_thermal", "tx_residual",
                                       "phase_voltage", "stability"})
         for study in studies.values():
             self.assertRegex(study["report_sha256"], "^[a-f0-9]{64}$")
@@ -32,6 +32,18 @@ class PublicResultsTests(unittest.TestCase):
         self.assertEqual(thermal["dc_validation"]["fp"], 2)
         self.assertEqual(thermal["gnn"]["actual"], 12)
         self.assertIsNone(thermal["branch_majority"]["precision"])
+        residual = studies["tx_residual"]
+        self.assertEqual(residual, _residual(PROJECT / "demo/ieee/thermal", studies["tx_thermal"]))
+        self.assertEqual(residual["coverage"], studies["tx_thermal"]["coverage"])
+        rows = {r["method_id"]: r for r in residual["rows"]}
+        self.assertEqual(rows["previous_classifier"]["fp"], thermal["gnn"]["fp"])
+        self.assertNotIn("mae", rows["previous_classifier"])
+        for method in ("residual", "dc", "ridge"):
+            fixed, review = (rows[f"{method}_{cut}"] for cut in ("physical", "validation"))
+            self.assertGreaterEqual(fixed["mae"], 0)
+            self.assertEqual(fixed["mae_unit"], "percentage points")
+            self.assertEqual(fixed["mae"], review["mae"])
+            self.assertEqual((fixed["actual"], fixed["observations"]), (12, 234038))
         self.assertEqual(studies["stability"]["rows"], [])
         self.assertEqual(studies["stability"]["measurements"]["monitored_buses"], 6)
 

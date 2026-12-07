@@ -80,8 +80,14 @@ async function verifyOneLine(page, width) {
       await page.goto(url);
       const picker = page.locator('#study');
       await page.waitForFunction(() => !document.querySelector('#study').disabled);
-      assert.equal(await picker.locator('option').count(), 6);
+      assert.equal(await picker.locator('option').count(), 7);
       assert.match(await page.locator('#study-panel tr').nth(1).innerText(), /10 \/ 12\s+288\s+2/);
+      await picker.selectOption('tx_residual');
+      const residual = page.locator('#study-panel');
+      await residual.getByRole('columnheader', { name: 'Loading MAE (pp)' }).waitFor();
+      assert.match(await residual.innerText(), /Per-branch ridge · 100% rating/);
+      assert.match(await residual.getByRole('row', {name: /Residual GraphSAGE · 100% rating/}).innerText(), /\d\.\d{3}$/);
+      assert.match(await residual.getByRole('row', {name: /Earlier classifier/}).innerText(), /—$/);
       await picker.selectOption('tx_voltage');
       assert.match(await page.locator('#study-panel table').innerText(), /464 \/ 481\s+928\s+17/);
       await page.reload();
@@ -120,7 +126,7 @@ async function verifyOneLine(page, width) {
     assert.equal(fallback.searchParams.get('case'), 'activsg2000');
     assert.equal(fallback.searchParams.get('bus'), '5375');
     await missingNetwork.waitForFunction(() => !document.querySelector('#study').disabled);
-    assert.equal(await missingNetwork.locator('#study option').count(), 6);
+    assert.equal(await missingNetwork.locator('#study option').count(), 7);
     await missingNetwork.close();
     console.log(
       'Study results, one-line bus selection, circuit IDs and ratings, independent fallbacks, desktop and mobile passed.',

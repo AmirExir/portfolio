@@ -29,7 +29,7 @@ LEGACY = {"Feeder_screen": ("GNN screening", "Feeder dispatch"),
           "Study_results": ("Saved reports", None), "Network_explorer": ("Network explorer", None),
           "Case_workbench": ("Vendor cases", None)}
 GRAPH_LINKS = {"feeder": "Feeder dispatch", "tx-voltage": "Transmission voltage",
-               "tx-thermal": "Transmission thermal"}
+               "tx-thermal": "Transmission thermal", "tx-thermal-residual": "Transmission thermal"}
 
 
 def enter_route(path: str) -> None:

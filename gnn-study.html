@@ -94,7 +94,8 @@
           <div id="study-panel" aria-live="polite">
             <p class="note">Loading the published solver comparisons…</p>
           </div>
-          <p class="benchmark-note">Across 48 held-out Oberrhein dispatches, the thermal GNN detected 990 of 1,001 overloads with 15 false alarms. On 73 held-out synthetic Texas dispatches, it detected 10 of 12 with 288 false alarms. The DC approximation detected nine with two false alarms on the same transmission cases.</p>
+          <p class="benchmark-note">On the separate 320-bus Oberrhein feeder, the distribution GNN detected 990 of 1,001 overloads across 48 held-out dispatches, with 15 false alarms.</p>
+          <p class="benchmark-note">On 73 held-out synthetic Texas dispatches, the new transmission model’s mean absolute loading error was 0.211 percentage points. A separate linear correction for each circuit reached 0.214, and the base AC plus DC approximation reached 0.531. <a href="gnn-study.html?study=tx_residual#results">Compare the models and overload alerts</a> · <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?study=tx-thermal-residual">Run the residual screen in AEGLab ↗</a></p>
           <p class="fallback">
             <a href="assets/data/gnn-study.json" download>Download the benchmark data (JSON)</a>
             <span aria-hidden="true">↗</span>
@@ -102,8 +103,9 @@
           <noscript
             ><p>
               The 2,000-bus voltage model detected 464 of 481 excursions and raised 928 false alarms. The
-              thermal GNN detected 10 of 12 overloads with 288 false alarms. The validation-selected DC
-              approximation detected 9 with two false alarms. The downloadable JSON contains every study.
+              earlier thermal classifier detected 10 of 12 overloads with 288 false alarms. The residual model
+              detected 12 with one false alarm at its validation-selected review cutoff, and nine with zero false
+              alarms at the physical 100% limit. The downloadable JSON contains the benchmark comparisons.
             </p></noscript
           >
         </div>

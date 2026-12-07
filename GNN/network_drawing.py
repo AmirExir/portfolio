@@ -77,7 +77,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
     windings = defaultdict(list)
     transformer_markers = []
     screening_fields = {"Screen", "GNN score", "Band intersects violation", "Flagged before AC solve"}
-    extra_cols = [k for k in branches.columns if k in screening_fields or k.startswith(("AC ", "DC ", "GNN loading"))]
+    extra_cols = [k for k in branches.columns if k in screening_fields or k.startswith(("AC ", "DC ", "GNN "))]
     for pair, row in zip(unordered, branches.to_dict("records")):
         a, b = int(row["from_bus"]), int(row["to_bus"])
         xa, ya = nodes.at[a, xkey], nodes.at[a, ykey]
