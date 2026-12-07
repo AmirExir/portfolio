@@ -18,6 +18,16 @@ def element(items, label: str):
 
 
 class HelpTests(unittest.TestCase):
+    def test_direct_case_link_opens_its_requested_study_and_help(self) -> None:
+        app = AppTest.from_file(str(APP.parent / "pages" / "7_AEGLab.py"), default_timeout=60)
+        app.query_params["case"] = "raw3"
+        app.query_params["study"] = "dynamics"
+        app.run()
+        self.assertEqual(app.session_state.aeg_workspace.case.case_id, "raw3")
+        self.assertEqual(app.session_state.aeg_section, "Dynamics")
+        element(app.button, "Help").click().run()
+        self.assertEqual(element(app.selectbox, "Help topic").value, "Dynamics")
+
     def test_packaged_guide_matches_every_study_and_vendor(self) -> None:
         topics = guide_topics(GUIDE.read_text(encoding="utf-8"))
         self.assertTrue({"Start here", "Steady state", "Contingencies", "Dynamics", "EMT", "Short circuit",
