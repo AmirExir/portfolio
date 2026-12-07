@@ -18,3 +18,5 @@ torch-geometric==2.6.1
 
 # Official PSCAD project/library XML reader and writer (offline case editing).
 mhi-xml==1.5.0
+# AEGLab also parses model-set manifests and PSCAD schematics directly with etree.
+lxml==6.1.1

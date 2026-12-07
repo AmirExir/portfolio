@@ -38,8 +38,8 @@ compatibility launcher for the shared **Power Grid GNN** app, as is
 `GNN/app_streamlit_gnn_powergrid.py`. Existing deployments using either path
 can continue to launch after their source updates. The [public portfolio study](../gnn-study.html)
 gives visitors access to measured results independently of Streamlit. The
-updated workspace opens to **Benchmark results** and provides a separate
-**Training and topology** workspace for the original labeled scenarios. Running
+updated workspace opens to the solved **AEGLab Network** desk. **Graph learning**
+contains the live screens, benchmarks and training on the original labeled scenarios. Running
 a fresh physical case requires the solver and matching case/model files
 described in the [GNN guide](../GNN/README.md).
 
@@ -72,6 +72,9 @@ a separate project and retains its own launch link.
   thermal checkpoint, seed 1803 and scenario 195 give 59 alerts with 58 AC
   overloads. Under **Benchmarks**, the transmission thermal study covers 73
   held-out operating points and 12 AC-confirmed violations.
+  Check both the root and `/AEGLab?study=feeder` in a new browser session.
+  If the desktop loads with the previous case or study controls after a release,
+  reboot the app in Community Cloud and repeat the calculation. [Streamlit deployment controls](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/reboot-your-app)
 - Fault classifier: page title reads **Power Fault Classifier**; analysis is the
   first view and model details are separate. Default startup shows no legacy
   model-version warnings.
