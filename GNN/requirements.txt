@@ -1,5 +1,7 @@
-# AEGLab Community Cloud release: 2026-12-07.3 (equipment properties and study events).
-streamlit==1.48.0
+# Includes the concurrent import fix for sessions active during a source update.
+streamlit==1.68.0
+# Match Community Cloud's Arrow build used for its equipment tables.
+pyarrow==24.0.0
 pandas==2.3.1
 numpy==2.3.2
 scipy==1.16.3
