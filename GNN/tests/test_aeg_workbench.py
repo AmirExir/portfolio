@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from GNN.tests.desk_navigation import go_to
 import unittest
 
 from streamlit.testing.v1 import AppTest
@@ -124,7 +125,7 @@ class GuiTests(unittest.TestCase):
 
     def test_equipment_row_opens_diagram_and_edit_requires_new_solve(self):
         app = open_workspace(60, "ieee24")
-        app.radio(key="aeg_section").set_value("Equipment").run()
+        go_to(app, "Equipment")
         widget(app.selectbox, "Equipment table").select("Branches").run()
         widget(app.text_input, "Filter IDs, names or terminal buses").set_value("line:10").run()
         self.assertEqual(app.dataframe[0].value.equipment_id.tolist(), ["line:10"])
@@ -132,7 +133,7 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(next(f.value for f in app.dataframe if "source_in_service" in f.value).source_in_service.iloc[0])
         self.assertFalse(next(f.value for f in app.dataframe if "working_in_service" in f.value).working_in_service.iloc[0])
         widget(app.button, "Open on diagram").click().run()
-        self.assertEqual(app.radio(key="aeg_section").value, "One-line & atlas")
+        self.assertEqual(app.session_state.aeg_section, "One-line & atlas")
         ws = app.session_state.aeg_workspace
         self.assertEqual(ws.focus_branch, "line:10")
         self.assertEqual(len(ws.visible), 2)
@@ -140,12 +141,13 @@ class GuiTests(unittest.TestCase):
         self.assertGreater(len(ws.visible), 2)
         widget(app.button, "Run AC power flow").click().run()
         self.assertIn("Base case", ws.reports)
-        app.radio(key="aeg_section").set_value("Study results").run()
+        go_to(app, "Study results")
         self.assertEqual(sum(b.proto.label.startswith("Download ") for b in app.get("download_button")), 3)
         self.assertIn("Voltage (pu)", next(f.value for f in app.dataframe if len(f.value) == 24))
         widget(app.button, "Undo last change").click().run()
         self.assertIsNone(ws.report)
-        self.assertFalse(any(b.proto.label.startswith("Download ") for b in app.get("download_button")))
+        self.assertFalse({"Download buses CSV", "Download branches CSV", "Download complete study JSON"}
+                         & {b.proto.label for b in app.get("download_button")})
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
 
@@ -158,17 +160,18 @@ class GuiTests(unittest.TestCase):
         spec = json.loads(app.get("plotly_chart")[0].proto.spec)
         self.assertEqual(spec["layout"]["mapbox"]["style"], "open-street-map")
         widget(app.button, "Run AC power flow").click().run()
-        app.radio(key="aeg_section").set_value("Study results").run()
+        go_to(app, "Contingencies")
         widget(app.multiselect, "Outage equipment IDs").select("line:0").run()
         widget(app.button, "Run selected contingencies").click().run()
-        self.assertEqual(app.radio(key="aeg_section").value, "Study results")
+        go_to(app, "Study results")
+        self.assertEqual(app.session_state.aeg_section, "Study results")
         self.assertEqual(widget(app.selectbox, "Displayed study").value, "N−1 · line:0")
         widget(app.selectbox, "Displayed study").select("Base case").run()
         self.assertEqual(app.session_state.aeg_workspace.report["scenario"], "base")
-        app.radio(key="aeg_section").set_value("Study assistant").run()
+        go_to(app, "Study assistant")
         app.chat_input[0].set_value("show bus 8").run()
         self.assertEqual(app.session_state.aeg_workspace.visible, {8})
-        app.radio(key="aeg_section").set_value("Stability & EMT").run()
+        go_to(app, "Dynamics")
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
         widget(app.button, "Open case").click().run()

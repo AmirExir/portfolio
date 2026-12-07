@@ -188,7 +188,9 @@ class PortfolioAddressTests(unittest.TestCase):
                       if 'id="gnn-predictor"' in section)
         for section in (card, detail):
             self.assertIn('href="gnn-study.html"', section)
-            self.assertIn('src="assets/images/gnn-thermal-benchmark.webp"', section)
+            self.assertIn('src="assets/images/aeglab-network-desk.webp"', section)
+        self.assertIn('src="assets/images/aeglab-feeder-verification.webp"', detail)
+        self.assertIn('AEGLab?study=feeder', detail)
         sitemap = ET.parse(REPOSITORY_ROOT / "sitemap.xml")
         self.assertIn("https://amirexirpe.com/gnn-study.html",
                       [entry.text for entry in sitemap.findall(".//{*}loc")])

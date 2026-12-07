@@ -7,6 +7,7 @@ from typing import Any
 import pandas as pd
 
 from .aeg_case import AegCase
+from .aeg_contingency_file import ContingencySet
 from .aeg_parameters import parameter_overrides, source_values
 from .aeg_studies import StudyLimits, run_contingencies, solve_case
 
@@ -27,6 +28,7 @@ class Workspace:
     sweep_report: dict | None = None
     selected_report: str | None = None
     limits: StudyLimits = field(default_factory=StudyLimits)
+    contingency_set: ContingencySet | None = None
     _items: pd.DataFrame = field(init=False, repr=False)
     _links: pd.DataFrame = field(init=False, repr=False)
     _all_buses: frozenset[int] = field(init=False, repr=False)
@@ -211,12 +213,23 @@ class Workspace:
                     "Open Study results for the full sweep and downloads.")
         elif action == "run_contingencies":
             outages = list(params["outages"])
+            source = params.get("contingency_set")
+            names = {}
+            if source is not None:
+                if not isinstance(source, ContingencySet) or source.case_sha256 != self.case.source_sha256:
+                    raise ValueError("The contingency definitions must match the current source case.")
+                names = {uid: name for name, uid in source.definitions}
+                if any(uid not in names for uid in outages):
+                    raise ValueError("Each selected outage must occur in the supplied contingency definitions.")
             reports = run_contingencies(self.case, dict(self.edits), outages, limits=self.limits,
                                         parameters=self.parameters, include_device_readings=True)
             if not reports:
                 raise ValueError("Select at least one contingency.")
             self.reports = {key: value for key, value in self.reports.items() if key == "Base case"}
             for key, report in zip(outages, reports, strict=True):
+                if source is not None:
+                    report["contingency_definition"] = {"name": names[key], "file": source.filename,
+                                                        "sha256": source.sha256, "case_sha256": source.case_sha256}
                 self.reports[f"N−1 · {key}"] = report
             self.selected_report = f"N−1 · {outages[0]}"
             return f"Completed {len(reports)} individual outage studies. " + self.execute("results")
@@ -260,10 +273,18 @@ class Workspace:
         """Return the selected result for the current working copy."""
         return self.reports.get(self.selected_report)
 
-    def diagram(self) -> tuple[pd.DataFrame, pd.DataFrame]:
+    def bus_diagram(self, bus: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+        """Return one bus, its neighboring terminals and its own incident circuits without changing the open diagram."""
+        if bus not in self._all_buses:
+            raise ValueError(f"Bus {bus} is absent from this case.")
+        buses, branches = self.diagram(bus_ids=self._neighbors(frozenset([bus])))
+        return buses, branches[branches.from_bus.eq(bus) | branches.to_bus.eq(bus)].reset_index(drop=True)
+
+    def diagram(self, *, bus_ids: frozenset[int] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
         """Attach the selected solve to the displayed source IDs without modifying the model."""
-        buses = self.case.buses[self.case.buses.bus_id.isin(self.visible)].copy()
-        branches = self._links[self._links.from_bus.isin(self.visible) & self._links.to_bus.isin(self.visible)].copy()
+        visible = self.visible if bus_ids is None else bus_ids
+        buses = self.case.buses[self.case.buses.bus_id.isin(visible)].copy()
+        branches = self._links[self._links.from_bus.isin(visible) & self._links.to_bus.isin(visible)].copy()
         buses["AC status"] = "Unsolved"
         branches["status"] = "In service"
         for frame, key in ((buses, "equipment_id"), (branches, "branch_id")):
@@ -289,6 +310,7 @@ class Workspace:
             if not bv.empty:
                 lookup = bv.set_index("bus_id")
                 buses["AC voltage (pu)"] = buses.bus_id.map(lookup.vm_pu)
+                buses["AC angle (°)"] = buses.bus_id.map(lookup.angle_degree)
                 buses["AC status"] = buses.bus_id.map(lookup.voltage_status)
             if not br.empty:
                 lookup = br.set_index("branch_id")

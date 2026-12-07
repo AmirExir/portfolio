@@ -18,6 +18,7 @@ from .gnn_clean import ResidualSAGE
 from .ieee_benchmark import _features, _rated_thermal
 from .model_artifact import load_package, read_state
 from .output_files import new_output
+from .gnn_device import checked_device
 
 
 def restore_thermal(contract: dict) -> ResidualSAGE:
@@ -33,18 +34,22 @@ def restore_thermal(contract: dict) -> ResidualSAGE:
     return ResidualSAGE(len(FEATURES))
 
 
-def predict(model_path: Path, case_path: Path, seed: int, index: int, verify_ac: bool = False) -> pd.DataFrame:
+def predict(model_path: Path, case_path: Path, seed: int, index: int, verify_ac: bool = False,
+            *, device: str = "cpu") -> pd.DataFrame:
     """Score all 3,206 source branches, optionally checking the independently balanced AC solution."""
+    backend = checked_device(device)
     payload = load_package(model_path)
     model, contract = read_state(payload, restore_thermal)
     if not (model.feature_scale > 0).all():
         raise ValueError("Checkpoint feature normalization must have positive scales.")
     study = ThermalStudyCase(case_path)
     graph, net, p, record = study.scheduled(seed, index)
+    model.to(backend)
     gnn = graph_scores(model, graph)[:, 1]
     dc = graph.physics_loading.numpy()
     rows = study.branches()
     rows["case"] = "activsg2000"
+    rows["gnn_device"] = str(next(model.parameters()).device)
     rows["condition"] = "intact"
     rows["seed"], rows["scenario_index"] = seed, index
     rows["scheduled_total_demand_mw"] = record["demand_mw"]

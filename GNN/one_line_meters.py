@@ -13,13 +13,15 @@ import plotly.graph_objects as go
 
 @dataclass(frozen=True)
 class MeterLayers:
-    """Independent display settings for quantities calculated by the selected AC study."""
+    """Independent display settings for solved AC readings and a matched working-case GNN screen."""
     mw: bool = False
     mvar: bool = False
     thermal: bool = False
     voltage: bool = False
     terminal: str = "From bus"
     devices: bool = False
+    angle: bool = False
+    gnn: bool = False
 
     def __post_init__(self) -> None:
         if self.terminal not in ("From bus", "To bus", "Both ends"):
@@ -58,12 +60,19 @@ def device_meter(item: Any) -> str:
 
 
 def bus_meter(row: dict, numbers: bool, layers: MeterLayers) -> str:
-    """Display solved bus voltage as a percent of nominal voltage."""
+    """Display selected AC magnitude and phase with the independently labeled GNN estimate."""
     parts = [str(row["bus_id"])] if numbers else []
     voltage = row.get("AC voltage (pu)")
-    if (layers.voltage and _available(voltage) and voltage > 0
+    if (_available(voltage) and voltage > 0
             and row.get("AC status") not in {"Unavailable", "Out of service", "Unsupplied"}):
-        parts.append(f"V {100 * voltage:.2f}%")
+        if layers.voltage:
+            parts.append(f"V {100 * voltage:.2f}%")
+        angle = row.get("AC angle (°)")
+        if layers.angle and _available(angle):
+            parts.append(f"∠ {angle:+.2f}°")
+    estimate = row.get("GNN voltage (pu)")
+    if layers.gnn and _available(estimate):
+        parts.append(f"GNN {100 * estimate:.2f}%")
     return " · ".join(parts)
 
 
@@ -83,6 +92,9 @@ def branch_meter(row: dict, layers: MeterLayers, *, parallel: bool) -> tuple[str
     loading = row.get("AC loading (%)")
     if layers.thermal and _available(loading):
         lines.append(f"{loading:.1f}% load")
+    estimate = row.get("GNN loading (%)")
+    if layers.gnn and _available(estimate):
+        lines.append(f"GNN {estimate:.1f}% load")
     if lines and parallel:
         ckt = row.get("circuit_id")
         source = f"Ckt {ckt}" if pd.notna(ckt) and str(ckt).strip() else str(row["branch_id"])

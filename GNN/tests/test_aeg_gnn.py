@@ -6,11 +6,13 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 import torch
 
 from GNN.aeg_case import load_demo
 from GNN.aeg_gnn import available_devices, compatibility, screen_working_case, working_id
 from GNN.aeg_workspace import Workspace
+from GNN.gnn_comparison import compare_alerts
 from GNN.public_feeder import input_graphs, load_public_feeder
 from GNN.residual_screen import load_screen, predict_values
 from GNN.tests.test_aeg_workbench import open_workspace, widget
@@ -51,6 +53,43 @@ class WorkingGnnTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "trafo table"):
             screen_working_case(ws, "thermal", "cpu")
 
+    def test_live_comparison_respects_equipment_mask_and_zero_support(self) -> None:
+        actual = pd.Series([True, True, False, False, None], dtype="boolean")
+        predicted = pd.Series([True, False, True, False, None], dtype="boolean")
+        counts = compare_alerts(predicted, actual)
+        self.assertEqual([counts.detected, counts.false_alerts, counts.missed, counts.in_range], [1] * 4)
+        self.assertEqual((counts.accuracy, counts.violation_f1), (0.5, 0.5))
+        no_violations = actual[3:]
+        self.assertEqual(compare_alerts(no_violations, no_violations).accuracy, 1)
+        self.assertIsNone(compare_alerts(no_violations, no_violations).violation_f1)
+        self.assertIsNone(compare_alerts(actual.iloc[:0], actual.iloc[:0]).accuracy)
+        with self.assertRaisesRegex(ValueError, "monitoring scope"):
+            compare_alerts(predicted.fillna(False), actual)
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            compare_alerts(predicted.astype("Float64"), actual)
+
+    def test_featured_dispatch_drives_verified_feeder_and_network_view(self) -> None:
+        app = open_workspace(60, case="ieee24")
+        app.radio(key="aeg_work_area").set_value("Graph learning").run()
+        app.radio(key="aeg_graph_study").set_value("Feeder dispatch").run()
+        self.assertEqual(widget(app.number_input, "Operating-point seed").value, 1803)
+        self.assertEqual(widget(app.number_input, "Scenario index").value, 195)
+        widget(app.button, "Run feeder screen").click().run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.error)
+        self.assertTrue(any("58 detected · 1 false alarms · 0 missed" in c.value and
+                            "violation F1 0.991" in c.value for c in app.caption))
+        result = app.session_state.feeder_result
+        self.assertEqual((len(result), result.training_run_split.iloc[0]), (318, "test"))
+        peak = result.loc[result.ac_loading_percent.idxmax()]
+        self.assertEqual(peak.entity_id, "trafo:66")
+        self.assertAlmostEqual(peak.ac_loading_percent, 131.2194, places=3)
+        widget(app.toggle, "Show screened network").set_value(True).run()
+        self.assertFalse(app.exception)
+        self.assertFalse(app.error)
+        self.assertIn("Display extent", [r.label for r in app.radio])
+        self.assertEqual(app.session_state.aeg_workspace.case.case_id, "ieee24")
+
     def test_exact_edited_state_and_independent_ac_reference(self) -> None:
         ws = self.ws
         old_id = working_id(ws)
@@ -89,8 +128,8 @@ class WorkingGnnTests(unittest.TestCase):
         self.assertEqual(result.metadata["ac_status"], "failed")
 
     def test_workspace_controls_render_verified_results_and_clear_after_edits(self) -> None:
-        app = open_workspace(60)
-        widget(app.button, "GNN screen").click().run()
+        app = open_workspace(60, case="ieee24")
+        app.radio(key="aeg_work_area").set_value("Graph learning").run()
         app.button(key="aeg_gnn_demo_mv_oberrhein").click().run()
         ws = app.session_state.aeg_workspace
         self.assertFalse(app.exception)
@@ -101,9 +140,19 @@ class WorkingGnnTests(unittest.TestCase):
         self.assertEqual(len(table), 320)
         self.assertEqual(ws.selected_report, "Base case")
         self.assertIn("Download predictions CSV", [b.proto.label for b in app.get("download_button")])
+        app.selectbox(key="aeg_gnn_target").set_value("thermal").run()
+        app.button(key="aeg_gnn_run").click().run()
+        app.button(key="aeg_gnn_open_prediction").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state.aeg_section, "One-line & atlas")
+        self.assertEqual(app.session_state.aeg_gnn_result.metadata["target"], "thermal")
+        app.radio(key="aeg_work_area").set_value("Graph learning").run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.selectbox(key="aeg_gnn_target").value, "thermal")
+        self.assertTrue(any("AC (%)" in f.value for f in app.dataframe))
         ws.set_parameters(f"load:{ws.case.net.load.index[0]}", {"p_mw": 0.75})
         app.run()
-        self.assertFalse(any("AC (pu)" in f.value for f in app.dataframe))
+        self.assertFalse(any("AC (%)" in f.value for f in app.dataframe))
         ws.set_service("line:0", False)
         app.run()
         self.assertNotIn("Run GNN on working case", [b.label for b in app.button])

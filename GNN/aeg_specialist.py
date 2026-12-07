@@ -13,7 +13,9 @@ import sys
 from tempfile import TemporaryDirectory
 from typing import Any
 
+import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from .aeg_emt import MAX_BYTES, project_catalog, project_run_inputs, read_channels, run_project, verify_pscad_assets
@@ -34,12 +36,17 @@ def andes_python() -> str | None:
 
 
 def checked_trace(report: dict, data: bytes) -> pd.DataFrame:
-    """Verify identity and sample count before exposing a successful trajectory."""
+    """Verify source digest, sample count and finite declared channels before plotting."""
     if hashlib.sha256(data).hexdigest() != report.get("trace_csv_sha256"):
         raise ValueError("The voltage trajectory checksum does not match the study report.")
     trace = pd.read_csv(io.BytesIO(data))
-    if len(trace) != report["simulation"]["number_of_samples"] or "time_s" not in trace:
-        raise ValueError("The voltage trajectory does not match the reported sample inventory.")
+    expected = {f"bus_{bus['bus_id']}_vm_pu" for bus in report["initial_ac"]["buses"]}
+    expected.update(report.get("state_channels", {}))
+    expected.add("time_s")
+    if len(trace) != report["simulation"]["number_of_samples"] or not expected.issubset(trace.columns):
+        raise ValueError("The trajectory does not match the reported sample or channel inventory.")
+    if not np.isfinite(trace.loc[:, sorted(expected)].to_numpy(dtype=float)).all():
+        raise ValueError("The trajectory contains a nonfinite channel value.")
     return trace
 
 
@@ -54,7 +61,7 @@ def live_stability(pair: tuple[bytes, bytes] | None = None, *, bus: int = 5, dur
         work = Path(temp)
         report_path, trace_path = work / "report.json", work / "trace.csv"
         name = "GNN.dynamic_benchmark" if pair is None else "GNN.aeg_dynamic_case"
-        args = [executable, "-m", name, "--report", str(report_path), "--trace", str(trace_path)]
+        args = [executable, "-m", name, "--report", str(report_path), "--trace", str(trace_path), "--include-states"]
         if pair is not None:
             raw, dyr = work / "input.raw", work / "input.dyr"
             raw.write_bytes(pair[0])
@@ -84,7 +91,7 @@ def specialist_command(command: str) -> str:
     if words == "run kundur stability":
         st.session_state.pop("aeg_live_kundur", None)
         st.session_state["aeg_live_kundur"] = live_stability()
-        return "Completed the 10-bus Kundur fault and intact-equilibrium modes. Open Stability & EMT → Kundur fault to see the live result."
+        return "Completed the 10-bus Kundur fault and intact-equilibrium modes. Open Dynamics → Kundur two-area benchmark to see the live result."
     if words.startswith("run pscad project "):
         selected = words.removeprefix("run pscad project ").strip()
         catalog = project_catalog()
@@ -94,12 +101,12 @@ def specialist_command(command: str) -> str:
         choice = matches[0]
         st.session_state.pop("aeg_live_emt", None)
         st.session_state["aeg_live_emt"] = (choice, run_project(catalog[choice]))
-        return f"Completed the native PSCAD project {choice}. Its checked waveforms are under Stability & EMT → PSCAD EMT."
+        return f"Completed the native PSCAD project {choice}. Its checked waveforms are under EMT → PSCAD project or channels."
     if words in ("run emt", "run pscad"):
-        return ("Open Stability & EMT → PSCAD EMT and select a configured project before running. "
+        return ("Open EMT → PSCAD project or channels and select a configured project before running. "
                 f"This host has {len(project_catalog())} configured native projects.")
     return ("Choose the dynamic case. Use “run Kundur stability” for the ten-bus example, "
-            "or supply the matching RAW and DYR under Stability & EMT.")
+            "or open matching RAW and DYR files under Dynamics.")
 
 
 def _dynamic_result(report: dict, data: bytes, key: str) -> None:
@@ -107,10 +114,39 @@ def _dynamic_result(report: dict, data: bytes, key: str) -> None:
     event = report["event"]
     st.write(f"ANDES {report['versions']['andes']} · bus {event['bus']} fault from {event['applied_s']:g} to "
              f"{event['cleared_s']:g} s · {len(trace):,} samples through {trace.time_s.iloc[-1]:g} s")
-    y = trace.columns.drop("time_s").tolist()
-    pick = st.multiselect("Voltage channels (pu)", y, default=[f"bus_{event['bus']}_vm_pu"], key=key+"_channels")
+    groups = {"Bus voltage": {col: col.removeprefix("bus_").removesuffix("_vm_pu") for col in trace if col.endswith("_vm_pu")}}
+    units = {"Bus voltage": "pu"}
+    for column, meta in report.get("state_channels", {}).items():
+        groups.setdefault(meta["quantity"], {})[column] = meta["label"]
+        units[meta["quantity"]] = meta["unit"]
+    quantity = (st.radio("Output quantity", list(groups), horizontal=True, key=key+"_quantity")
+                if len(groups) > 1 else "Bus voltage")
+    labels = groups[quantity]
+    unit = units[quantity]
+    preferred = f"bus_{event['bus']}_{'vm_pu' if quantity == 'Bus voltage' else 'va_deg'}"
+    defaults = [preferred if preferred in labels else next(iter(labels))]
+    pick = st.multiselect("Voltage channels (pu)" if quantity == "Bus voltage" else f"{quantity} channels ({unit})",
+                          list(labels), format_func=lambda name: "Bus " + labels[name] if quantity == "Bus voltage" else labels[name],
+                          default=defaults, key=key+"_channels_"+quantity)
     if pick:
-        st.line_chart(trace, x="time_s", y=pick, x_label="Time (s)", y_label="Voltage magnitude (pu)")
+        fig = go.Figure()
+        for column in pick:
+            label = "Bus " + labels[column] if quantity == "Bus voltage" else labels[column]
+            fig.add_scatter(x=trace.time_s, y=trace[column], name=label, mode="lines", line=dict(width=2))
+        fig.add_vrect(x0=event["applied_s"], x1=event["cleared_s"], fillcolor="#d98b44", opacity=.20,
+                      line_width=0, annotation_text="Fault", annotation_position="top right")
+        fig.update_layout(xaxis_title="Time (s)", yaxis_title=f"{quantity} ({unit})", hovermode="x unified",
+                          height=310, margin=dict(t=20, r=10, b=8, l=5), legend=dict(orientation="h"))
+        st.plotly_chart(fig, use_container_width=True, key=key+"_trajectory")
+        if quantity in ("Bus angle", "Rotor angle"):
+            st.caption("Electrical angles in degrees, in the ANDES synchronously rotating network reference frame.")
+        with st.expander("Channel readings"):
+            samples = pd.DataFrame({"Channel": [labels[column] for column in pick],
+                                    f"First sample ({unit})": trace[pick].iloc[0].to_numpy(),
+                                    f"Minimum ({unit})": trace[pick].min().to_numpy(),
+                                    f"Maximum ({unit})": trace[pick].max().to_numpy(),
+                                    f"Final sample ({unit})": trace[pick].iloc[-1].to_numpy()})
+            st.dataframe(samples, hide_index=True, use_container_width=True)
     st.write("Post-fault recovery at buses above 100 kV")
     st.dataframe(pd.DataFrame(report["recovery"]), hide_index=True)
     counts = report["eigenvalue_counts"]
@@ -149,7 +185,9 @@ def _dynamic_result(report: dict, data: bytes, key: str) -> None:
         if not initial and fractions is None:
             st.caption("This earlier run did not record dynamic load composition or pre-event swing measurements.")
     st.caption("Source case SHA-256 · " + report["case_sha256"])
-    st.download_button("Download voltage trajectories (CSV)", data, "bus_voltages.csv", "text/csv", key=key+"_csv")
+    full = bool(report.get("state_channels"))
+    st.download_button("Download dynamic channels (CSV)" if full else "Download voltage trajectories (CSV)", data,
+                       "dynamic_channels.csv" if full else "bus_voltages.csv", "text/csv", key=key+"_csv")
     st.download_button("Download stability report (JSON)", json.dumps(report, indent=2), "stability.json",
                        "application/json", key=key+"_json")
 
@@ -216,14 +254,19 @@ def _pair(model_set: ModelSet | None = None) -> None:
     if len(tables["bus"]) > 150:
         raise ValueError("The interactive stability worker accepts up to 150 source buses.")
     st.caption("Matched inputs · " + " + ".join(names))
-    if not andes_python():
-        st.info("The files passed the input checks. A live run needs the optional ANDES installation on this host.")
+    recorded = json.loads((RECORDED / "three_bus.json").read_bytes())
+    fingerprints = tuple(hashlib.sha256(content).hexdigest() for content in data)
+    exact_example = fingerprints == (recorded["case_sha256"], recorded["dyr_sha256"])
+    runtime = andes_python()
+    if not runtime and not exact_example:
+        st.info("The files passed the input checks. Live simulation requires the configured ANDES environment.")
         return
-    bus = st.selectbox("Fault bus", [int(r[0]) for r in tables["bus"]])
+    buses = [int(r[0]) for r in tables["bus"]]
+    bus = st.selectbox("Fault bus", buses, index=buses.index(recorded["event"]["bus"]) if exact_example else 0)
     duration = st.number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01)
-    identity = (hashlib.sha256(data[0]).hexdigest(), hashlib.sha256(data[1]).hexdigest(), bus, duration, tuple(names))
+    identity = (*fingerprints, bus, duration, tuple(names))
     warn_original_study({identity[0]})
-    if st.button("Run uploaded dynamic study"):
+    if st.button("Run uploaded dynamic study", disabled=not runtime):
         st.session_state.pop("aeg_live_pair", None)
         with st.spinner("Solving the uploaded dynamic study…"):
             report, csv_bytes = live_stability(data, bus=bus, duration=duration)
@@ -231,7 +274,15 @@ def _pair(model_set: ModelSet | None = None) -> None:
             st.session_state["aeg_live_pair"] = (identity, report, csv_bytes)
     saved = st.session_state.get("aeg_live_pair")
     if saved and saved[0] == identity:
+        st.subheader("Live dynamic result")
         _dynamic_result(saved[1], saved[2], "aeg_pair_" + identity[0][:12] + identity[1][:12])
+    elif (exact_example and bus == recorded["event"]["bus"] and
+          abs(duration - (recorded["event"]["cleared_s"] - recorded["event"]["applied_s"])) < 1e-12):
+        st.subheader("Recorded three-bus result")
+        st.caption("Previously solved with these exact RAW and DYR inputs and fault settings.")
+        _dynamic_result(recorded, gzip.decompress((RECORDED / "three_bus.csv.gz").read_bytes()), "aeg_recorded_three_bus")
+    if not runtime:
+        st.caption("A fresh simulation with changed event settings requires the optional ANDES worker on this host.")
 
 
 def _channels(meta: dict, frame: pd.DataFrame, key: str) -> None:

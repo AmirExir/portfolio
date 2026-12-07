@@ -102,8 +102,7 @@ one capability of the ERCOT dashboard, not a second dashboard. The separate
 different project.
 
 The Power Grid GNN card opens the [public results page](../gnn-study.html). Its
-detail section links to the results, the Streamlit application and instructions
-for running a case locally. The published results cover solver-verified research
+detail section links to the AEGLab desktop, a reproducible feeder dispatch, and local setup. The network and feeder-verification images are captures of the running application. The published results cover solver-verified research
 on public cases. When updating headline counts, check test support, the alert
 threshold and the comparison method against the [engineering evaluation](../GNN/RESULTS.md).
 The three local GNN Streamlit launchers share one implementation. See the

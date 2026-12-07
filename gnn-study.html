@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8f8f1" />
-    <title>Power Grid GNN · Solver benchmarks | Amir Exir, P.E.</title>
+    <title>AEGLab · Power Grid GNN and solver benchmarks | Amir Exir, P.E.</title>
     <meta
       name="description"
       content="Explore GNN voltage and thermal predictions on public power grids, compare them with power-flow solutions, and reproduce a test case."
@@ -30,14 +30,13 @@
       <section class="intro wrap" aria-labelledby="title">
         <div class="intro-copy">
           <p class="kicker">Power systems research / Machine learning</p>
-          <h1 id="title">Power grid<br /><em>screening.</em></h1>
+          <h1 id="title">Advanced Engineering<br /><em>Graph Lab.</em></h1>
           <p class="deck">
-            How well can a graph neural network flag voltage excursions and overloaded equipment before a
-            power-flow solve?
+            Open a feeder, predict overloaded circuits with a graph neural network, then check each alert against an independent AC power flow.
           </p>
           <p class="actions">
-            <a class="button" href="#results">Explore the results <span aria-hidden="true">↓</span></a
-            ><a class="text-link" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab">Open AEGLab ↗</a>
+            <a class="button" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?study=feeder">Run the feeder demo ↗</a>
+            <a class="text-link" href="#results">See held-out results ↓</a>
           </p>
         </div>
         <figure class="chart-card" aria-labelledby="chart-title">
@@ -61,6 +60,17 @@
             <summary>Monthly values</summary>
             <div id="monthly-table" class="table-scroll"></div>
           </details>
+        </figure>
+      </section>
+      <section class="wrap network-section" id="desktop" aria-labelledby="desktop-heading">
+        <div class="section-head">
+          <div><p class="kicker">AEGLab / Network desk</p><h2 id="desktop-heading">From bus record to one-line</h2></div>
+          <a class="text-link" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab">Open the network desk ↗</a>
+        </div>
+        <figure class="case-preview">
+          <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab"><img src="assets/images/aeglab-network-desk.webp" width="1500" height="950"
+            alt="Oberrhein bus spreadsheet and one-line with AC and GNN voltage side by side, circuit loading and the GNN labels toggle." loading="lazy" decoding="async" /></a>
+          <figcaption>Oberrhein contains 320 buses and 324 branch records. The one-line shows the solved base case with a Mac GPU voltage overlay. At bus 8, AC gives 100.34% of nominal voltage and the GNN gives 100.41%. Select any bus or circuit to inspect its connections.</figcaption>
         </figure>
       </section>
       <section class="results" id="results" aria-labelledby="results-heading">
@@ -136,39 +146,30 @@
       </section>
       <section id="testing" class="testing wrap" aria-labelledby="test-heading">
         <div>
-          <p class="kicker">Reproduce a result</p>
-          <h2 id="test-heading">Run one case</h2>
-          <p>
-            Test the trained transmission voltage model against a fresh AC solution on the public 2,000-bus
-            ACTIVSg2000 case.
-          </p>
+          <p class="kicker">Verified example / 320-bus distribution feeder</p>
+          <h2 id="test-heading">Reproduce an overload screen</h2>
+          <p>The highest-demand dispatch in this model’s test split makes a useful engineering check. The busiest transformer, trafo:66, carries 131.22% of rated current in the AC solution. The GNN estimates 131.70%.</p>
           <div class="actions">
-            <a class="button" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/">Open Streamlit ↗</a>
-            <a class="text-link" href="https://github.com/AmirExir/portfolio/blob/main/GNN/README.md">Local test guide ↗</a>
-            <a class="text-link" href="https://github.com/AmirExir/portfolio/blob/main/GNN/CASE_FORMATS.md">Case formats and native solvers ↗</a>
+            <a class="button" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?study=feeder">Open the feeder screen ↗</a>
+            <a class="text-link" href="https://github.com/AmirExir/portfolio/blob/main/GNN/README.md">Reproduce locally ↗</a>
           </div>
         </div>
         <ol>
-          <li>In the Power Grid GNN app, open <strong>Transmission screen</strong>.</li>
-          <li>
-            Use seed <strong>12345</strong>, scenario index <strong>0</strong>, and the
-            <strong>line-open</strong> condition. Select <strong>Verify against AC power flow</strong> and
-            run the screen. The seed and scenario index reproduce the load, dispatch and sampled line
-            opening.
-          </li>
-          <li>
-            Compare <strong>67 model alerts</strong> with <strong>43 AC excursions</strong> across 1,551
-            eligible buses. There are 35 correct alerts, 32 false alarms and eight misses. Change the seed
-            to test another operating point.
-          </li>
+          <li>Open <strong>Graph learning → Feeder dispatch</strong>. Keep the Oberrhein thermal checkpoint, seed <strong>1803</strong> and scenario <strong>195</strong>. Together they reproduce the operating point.</li>
+          <li>Leave <strong>Verify against AC power flow</strong> selected and choose <strong>Run feeder screen</strong>. PyTorch uses the selected device for prediction. Pandapower calculates the reference on the CPU.</li>
+          <li>Compare the 59 alerts with 58 AC-confirmed overloads across 318 energized branches. The GNN caught all 58 with one false alarm. Use <strong>Show screened network</strong> to inspect this dispatch. The benchmark above covers all 48 held-out dispatches.</li>
         </ol>
       </section>
+      <figure class="wrap case-preview dispatch-preview">
+        <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?study=feeder"><img src="assets/images/aeglab-feeder-verification.webp" alt="Measured thermal predictions and independent AC verification for the selected Oberrhein test dispatch." loading="lazy" decoding="async" /></a>
+        <figcaption>One marker per energized circuit. The diagonal indicates agreement between predicted and calculated loading.</figcaption>
+      </figure>
       <section class="wrap network-section" id="contingencies" aria-labelledby="contingency-heading">
         <div class="section-head">
           <div><p class="kicker">IEEE Reliability Test System · 24 buses</p>
             <h2 id="contingency-heading">What changes when one circuit opens?</h2>
           </div>
-          <a class="text-link" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=ieee24">Open the RTS-24 study ↗</a>
+          <a class="text-link" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=ieee24&amp;study=contingencies">Open the RTS-24 study ↗</a>
         </div>
         <p>Of 38 independent line and transformer outages, 36 power flows converged with every bus supplied.
           One outage left a bus unsupplied and one failed to converge. Three outages exceeded continuous ratings.

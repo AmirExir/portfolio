@@ -8,6 +8,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -17,8 +18,9 @@ from .aeg_parameters import apply_parameters
 from .aeg_studies import solve_case
 from .aeg_workspace import Workspace
 from .demo_assets import screen_directory
+from .gnn_device import available_devices, checked_device
 from .public_feeder import PublicFeeder, input_graphs, load_public_feeder
-from .residual_screen import load_screen, predict_values
+from .residual_screen import device_prediction, load_screen
 
 CASES = ("mv_oberrhein", "cigre_mv")
 TARGETS = {"voltage": "Bus voltage", "thermal": "Branch thermal loading"}
@@ -31,16 +33,6 @@ class WorkingScreen:
     rows: pd.DataFrame
     metadata: dict
     ac_report: dict | None
-
-
-def available_devices() -> dict[str, str]:
-    """Enumerate PyTorch execution devices detected by this app process."""
-    devices = {"cpu": "CPU"}
-    if torch.cuda.is_available():
-        devices["cuda"] = f"NVIDIA CUDA · {torch.cuda.get_device_name(0)}"
-    if torch.backends.mps.is_available():
-        devices["mps"] = "Apple GPU · Metal (MPS)"
-    return devices
 
 
 def checkpoint_path(case_id: str, target: str) -> Path:
@@ -102,8 +94,7 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
     mismatch = compatibility(ws)
     if mismatch:
         raise ValueError(mismatch)
-    if device not in available_devices():
-        raise ValueError(f"PyTorch device {device!r} is unavailable in this app process.")
+    backend = checked_device(device)
     path = checkpoint_path(ws.case.case_id, target)
     fitted, meta = load_screen(path)
     if (meta["case"], meta["mode"], meta["source_case_sha256"]) != (ws.case.case_id, target, ws.case.source_sha256):
@@ -111,14 +102,10 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
     feeder = _working_feeder(ws)
     scenario = working_id(ws)
     graph = input_graphs(feeder, scenario)[target]
-    # MPS supports float32 graph math. Add the learned correction to the original
-    # double-precision radial estimate on the host, identically on every backend.
-    fitted.model.to(device=device, dtype=torch.float32)
-    x = graph.x.to(device)
-    correction = predict_values(fitted, x, graph.edge_index.to(device),
-                                torch.zeros_like(x[:, 0]), graph.feature_names)
+    started = perf_counter()
+    prediction = device_prediction(fitted, graph, backend)
+    inference_ms = 1000 * (perf_counter() - started)
     estimate = graph.physics_estimate.numpy()
-    prediction = estimate + correction
     if not np.isfinite(prediction).all():
         raise ValueError("The feeder model produced a nonfinite physical prediction.")
     rows = pd.DataFrame({"equipment_id": graph.entity_ids, "radial_estimate": estimate,
@@ -135,7 +122,10 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
     rows["outside_physical_range"] = prediction <= 0 if target == "voltage" else prediction < 0
     rows["gnn_violation"] = pd.array(flag, dtype="boolean")
     rows.loc[~monitored, "gnn_violation"] = pd.NA
-    report = solve_case(ws.case, ws.edits, parameters=ws.parameters, limits=limits) if verify_ac else None
+    ac_started = perf_counter()
+    report = solve_case(ws.case, ws.edits, parameters=ws.parameters, limits=limits,
+                        include_device_readings=True) if verify_ac else None
+    ac_ms = 1000 * (perf_counter() - ac_started) if report is not None else None
     if report is not None and report["status"] == "converged":
         collection, value, status = (("buses", "vm_pu", "voltage_status") if target == "voltage"
                                      else ("branches", "loading_percent", "thermal_status"))
@@ -150,7 +140,8 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
     metadata = {"case": ws.case.name, "case_id": ws.case.case_id, "source_sha256": ws.case.source_sha256,
                 "working_case_sha256": scenario, "model_sha256": meta["artifact_sha256"], "checkpoint": path.name,
                 "architecture": meta["architecture"], "target": target, "unit": "pu" if target == "voltage" else "%",
-                "gnn_device": str(x.device), "torch_version": str(torch.__version__),
+                "gnn_device": str(next(fitted.model.parameters()).device), "torch_version": str(torch.__version__), "graph_inference_ms": inference_ms,
+                "ac_verification_ms": ac_ms,
                 "run_at_utc": datetime.now(timezone.utc).isoformat(), "criteria": asdict(limits),
                 "code_sha256": {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                                 for name in ("aeg_gnn.py", "radial_features.py", "public_feeder.py", "residual_screen.py")},

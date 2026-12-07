@@ -67,10 +67,11 @@ a separate project and retains its own launch link.
 
 ## Verify a published update
 
-- Power Grid GNN opens to **Benchmark results**. Select **Transmission thermal
-  loading** and check that the ACTIVSg2000 view identifies 73 held-out operating
-  points and 12 AC-confirmed violations. On a solver-enabled installation,
-  **Transmission thermal** runs a fresh case with optional AC verification.
+- Power Grid GNN opens the **AEGLab** Network desk with the solved 320-bus
+  Oberrhein model. Under **Graph learning → Feeder dispatch**, the bundled
+  thermal checkpoint, seed 1803 and scenario 195 give 59 alerts with 58 AC
+  overloads. Under **Benchmarks**, the transmission thermal study covers 73
+  held-out operating points and 12 AC-confirmed violations.
 - Fault classifier: page title reads **Power Fault Classifier**; analysis is the
   first view and model details are separate. Default startup shows no legacy
   model-version warnings.

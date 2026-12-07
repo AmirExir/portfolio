@@ -88,7 +88,7 @@ class FeederPageTests(unittest.TestCase):
             self.assertFalse(app.get('plotly_chart'))
             app.checkbox[0].check().run()
             app.button[0].click().run()
-            app.radio[0].set_value("Feeder topology").run()
+            next(r for r in app.radio if r.label == "Voltage comparison").set_value("Feeder topology").run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
             self.assertEqual(len(app.get("plotly_chart")), 1)

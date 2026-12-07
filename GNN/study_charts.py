@@ -38,14 +38,15 @@ def _decision_groups(rows: pd.DataFrame) -> tuple:
             ("Missed", actual & ~predicted, "#AF3344", "x"))
 
 
-def verified_feeder_plot(rows: pd.DataFrame, mode: str) -> go.Figure:
+def verified_feeder_plot(rows: pd.DataFrame, mode: str, *, limits: tuple[float, ...] | None = None) -> go.Figure:
     """Compare each GNN estimate with the same equipment's independent AC reference."""
     if mode == "voltage":
-        metric, label, limits = "vm_pu", "voltage (pu)", (0.95, 1.05)
+        metric, label, defaults = "vm_pu", "voltage (pu)", (0.95, 1.05)
     elif mode == "thermal":
-        metric, label, limits = "loading_percent", "loading (% rated current)", (100.0,)
+        metric, label, defaults = "loading_percent", "loading (% rated current)", (100.0,)
     else:
         raise ValueError("Choose voltage or thermal for the feeder comparison.")
+    limits = defaults if limits is None else limits
     actual = rows[f"ac_{metric}"].to_numpy(dtype=float)
     predicted = rows[f"predicted_{metric}"].to_numpy(dtype=float)
     if not len(actual) or not np.isfinite([actual, predicted]).all():

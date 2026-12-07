@@ -1,6 +1,7 @@
 """Regression checks for on-drawing AC values, units, source keys and independent layers."""
 from dataclasses import replace
 import json
+from GNN.tests.desk_navigation import go_to
 import unittest
 
 from GNN.aeg_case import load_demo
@@ -104,8 +105,8 @@ class LineMeterTests(unittest.TestCase):
         widget(app.toggle, "Mvar").set_value(True).run()
         widget(app.toggle, "Thermal %").set_value(False).run()
         widget(app.selectbox, "Flow terminal").select("To bus").run()
-        app.radio(key="aeg_section").set_value("Equipment").run()
-        app.radio(key="aeg_section").set_value("One-line & atlas").run()
+        go_to(app, "Equipment")
+        go_to(app, "One-line & atlas")
         self.assertTrue(widget(app.toggle, "Mvar").value)
         self.assertFalse(widget(app.toggle, "Thermal %").value)
         self.assertEqual(widget(app.selectbox, "Flow terminal").value, "To bus")

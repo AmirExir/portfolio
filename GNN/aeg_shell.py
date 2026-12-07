@@ -7,47 +7,63 @@ from .aeg_workspace import Workspace
 def desk_style() -> None:
     """Lay out the document, command bar, navigation rail, readouts and network panes."""
     st.html("""<style>
-    .stMainBlockContainer{padding-top:3.05rem;padding-bottom:2rem;max-width:1740px}
-    .stMainBlockContainer [data-testid=stVerticalBlock]{gap:.48rem}
-    .aeg-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1.5rem;
-      padding:.85rem 1.15rem;background:#102b38;color:#f6fafb;border-radius:.5rem .5rem 0 0;border-left:4px solid #38c2a4}
-    .aeg-heading h1{font:720 1.55rem/1.05 'Inter',system-ui,sans-serif;letter-spacing:-.06em;color:inherit;padding:0}
-    .aeg-heading h1 span{color:#63ddc0}
-    .aeg-doc{border-left:1px solid #56717a;padding-left:1.1rem;min-width:0}
-    .aeg-doc strong,.aeg-doc small{display:block}.aeg-doc strong{font-size:1.10rem;line-height:1.22;overflow-wrap:anywhere}
-    .aeg-doc small{color:#bbd0d6;margin-top:.15rem;font-size:.76rem;font-variant-numeric:tabular-nums}
-    .aeg-state{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-size:.79rem;flex-wrap:wrap}
-    .aeg-status{border:1px solid #6f919b;border-radius:.32rem;padding:.2rem .5rem;color:#e6f1f5}
-    .aeg-status.ok{color:#a4f0d1;border-color:#498778}.aeg-status.warn{color:#ffdc9c;border-color:#aa8948}
-    .st-key-aeg_toolbar{padding:.14rem 0 .4rem;border-bottom:1px solid rgba(118,141,151,.36)}
-    .st-key-aeg_toolbar button p,.st-key-aeg_network button p{font-size:.86rem;line-height:1.1}
-    .st-key-aeg_toolbar button{min-height:2.32rem}
-    .st-key-aeg_toolbar button[kind=primary]{background:#177568;color:white;border-color:#177568}
-    .st-key-aeg_toolbar button[kind=primary]:hover{background:#125f56;border-color:#125f56;color:white}
-    .st-key-aeg_nav [role=radiogroup]{gap:.15rem;flex-wrap:wrap}
-    .st-key-aeg_nav [role=radiogroup] label{padding:.28rem .60rem .36rem;margin:0;
-      border-bottom:2px solid transparent}
-    .st-key-aeg_nav [role=radiogroup] label:has(input:checked){border-bottom-color:#239887;background:rgba(35,152,135,.11);font-weight:650}
-    .st-key-aeg_nav [role=radiogroup] label:focus-within{outline:2px solid #3b9cb5}
-    .st-key-aeg_nav [role=radiogroup] label>div:first-child:has(input){position:absolute;opacity:0;width:1px;height:1px}
-    .aeg-readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.48rem;margin:.05rem 0 .25rem}
-    .aeg-readout{min-width:0;border:1px solid rgba(116,141,153,.30);border-top:2px solid #639b9a;padding:.4rem .75rem;border-radius:.32rem}
-    .aeg-readout.alert{border-top-color:#dd8b3b}.aeg-readout span,.aeg-readout small{display:block;font-size:.73rem}
-    .aeg-readout strong{display:block;font:620 1.23rem/1.28 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
-    .aeg-readout small{opacity:.77;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
-    .st-key-aeg_network{border:1px solid rgba(118,141,151,.40);border-radius:.5rem;overflow:hidden}
-    .st-key-aeg_network>div{padding:.35rem .55rem}
-    .st-key-aeg_network hr{margin:.3rem 0}
-    .st-key-aeg_network [data-testid=stCaptionContainer] p{font-size:.75rem;letter-spacing:.025em}
-    .st-key-aeg_output{padding:.52rem .85rem;border-left:3px solid #239588;background:rgba(106,144,158,.09)}
-    @media(min-width:741px){.stMainBlockContainer{padding-left:1.8rem;padding-right:1.8rem}}
-    @media(max-width:740px){.stMainBlockContainer{padding-left:.75rem;padding-right:.75rem}
-      .aeg-heading{gap:.4rem .65rem;padding:.6rem .7rem}.aeg-doc{padding-left:.65rem}.aeg-state{margin-left:0}
-      .aeg-readouts{grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem}.aeg-readout{padding:.28rem .45rem}
-      .st-key-aeg_toolbar [data-testid=stHorizontalBlock]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem}
-      .st-key-aeg_toolbar [data-testid=stColumn]{width:100%;min-width:0}.st-key-aeg_toolbar button{padding:.22rem}
-      .st-key-aeg_nav [role=radiogroup] label{padding:.15rem .32rem}
-      .st-key-aeg_network > div > [data-testid=stHorizontalBlock] > [data-testid=stColumn]:nth-child(2){order:-1}}
+    :root{--aeg-line:rgba(109,137,151,.34);--aeg-soft:rgba(132,158,168,.09);--aeg-accent:#22867e}
+    .stMainBlockContainer{padding-top:1rem;padding-bottom:2.25rem;max-width:1850px}
+    [data-testid=stHeader]{height:.65rem;background:transparent;pointer-events:none}
+    [data-testid=stHeader] [data-testid=stToolbar]{display:none}
+    .stMainBlockContainer [data-testid=stVerticalBlock]{gap:.52rem}
+    .aeg-heading{display:flex;align-items:center;gap:1.55rem;min-height:66px;padding:.5rem 1.2rem;
+      background:#122c3a;color:#f5fafb;border-radius:.48rem .48rem 0 0;box-shadow:inset 0 -3px #32998c}
+    .aeg-brand{display:flex;align-items:center;gap:.68rem}
+    .aeg-brand h1{font:720 1.49rem/1 'Inter',system-ui,sans-serif;letter-spacing:-.055em;color:inherit;padding:0!important;margin:0!important}
+    .aeg-brand h1 span{color:#80e4c6}.aeg-brand small{display:block;font-size:.68rem;color:#ccdddf;margin-top:.22rem}
+    .aeg-doc{border-left:1px solid #486370;padding-left:1.45rem;min-width:0}
+    .aeg-doc strong,.aeg-doc small{display:block}.aeg-doc strong{font:600 .98rem/1.2 'Inter',system-ui,sans-serif;overflow-wrap:anywhere}
+    .aeg-doc small{color:#b7cbd2;margin-top:.18rem;font-size:.73rem;font-variant-numeric:tabular-nums}
+    .aeg-state{margin-left:auto;display:flex;align-items:center;gap:.65rem;font-size:.78rem;color:#cad9df;text-align:right}
+    .aeg-status{border:1px solid #68828e;border-radius:1rem;padding:.15rem .6rem;color:white}
+    .aeg-status.ok{color:#b3eed8;border-color:#3e806c;background:#1a403e}
+    .aeg-status.warn{color:#ffdfad;border-color:#ac8d53}
+    .st-key-aeg_nav{background:var(--aeg-soft);border:1px solid var(--aeg-line);border-top:0}
+    .st-key-aeg_nav [role=radiogroup],.st-key-aeg_views [role=radiogroup]{gap:.12rem;flex-wrap:wrap}
+    .st-key-aeg_nav [role=radiogroup] label,.st-key-aeg_views [role=radiogroup] label{
+      position:relative;margin:0;min-width:0;border-bottom:3px solid transparent;cursor:pointer}
+    .st-key-aeg_nav [role=radiogroup] label{padding:.42rem .8rem .29rem}
+    .st-key-aeg_nav label p,.st-key-aeg_views label p{font-size:.88rem;line-height:1.32}
+    .st-key-aeg_nav [role=radiogroup] label:has(input:checked){background:rgba(35,152,135,.13);border-bottom-color:var(--aeg-accent);font-weight:650}
+    .st-key-aeg_views [role=radiogroup] label{padding:.27rem .46rem;border:1px solid transparent;border-radius:.27rem}
+    .st-key-aeg_views [role=radiogroup] label:has(input:checked){border-color:var(--aeg-line);background:rgba(89,136,147,.14)}
+    .st-key-aeg_nav [role=radiogroup] label:focus-within,.st-key-aeg_views [role=radiogroup] label:focus-within{outline:2px solid #4499aa}
+    .st-key-aeg_nav [role=radiogroup] label[data-baseweb=radio]>div:first-child,.st-key-aeg_views [role=radiogroup] label[data-baseweb=radio]>div:first-child{display:none}
+    .st-key-aeg_toolbar{padding:.14rem 0 .46rem;border-bottom:1px solid var(--aeg-line)}
+    .st-key-aeg_toolbar button p,.st-key-aeg_network button p{font-size:.84rem;line-height:1.18}
+    .st-key-aeg_toolbar button{min-height:2.13rem}
+    .st-key-aeg_toolbar button[kind=primary]{background:#146c64;color:white;border-color:#146c64}
+    .st-key-aeg_toolbar button[kind=primary]:hover{background:#0e554e}
+    .aeg-readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--aeg-line);
+      border-radius:.35rem;margin:.05rem 0 .18rem;overflow:hidden}
+    .aeg-readout{min-width:0;padding:.42rem .85rem;border-right:1px solid var(--aeg-line);border-left:2px solid transparent}
+    .aeg-readout:last-child{border-right:0}.aeg-readout.alert{border-left-color:#d48837}
+    .aeg-readout span,.aeg-readout small{display:block;font-size:.71rem}
+    .aeg-readout strong{display:block;font:630 1.24rem/1.2 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+    .aeg-readout small{opacity:.75;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+    .st-key-aeg_network{border:1px solid var(--aeg-line);border-radius:.42rem;overflow:hidden}
+    .st-key-aeg_network>div{padding:.4rem .7rem}.st-key-aeg_network hr{margin:.3rem 0}
+    .st-key-aeg_network [data-testid=stCaptionContainer] p{font-size:.76rem}
+    .aeg-sheet-title{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:.1rem 0 .25rem}
+    .aeg-sheet-title strong{font-size:1rem}.aeg-sheet-title small{opacity:.72;font-size:.74rem;font-variant-numeric:tabular-nums}
+    @media(min-width:900px){.st-key-aeg_nav [role=radiogroup]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}.st-key-aeg_nav [role=radiogroup] label{justify-content:center;padding:.55rem .25rem .42rem}}
+    @media(min-width:741px){.stMainBlockContainer{padding-left:1.65rem;padding-right:1.65rem}}
+    @media(max-width:740px){
+      .stMainBlockContainer{padding-left:.65rem;padding-right:.65rem}
+      .aeg-heading{flex-wrap:wrap;gap:.4rem .8rem;padding:.55rem .74rem}.aeg-doc{border:0;padding:0;flex:1 1 46%}
+      .aeg-state{margin-left:0}.aeg-brand small{font-size:.62rem}
+      .aeg-readouts{grid-template-columns:repeat(2,minmax(0,1fr))}.aeg-readout{padding:.28rem .45rem}
+      .st-key-aeg_nav [role=radiogroup] label,.st-key-aeg_views [role=radiogroup] label{padding:.22rem .38rem}
+      .st-key-aeg_toolbar [data-testid=stHorizontalBlock]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.23rem}
+      .st-key-aeg_toolbar [data-testid=stColumn]{width:100%;min-width:0}
+      .st-key-aeg_toolbar [data-testid=stColumn]:nth-child(n+3){grid-column:1/-1}
+    }
     </style>""")
 
 
@@ -56,7 +72,8 @@ def document_title(name: str, inventory: str, changes: int, *, status: str = "",
     text = f" · {changes} working change{'s' if changes != 1 else ''}" if changes else ""
     kind = "ok" if status == "converged" else "warn" if status in {"partial supply", "failed"} else ""
     chip = f'<span class="aeg-status {kind}">{escape(status.capitalize())}</span>' if status else ""
-    st.html('<div class="aeg-heading"><h1>AEG<span>Lab</span></h1>'
+    st.html('<div class="aeg-heading"><div class="aeg-brand"><div><h1>AEG<span>Lab</span></h1>'
+            '<small>Advanced Engineering Graph Lab</small></div></div>'
             f'<div class="aeg-doc"><strong>{escape(name)}</strong><small>{escape(inventory + text)}</small></div>'
             f'<div class="aeg-state">{escape(scenario)}{chip}</div></div>')
 

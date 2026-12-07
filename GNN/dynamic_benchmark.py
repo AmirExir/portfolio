@@ -112,7 +112,30 @@ def initial_ac(system: Any, source_limits: dict[int, tuple] | None = None) -> di
                                     for bus, v, a in zip(system.Bus.idx.v, vm, va, strict=True)])
 
 
-def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None) -> tuple[dict[str, Any], pd.DataFrame]:
+def extra_channels(system: Any, frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Read recorded algebraic bus angles and synchronous-machine states on the same time grid."""
+    arrays, records = {}, {}
+    bus_angles = system.dae.ts.y[:, system.Bus.a.a]
+    for i, bus in enumerate(system.Bus.idx.v):
+        key = f"bus_{bus}_va_deg"
+        arrays[key] = np.rad2deg(bus_angles[:, i])
+        records[key] = dict(quantity="Bus angle", label=f"Bus {bus}", unit="°", source_bus=str(bus))
+    for name in ("GENCLS", "GENROU"):
+        machine = getattr(system, name)
+        for i, (idx, bus) in enumerate(zip(machine.idx.v, machine.bus.v, strict=True)):
+            key = f"{name}_{idx}_delta_deg"
+            label = f"{name} {idx} · bus {bus}"
+            arrays[key] = np.rad2deg(system.dae.ts.x[:, machine.delta.a[i]])
+            records[key] = dict(quantity="Rotor angle", label=label, unit="°", source_bus=str(bus))
+            key = f"{name}_{idx}_omega_pu"
+            arrays[key] = system.dae.ts.x[:, machine.omega.a[i]]
+            records[key] = dict(quantity="Rotor speed", label=label, unit="pu", source_bus=str(bus))
+    if any(np.shape(v) != (len(frame),) or not np.isfinite(v).all() for v in arrays.values()):
+        raise ValueError("The dynamic state channels are incomplete or nonfinite.")
+    return pd.concat([frame, pd.DataFrame(arrays, index=frame.index)], axis=1), records
+
+
+def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None, *, include_states: bool = False) -> tuple[dict[str, Any], pd.DataFrame]:
     """Run the public ANDES tutorial disturbance and an independent initial-equilibrium EIG."""
     if not np.isfinite(step_s) or not 0 < step_s <= 1 / 30:
         raise ValueError("Specify a positive requested step up to 1/30 second.")
@@ -178,6 +201,8 @@ def run_kundur(step_s: float = 1 / 120, pycode_dir: Path | None = None) -> tuple
     }
     frame = pd.DataFrame(volts, columns=[f"bus_{name}_vm_pu" for name in ids])
     frame.insert(0, "time_s", t)
+    if include_states:
+        frame, summary["state_channels"] = extra_channels(ss, frame)
     return summary, frame
 
 
@@ -187,11 +212,12 @@ def main() -> None:
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--trace", type=Path, help="Optional new CSV for all bus voltage time series")
     parser.add_argument("--step-s", type=float, default=1 / 120)
+    parser.add_argument("--include-states", action="store_true", help="Export bus angles, rotor angles and rotor speeds alongside bus magnitudes")
     parser.add_argument("--pycode-dir", type=Path, help="Trusted ANDES generated model-code directory")
     args = parser.parse_args()
     if args.trace and args.trace.resolve() == args.report.resolve():
         parser.error("--trace and --report require distinct paths.")
-    report, trace = run_kundur(args.step_s, args.pycode_dir)
+    report, trace = run_kundur(args.step_s, args.pycode_dir, include_states=args.include_states)
     if args.trace:
         with new_output(args.trace) as temporary:
             trace.to_csv(temporary, index=False)

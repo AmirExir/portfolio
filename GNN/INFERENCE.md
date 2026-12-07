@@ -1,5 +1,15 @@
 # Exporting a selected model and scoring scenarios
 
+## Screen a working case in AEGLab
+
+Choose **Graph learning → Screen a network → Working case**. The two fixed-topology feeder checkpoints support Oberrhein and CIGRE MV. Select bus voltage or branch thermal loading, keep **Verify against AC power flow** checked, then select **Run GNN on working case**. Verification uses the same working dispatch, including supported load and static-generation edits. An equipment outage changes the topology and requires a separate AC study. **Open prediction on one-line** shows the working prediction in the network view. Select an equipment row to locate that specific bus or branch.
+
+The compute selector lists backends detected by the server's PyTorch runtime, preferring CUDA, then Apple Metal, then CPU. The graph correction uses float32 on the selected device. Input preparation, the radial base estimate, and the independent pandapower AC solve use the CPU. The results record the execution device, model and source fingerprints. **Transmission voltage** and **Transmission thermal** run their own source-matched classifiers on public ACTIVSg2000 dispatches.
+
+To reproduce an overload example, choose **Feeder dispatch** with `mv_oberrhein-thermal.gmodel`, seed **1803**, index **195**, and AC verification. This dispatch has the highest demand in the checkpoint's held-out test split. Across 318 assessed lines and transformers, the GNN detected all 58 AC overloads and flagged one additional asset. Transformer `trafo:66` reached 131.22% of rated current in AC and 131.70% in the prediction. Select **Show screened network** to inspect that dispatch, or download the equipment CSV. Accuracy was 99.69% and violation-class F1 was 0.991 for this single dispatch. The **Benchmarks** view reports performance across held-out scenarios.
+
+## Export a trained classifier
+
 After training, **Evaluation** in Streamlit offers the model package, the evaluation report, and predictions for a selected held-out scenario. The training CLI exposes the same checkpoint. Keep its evaluation report alongside the model.
 
 ```sh
@@ -37,7 +47,7 @@ OMP_NUM_THREADS=1 .venv/bin/python -m unittest GNN.tests.test_inference -v
 
 ## Optional same-grid equipment history
 
-Enable **Blend equipment history** in the Streamlit sidebar or add `--entity-history` to training. The normal GNN evaluation remains in the JSON report. The separate `entity_history_blend` entry records validation candidates, the selected weight, held-out metrics, and performance on entities whose test class differs from their training majority.
+Enable **Blend equipment history** in the training controls under **Graph learning → Train a model**, or add `--entity-history` to training. The normal GNN evaluation remains in the JSON report. The separate `entity_history_blend` entry records validation candidates, the selected weight, held-out metrics, and performance on entities whose test class differs from their training majority.
 
 The fit uses only labeled training entities. Identity combines the source case and a bus or branch key. Bundled thermal data pool parallel records with the same unordered pair of endpoints because persistent circuit IDs are unavailable. For a matched entity, the predictor combines its observed training class frequencies with GNN softmax scores. Five history weights (0, 0.25, 0.50, 0.75, 1) compete on validation macro F1 after checkpoint selection. Ties favor the lowest history weight. New equipment within an accepted input case uses the GNN scores. A version 2 package carries the counts and the selected weight. Its CSV marks each match and the applied weight. It also retains the original GNN class and flags rows where blending changed the predicted class, so a reviewer can inspect disagreement.
 

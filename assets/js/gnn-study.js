@@ -55,10 +55,14 @@ function showStudy(study) {
       formatNumber.format(row.fn),
       formatRate(row.precision),
       formatRate(row.recall),
+      2 * row.tp + row.fp + row.fn > 0
+        ? ((2 * row.tp) / (2 * row.tp + row.fp + row.fn)).toFixed(3)
+        : '—',
+      formatRate(row.observations > 0 ? (row.tp + row.tn) / row.observations : null),
     ]);
     tableBox.append(
       makeTable(
-        ['Method', 'Target', 'Detected / actual', 'False alerts', 'Misses', 'Precision', 'Recall'],
+        ['Method', 'Target', 'Detected / actual', 'False alerts', 'Misses', 'Precision', 'Recall', 'Violation F1', 'Accuracy'],
         values,
         study.title,
       ),

@@ -15,19 +15,20 @@ from torch_geometric.data import Data
 
 from .ac_benchmark import solve_operating_point, violation_mask
 from .output_files import new_output
+from .gnn_device import checked_device
 from .public_feeder import CASES, apply_dispatch, input_graphs, load_public_feeder, sample_dispatch
-from .residual_screen import FittedScreen, interval_flags, load_screen, predict_values
+from .residual_screen import FittedScreen, device_prediction, interval_flags, load_screen
 
 
-def _forecast(screen: FittedScreen, meta: dict, graph: Data, dispatch_hash: str) -> pd.DataFrame:
+def _forecast(screen: FittedScreen, meta: dict, graph: Data, dispatch_hash: str, device: torch.device) -> pd.DataFrame:
     mode = meta["mode"]
     scenario = graph.scenario_id
     source_split = next((key for key, ids in screen.report["splits"].items() if scenario in ids), "external")
-    prediction = predict_values(screen, graph.x, graph.edge_index, graph.physics_estimate, graph.feature_names)
+    prediction = device_prediction(screen, graph, device)
     metric = "vm_pu" if mode == "voltage" else "loading_percent"
     output = pd.DataFrame({
         "scenario": scenario, "case": meta["case"], "entity_id": graph.entity_ids,
-        "target": mode, "training_run_split": source_split,
+        "target": mode, "training_run_split": source_split, "gnn_device": str(next(screen.model.parameters()).device),
         f"radial_{metric}": graph.physics_estimate.numpy(), f"predicted_{metric}": prediction,
         "point_violation": violation_mask(mode, prediction),
         "review_band_intersects_violation": interval_flags(prediction, screen.radius, mode),
@@ -60,8 +61,9 @@ def _verify(output: pd.DataFrame, mode: str, reference: np.ndarray) -> None:
 
 def predict_operating_points(models: list[Path], case: str, *, seed: int | None = None,
                              scenario_index: int = 0, count: int = 1, dispatch_csv: Path | None = None,
-                             verify_ac: bool = False) -> Iterator[dict[str, pd.DataFrame]]:
+                             verify_ac: bool = False, device: str = "cpu") -> Iterator[dict[str, pd.DataFrame]]:
     """Stream per-target predictions, sharing the case and at most one AC solve per dispatch."""
+    backend = checked_device(device)
     if (seed is None) == (dispatch_csv is None) or count < 1 or (dispatch_csv is not None and (scenario_index or count != 1)):
         raise ValueError("Choose a seed and positive scenario count, or one complete dispatch CSV.")
     if not 1 <= len(models) <= 2:
@@ -85,7 +87,7 @@ def predict_operating_points(models: list[Path], case: str, *, seed: int | None 
     for index in range(scenario_index, scenario_index + count):
         scenario = f"{case}-dispatch-{dispatch_hash}" if dispatch_hash else sample_dispatch(feeder, seed, index)["id"]
         graphs = input_graphs(feeder, scenario)
-        output = {mode: _forecast(screen, meta, graphs[mode], dispatch_hash)
+        output = {mode: _forecast(screen, meta, graphs[mode], dispatch_hash, backend)
                   for mode, (screen, meta) in checkpoints.items()}
         if verify_ac:
             vm, loading = solve_operating_point(feeder, scenario)
@@ -95,10 +97,10 @@ def predict_operating_points(models: list[Path], case: str, *, seed: int | None 
 
 
 def predict_feeder(model: Path, case: str, *, seed: int | None = None, scenario_index: int = 0,
-                   dispatch_csv: Path | None = None, verify_ac: bool = False) -> pd.DataFrame:
+                   dispatch_csv: Path | None = None, verify_ac: bool = False, device: str = "cpu") -> pd.DataFrame:
     """Score one public-case dispatch for the supplied model."""
     outputs = next(predict_operating_points([model], case, seed=seed, scenario_index=scenario_index,
-                                            dispatch_csv=dispatch_csv, verify_ac=verify_ac))
+                                            dispatch_csv=dispatch_csv, verify_ac=verify_ac, device=device))
     return next(iter(outputs.values()))
 
 

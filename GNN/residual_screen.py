@@ -142,6 +142,17 @@ def predict_values(screen: FittedScreen, x: torch.Tensor, edge_index: torch.Tens
     return values.cpu().numpy()
 
 
+def device_prediction(screen: FittedScreen, graph: Data, device: torch.device) -> np.ndarray:
+    """Run the float32 graph correction on the chosen backend; retain the float64 radial base."""
+    baseline = graph.physics_estimate.cpu().numpy()
+    if baseline.shape != (graph.x.shape[0],) or not np.isfinite(baseline).all():
+        raise ValueError("The radial reference must be finite and match the graph equipment.")
+    screen.model.to(device=device, dtype=torch.float32)
+    x = graph.x.to(device)
+    correction = predict_values(screen, x, graph.edge_index.to(device), torch.zeros_like(x[:, 0]), graph.feature_names)
+    return baseline + correction
+
+
 def fit_screen(graphs: list[Data], epochs: int, seed: int, batch_size: int = 16,
                coverage: float = 0.90) -> tuple[FittedScreen, list[Data]]:
     """Fit on training groups, select by validation MAE and calibrate on unused groups."""

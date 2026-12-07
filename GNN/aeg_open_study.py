@@ -23,6 +23,17 @@ def open_study(primary: str, entries: list[tuple[str, bytes]]) -> tuple[object, 
     files = checked_files(primary, entries)
     ext = Path(primary).suffix.lower()
     data = files[primary]
+    definitions = [name for name in files if name != primary and Path(name).suffix.lower() in {".con", ".csv"}]
+    if definitions:
+        from .aeg_contingency_file import read_contingencies
+        if len(definitions) != 1:
+            raise ValueError("Attach one named contingency set to an AC case.")
+        name = definitions[0]
+        document, group = open_study(primary, [(n, raw) for n, raw in files.items() if n != name])
+        if not isinstance(document, Workspace):
+            raise ValueError("Contingency definitions require a supported electrical AC case.")
+        document.contingency_set = read_contingencies(document.case, name, files[name])
+        return document, group
     if ext in ASPEN:
         from .aeg_fault_ui import open_aspen
         return open_aspen(files, primary), None

@@ -11,7 +11,28 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from .aeg_rlc import DEMO, MAX_BYTES, demo_reference, read_netlist, run_transient
+from .aeg_rlc import Circuit, DEMO, MAX_BYTES, demo_reference, read_netlist, run_transient
+
+
+def circuit_topology(circuit: Circuit) -> str:
+    """Draw the actual netlist nodes, two-terminal devices and terminal order on a shared reference."""
+    quote = json.dumps
+    lines = ['digraph circuit {', 'graph [rankdir=LR, bgcolor="transparent", pad="0.18", nodesep="0.35", ranksep="0.48"];',
+             'node [fontname="Helvetica", fontsize=12];', 'edge [color="#526d78", penwidth=1.3, arrowhead=none];']
+    labels = {"R": "Resistor", "L": "Inductor", "C": "Capacitor", "V": "Voltage source", "I": "Current source"}
+    units = {"R": "Ω", "L": "H", "C": "F"}
+    for node in ("0", *circuit.nodes):
+        label = "0 · ground" if node == "0" else node
+        lines.append(f'{quote("node:"+node)} [shape=ellipse, style=filled, fillcolor="#e0f2ee", color="#599a8f", fontcolor="#15382f", label={quote(label, ensure_ascii=False)}];')
+    for element in circuit.elements:
+        reading = (f"{element.values[0]:g} {units[element.kind]}" if element.kind in units
+                   else element.waveform.upper())
+        label = quote(f"{element.name}\n{labels[element.kind]} · {reading}", ensure_ascii=False)
+        part = quote("part:"+element.name)
+        lines.append(f'{part} [shape=box, style="rounded,filled", fillcolor="#f0f4fa", color="#748a9c", fontcolor="#1c3046", label={label}];')
+        lines.append(f'{quote("node:"+element.positive)} -> {part} [headlabel="+", fontcolor="#456981"];')
+        lines.append(f'{part} -> {quote("node:"+element.negative)} [taillabel="−", fontcolor="#456981"];')
+    return "\n".join([*lines, "}"])
 
 
 def _waveforms(frame: pd.DataFrame, meta: dict, scope: str) -> None:
@@ -71,17 +92,12 @@ def show_free_emt(source: tuple[str, bytes] | None = None) -> None:
     except ValueError as exc:
         st.error(str(exc))
         return
-    scope = "aeg_emt_rlc_" + circuit.digest
+    source_name = Path(filename).name
+    identity = (circuit.digest, source_name)
+    scope = "aeg_emt_rlc_" + sha256(repr(identity).encode()).hexdigest()
     st.write(circuit.title)
     st.caption(f"{Path(filename).name} · {len(circuit.nodes)} nodes plus ground · {len(circuit.elements)} elements · "
                f"{1e3*circuit.duration_s:g} ms duration")
-    with st.expander("Circuit netlist and model scope"):
-        st.code(data.decode("utf-8-sig"), language=None)
-        st.download_button("Download circuit netlist", data, file_name=Path(filename).name, mime="text/plain",
-                           key=scope+"_input")
-        st.caption("Elements use ohms, henries and farads. Sources specify DC, piecewise-linear or sinusoidal "
-                   "volts and amperes. Initialization solves the circuit's DC operating point. Native PSCAD component "
-                   "libraries and control code require their native runner or a separately modeled equivalent circuit.")
     if st.button("Run free EMT", type="primary", key=scope+"_run"):
         st.session_state.pop("aeg_emt_rlc_result", None)
         try:
@@ -89,13 +105,30 @@ def show_free_emt(source: tuple[str, bytes] | None = None) -> None:
                 meta, frame = run_transient(circuit)
                 if circuit.digest == sha256(example).hexdigest():
                     meta["analytic_reference"] = demo_reference(frame)
-                meta["source_filename"] = Path(filename).name
-                st.session_state.aeg_emt_rlc_result = (circuit.digest, meta, frame)
+                meta["source_filename"] = source_name
+                st.session_state.aeg_emt_rlc_result = (identity, meta, frame)
+                st.session_state[scope+"_surface"] = "Waveforms"
         except ValueError as exc:
             st.error(str(exc))
             return
     last = st.session_state.get("aeg_emt_rlc_result")
-    if last is None or last[0] != circuit.digest:
+    solved = last is not None and last[0] == identity
+    options = ["Schematic", "Netlist", "Waveforms"] if solved else ["Schematic", "Netlist"]
+    previous = st.session_state.get("aeg_emt_rlc_view")
+    default = previous[1] if previous and previous[0] == identity and previous[1] in options else "Schematic"
+    surface = st.radio("EMT document", options, index=options.index(default), horizontal=True, key=scope+"_surface")
+    st.session_state.aeg_emt_rlc_view = (identity, surface)
+    if surface == "Schematic":
+        st.graphviz_chart(circuit_topology(circuit), use_container_width=True)
+        st.caption("Shared node labels show electrical connections. Positive element current flows from the + terminal to the − terminal.")
+        return
+    if surface == "Netlist":
+        st.code(data.decode("utf-8-sig"), language=None)
+        st.download_button("Download circuit netlist", data, file_name=source_name, mime="text/plain", key=scope+"_input")
+        st.caption("Initialization solves the DC operating point. Values are in ohms, henries and farads. "
+                   "Voltage and current sources accept DC, piecewise-linear or sinusoidal inputs.")
+        return
+    if not solved:
         return
     _, meta, frame = last
     for warning in meta["warnings"]:

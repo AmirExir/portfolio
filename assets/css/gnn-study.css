@@ -470,6 +470,9 @@ footer {
   margin-top: 0.65rem;
   font-size: 0.9rem;
 }
+.dispatch-preview {
+  margin: 0 auto 3rem;
+}
 .network-panel {
   background: #10382e;
   color: #e6efe4;

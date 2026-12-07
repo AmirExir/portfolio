@@ -100,15 +100,15 @@ def sweep_csv(report: dict) -> bytes:
     return data.to_csv(index=False).encode()
 
 
-def show_sweep(ws: Workspace) -> None:
+def show_sweep(ws: Workspace, *, expanded: bool = False) -> None:
     """Run, inspect and export the active session's complete small-case circuit sweep."""
     import streamlit as st
 
     previous = ws.sweep_report
-    with st.expander("All-circuit N−1 sweep"):
+    with st.expander("All-circuit N−1 sweep", expanded=expanded):
         if len(ws.case.branches) > MAX_SWEEP_CIRCUITS:
             st.caption(f"This case has {len(ws.case.branches):,} circuits. The interactive sweep covers cases up to "
-                       f"{MAX_SWEEP_CIRCUITS} circuits. Use the sidebar to study specific outages.")
+                       f"{MAX_SWEEP_CIRCUITS} circuits. Choose Selected equipment in Contingencies to study specific outages.")
             return
         ids = _active_ids(ws.case, ws.edits)
         st.caption(f"Solve the working base, then {len(ids)} independent line and transformer outages. "
@@ -135,7 +135,12 @@ def show_sweep(ws: Workspace) -> None:
         shown = ["outage", "status", "base_connection", "monitored_buses", "low_buses", "high_buses",
                  "monitored_branches", "overloaded_branches", "unsupplied_buses", "unsupplied_scheduled_load_mw",
                  "min_vm_pu", "max_vm_pu", "max_loading_percent"]
-        st.dataframe(table[shown], hide_index=True, use_container_width=True)
+        labels = {"outage": "Circuit outage", "status": "Solve status", "base_connection": "Base connection",
+                  "monitored_buses": "Buses assessed", "low_buses": "Low V", "high_buses": "High V",
+                  "monitored_branches": "Circuits assessed", "overloaded_branches": "Overloads",
+                  "unsupplied_buses": "Unsupplied buses", "unsupplied_scheduled_load_mw": "Unsupplied load (MW)",
+                  "min_vm_pu": "Minimum V (pu)", "max_vm_pu": "Maximum V (pu)", "max_loading_percent": "Peak loading (%)"}
+        st.dataframe(table[shown].rename(columns=labels), hide_index=True, use_container_width=True)
         choice = st.selectbox("Sweep outage to inspect", table.outage.tolist(), key="aeg_sweep_drilldown")
         if st.button("Open full outage result", key="aeg_sweep_open"):
             ws.execute("run_contingencies", outages=[choice])

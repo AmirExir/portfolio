@@ -13,7 +13,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from .dynamic_benchmark import END_S, FAULT_START_S, count_poles, initial_ac, modal_damping, voltage_recovery
+from .dynamic_benchmark import END_S, FAULT_START_S, count_poles, extra_channels, initial_ac, modal_damping, voltage_recovery
 from .raw_interchange import _check_subset, _source_records
 
 MODEL_CLASSES = {"GENROU": "machine", "GENCLS": "machine", "TGOV1": "governor", "EXDC2": "exciter"}
@@ -67,7 +67,7 @@ def _check_dynamic_raw(tables: dict) -> None:
             raise ValueError("Model the generator step-up transformer explicitly; RT/XT must be zero and GTAP one.")
 
 
-def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Path | None) -> tuple[dict, pd.DataFrame]:
+def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Path | None, *, include_states: bool = False) -> tuple[dict, pd.DataFrame]:
     """Return fault voltage trajectories and independent intact-equilibrium oscillatory modes."""
     import andes
     if andes.__version__ != "2.0.0":
@@ -147,6 +147,9 @@ def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Pa
                              "actual_max_sample_interval_s": float(np.diff(t).max()), "options": options["config_option"]},
               "voltage_scope": "0.90 pu recovery at source buses above 100 kV", "recovery": recovery,
               "modes": modes, "eigenvalue_real_tolerance_per_s": system.EIG.config.tol, "eigenvalue_counts": eigen_counts}
+    if include_states:
+        frame, report["state_channels"] = extra_channels(system, frame)
+        report["state_export_sha256"] = hashlib.sha256(Path(__file__).with_name("dynamic_benchmark.py").read_bytes()).hexdigest()
     return report, frame
 
 
@@ -157,10 +160,11 @@ def main() -> None:
         args.add_argument("--" + key, required=True, type=Path)
     args.add_argument("--bus", required=True, type=int)
     args.add_argument("--duration", required=True, type=float)
+    args.add_argument("--include-states", action="store_true", help="Add bus angles and machine states to the CSV")
     args.add_argument("--pycode-dir", type=Path)
     parsed = args.parse_args()
     from .output_files import new_output
-    report, trace = run_pair(parsed.raw, parsed.dyr, parsed.bus, parsed.duration, parsed.pycode_dir)
+    report, trace = run_pair(parsed.raw, parsed.dyr, parsed.bus, parsed.duration, parsed.pycode_dir, include_states=parsed.include_states)
     if len({p.resolve() for p in (parsed.raw, parsed.dyr, parsed.trace, parsed.report)}) != 4:
         raise ValueError("Inputs and outputs must have distinct paths.")
     with new_output(parsed.trace) as temp:

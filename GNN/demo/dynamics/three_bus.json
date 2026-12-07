@@ -1,0 +1,179 @@
+{
+  "case": "AEGLab three-bus teaching case",
+  "case_sha256": "509d6ba61cdcc4ae773dcb81a76a4078bd46886bbf3dd8c2b68c9ec73ea1c706",
+  "dyr_sha256": "091720562894cbfc98713d9be0fc7dd8f2a60b9f597012c80617233cf9e15ab9",
+  "source_settings": {
+    "revision": 33,
+    "base_mva": 100.0,
+    "frequency_hz": 60.0
+  },
+  "study_script_sha256": "a7f9d28c8f2a3b7ddaacc5c4e4e944cc444bb86ac8e1f738afc16a4d8ffc6bdc",
+  "versions": {
+    "andes": "2.0.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1"
+  },
+  "dynamic_models": {
+    "GENCLS": 2
+  },
+  "executed_at_utc": "2026-12-07T07:42:45.953848+00:00",
+  "initial_ac": {
+    "swing": [
+      {
+        "bus_id": 101,
+        "device_id": "G1",
+        "p_mw": 35.31785834598195,
+        "q_mvar": 7.232890526764758,
+        "min_p_mw": 0.0,
+        "max_p_mw": 150.0,
+        "min_q_mvar": -90.0,
+        "max_q_mvar": 90.0,
+        "within_declared_bounds": true
+      }
+    ],
+    "buses": [
+      {
+        "bus_id": 101,
+        "vm_pu": 1.0200000000000011,
+        "angle_degree": 5.001613831775125e-13
+      },
+      {
+        "bus_id": 205,
+        "vm_pu": 1.0100000000001177,
+        "angle_degree": -1.4215297660833555
+      },
+      {
+        "bus_id": 330,
+        "vm_pu": 0.9969905074755054,
+        "angle_degree": -3.7749102116931867
+      }
+    ],
+    "max_abs_delta_from_raw_vm_pu": 0.0030094925244945614
+  },
+  "dynamic_load_fraction": {
+    "p2p": 0.0,
+    "p2i": 0.0,
+    "p2z": 1.0,
+    "q2q": 0.0,
+    "q2i": 0.0,
+    "q2z": 1.0
+  },
+  "machine_frequency_hz": 60.0,
+  "event": {
+    "bus": 330,
+    "type": "temporary balanced three-phase ground fault",
+    "applied_s": 1.0,
+    "cleared_s": 1.1,
+    "rf_pu": 0,
+    "xf_pu": 0.0001,
+    "post_clear_network": "original intact network"
+  },
+  "simulation": {
+    "method": "trapezoid",
+    "requested_step_s": 0.008333333333333333,
+    "run_horizon_s": 12.0,
+    "number_of_samples": 1447,
+    "converged": true,
+    "nonlinear_tolerance": 1e-06,
+    "initial_residual_check_passed": true,
+    "actual_max_sample_interval_s": 0.008333333333333748,
+    "options": [
+      "PQ.pq2z=0",
+      "PV.pv2pq=1",
+      "PQ.p2p=0.0",
+      "PQ.p2i=0.0",
+      "PQ.p2z=1.0",
+      "PQ.q2q=0.0",
+      "PQ.q2i=0.0",
+      "PQ.q2z=1.0"
+    ]
+  },
+  "voltage_scope": "0.90 pu recovery at source buses above 100 kV",
+  "recovery": [
+    {
+      "bus": "101",
+      "nominal_kv": 230.0,
+      "min_post_clear_pu": 1.0198346253908697,
+      "first_return_after_clear_s": 9.999999999998899e-05,
+      "stays_above_through_trace_after_clear_s": 9.999999999998899e-05,
+      "first_by_5s": true,
+      "first_by_10s": true
+    },
+    {
+      "bus": "205",
+      "nominal_kv": 230.0,
+      "min_post_clear_pu": 1.009685161489347,
+      "first_return_after_clear_s": 9.999999999998899e-05,
+      "stays_above_through_trace_after_clear_s": 9.999999999998899e-05,
+      "first_by_5s": true,
+      "first_by_10s": true
+    },
+    {
+      "bus": "330",
+      "nominal_kv": 115.0,
+      "min_post_clear_pu": 0.9966797243000073,
+      "first_return_after_clear_s": 9.999999999998899e-05,
+      "stays_above_through_trace_after_clear_s": 9.999999999998899e-05,
+      "first_by_5s": true,
+      "first_by_10s": true
+    }
+  ],
+  "modes": [],
+  "eigenvalue_real_tolerance_per_s": 1e-06,
+  "eigenvalue_counts": {
+    "positive_real": 0,
+    "zero_real": 4,
+    "negative_real": 0
+  },
+  "state_channels": {
+    "bus_101_va_deg": {
+      "quantity": "Bus angle",
+      "label": "Bus 101",
+      "unit": "\u00b0",
+      "source_bus": "101"
+    },
+    "bus_205_va_deg": {
+      "quantity": "Bus angle",
+      "label": "Bus 205",
+      "unit": "\u00b0",
+      "source_bus": "205"
+    },
+    "bus_330_va_deg": {
+      "quantity": "Bus angle",
+      "label": "Bus 330",
+      "unit": "\u00b0",
+      "source_bus": "330"
+    },
+    "GENCLS_GENCLS_1_delta_deg": {
+      "quantity": "Rotor angle",
+      "label": "GENCLS GENCLS_1 \u00b7 bus 101",
+      "unit": "\u00b0",
+      "source_bus": "101"
+    },
+    "GENCLS_GENCLS_1_omega_pu": {
+      "quantity": "Rotor speed",
+      "label": "GENCLS GENCLS_1 \u00b7 bus 101",
+      "unit": "pu",
+      "source_bus": "101"
+    },
+    "GENCLS_GENCLS_2_delta_deg": {
+      "quantity": "Rotor angle",
+      "label": "GENCLS GENCLS_2 \u00b7 bus 205",
+      "unit": "\u00b0",
+      "source_bus": "205"
+    },
+    "GENCLS_GENCLS_2_omega_pu": {
+      "quantity": "Rotor speed",
+      "label": "GENCLS GENCLS_2 \u00b7 bus 205",
+      "unit": "pu",
+      "source_bus": "205"
+    }
+  },
+  "state_export_sha256": "466680ffdb75a5918127aec1486ec42559a946742682cbb2bb5c7144cb1a6ff6",
+  "trace_csv_sha256": "c4be97e770a031fc99257b6c8d09616bf2d37ffc6b7ecbb076ff99c36078d6db",
+  "source_files": [
+    "three_bus.raw",
+    "three_bus.dyr"
+  ]
+}

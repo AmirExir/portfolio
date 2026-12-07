@@ -14,6 +14,7 @@ from streamlit.testing.v1 import AppTest
 
 from GNN.network_explorer import load_network, neighborhood
 from GNN.network_plot import network_figure, screen_values
+from GNN.tests.test_aeg_workbench import widget
 
 PROJECT = Path(__file__).resolve().parents[1]
 APP = PROJECT / "app_streamlit_gnn_powergrid.py"
@@ -57,13 +58,13 @@ class NetworkPageTests(unittest.TestCase):
     def test_case_navigation_whole_network_and_geography(self) -> None:
         with patch.dict(os.environ, {"GNN_STUDY_DIR": str(PROJECT / "demo")}):
             app = AppTest.from_file(str(APP), default_timeout=40).run()
-            self.assertIn("Explore the network model", [link.proto.label for link in app.get("page_link")])
+            self.assertEqual(app.radio(key="aeg_work_area").value, "Network")
             app.switch_page("pages/5_Network_explorer.py").run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
             self.assertEqual([m.value for m in app.metric], ["2,000", "3,206", "0"])
-            app.radio[0].set_value("Whole network").run()
-            app.radio[1].set_value("Geographic map").run()
+            widget(app.radio, "Display extent").set_value("Whole network").run()
+            widget(app.radio, "Diagram coordinates").set_value("Geographic map").run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
             self.assertEqual([len(frame.value) for frame in app.dataframe], [2000, 3206])
@@ -76,19 +77,19 @@ class NetworkPageTests(unittest.TestCase):
         with patch.dict(os.environ, {"GNN_STUDY_DIR": str(PROJECT / "demo")}):
             app = AppTest.from_file(str(APP), default_timeout=90).run()
             app.switch_page("pages/3_Transmission_screen.py").run()
-            app.selectbox[0].select("line-open")
-            app.checkbox[0].check()
-            app.button[0].click().run()
+            widget(app.selectbox, "Study condition").select("line-open")
+            widget(app.checkbox, "Verify against AC power flow").check()
+            widget(app.button, "Run transmission screen").click().run()
             self.assertFalse(app.error)
-            self.assertIn("Inspect this network", [link.proto.label for link in app.get("page_link")])
-            app.switch_page("pages/5_Network_explorer.py").run()
+            self.assertEqual(app.radio(key="aeg_work_area").value, "Graph learning")
+            widget(app.toggle, "Show screened network").set_value(True).run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
-            self.assertEqual(app.selectbox[2].value, "branch:1493")
+            self.assertEqual(widget(app.selectbox, "Source branch").value, "branch:1493")
             branches = app.dataframe[1].value
             opened = branches[branches["Study status"] == "Sampled open"]
             self.assertEqual(opened[["Branch ID", "From bus", "To bus"]].values.tolist(), [["branch:1493", 5375, 5346]])
-            app.selectbox[1].select("Screen result").run()
+            widget(app.selectbox, "Locate by").select("Screen result").run()
             self.assertFalse(app.error)
             bus_id = next(box.value for box in app.selectbox if box.label == "Center bus")
             buses = app.dataframe[0].value.set_index("Bus ID")
@@ -100,13 +101,13 @@ class NetworkPageTests(unittest.TestCase):
         with patch.dict(os.environ, {"GNN_SCREEN_DIR": str(PROJECT / "demo" / "feeder")}):
             app = AppTest.from_file(str(APP), default_timeout=90).run()
             app.switch_page("pages/1_Feeder_screen.py").run()
-            app.selectbox[0].select("mv_oberrhein-thermal.gmodel")
-            app.checkbox[0].check()
-            app.button[0].click().run()
+            widget(app.selectbox, "Physical screen checkpoint").select("mv_oberrhein-thermal.gmodel")
+            widget(app.checkbox, "Verify against AC power flow").check()
+            widget(app.button, "Run feeder screen").click().run()
             self.assertFalse(app.error)
             app.switch_page("pages/5_Network_explorer.py").run()
-            app.radio[0].set_value("Whole network").run()
-            app.radio[1].set_value("Geographic map").run()
+            widget(app.radio, "Display extent").set_value("Whole network").run()
+            widget(app.radio, "Diagram coordinates").set_value("Geographic map").run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
             buses, branches, switches = [frame.value for frame in app.dataframe]

@@ -7,19 +7,18 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-from study_charts import alarm_rates
+if __package__:
+    from .study_charts import alarm_rates
+else:
+    from study_charts import alarm_rates
 
 
 PROJECT = Path(__file__).resolve().parent
 SNAPSHOT = PROJECT.parent / "assets" / "data" / "gnn-study.json"
 
 
-def _route(column, filename: str, label: str) -> None:
-    """Link through Streamlit's page object so hosted and local base paths both work."""
-    column.page_link(st.Page(PROJECT / "pages" / filename), label=label)
-
-
-def _show_study() -> None:
+def show_benchmark() -> None:
+    """Display the selected published benchmark with AC-labeled alert counts and metrics."""
     snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     if snapshot["schema_version"] != 1 or not snapshot["studies"]:
         raise ValueError("Unsupported or empty benchmark summary.")
@@ -47,7 +46,11 @@ def _show_study() -> None:
         st.plotly_chart(alarm_rates(table, "Method"), use_container_width=True)
         st.caption("Recall measures the share of actual violations detected. Precision measures the share "
                    "of issued alerts confirmed by the solver. An undefined rate has no bar.")
-        st.dataframe(table[["Method", "True positives", "False positives", "False negatives"]],
+        hits, false, misses = table["True positives"], table["False positives"], table["False negatives"]
+        denominator = 2 * hits + false + misses
+        table["Violation F1"] = (2 * hits / denominator.where(denominator.gt(0))).round(4)
+        table["Accuracy (%)"] = (100 * (hits + table["tn"]) / table["observations"]).round(3)
+        st.dataframe(table[["Method", "Violation F1", "Accuracy (%)", "True positives", "False positives", "False negatives"]],
                      hide_index=True, use_container_width=True)
         if "monthly" in item:
             from plotly import graph_objects as go
@@ -78,39 +81,3 @@ def _show_study() -> None:
         st.json(item["source_hashes"])
         st.download_button("Download benchmark summary", json.dumps(item, indent=2), file_name=f"{study_id}.json",
                            mime="application/json")
-
-
-def show_overview() -> None:
-    """Show recorded evidence first and keep live screening and training directly accessible."""
-    st.write("Compare grid-model predictions with independent power-system calculations on public test cases.")
-    _route(st, "7_AEGLab.py", "Open AEGLab · explore equipment and run a study")
-    try:
-        _show_study()
-    except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
-        st.error(f"Cannot display the benchmark summary. {exc}")
-
-    st.subheader("Test an operating point")
-    _route(st, "5_Network_explorer.py", "Explore the network model")
-    _route(st, "6_Case_workbench.py", "Open the vendor case workbench")
-    st.write("Choose a saved model, enter a seed and scenario index, select AC verification, then run the screen. "
-             "Each screen uses its own dispatch profile. The live screens require the case and checkpoint files.")
-    cols = st.columns(3)
-    _route(cols[0], "1_Feeder_screen.py", "Feeder voltage or loading")
-    _route(cols[1], "3_Transmission_screen.py", "Transmission voltage")
-    _route(cols[2], "4_Transmission_thermal.py", "Transmission thermal")
-    st.caption("To replay the intact thermal example, open Transmission thermal, keep seed 890123 and index 1, "
-               "enable AC verification, then select Run thermal screen. Compare the alert counts with the "
-               "3,206 verified branch loadings.")
-    _route(st, "2_Study_results.py", "Browse full local study reports and waveforms")
-
-    with st.expander("What solves each study?"):
-        st.markdown(
-            "**Balanced feeders and transmission.** pandapower runs Newton–Raphson AC power flow. "
-            "For intact transmission thermal screening, a DC transfer approximation uses fixed base-case AC flows.\n\n"
-            "**Unbalanced distribution.** DSS-Python uses the DSS-Extensions engine to solve the IEEE "
-            "13-node feeder as a coupled multiphase circuit with regulator controls.\n\n"
-            "**Dynamic stability.** ANDES uses implicit trapezoidal integration for the fault and recovery "
-            "on the public Kundur model and calculates small-signal modes of the intact equilibrium.\n\n"
-            "**Machine learning.** PyTorch Geometric runs the trained GNN. Checking AC verification "
-            "compares its result with a separate power-flow calculation for the proposed operating point."
-        )

@@ -71,7 +71,7 @@ def open_scenario(case: AegCase, data: bytes) -> Workspace:
 def scenario_controls(ws: Workspace) -> None:
     """Provide reusable private scenario overlays alongside electrical result downloads."""
     import streamlit as st
-    with st.sidebar.expander("Save or reopen a working scenario"):
+    with st.expander("Save or reopen a working scenario"):
         st.caption("Save the equipment changes and study criteria. Restore against the same source file or public case.")
         st.download_button("Save scenario JSON", save_scenario(ws), file_name="aeglab-scenario.json",
                            mime="application/json", key="aeg_scenario_save")

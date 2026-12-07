@@ -56,11 +56,14 @@ def native_desk(doc: object) -> None:
             st.session_state.aeg_model_set = st.session_state.pop("aeg_background_model_set", None)
             st.rerun()
     mode = st.session_state.get("aeg_native_files_open")
-    if not bundle and mode and group is not None:
+    if mode == "vendor" or (not bundle and mode and group is not None):
         if st.button("Back to document", icon=":material/arrow_back:"):
             st.session_state.aeg_native_files_open = False
             st.rerun()
-    if mode == "emt" and project:
+    if mode == "vendor":
+        from .vendor_cases_ui import show_vendor_cases
+        show_vendor_cases()
+    elif mode == "emt" and project:
         engine = st.radio("EMT engine", ["Native PSCAD", "Free RLC circuit"], horizontal=True)
         if engine == "Native PSCAD":
             from .aeg_specialist import show_emt

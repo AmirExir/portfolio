@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import tempfile
+from GNN.tests.desk_navigation import go_to
 import unittest
 from unittest.mock import Mock, patch
 
@@ -202,7 +203,7 @@ class FileAndNativeTests(unittest.TestCase):
     def test_ui_solves_and_hides_stale_result(self):
         from GNN.tests.test_aeg_workbench import open_workspace
         app = open_workspace(60)
-        app.radio(key="aeg_section").set_value("Short circuit").run()
+        go_to(app, "Short circuit")
         self.assertFalse(app.exception)
         app.button(key="aeg_fault_example_run").click().run()
         self.assertFalse(app.exception)

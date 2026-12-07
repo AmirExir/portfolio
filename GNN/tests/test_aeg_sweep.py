@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+from GNN.tests.desk_navigation import go_to
 import unittest
 from unittest.mock import patch
 
@@ -86,7 +87,7 @@ class SweepGuiTests(unittest.TestCase):
         from GNN.tests.test_aeg_workbench import open_workspace, widget
 
         app = open_workspace(60, "ieee24")
-        app.radio(key="aeg_section").set_value("Study results").run()
+        go_to(app, "Study results")
         widget(app.button, "Run all circuit outages").click().run()
         saved = app.session_state.aeg_workspace.sweep_report
         self.assertEqual(saved["attempted"], 38)
@@ -99,14 +100,14 @@ class SweepGuiTests(unittest.TestCase):
         report = app.session_state.aeg_workspace.report
         self.assertEqual(report["outage"], "line:9")
         self.assertEqual(report["status"], "partial supply")
-        app.radio(key="aeg_section").set_value("Equipment").run()
+        go_to(app, "Equipment")
         widget(app.selectbox, "Equipment table").select("Branches").run()
         widget(app.button, "Take out of service").click().run()
-        app.radio(key="aeg_section").set_value("Study results").run()
+        go_to(app, "Study results")
         self.assertIsNone(app.session_state.aeg_workspace.sweep_report)
-        app.radio(key="aeg_section").set_value("Study assistant").run()
+        go_to(app, "Study assistant")
         app.chat_input[0].set_value("run all circuit outages").run()
-        app.radio(key="aeg_section").set_value("Study results").run()
+        go_to(app, "Study results")
         self.assertEqual(app.session_state.aeg_workspace.sweep_report["attempted"], 37)
         self.assertIn("Download sweep JSON", [b.proto.label for b in app.get("download_button")])
         self.assertFalse(app.exception)

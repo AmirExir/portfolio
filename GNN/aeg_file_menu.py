@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import streamlit as st
 
-from .aeg_case import AegCase, DEMO_CASES, MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, load_demo, load_upload
+from .aeg_case import AegCase, DEMO_CASES, MAX_UPLOAD_BYTES, UPLOAD_EXTENSIONS, load_demo
 from .aeg_casefile import MAX_CASEFILE_BYTES, save_case, export_raw, supports_raw_export
 from .aeg_workspace import Workspace
 
@@ -43,14 +43,18 @@ def initial_case() -> None:
         st.session_state.aeg_native_document = st.session_state.pop("aeg_pscad_document")
     if "aeg_workspace" in st.session_state:
         return
-    requested = st.query_params.get("case", "ieee24")
+    requested = st.query_params.get("case", "mv_oberrhein")
     try:
         bus = int(st.query_params.get("bus", ""))
     except ValueError:
         bus = None
-    activate_demo(requested if requested in DEMO_CASES else "ieee24", bus if requested in DEMO_CASES else None)
+    activate_demo(requested if requested in DEMO_CASES else "mv_oberrhein", bus if requested in DEMO_CASES else None)
     ws = st.session_state.aeg_workspace
-    if len(ws.case.buses) <= 64:
+    if "case" not in st.query_params and bus is None:
+        ws.execute("grow")
+        ws.execute("grow")
+        ws.view_history.clear()
+    if len(ws.case.buses) <= 64 or ws.case.case_id == "mv_oberrhein":
         with st.spinner("Solving the intact public example…"):
             message = ws.execute("run_ac")
         st.session_state.aeg_output.append(message)
@@ -58,11 +62,19 @@ def initial_case() -> None:
 
 def _close_open_dialog() -> None:
     st.session_state.aeg_open_dialog = False
+    st.session_state.pop("aeg_open_purpose", None)
+
+
+def request_study_files(section: str) -> None:
+    """Request the toolbar's file dialog for a particular analysis on the next app rerun."""
+    st.session_state.aeg_open_purpose = section
+    st.session_state.aeg_open_dialog = True
 
 
 def open_case_button() -> None:
     """Open the same file dialog from the network and native document toolbars."""
     if st.button("Open case", icon=":material/folder_open:", use_container_width=True):
+        st.session_state.pop("aeg_open_purpose", None)
         st.session_state.aeg_open_dialog = True
     if st.session_state.get("aeg_open_dialog"):
         _open_dialog()
@@ -73,21 +85,43 @@ def _open_dialog() -> None:
     """Keep both upload fields open while selecting and validating a study."""
     from .aeg_open_study import open_study, ASPEN
     from .aeg_model_set import PSSE_ROLES, PSCAD_ROLES, PSCAD_EXTERNAL_ROLES, SET_LIMIT
-    suffixes = sorted({*UPLOAD_EXTENSIONS, "aegcase", "cir", "net",
-                       *(s[1:] for s in PSSE_ROLES | PSCAD_ROLES), *(s[1:] for s in ASPEN)})
-    upload = st.file_uploader("Open a case file", type=suffixes,
+    purpose = st.session_state.get("aeg_open_purpose")
+    case_types = {"Contingencies": {*UPLOAD_EXTENSIONS, "aegcase"}, "Dynamics": {"raw", "rawx", "sav", "dyr"},
+                  "Short circuit": {"olx", "olr"}, "EMT": {"cir", "net", "pscx", "pslx", "pswx", "inf", "out", "psout"}}
+    companions_by_study = {"Contingencies": {"csv", "con"}, "Dynamics": {s[1:] for s in PSSE_ROLES},
+                           "Short circuit": {"adx", "adr", "chf"}, "EMT": {s[1:] for s in PSCAD_ROLES | PSCAD_EXTERNAL_ROLES}}
+    suffixes = case_types.get(purpose, {*UPLOAD_EXTENSIONS, "aegcase", "cir", "net",
+                                       *(s[1:] for s in PSSE_ROLES | PSCAD_ROLES), *(s[1:] for s in ASPEN)})
+    companion_types = companions_by_study.get(purpose, {"con", "csv", *(s[1:] for s in PSSE_ROLES | PSCAD_ROLES | PSCAD_EXTERNAL_ROLES),
+                                                         *(s[1:] for s in ASPEN)})
+    if purpose:
+        st.markdown(f"**{purpose} study files**")
+    upload = st.file_uploader("Open a case file", type=sorted(suffixes),
                               help="Select the primary case, project or workspace. Use the Mac launcher for private files.")
     companions = st.file_uploader("Companion models and libraries", accept_multiple_files=True,
-                                  type=sorted({s[1:] for s in PSSE_ROLES | PSCAD_ROLES | PSCAD_EXTERNAL_ROLES}
-                                              | {s[1:] for s in ASPEN}),
-                                  help="Select related DYR/DLL, PSCX/PSLX or ordered ASPEN change files alongside their base.")
-    st.caption("RAW / RAWX / SAV · PSCAD project or workspace · ASPEN OneLiner · PSLF EPC · MATPOWER · PowerWorld AUX · RLC netlist")
+                                  type=sorted(companion_types),
+                                  help="Select the matching outage definitions, dynamic models, project libraries or ordered ASPEN changes.")
+    if purpose == "Contingencies":
+        st.caption("Open a supported AC case. Optionally attach a named single-outage CON or a CSV with contingency,equipment_id columns.")
+    elif purpose == "Dynamics":
+        st.caption("Choose a base RAW and matching DYR. Native PSS®E libraries are identified with their case.")
+    elif purpose == "EMT":
+        st.caption("Open a circuit netlist, PSCAD project with its dependencies, or an INF with matching OUT channel blocks.")
+    elif purpose == "Short circuit":
+        st.caption("Open a full OLX or a native OLR. Select related ADX or CHF change files in application order.")
+    else:
+        st.caption("RAW / RAWX / SAV · PSCAD project or workspace · ASPEN OneLiner · PSLF EPC · MATPOWER · PowerWorld AUX · RLC netlist")
     sample = Path(__file__).with_name("demo") / "psse" / "three_bus.raw"
-    st.caption("These example files belong to the same synthetic three-bus system.")
-    static, dynamics = st.columns(2)
-    static.download_button("Example RAW file", sample.read_bytes(), sample.name, "application/octet-stream")
-    dyr_sample = sample.with_suffix(".dyr")
-    dynamics.download_button("Example dynamics file", dyr_sample.read_bytes(), dyr_sample.name, "application/octet-stream")
+    if purpose in (None, "Dynamics", "Contingencies"):
+        with st.expander("Example files"):
+            static, companion = st.columns(2)
+            static.download_button("Example RAW file", sample.read_bytes(), sample.name, "application/octet-stream")
+            if purpose == "Contingencies":
+                companion.download_button("Example outage file", "CONTINGENCY 'West to East A'\nOPEN BRANCH FROM BUS 101 TO BUS 205 CKT A\nEND\n",
+                                          "three_bus.con", "text/plain")
+            else:
+                dyr_sample = sample.with_suffix(".dyr")
+                companion.download_button("Example dynamics file", dyr_sample.read_bytes(), dyr_sample.name, "application/octet-stream")
     ws = st.session_state.aeg_workspace
     doc = st.session_state.get("aeg_native_document")
     attached = st.session_state.get("aeg_model_set")
@@ -115,12 +149,18 @@ def _open_dialog() -> None:
                 document, group = open_study(upload.name, entries)
                 if isinstance(document, Workspace):
                     activate_workspace(document)
-                    st.session_state.aeg_pending_section = "Model files" if group and companions else "One-line & atlas"
+                    if document.contingency_set or purpose == "Contingencies":
+                        st.session_state.aeg_pending_section = "Contingencies"
+                    else:
+                        st.session_state.aeg_pending_section = purpose or ("Model files" if group and companions else "One-line & atlas")
                 else:
+                    if purpose == "Contingencies":
+                        raise ValueError("This source has no qualified AC conversion for a contingency study.")
                     if st.session_state.get("aeg_native_document") is None:
                         st.session_state.aeg_background_model_set = st.session_state.get("aeg_model_set")
                     st.session_state.aeg_native_document = document
-                    st.session_state.aeg_native_files_open = bool(companions and group and group.family == "PSCAD")
+                    st.session_state.aeg_native_files_open = ("emt" if purpose == "EMT" and group and upload.name in group.projects
+                                                             else bool(companions and group and group.family == "PSCAD"))
                     for key in ("aeg_pscad_download", "aeg_modern_download", "aeg_native_load_report"):
                         st.session_state.pop(key, None)
                 st.session_state.aeg_model_set = group
@@ -129,23 +169,31 @@ def _open_dialog() -> None:
         else:
             _close_open_dialog()
             st.rerun()
-    st.divider()
-    demos = list(DEMO_CASES)
-    selected = st.selectbox("Network model", demos, index=demos.index(ws.case.case_id) if ws.case.case_id in demos else 0,
-                            format_func=DEMO_CASES.get, key="aeg_library_selection")
-    if st.button("Open library case"):
+    show_library = purpose in {None, "Contingencies"}
+    if show_library:
+        st.divider()
+        demos = list(DEMO_CASES)
+        selected = st.selectbox("Network model", demos, index=demos.index(ws.case.case_id) if ws.case.case_id in demos else 0,
+                                format_func=DEMO_CASES.get, key="aeg_library_selection")
+    if show_library and st.button("Open library case"):
         try:
             activate_demo(selected)
         except (ValueError, OSError, ImportError) as exc:
             st.error(str(exc))
         else:
-            st.session_state.aeg_pending_section = "One-line & atlas"
+            st.session_state.aeg_pending_section = purpose or "One-line & atlas"
             _close_open_dialog()
             st.rerun()
     with st.expander("Other vendor formats"):
         st.caption("For AC from PSS®E SAV, export a supported RAW. For PSLF binary cases, export EPC. "
                    "Use the vendor workbench to inspect PowerWorld PWB. Open ASPEN OLR or OLX here for fault studies.")
-        st.page_link("pages/6_Case_workbench.py", label="Vendor case workbench", icon=":material/open_in_new:")
+        if st.button("Vendor case workbench", icon=":material/folder_copy:"):
+            if doc is None:
+                st.session_state.aeg_pending_section = "Vendor cases"
+            else:
+                st.session_state.aeg_native_files_open = "vendor"
+            _close_open_dialog()
+            st.rerun()
     if st.button("Cancel", key="aeg_cancel_open"):
         _close_open_dialog()
         st.rerun()

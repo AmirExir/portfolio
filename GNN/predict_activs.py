@@ -14,6 +14,7 @@ from .activs_source import load_activs, sample_group
 from .base_voltage_study import reference_features
 from .ieee_benchmark import SOLVER, _features, intact_reference, voltage_screen
 from .output_files import new_output
+from .gnn_device import checked_device
 
 
 def decision(scores: np.ndarray, cutoff: float) -> np.ndarray:
@@ -22,11 +23,13 @@ def decision(scores: np.ndarray, cutoff: float) -> np.ndarray:
 
 
 def predict(model_path: Path, source_case: Path, seed: int, index: int, condition: str,
-            verify_ac: bool = False) -> pd.DataFrame:
+            verify_ac: bool = False, *, device: str = "cpu") -> pd.DataFrame:
     """Score eligible source buses from a known base and proposed schedules and topology."""
     if condition not in ("intact", "line-open") or min(seed, index) < 0:
         raise ValueError("Choose an intact or line-open condition and nonnegative seed and index.")
+    backend = checked_device(device)
     model, contract = load_model(model_path)
+    model.to(backend)
     base, conversion = load_activs(source_case)
     vm_base, base_schedule = intact_reference(base)
     net, scale, outage = sample_group(base, conversion, seed, index)
@@ -37,7 +40,7 @@ def predict(model_path: Path, source_case: Path, seed: int, index: int, conditio
     extra = reference_features(vm_base, base_schedule, x[:, [2, 3, 4]], post)
     features = torch.tensor(np.column_stack([x, extra]), dtype=torch.float32)
     with torch.inference_mode():
-        scores = model(features, edges).softmax(dim=1)[:, 1].cpu().numpy()
+        scores = model(features.to(backend), edges.to(backend)).softmax(dim=1)[:, 1].cpu().numpy()
     if not np.isfinite(scores).all():
         raise ValueError("Classifier returned nonfinite voltage scores.")
     naive, monitored = voltage_screen(vm_base, x[:, 0], post)
@@ -47,7 +50,7 @@ def predict(model_path: Path, source_case: Path, seed: int, index: int, conditio
         group = f"activsg2000-{index}"
         split = next((key for key, values in contract["training_groups"].items() if group in values), split)
     output = pd.DataFrame({
-        "case": "activsg2000", "seed": seed, "scenario_index": index, "condition": condition,
+        "case": "activsg2000", "gnn_device": str(next(model.parameters()).device), "seed": seed, "scenario_index": index, "condition": condition,
         "opened_matpower_branch_row_1based": int(net.line.at[outage, "source_branch_row"]) + 1 if post else None,
         "source_bus_id": net.bus.index.to_numpy()[monitored], "nominal_kv": x[monitored, 0],
         "prior_intact_voltage_pu": vm_base[monitored], "unchanged_base_would_flag": naive[monitored],

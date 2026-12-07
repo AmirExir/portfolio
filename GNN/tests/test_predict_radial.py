@@ -81,7 +81,7 @@ class RadialPredictionTests(unittest.TestCase):
                         screen.report['radius'] = 0.0
                         narrow = root / 'narrow.gmodel'
                         save_screen(narrow, screen, 'cigre_mv', mode, study.metadata['source_case_sha256'])
-                        with patch('GNN.predict_radial.predict_values', return_value=np.full(14, -2.0)):
+                        with patch('GNN.predict_radial.device_prediction', return_value=np.full(14, -2.0)):
                             impossible = predict_feeder(narrow, 'cigre_mv', seed=809)
                         self.assertFalse(impossible.point_violation.any())
                         self.assertFalse(impossible.review_band_intersects_violation.any())
@@ -95,7 +95,7 @@ class RadialPredictionTests(unittest.TestCase):
                             frames.append(device)
                         pd.concat(frames).to_csv(schedule, index=False)
                         simulated_reference = np.r_[101., np.full(13, 40.)]
-                        with patch('GNN.predict_radial.predict_values', return_value=np.full(14, 40.0)):
+                        with patch('GNN.predict_radial.device_prediction', return_value=np.full(14, 40.0)):
                             custom = predict_feeder(narrow, 'cigre_mv', dispatch_csv=schedule)
                             with patch('GNN.predict_radial.solve_operating_point',
                                        return_value=(np.ones(15), simulated_reference)):

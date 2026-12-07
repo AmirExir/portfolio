@@ -17,7 +17,7 @@ PROJECT = Path(__file__).resolve().parents[1]
 class WorkbenchTests(TestCase):
     def test_bundled_vendor_routes_and_replay(self) -> None:
         app = AppTest.from_file(str(PROJECT / "app_streamlit_gnn_powergrid.py"), default_timeout=60).run()
-        self.assertIn("Open the vendor case workbench", [link.proto.label for link in app.get("page_link")])
+        self.assertIn("Project", app.radio(key="aeg_work_area").options[-1])
         app.switch_page("pages/6_Case_workbench.py").run()
         for fmt, counts in (("epc", (2007, 3043)), ("pwb", (2007, 3043)), ("aux", (2000, 3206)), ("olx", (4, 4))):
             with self.subTest(fmt=fmt):

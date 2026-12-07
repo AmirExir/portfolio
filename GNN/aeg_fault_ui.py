@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from .aspen_case import inspect_olx
@@ -25,7 +26,21 @@ def _render_result(report: dict, key: str) -> None:
         col.metric(f"Phase {phase['phase']} RMS", f"{phase['rms_ka']:.5f} kA")
     table = pd.DataFrame(report["phase_currents"]).rename(
         columns={"phase": "Phase", "rms_ka": "RMS fault current (kA)", "angle_deg": "Phase angle (°)"})
-    st.dataframe(table, hide_index=True, use_container_width=True)
+    diagram, readings = st.columns([1, 1.3], vertical_alignment="center")
+    fig = go.Figure()
+    colors = {"A": "#148978", "B": "#4686c5", "C": "#db8e38"}
+    for row in report["phase_currents"]:
+        angle, current = row["angle_deg"], row["rms_ka"]
+        if angle is not None and current > 0:
+            phase = row["phase"]
+            fig.add_scatterpolar(r=[0, current], theta=[angle, angle], mode="lines+markers", name=f"Phase {phase}",
+                                 line=dict(width=3, color=colors.get(phase)), hovertemplate="%{r:.5f} kA · %{theta:.2f}°<extra>%{fullData.name}</extra>")
+    fig.update_layout(height=235, margin=dict(l=30, r=30, b=25, t=22), showlegend=False,
+                      polar=dict(radialaxis=dict(rangemode="tozero", ticksuffix=" kA"),
+                                 angularaxis=dict(rotation=0, direction="counterclockwise")))
+    diagram.plotly_chart(fig, use_container_width=True, key=key+"_phase_vectors")
+    readings.markdown("**Phase current phasors**")
+    readings.dataframe(table, hide_index=True, use_container_width=True)
     st.caption(f"{report['engine']} · {report['created_utc']}")
     a, b = st.columns(2)
     a.download_button("Download study JSON", json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False),
