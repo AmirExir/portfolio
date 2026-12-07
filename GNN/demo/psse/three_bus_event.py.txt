@@ -1,0 +1,8 @@
+# Synthetic three-bus event. Times in seconds, fault admittance on 100 MVA base.
+import psspy
+
+psspy.run(0, 1.0, 0, 1, 0)
+psspy.dist_bus_fault(330, 1, 0.0, [0.0, -1e6])
+psspy.run(0, 1.1, 0, 1, 0)
+psspy.dist_clear_fault(1)
+psspy.run(0, 12.0, 0, 1, 0)

@@ -21,9 +21,9 @@ STUDY_HELP = {
 }
 FILE_HELP = {
     "Contingencies": "Open a steady-state case and optionally attach a supported .con file or AEGLab outage CSV.",
-    "Dynamics": "Choose a PSS®E .raw and its matching .dyr models. Define the supported fault in the Dynamics controls.",
+    "Dynamics": "Choose a PSS®E .raw and its matching .dyr models. Set the fault in the GUI or attach a supported single-fault .idv or .py excerpt.",
     "EMT": "Open a .cir or .net RLC case, a PSCAD project with its libraries, or a channel index with its output files.",
-    "Short circuit": "Open an ASPEN .olx or native .olr. Ordered change files require a configured OneLiner host.",
+    "Short circuit": "Open a full OLX and optional FLT for classical fault studies. Native OLR and ordered changes require a configured OneLiner host.",
 }
 
 
@@ -155,6 +155,16 @@ def _contingencies(ws: Workspace) -> None:
     choices = ["Selected equipment", "Contingency file", "All circuits"]
     mode = st.radio("Contingency set", choices, index=1 if ws.contingency_set else 0, horizontal=True,
                     key=f"aeg_outage_mode_{ws.case.source_sha256}_{st.session_state.get('aeg_file_revision', 0)}")
+    with st.expander("Working network and outage equipment"):
+        data = ws.working_equipment()
+        term = st.text_input("Find outage equipment by ID or name", key=f"aeg_outage_find_{ws.case.source_sha256}").strip()
+        if term:
+            data = data.loc[data.equipment_id.str.contains(term, regex=False, case=False) |
+                            data.name.str.contains(term, regex=False, case=False, na=False)]
+        st.caption(f"Showing {min(len(data), 250):,} of {len(data):,} matching records in {ws.case.name}.")
+        visible = data.head(250)[["equipment_id", "kind", "name", "in_service"]].copy()
+        st.dataframe(visible.rename(columns={"equipment_id": "Equipment ID", "kind": "Type", "name": "Name",
+                                             "in_service": "In service"}), hide_index=True, use_container_width=True)
     criteria_controls(ws)
     if mode == "All circuits":
         show_sweep(ws, expanded=True)
@@ -165,12 +175,17 @@ def _contingencies(ws: Workspace) -> None:
 
 def _dynamics() -> None:
     from .aeg_model_set import open_model_set
-    from .aeg_specialist import _kundur, _pair
+    from .aeg_specialist import andes_python, _kundur, _pair
     group = st.session_state.get("aeg_model_set")
     sources = ["Three-bus RAW and DYR example", "Kundur two-area benchmark"]
     if group and group.family == "PSS®E":
         sources.insert(0, "Current PSS®E model files")
     _study_header("Dynamic stability", "Positive-sequence transient and modal analysis · ANDES · CPU", "Dynamics")
+    if andes_python():
+        st.caption("ANDES worker configured · live simulations available on this host")
+    else:
+        st.info("This host displays recorded dynamic results and inspects matched model files. Live simulation needs the "
+                "separate ANDES 2.0.0 environment. The Mac launcher uses it when installed.")
     chosen = st.radio("Dynamics study model", sources, horizontal=True,
                       help="Choose the source model for the fault study. The examples have their own network and machine data.")
     if chosen == "Kundur two-area benchmark":

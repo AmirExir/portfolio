@@ -70,8 +70,9 @@ def supports_raw_export(ws: Workspace) -> bool:
 
 
 # Only fields modeled independently by the RAW importer can be patched.
-_RAW_FIELDS = {"load": {"service": 2, "p_mw": 5, "q_mvar": 6}, "fixed shunt": {"service": 2},
-               "generator": {"p_mw": 2, "vm_pu": 6}, "branch": {"service": 13},
+_RAW_FIELDS = {"bus": {"name": 1}, "load": {"service": 2, "p_mw": 5, "q_mvar": 6}, "fixed shunt": {"service": 2, "p_mw": 3, "q_mvar": 4},
+               "generator": {"p_mw": 2, "vm_pu": 6, "max_q_mvar": 4, "min_q_mvar": 5,
+                             "max_p_mw": 16, "min_p_mw": 17}, "branch": {"service": 13},
                "transformer": {"service": 11}}
 _RAW_KIND = {"branch": "line", "fixed shunt": "shunt"}
 _FIELD = re.compile(r"(?:'(?:[^']|'')*'|[^',/\r\n])*")
@@ -108,9 +109,13 @@ def export_raw(ws: Workspace) -> bytes:
             raw = stream.read(MAX_UPLOAD_BYTES + 1)
     if sha256(raw).hexdigest() != ws.case.source_sha256:
         raise ValueError("Original RAW checksum mismatch.")
-    if not ws.parameters and not ws.edits:
+    if not ws.parameters and not ws.edits and not ws.names:
         return raw
     remaining = {uid: dict(values) for uid, values in ws.parameters.items()}
+    for uid, name in ws.names.items():
+        if not uid.startswith("bus:") or len(name) > 12 or not name.isascii() or "'" in name:
+            raise ValueError(f"Only bus names of up to 12 ASCII characters without apostrophes can be exported to RAW. Save {uid} in .aegcase.")
+        remaining.setdefault(uid, {})["name"] = f"'{name}'"
     for uid, flag in ws.edits.items():
         remaining.setdefault(uid, {})["service"] = int(flag)
     # Decode as UTF-8 without stripping an optional BOM in the unmodified header.
@@ -128,7 +133,9 @@ def export_raw(ws: Workspace) -> bytes:
         if kind not in _RAW_FIELDS or (kind == "transformer" and row % 4 != 1):
             continue
         fields = _fields(line)
-        if kind in ("branch", "transformer"):
+        if kind == "bus":
+            args = [int(fields[0])]
+        elif kind in ("branch", "transformer"):
             args = [int(fields[0]), int(fields[1]), fields[2 if kind == "branch" else 3]]
         else:
             args = [int(fields[0]), fields[1]]
@@ -136,9 +143,24 @@ def export_raw(ws: Workspace) -> bytes:
         if uid not in remaining:
             continue
         changes = remaining.pop(uid)
+        # Accepted transformers use CZ=1, so the Z row is already on the system MVA base.
+        if kind in ("branch", "transformer"):
+            z_positions = (3, 4) if kind == "branch" else (0, 1)
+            z_fields = {pos: str(changes.pop(key)) for key, pos in zip(("series_r_pu", "series_x_pu"), z_positions)
+                        if key in changes}
+            if z_fields:
+                z_row = n + (kind == "transformer")
+                lines[z_row] = _patch_fields(lines[z_row], z_fields)
+        if not changes:
+            continue
         positions = _RAW_FIELDS[kind]
         if not changes.keys() <= positions.keys():
             raise ValueError(f"Native RAW export does not support these changes on {uid}. Save as .aegcase.")
+        if any(value is None for value in changes.values()):
+            raise ValueError(f"An unspecified working limit cannot be written as a numeric RAW field for {uid}. Save as .aegcase.")
+        if kind == "fixed shunt" and "q_mvar" in changes:
+            # RAW BL is injected Mvar at 1 pu, pandapower shunts use consumer sign.
+            changes["q_mvar"] = -changes["q_mvar"]
         lines[n] = _patch_fields(lines[n], {positions[key]: str(value) for key, value in changes.items()})
     if remaining:
         raise ValueError(f"Native RAW export cannot represent the working edit to {next(iter(remaining))}. Save as .aegcase.")

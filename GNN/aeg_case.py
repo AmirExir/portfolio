@@ -139,7 +139,12 @@ def _complete(case_id: str, name: str, digest: str, net: Any, buses: pd.DataFram
     br_rows = branches.copy()
     br_rows["equipment_id"] = br_rows.branch_id
     br_rows["in_service"] = br_rows.branch_id.map(dict(available))
-    br_rows["name"] = (br_rows["kind"] + " " + br_rows.from_bus.astype(str) + " – " + br_rows.to_bus.astype(str))
+    fallback = br_rows["kind"] + " " + br_rows.from_bus.astype(str) + " – " + br_rows.to_bus.astype(str)
+    names = br_rows.get("name", pd.Series(pd.NA, index=br_rows.index, dtype="string")).astype("string")
+    for kind, subset in br_rows.groupby("pp_table"):
+        source = subset.pp_index.map(net[kind]["name"]).astype("string")
+        names.loc[subset.index] = names.loc[subset.index].replace("", pd.NA).fillna(source)
+    br_rows["name"] = names.replace("", pd.NA).fillna(fallback)
     collected = [bus_rows, br_rows.drop(columns=["route_lonlat", "route_source"])]
     for table_name in ("ext_grid", "gen", "sgen", "load", "shunt", "switch"):
         device = net[table_name]

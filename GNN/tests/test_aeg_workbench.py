@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from GNN.tests.desk_navigation import go_to
+from GNN.tests.desk_navigation import drawing_spec, go_to, record_table
 import unittest
 
 from streamlit.testing.v1 import AppTest
@@ -133,10 +133,10 @@ class GuiTests(unittest.TestCase):
         go_to(app, "Equipment")
         widget(app.selectbox, "Equipment table").select("Branches").run()
         widget(app.text_input, "Filter IDs, names or terminal buses").set_value("line:10").run()
-        self.assertEqual(app.dataframe[0].value.equipment_id.tolist(), ["line:10"])
+        self.assertEqual(record_table(app).equipment_id.tolist(), ["line:10"])
         widget(app.button, "Take out of service").click().run()
-        self.assertTrue(next(f.value for f in app.dataframe if "source_in_service" in f.value).source_in_service.iloc[0])
-        self.assertFalse(next(f.value for f in app.dataframe if "working_in_service" in f.value).working_in_service.iloc[0])
+        self.assertTrue(record_table(app).source_in_service.iloc[0])
+        self.assertFalse(record_table(app).working_in_service.iloc[0])
         widget(app.button, "Open on diagram").click().run()
         self.assertEqual(app.session_state.aeg_section, "One-line & atlas")
         ws = app.session_state.aeg_workspace
@@ -162,7 +162,7 @@ class GuiTests(unittest.TestCase):
         widget(app.button, "Whole case").click().run()
         self.assertEqual(widget(app.radio, "Drawing").value, "Geographic atlas")
         self.assertEqual(len(app.session_state.aeg_workspace.visible), 320)
-        spec = json.loads(app.get("plotly_chart")[0].proto.spec)
+        spec = drawing_spec(app)
         self.assertEqual(spec["layout"]["mapbox"]["style"], "open-street-map")
         widget(app.button, "Run AC power flow").click().run()
         go_to(app, "Contingencies")

@@ -45,7 +45,10 @@ class _Row:
         return line
 
 
-def _rows(lines: list[str]) -> Iterator[_Row]:
+_GEN_BOUNDS = {"max_p_mw": 9, "min_p_mw": 10, "max_q_mvar": 12, "min_q_mvar": 13}
+
+
+def _rows(lines: list[str], require_gen_bounds: bool = False) -> Iterator[_Row]:
     section = ""
     for number, line in enumerate(lines):
         header = _HEADING.match(line)
@@ -54,7 +57,10 @@ def _rows(lines: list[str]) -> Iterator[_Row]:
             if section in _EXPECTED:
                 names = header[2].lower().split()
                 start = _EXPECTED[section][0]
-                if start not in names or tuple(names[names.index(start):][:len(_EXPECTED[section])]) != _EXPECTED[section]:
+                expected = _EXPECTED[section]
+                if require_gen_bounds and section == "generator":
+                    expected += ("qmax", "qmin")
+                if start not in names or tuple(names[names.index(start):][:len(expected)]) != expected:
                     raise ValueError(f"Unqualified {section} EPC column layout. Save as .aegcase.")
             continue
         if section not in _EXPECTED or not re.match(r"^\s*\d+\s+", line):
@@ -86,6 +92,14 @@ def export_epc(ws: Workspace) -> bytes:
         raise ValueError("Original EPC checksum mismatch.")
     if ws.edits:
         raise ValueError("EPC export qualifies fixed service states. Save switching changes as .aegcase.")
+    if ws.names:
+        raise ValueError("Working equipment names are preserved in .aegcase. Save as .aegcase.")
+    check_bounds = False
+    for uid, fields in ws.parameters.items():
+        if fields.keys() & _GEN_BOUNDS.keys():
+            check_bounds = True
+        if None in fields.values() or not fields.keys() <= {"p_mw", "q_mvar", "vm_pu", *_GEN_BOUNDS}:
+            raise ValueError(f"EPC export does not support this working property on {uid}. Save as .aegcase.")
     if not ws.parameters:
         return raw
     report = solve_case(case, parameters=ws.parameters, limits=ws.limits, include_injections=True)
@@ -106,7 +120,7 @@ def export_epc(ws: Workspace) -> bytes:
         ending = lines[index][len(lines[index].rstrip("\r\n")):]
         lines.insert(index + 1, SNAPSHOT_NOTE + ending)
     edited = set()
-    for row in _rows(lines):
+    for row in _rows(lines, check_bounds):
         values = ws.parameters.get(row.uid, {})
         updates = {}
         if row.section == "bus":
@@ -116,7 +130,7 @@ def export_epc(ws: Workspace) -> bytes:
         elif row.section == "generator":
             actual = injections.get(row.uid, {})
             updates = {index: actual[key] for index, key in [(8, "p_mw"), (11, "q_mvar")] if key in actual}
-            for key, index in (("p_mw", 8), ("q_mvar", 11)):
+            for key, index in {"p_mw": 8, "q_mvar": 11, **_GEN_BOUNDS}.items():
                 if key in values:
                     updates[index] = values[key]
         else:
@@ -137,6 +151,7 @@ def export_epc(ws: Workspace) -> bytes:
     for uid in current.index[current.pp_table.isin(["load", "gen", "sgen", "ext_grid"])]:
         expected = ws.editable_values(uid)
         restored = reopened.editable_values(uid)
-        if any(not isclose(restored[key], value, rel_tol=1e-12, abs_tol=1e-8) for key, value in expected.items()):
+        if restored.keys() != expected.keys() or any(
+                not isclose(restored[key], value, rel_tol=1e-12, abs_tol=1e-8) for key, value in expected.items()):
             raise ValueError(f"{uid} lost a working setpoint in the solved EPC. Save as .aegcase.")
     return result

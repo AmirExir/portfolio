@@ -8,7 +8,7 @@ import pandas as pd
 
 from .aeg_case import AegCase
 from .aeg_contingency_file import ContingencySet
-from .aeg_parameters import parameter_overrides, source_values
+from .aeg_parameters import parameter_overrides, source_properties
 from .aeg_studies import StudyLimits, run_contingencies, solve_case
 
 
@@ -21,7 +21,8 @@ class Workspace:
     focus_bus: int = field(init=False)
     focus_branch: str | None = None
     edits: dict[str, bool] = field(default_factory=dict)
-    parameters: dict[str, dict[str, float]] = field(default_factory=dict)
+    parameters: dict[str, dict[str, float | None]] = field(default_factory=dict)
+    names: dict[str, str] = field(default_factory=dict, kw_only=True)
     view_history: list = field(default_factory=list)
     edit_history: list = field(default_factory=list)
     reports: dict[str, dict] = field(default_factory=dict)
@@ -94,11 +95,16 @@ class Workspace:
     @property
     def change_count(self) -> int:
         """Count working service flags and individual setpoint overrides."""
-        return len(self.edits) + sum(len(fields) for fields in self.parameters.values())
+        return len(self.edits) + len(self.names) + sum(len(fields) for fields in self.parameters.values())
 
     def working_equipment(self, *, include_readings: bool = False) -> pd.DataFrame:
         """Return current inputs and optionally attach separately identified solved device readings."""
         data = self._items.copy()
+        data["source_in_service"] = data["in_service"]
+        if self.edits:
+            data.loc[list(self.edits), "in_service"] = pd.Series(self.edits)
+        if self.names:
+            data.loc[list(self.names), "name"] = pd.Series(self.names)
         for uid, fields in self.parameters.items():
             for key, value in fields.items():
                 data.at[uid, key] = value
@@ -108,42 +114,78 @@ class Workspace:
                 data["solved_" + quantity] = data.index.map({uid: row[quantity] for uid, row in readings.items()})
         return data.reset_index(drop=True)
 
-    def editable_values(self, equipment_id: str) -> dict[str, float]:
-        """Return editable independent inputs at their current working values."""
-        return {**source_values(self.case.net, self._item(equipment_id)), **self.parameters.get(equipment_id, {})}
-
-    def set_parameters(self, equipment_id: str, values: dict[str, float]) -> None:
-        """Apply a single reversible input transaction and invalidate all prior results."""
+    def property_values(self, equipment_id: str) -> dict[str, str | float | bool | None]:
+        """Return the working display name, service flag and supported physical inputs for one record."""
         item = self._item(equipment_id)
-        if not isinstance(values, dict) or not values:
-            raise ValueError("Supply one or more setpoint fields.")
-        changes = parameter_overrides(self.case.net, item, {**self.parameters.get(equipment_id, {}), **values})
-        if changes == self.parameters.get(equipment_id, {}):
+        return {"name": self.names.get(equipment_id, str(item["name"])), "in_service": self.active(equipment_id),
+                **source_properties(self.case.net, item), **self.parameters.get(equipment_id, {})}
+
+    def editable_values(self, equipment_id: str) -> dict[str, float]:
+        """Return current finite physical input values for legacy numeric editors."""
+        item = self._item(equipment_id)
+        values = {**source_properties(self.case.net, item), **self.parameters.get(equipment_id, {})}
+        return {key: value for key, value in values.items() if value is not None}
+
+    def working_name(self, equipment_id: str) -> str:
+        """Return a working display name while retaining the immutable equipment key."""
+        return self.names.get(equipment_id, str(self._item(equipment_id)["name"]))
+
+    def name_override(self, equipment_id: str, name: str) -> str | None:
+        """Normalize a display name. Blank or the source name restores the source label."""
+        original = str(self._item(equipment_id)["name"])
+        if not isinstance(name, str) or any(not char.isprintable() for char in name):
+            raise ValueError("Enter a single-line equipment name using printable characters.")
+        label = name.strip()
+        if not label or label == original:
+            return None
+        if len(label) > 120:
+            raise ValueError("Equipment names are limited to 120 characters.")
+        return label
+
+    def update_properties(self, equipment_id: str, *, name: str | None = None, in_service: bool | None = None,
+                          values: dict[str, float | None] | None = None) -> None:
+        """Validate the whole property form before applying it as a single reversible edit."""
+        item = self._item(equipment_id)
+        if in_service is not None and type(in_service) is not bool:
+            raise ValueError("Service state must be true or false.")
+        active = self.active(equipment_id) if in_service is None else in_service
+        alias = self.names.get(equipment_id) if name is None else self.name_override(equipment_id, name)
+        changes = self.parameters.get(equipment_id, {})
+        if values is not None:
+            if not isinstance(values, dict):
+                raise ValueError("Supply a mapping of equipment properties.")
+            if values:
+                changes = parameter_overrides(self.case.net, item, {**changes, **values})
+        if (changes == self.parameters.get(equipment_id, {}) and active == self.active(equipment_id)
+                and alias == self.names.get(equipment_id)):
             return
-        self._remember_edits()
+        # Nested device maps are replaced as units, so the undo snapshot can be shallow.
+        self.edit_history.append((self.edits.copy(), self.parameters.copy(), self.names.copy()))
+        if active != bool(item.in_service):
+            self.edits[equipment_id] = active
+        else:
+            self.edits.pop(equipment_id, None)
+        if alias is None:
+            self.names.pop(equipment_id, None)
+        else:
+            self.names[equipment_id] = alias
         if changes:
             self.parameters[equipment_id] = changes
         else:
-            self.parameters.pop(equipment_id)
+            self.parameters.pop(equipment_id, None)
         self._clear_results()
 
-    def _remember_edits(self) -> None:
-        # Nested per-device records are always replaced as a unit.
-        self.edit_history.append((self.edits.copy(), self.parameters.copy()))
+    def set_parameters(self, equipment_id: str, values: dict[str, float | None]) -> None:
+        """Apply a single reversible input transaction and invalidate prior results."""
+        if not values:
+            raise ValueError("Supply one or more setpoint fields.")
+        self.update_properties(equipment_id, values=values)
 
     def set_service(self, equipment_id: str, in_service: bool) -> None:
-        """Record a working-copy change and clear all earlier electrical results."""
-        item = self._item(equipment_id)
+        """Set the independent service flag (or switch position) on the working copy."""
         if type(in_service) is not bool:
             raise ValueError("Service state must be true or false.")
-        if in_service == self.active(equipment_id):
-            return
-        self._remember_edits()
-        if bool(item.in_service) == in_service:
-            self.edits.pop(equipment_id, None)
-        else:
-            self.edits[equipment_id] = in_service
-        self._clear_results()
+        self.update_properties(equipment_id, in_service=in_service)
 
     def execute(self, action: str, **params: Any) -> str:
         """Dispatch explicit GUI or assistant actions against the active case only."""
@@ -194,12 +236,13 @@ class Workspace:
             return f"Updated the working setpoints for {key}."
         elif action == "undo_edit":
             if self.edit_history:
-                self.edits, self.parameters = self.edit_history.pop()
+                self.edits, self.parameters, self.names = self.edit_history.pop()
                 self._clear_results()
             return f"{self.change_count} working changes."
         elif action == "run_ac":
             report = solve_case(self.case, dict(self.edits), limits=self.limits, parameters=self.parameters,
                                 include_device_readings=True)
+            self.label_report(report)
             self.selected_report = "Base case"
             self.reports[self.selected_report] = report
             return self.execute("results")
@@ -208,6 +251,7 @@ class Workspace:
 
             self.sweep_report = None
             self.sweep_report = run_sweep(self.case, self.edits, limits=self.limits, parameters=self.parameters, progress=params.get("progress"))
+            self.sweep_report["working_names"] = self.names.copy()
             outcomes = ", ".join(f"{n} {label}" for label, n in self.sweep_report["status_counts"].items())
             return (f"{self.case.name} · {self.sweep_report['attempted']} independent circuit outages · {outcomes}. "
                     "Open Study results for the full sweep and downloads.")
@@ -227,6 +271,7 @@ class Workspace:
                 raise ValueError("Select at least one contingency.")
             self.reports = {key: value for key, value in self.reports.items() if key == "Base case"}
             for key, report in zip(outages, reports, strict=True):
+                self.label_report(report)
                 if source is not None:
                     report["contingency_definition"] = {"name": names[key], "file": source.filename,
                                                         "sha256": source.sha256, "case_sha256": source.case_sha256}
@@ -268,6 +313,15 @@ class Workspace:
             raise ValueError(f"Unknown study action {action!r}.")
         return f"The one-line shows {len(self.visible):,} of {len(self._all_buses):,} buses."
 
+    def label_report(self, report: dict) -> None:
+        """Attach working labels to a solved report while retaining source equipment IDs."""
+        report["working_names"] = self.names.copy()
+        if self.names:
+            for group in ("buses", "branches"):
+                for row in report[group]:
+                    if row["equipment_id"] in self.names:
+                        row["name"] = self.names[row["equipment_id"]]
+
     @property
     def report(self) -> dict | None:
         """Return the selected result for the current working copy."""
@@ -288,6 +342,9 @@ class Workspace:
         buses["AC status"] = "Unsolved"
         branches["status"] = "In service"
         for frame, key in ((buses, "equipment_id"), (branches, "branch_id")):
+            frame["name"] = frame[key].map(self._items["name"])
+            if self.names:
+                frame["name"] = frame[key].map(self.names).fillna(frame["name"])
             override = frame[key].map(self.edits).astype("boolean")
             base = frame[key].map(self._items.in_service)
             frame["in_service"] = override.where(override.notna(), base).astype(bool)

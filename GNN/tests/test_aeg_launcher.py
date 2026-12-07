@@ -13,7 +13,7 @@ class LauncherTests(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
-        for name in ("pages", "tests", "demo", "runs/reference"):
+        for name in ("pages", "tests", "demo", "equipment_component", "runs/reference"):
             (self.root / "GNN" / name).mkdir(parents=True)
         self.touch(launcher.ENTRY, 100)
         self.touch("GNN/pages/7_AEGLab.py", 120)
@@ -30,9 +30,12 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual(launcher.runtime_mtime(self.root), 120)
         self.touch("GNN/demo/weights.gmodel", 140)
         self.assertEqual(launcher.runtime_mtime(self.root), 140)
-        for epoch, extension in enumerate(("cir", "olx", "dyr"), start=141):
+        for epoch, extension in enumerate(("cir", "olx", "dyr", "flt", "idv", "py.txt"), start=141):
             self.touch(f"GNN/demo/study.{extension}", epoch)
             self.assertEqual(launcher.runtime_mtime(self.root), epoch)
+
+        self.touch("GNN/equipment_component/equipment.js", 160)
+        self.assertEqual(launcher.runtime_mtime(self.root), 160)
 
     def test_same_repo_entrypoint_and_process_start_required(self) -> None:
         process = Mock()

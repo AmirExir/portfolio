@@ -11,11 +11,13 @@ from tempfile import TemporaryDirectory
 
 from .aspen_case import AspenCase, inspect_olx
 from .case_exchange import MAX_UPLOAD
+from .aspen_fault import FaultSpec
+from .aspen_flt import read_flt
 
 BASES = {".olr", ".olx"}
 ROLES = {".olr": "Native base network", ".olx": "Full XML base network",
          ".adx": "XML network changes", ".chf": "Text network changes",
-         ".adr": "Unidentified companion · retained only"}
+         ".adr": "Unidentified companion · retained only", ".flt": "Fault specification"}
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,7 @@ class AspenDocument:
     inventory: AspenCase | None
     manifest: tuple[dict, ...]
     digest: str
+    faults: tuple[tuple[str, FaultSpec], ...] = ()
 
     @property
     def edits(self) -> dict:
@@ -53,13 +56,19 @@ def open_aspen(files: dict[str, bytes], primary: str) -> AspenDocument:
         if not name or any(c in name for c in ("/", "\\", ":", "\x00")) or name.casefold() in names:
             raise ValueError("ASPEN uploads need distinct filenames without directory paths.")
         if suffix not in ROLES or (name != primary and suffix in BASES):
-            raise ValueError("Choose one nonempty OLR/OLX and optional nonempty ADX, CHF or ADR companions.")
+            raise ValueError("Choose one nonempty OLR/OLX and matching fault definitions or ordered change files.")
         names.add(name.casefold())
         manifest.append({"order": len(manifest), "file": name, "role": ROLES[suffix], "bytes": len(data),
                          "sha256": sha256(data).hexdigest()})
     inventory = inspect_olx(ordered[primary]) if Path(primary).suffix.lower() == ".olx" else None
     digest = sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
-    return AspenDocument(primary, ordered, inventory, tuple(manifest), digest)
+    fault_files = [name for name in files if Path(name).suffix.lower() == ".flt"]
+    faults = ()
+    if fault_files:
+        if inventory is None or len(fault_files) != 1 or len(ordered) != 2:
+            raise ValueError("Open one full OLX and one FLT together. Apply native network changes before exporting the OLX.")
+        faults = read_flt(ordered[fault_files[0]], inventory)
+    return AspenDocument(primary, ordered, inventory, tuple(manifest), digest, faults)
 
 
 def native_python() -> Path | None:
@@ -71,6 +80,8 @@ def native_python() -> Path | None:
 
 def native_study(doc: AspenDocument, action: str, fault: dict | None = None) -> tuple[dict, bytes | None]:
     """Spawn the isolated native process on a temporary copy, preserving originals and change order."""
+    if doc.faults:
+        raise ValueError("Use the portable FLT event controls or the original fault file in native OneLiner.")
     if doc.has_unidentified:
         raise ValueError("ADR purpose is unresolved. Reopen the study with verified network change files.")
     python = native_python()

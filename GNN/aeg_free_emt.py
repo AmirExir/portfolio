@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from .aeg_rlc import Circuit, DEMO, MAX_BYTES, demo_reference, read_netlist, run_transient
+from .aeg_rlc import Circuit, DEMO, MAX_BYTES, demo_reference, read_netlist, run_transient, source_pulse
 
 
 def circuit_topology(circuit: Circuit) -> str:
@@ -93,11 +93,39 @@ def show_free_emt(source: tuple[str, bytes] | None = None) -> None:
         st.error(str(exc))
         return
     source_name = Path(filename).name
-    identity = (circuit.digest, source_name)
-    scope = "aeg_emt_rlc_" + sha256(repr(identity).encode()).hexdigest()
-    st.write(circuit.title)
-    st.caption(f"{Path(filename).name} · {len(circuit.nodes)} nodes plus ground · {len(circuit.elements)} elements · "
+    original_hash = circuit.digest
+    source_key = "aeg_emt_source_" + original_hash
+    st.markdown(f"**{circuit.title}**")
+    st.caption(f"{source_name} · {len(circuit.nodes)} nodes plus ground · {len(circuit.elements)} elements · "
                f"{1e3*circuit.duration_s:g} ms duration")
+    event = None
+    sources = {part.name: part for part in circuit.elements if part.waveform in {"pwl", "dc"}}
+    choices = ["As specified in netlist", "Timed source pulse"] if sources else ["As specified in netlist"]
+    mode = st.radio("EMT disturbance", choices, horizontal=True, key=source_key+"_mode",
+                    help="A source pulse adds a finite-rise disturbance to an independent voltage or current source.")
+    if mode == "Timed source pulse":
+        selection = st.columns(2)
+        source_id = selection[0].selectbox("Disturbed source", list(sources), key=source_key+"_device")
+        unit = "V" if sources[source_id].kind == "V" else "A"
+        offset = selection[1].number_input(f"Pulse offset ({unit})", value=-1., key=source_key+"_offset_"+unit,
+                                           help="Signed amount added to the original waveform during the pulse.")
+        duration_ms = 1e3*circuit.duration_s
+        cols = st.columns(3)
+        start_ms = cols[0].number_input("Pulse begins (ms)", value=duration_ms*0.3, format="%.6g", key=source_key+"_start")
+        clear_ms = cols[1].number_input("Return begins (ms)", value=duration_ms*0.7, format="%.6g", key=source_key+"_clear")
+        ramp_ms = cols[2].number_input("Edge duration (ms)", value=duration_ms*0.05, format="%.6g", key=source_key+"_edge")
+        try:
+            data = source_pulse(data, source_id, start_ms/1e3, clear_ms/1e3, ramp_ms/1e3, offset)
+            circuit = read_netlist(data)
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+        event = {"type": "additive finite-edge pulse", "source": source_id, "unit": unit, "offset": offset,
+                 "start_s": start_ms/1e3, "return_s": clear_ms/1e3, "edge_duration_s": ramp_ms/1e3}
+        st.download_button("Download disturbed netlist", data, file_name=Path(source_name).stem+"-pulse.cir",
+                           mime="text/plain", key=source_key+"_derived")
+    identity = (circuit.digest, source_name, original_hash)
+    scope = "aeg_emt_rlc_" + sha256(repr(identity).encode()).hexdigest()
     if st.button("Run free EMT", type="primary", key=scope+"_run",
                  help="Simulate the selected linear RLC netlist on the CPU and compare two timestep sizes. This engine runs without PSCAD."):
         st.session_state.pop("aeg_emt_rlc_result", None)
@@ -107,6 +135,8 @@ def show_free_emt(source: tuple[str, bytes] | None = None) -> None:
                 if circuit.digest == sha256(example).hexdigest():
                     meta["analytic_reference"] = demo_reference(frame)
                 meta["source_filename"] = source_name
+                meta["original_netlist_sha256"] = original_hash
+                meta["event"] = event if event else {"type": "sources as specified in netlist"}
                 st.session_state.aeg_emt_rlc_result = (identity, meta, frame)
                 st.session_state[scope+"_surface"] = "Waveforms"
         except ValueError as exc:
@@ -120,12 +150,18 @@ def show_free_emt(source: tuple[str, bytes] | None = None) -> None:
     surface = st.radio("EMT document", options, index=options.index(default), horizontal=True, key=scope+"_surface")
     st.session_state.aeg_emt_rlc_view = (identity, surface)
     if surface == "Schematic":
-        st.graphviz_chart(circuit_topology(circuit), use_container_width=True)
+        drawing, inventory = st.columns([1.4, 1])
+        drawing.graphviz_chart(circuit_topology(circuit), use_container_width=True)
+        inventory.dataframe(pd.DataFrame([{"Element": e.name, "+ node": e.positive, "− node": e.negative,
+                            "Value": f"{e.values[0]:g} " + {"R": "Ω", "L": "H", "C": "F"}[e.kind]
+                            if e.kind in "RLC" else e.waveform.upper()} for e in circuit.elements]),
+                            hide_index=True, use_container_width=True)
         st.caption("Shared node labels show electrical connections. Positive element current flows from the + terminal to the − terminal.")
         return
     if surface == "Netlist":
         st.code(data.decode("utf-8-sig"), language=None)
-        st.download_button("Download circuit netlist", data, file_name=source_name, mime="text/plain", key=scope+"_input")
+        name = Path(source_name).stem+"-pulse.cir" if event else source_name
+        st.download_button("Download circuit netlist", data, file_name=name, mime="text/plain", key=scope+"_input")
         st.caption("Initialization solves the DC operating point. Values are in ohms, henries and farads. "
                    "Voltage and current sources accept DC, piecewise-linear or sinusoidal inputs.")
         return

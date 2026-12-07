@@ -49,7 +49,7 @@ def study_overview(report: dict) -> dict:
 
 
 def run_sweep(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
-              parameters: Mapping[str, Mapping[str, float]] | None = None,
+              parameters: Mapping[str, Mapping[str, float | None]] | None = None,
               progress: Callable[[int, int, str], None] | None = None) -> dict:
     """Solve the working base and independently trip each in-service two-terminal circuit once.
 
@@ -97,6 +97,7 @@ def sweep_csv(report: dict) -> bytes:
     data["study_limits"] = json.dumps(report["limits"], sort_keys=True)
     data["working_edits"] = json.dumps(report["edits"], sort_keys=True)
     data["working_setpoints"] = json.dumps(report["parameters"], sort_keys=True)
+    data["working_names"] = json.dumps(report.get("working_names", {}), sort_keys=True)
     return data.to_csv(index=False).encode()
 
 

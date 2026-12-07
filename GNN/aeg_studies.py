@@ -271,7 +271,7 @@ def _device_bus_injections(case: AegCase, net: Any, solved: bool) -> dict:
 
 
 def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
-               outage: str | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None,
+               outage: str | None = None, parameters: Mapping[str, Mapping[str, float | None]] | None = None,
                include_injections: bool = False, include_device_readings: bool = False) -> dict:
     """Solve one model copy, retaining original IDs, explicit unsupplied buses and applied ratings."""
     limits = limits or StudyLimits()
@@ -361,7 +361,7 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
 
 
 def run_contingencies(case: AegCase, edits: Mapping[str, bool] | None, outages: Sequence[str],
-                      *, limits: StudyLimits | None = None, parameters: Mapping[str, Mapping[str, float]] | None = None,
+                      *, limits: StudyLimits | None = None, parameters: Mapping[str, Mapping[str, float | None]] | None = None,
                       include_device_readings: bool = False) -> list[dict]:
     """Run selected single outages independently on the same edited base, in requested order."""
     if not outages:

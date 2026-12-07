@@ -1,6 +1,6 @@
 """Regression coverage of source-aligned network data, terminal signs and an actual Streamlit bus view."""
 from dataclasses import replace
-import json
+from io import BytesIO
 import unittest
 
 import pandas as pd
@@ -8,8 +8,9 @@ from streamlit.runtime.pages_manager import PagesManager
 from streamlit.testing.v1 import AppTest
 from unittest.mock import patch
 
+from GNN.tests.desk_navigation import drawing_spec, record_table
 from GNN.aeg_case import load_demo
-from GNN.aeg_network_tables import bus_terminals, matching_records, network_sheet
+from GNN.aeg_network_tables import bus_terminals, matching_records, network_sheet, spreadsheet_csv
 from GNN.aeg_workspace import Workspace
 from GNN.one_line_meters import MeterLayers, branch_meter, bus_meter
 
@@ -17,6 +18,13 @@ from GNN.one_line_meters import MeterLayers, branch_meter, bus_meter
 class NetworkDeskTests(unittest.TestCase):
     def setUp(self) -> None:
         self.ws = Workspace(load_demo("raw3"))
+
+    def test_inventory_csv_retains_negative_power_and_treats_names_as_text(self) -> None:
+        table = pd.DataFrame([{"name": " =1+1", "terminal_mw": -60.5}])
+        exported = pd.read_csv(BytesIO(spreadsheet_csv(table)))
+        self.assertEqual(exported.name[0], "' =1+1")
+        self.assertEqual(exported.terminal_mw[0], -60.5)
+        self.assertEqual(table.name[0], " =1+1")
 
     def test_full_data_sheet_tracks_study_and_omits_invalid_values(self) -> None:
         ws = self.ws
@@ -71,7 +79,7 @@ else:
         with patch.object(PagesManager, "uses_pages_directory", False):
             app = AppTest.from_string(source, default_timeout=30).run()
             app.text_input[0].set_value("VALLEY").run()
-            self.assertEqual(list(app.dataframe[0].value.bus_id), [330])
+            self.assertEqual(list(record_table(app).bus_id), [330])
             next(b for b in app.button if b.label == "Bus view").click().run()
             self.assertEqual(next(b.value for b in app.selectbox if b.label == "Inspect bus"), 330)
             self.assertIn("114.654 kV", [m.value for m in app.metric])
@@ -107,26 +115,26 @@ network_view(st.session_state.ws)
             self.assertFalse(app.exception or app.warning)
             self.assertTrue(next(t.value for t in app.toggle if t.label == "GNN labels"))
             lookup = screen.rows.set_index("equipment_id").gnn_estimate
-            row = app.dataframe[0].value.iloc[0]
+            row = record_table(app).iloc[0]
             self.assertAlmostEqual(row["GNN voltage (pu)"], lookup.at[f"bus:{int(row.bus_id)}"])
-            figure = json.loads(app.get("plotly_chart")[0].proto.spec)
+            figure = drawing_spec(app)
             self.assertTrue(any("GNN " in str(trace.get("text", "")) for trace in figure["data"]))
             next(t for t in app.toggle if t.label == "GNN labels").set_value(False).run()
-            figure = json.loads(app.get("plotly_chart")[0].proto.spec)
+            figure = drawing_spec(app)
             self.assertFalse(any("GNN " in str(trace.get("text", "")) for trace in figure["data"]))
             ws.execute("run_contingencies", outages=[str(ws.case.branches.iloc[0].branch_id)])
             app.run()
-            self.assertNotIn("GNN voltage (pu)", app.dataframe[0].value)
+            self.assertNotIn("GNN voltage (pu)", record_table(app))
             ws.selected_report = "Base case"
             app.session_state.aeg_gnn_configuration = (*config[:-1], "different checkpoint")
             app.run()
-            self.assertNotIn("GNN voltage (pu)", app.dataframe[0].value)
+            self.assertNotIn("GNN voltage (pu)", record_table(app))
             app.session_state.aeg_gnn_configuration = config
             load_id = ws.case.equipment.loc[ws.case.equipment.pp_table.eq("load"), "equipment_id"].iloc[0]
             ws.set_service(load_id, False)
             app.run()
             self.assertNotIn("GNN labels", [t.label for t in app.toggle])
-            self.assertNotIn("GNN voltage (pu)", app.dataframe[0].value)
+            self.assertNotIn("GNN voltage (pu)", record_table(app))
         thermal = screen_working_case(ws, "thermal", "cpu", verify_ac=False)
         buses, branches = ws.diagram()
         self.assertIsNone(_add_predictions(buses, "Buses", thermal))

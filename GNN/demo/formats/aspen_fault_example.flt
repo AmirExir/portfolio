@@ -1,0 +1,4 @@
+[ASPEN SIMULTANEOUS FAULT SPECIFICATION VERSION 15.4]
+"Three-phase bus 102" 0 0 0 0 0 0 0 0 0 0 0 0 "DEMO EAST" "115"
+
+"Bus 102 phase A to ground" 0 1 0 0 0 0 0 0 0 0 0 0 "DEMO EAST" "115"

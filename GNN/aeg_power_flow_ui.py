@@ -3,6 +3,7 @@ import json
 import pandas as pd
 import streamlit as st
 
+from .aeg_network_tables import spreadsheet_csv
 from .aeg_workspace import Workspace
 
 
@@ -62,10 +63,7 @@ def results_view(ws: Workspace) -> None:
         if definition := report.get("contingency_definition"):
             exported = exported.assign(contingency_name=definition["name"], contingency_file=definition["file"],
                                        contingency_file_sha256=definition["sha256"])
-        for col in exported.select_dtypes(include=["object", "string"]):
-            exported[col] = exported[col].map(lambda v: "'" + v if isinstance(v, str) and
-                                              v.lstrip().startswith(("=", "+", "-", "@")) else v)
-        st.download_button(f"Download {key} CSV", exported.to_csv(index=False).encode(), file_name=f"{ws.case.case_id}-{key}.csv",
+        st.download_button(f"Download {key} CSV", spreadsheet_csv(exported), file_name=f"{ws.case.case_id}-{key}.csv",
                            mime="text/csv", key=f"aeg_csv_{key}")
     output = dict(case_id=ws.case.case_id, source_sha256=ws.case.source_sha256, selected=ws.selected_report,
                   studies=ws.reports)

@@ -3,86 +3,22 @@ from __future__ import annotations
 
 import gzip
 import hashlib
-from importlib.util import find_spec
-import io
 import json
-import os
 from pathlib import Path
-import subprocess
-import sys
-from tempfile import TemporaryDirectory
 from typing import Any
 
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from .aeg_andes_worker import andes_python, checked_trace, live_stability
 from .aeg_emt import MAX_BYTES, project_catalog, project_run_inputs, read_channels, run_project, verify_pscad_assets
-from .aeg_model_set import ModelSet
+from .aeg_dynamic_event import DynamicFault, read_psse_event
+from .aeg_model_set import ModelSet, dyr_inventory
+from .case_exchange import circuit_neighborhood
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDED = ROOT / "GNN/demo/dynamics"
-
-
-def andes_python() -> str | None:
-    """Resolve the operator-configured interpreter or the installed ANDES environment."""
-    executable = os.getenv("AEGLAB_ANDES_PYTHON")
-    if executable:
-        # Keep the venv interpreter path, even when its executable is a symlink.
-        path = Path(executable).expanduser().absolute()
-        return str(path) if path.is_file() and os.access(path, os.X_OK) else None
-    return sys.executable if find_spec("andes") else None
-
-
-def checked_trace(report: dict, data: bytes) -> pd.DataFrame:
-    """Verify source digest, sample count and finite declared channels before plotting."""
-    if hashlib.sha256(data).hexdigest() != report.get("trace_csv_sha256"):
-        raise ValueError("The voltage trajectory checksum does not match the study report.")
-    trace = pd.read_csv(io.BytesIO(data))
-    expected = {f"bus_{bus['bus_id']}_vm_pu" for bus in report["initial_ac"]["buses"]}
-    expected.update(report.get("state_channels", {}))
-    expected.add("time_s")
-    if len(trace) != report["simulation"]["number_of_samples"] or not expected.issubset(trace.columns):
-        raise ValueError("The trajectory does not match the reported sample or channel inventory.")
-    if not np.isfinite(trace.loc[:, sorted(expected)].to_numpy(dtype=float)).all():
-        raise ValueError("The trajectory contains a nonfinite channel value.")
-    return trace
-
-
-def live_stability(pair: tuple[bytes, bytes] | None = None, *, bus: int = 5, duration: float = 0.1) -> tuple[dict, bytes]:
-    """Execute the configured ANDES worker in a fresh study directory with bounded runtime."""
-    executable = andes_python()
-    if executable is None:
-        raise ValueError("Live stability needs the ANDES environment configured on this server.")
-    if pair is not None and any(not 0 < len(data) <= 8 * 1024**2 for data in pair):
-        raise ValueError("Use a nonempty RAW and DYR file, each up to 8 MiB.")
-    with TemporaryDirectory(prefix="aeg-andes-") as temp:
-        work = Path(temp)
-        report_path, trace_path = work / "report.json", work / "trace.csv"
-        name = "GNN.dynamic_benchmark" if pair is None else "GNN.aeg_dynamic_case"
-        args = [executable, "-m", name, "--report", str(report_path), "--trace", str(trace_path), "--include-states"]
-        if pair is not None:
-            raw, dyr = work / "input.raw", work / "input.dyr"
-            raw.write_bytes(pair[0])
-            dyr.write_bytes(pair[1])
-            args.extend(["--raw", str(raw), "--dyr", str(dyr), "--bus", str(bus), "--duration", str(duration)])
-        pycode = os.getenv("AEGLAB_ANDES_PYCODE")
-        if pycode:
-            args.extend(["--pycode-dir", str(Path(pycode).resolve())])
-        env = {**os.environ, "PYTHONPATH": str(ROOT), "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
-               "VECLIB_MAXIMUM_THREADS": "1", "MPLCONFIGDIR": str(work / "matplotlib")}
-        try:
-            run = subprocess.run(args, cwd=work, env=env, capture_output=True, text=True, timeout=240, check=False)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise RuntimeError("ANDES could not finish on this host within the four-minute study window.") from exc
-        if run.returncode:
-            lines = (run.stderr or run.stdout).strip().splitlines()
-            detail = lines[-1][:500] if lines else f"exit code {run.returncode}"
-            raise ValueError(f"ANDES study failed. {detail}")
-        report, data = json.loads(report_path.read_text(encoding="utf-8")), trace_path.read_bytes()
-        checked_trace(report, data)
-        return report, data
 
 
 def specialist_command(command: str) -> str:
@@ -148,7 +84,10 @@ def _dynamic_result(report: dict, data: bytes, key: str) -> None:
                                     f"Final sample ({unit})": trace[pick].iloc[-1].to_numpy()})
             st.dataframe(samples, hide_index=True, use_container_width=True)
     st.write("Post-fault recovery at buses above 100 kV")
-    st.dataframe(pd.DataFrame(report["recovery"]), hide_index=True)
+    if report.get("recovery_window_complete", True):
+        st.dataframe(pd.DataFrame(report["recovery"]), hide_index=True)
+    else:
+        st.info("This run ends less than 10 s after clearing. The full recovery window is unassessed.")
     counts = report["eigenvalue_counts"]
     tolerance = report.get("eigenvalue_real_tolerance_per_s")
     st.write("Intact-equilibrium eigenanalysis")
@@ -208,6 +147,12 @@ def _kundur() -> None:
             st.caption("The recorded benchmark is available on this server. Live runs require the optional ANDES installation.")
         report = json.loads((RECORDED / "kundur.json").read_text(encoding="utf-8"))
         data = gzip.decompress((RECORDED / "kundur.csv.gz").read_bytes())
+    with st.expander("Kundur buses and model inventory", expanded=True):
+        left, right = st.columns(2)
+        left.dataframe(pd.DataFrame(report["initial_ac"]["buses"]).rename(columns={"bus_id": "Bus", "vm_pu": "Initial V (pu)",
+                       "angle_degree": "Initial angle (°)"}), hide_index=True, use_container_width=True)
+        right.dataframe(pd.DataFrame(report["inventory"].items(), columns=["Source model", "Count"]),
+                        hide_index=True, use_container_width=True)
     _dynamic_result(report, data, "aeg_kundur")
 
 
@@ -226,14 +171,39 @@ def warn_original_study(base_hashes: set[str]) -> None:
                    "Save and reopen the edited case with matching dynamics to study those changes.")
 
 
+def _dynamic_network(tables: dict, bus: int, dyr: bytes) -> None:
+    """Draw the disturbance bus and source circuits from this dynamic model."""
+    buses = pd.DataFrame([dict(bus_id=int(r[0]), name=r[1], nominal_kv=float(r[2])) for r in tables["bus"]])
+    branches = [dict(from_bus=int(r[0]), to_bus=int(r[1]), circuit_id=r[2], kind="Line", in_service=int(r[13]) == 1)
+                for r in tables["branch"]]
+    branches.extend(dict(from_bus=int(r[0]), to_bus=int(r[1]), circuit_id=r[3], kind="Transformer", in_service=int(r[11]) == 1)
+                    for r in tables["transformer"][::4])
+    graph, _, _ = circuit_neighborhood(buses, pd.DataFrame(branches), bus)
+    with st.expander("Dynamic network and machine models", expanded=True):
+        drawing, devices = st.columns([1.25, 1])
+        drawing.graphviz_chart(graph, use_container_width=True)
+        devices.caption(f"Source dynamic case · {len(buses):,} buses · {len(branches):,} circuits")
+        devices.dataframe(pd.DataFrame(dyr_inventory(dyr))[["bus", "id_field", "model"]].rename(
+            columns={"bus": "Bus", "id_field": "Machine ID", "model": "DYR model"}), hide_index=True, use_container_width=True)
+
+
+def _dynamic_inputs(group: ModelSet) -> None:
+    st.dataframe(pd.DataFrame(group.records)[["filename", "role", "bytes"]], hide_index=True, use_container_width=True)
+    if group.models:
+        st.markdown("**Attached dynamics records**")
+        st.dataframe(pd.DataFrame(group.models), hide_index=True, use_container_width=True)
+
+
 def _pair(model_set: ModelSet | None = None) -> None:
     st.caption("Positive-sequence stability uses the original RAW/DYR operating point. Supported models are GENROU, GENCLS, EXDC2 and TGOV1, up to 150 buses.")
     if model_set is not None:
         raw_names, dyr_names = model_set.names(".raw"), model_set.names(".dyr")
         if model_set.names(".dll") or model_set.names(".snp"):
+            _dynamic_inputs(model_set)
             st.info("This set includes a native library or snapshot. Use its matching PSS®E environment to study those dynamics.")
             return
         if len(raw_names) != 1 or len(dyr_names) != 1:
+            _dynamic_inputs(model_set)
             st.info("Select one matching PTI 32/33 RAW and DYR to run this study in ANDES.")
             return
         names = [raw_names[0], dyr_names[0]]
@@ -249,9 +219,14 @@ def _pair(model_set: ModelSet | None = None) -> None:
         data = (raw.getvalue(), dyr.getvalue())
     from .aeg_dynamic_case import _check_dynamic_raw, validate_dyr
     from .raw_interchange import _source_records
-    _, tables = _source_records(data[0])
+    info, tables = _source_records(data[0])
     _check_dynamic_raw(tables)
-    validate_dyr(data[1], {(int(r[0]), r[1].strip()) for r in tables["generator"]})
+    try:
+        validate_dyr(data[1], {(int(r[0]), r[1].strip()) for r in tables["generator"]})
+    except ValueError:
+        if model_set is not None:
+            _dynamic_inputs(model_set)
+        raise
     if len(tables["bus"]) > 150:
         raise ValueError("The interactive stability worker accepts up to 150 source buses.")
     st.caption("Matched inputs · " + " + ".join(names))
@@ -259,28 +234,71 @@ def _pair(model_set: ModelSet | None = None) -> None:
     fingerprints = tuple(hashlib.sha256(content).hexdigest() for content in data)
     exact_example = fingerprints == (recorded["case_sha256"], recorded["dyr_sha256"])
     runtime = andes_python()
-    if not runtime and not exact_example:
-        st.info("The files passed the input checks. Live simulation requires the configured ANDES environment.")
-        return
     buses = [int(r[0]) for r in tables["bus"]]
-    bus = st.selectbox("Fault bus", buses, index=buses.index(recorded["event"]["bus"]) if exact_example else 0)
-    duration = st.number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01,
-                               help="Time between applying and clearing the three-phase fault in this ANDES scenario.")
-    identity = (*fingerprints, bus, duration, tuple(names))
+    attached = model_set.names(".idv") + model_set.names(".py") if model_set else []
+    scope = "_".join(fingerprints)
+    st.markdown("**Disturbance**")
+    label = st.radio("Dynamic event source", ["Fault controls", "PSS®E event file"], horizontal=True,
+                     index=int(bool(attached)), key=f"aeg_dynamic_event_{scope}_{model_set.identity if attached else ''}")
+    event_name, event_hash = None, None
+    if label == "PSS®E event file":
+        if attached:
+            event_name = attached[0]
+            content = model_set.data[event_name]
+        else:
+            upload = st.file_uploader("Single-fault PSS®E IDV or Python event", type=["idv", "py"], key=f"aeg_event_upload_{scope}",
+                                      help="Reads five supported numeric commands. An uploaded Python file is treated as text.")
+            if upload is None:
+                st.download_button("Example dynamic IDV", (RECORDED.parent / "psse/three_bus.idv").read_bytes(),
+                                   "three_bus.idv", "text/plain")
+                st.download_button("Example psspy event", (RECORDED.parent / "psse/three_bus_event.py.txt").read_bytes(),
+                                   "three_bus_event.py", "text/plain")
+                _dynamic_network(tables, int(tables["bus"][0][0]), data[1])
+                return
+            if upload.size > 64 * 1024:
+                raise ValueError("Choose an event file up to 64 KiB.")
+            content, event_name = upload.getvalue(), upload.name
+        event = read_psse_event(event_name, content, info["base_mva"], set(buses))
+        event_hash = hashlib.sha256(content).hexdigest()
+        st.caption(f"Event file · {event_name} · numerical event interpreted on the {info['base_mva']:g} MVA RAW base")
+    else:
+        cols = st.columns(2)
+        bus = cols[0].selectbox("Fault bus", buses, index=buses.index(recorded["event"]["bus"]) if exact_example else 0,
+                                key=f"aeg_dynbus_{scope}")
+        duration = cols[1].number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01,
+                                        help="Time between applying and clearing the three-phase fault.")
+        with st.expander("Event timing and fault impedance"):
+            cols = st.columns(2)
+            start = cols[0].number_input("Apply fault at (s)", min_value=0.001, max_value=29.98, value=1., format="%.3f")
+            stop = cols[1].number_input("Simulation end (s)", min_value=0.02, max_value=30., value=12.)
+            rf = cols[0].number_input("Fault resistance (pu)", min_value=0., value=0., format="%.6f")
+            xf = cols[1].number_input("Fault reactance (pu)", min_value=0., value=0.0001, format="%.6f")
+        event = DynamicFault(bus, start, start + duration, stop, rf, xf)
+        event.validate(set(buses))
+    st.caption(f"Apply ABC fault at bus {event.bus} at {event.start_s:g} s · clear to the intact network at "
+               f"{event.clear_s:g} s · stop at {event.stop_s:g} s · fault R {event.rf_pu:g}, X {event.xf_pu:g} pu.")
+    _dynamic_network(tables, event.bus, data[1])
+    identity = (*fingerprints, event, tuple(names), event_name, event_hash)
     warn_original_study({identity[0]})
     if st.button("Run uploaded dynamic study", disabled=not runtime,
-                 help="Start a fresh ANDES simulation using the matched original RAW/DYR and selected fault. A configured ANDES runtime is required."):
+                 help="Start a fresh ANDES simulation using the matched original RAW/DYR and selected disturbance."):
         st.session_state.pop("aeg_live_pair", None)
         with st.spinner("Solving the uploaded dynamic study…"):
-            report, csv_bytes = live_stability(data, bus=bus, duration=duration)
+            report, csv_bytes = live_stability(data, bus=event.bus, duration=event.clear_s-event.start_s,
+                                               start_s=event.start_s, stop_s=event.stop_s, rf_pu=event.rf_pu, xf_pu=event.xf_pu)
             report["source_files"] = names
+            if event_name is not None:
+                event_format = "IDV" if event_name.lower().endswith(".idv") else "psspy literal source"
+                report["event_input"] = {"format": f"PSS®E {event_format} single balanced fault", "filename": event_name,
+                                         "sha256": event_hash, "time_channel_sampling": "ANDES integration steps"}
             st.session_state["aeg_live_pair"] = (identity, report, csv_bytes)
     saved = st.session_state.get("aeg_live_pair")
     if saved and saved[0] == identity:
         st.subheader("Live dynamic result")
         _dynamic_result(saved[1], saved[2], "aeg_pair_" + identity[0][:12] + identity[1][:12])
-    elif (exact_example and bus == recorded["event"]["bus"] and
-          abs(duration - (recorded["event"]["cleared_s"] - recorded["event"]["applied_s"])) < 1e-12):
+    elif (exact_example and event_name is None and
+          event == DynamicFault(recorded["event"]["bus"], recorded["event"]["applied_s"], recorded["event"]["cleared_s"],
+                                recorded["simulation"]["run_horizon_s"], recorded["event"]["rf_pu"], recorded["event"]["xf_pu"])):
         st.subheader("Recorded three-bus result")
         st.caption("Previously solved with these exact RAW and DYR inputs and fault settings.")
         _dynamic_result(recorded, gzip.decompress((RECORDED / "three_bus.csv.gz").read_bytes()), "aeg_recorded_three_bus")

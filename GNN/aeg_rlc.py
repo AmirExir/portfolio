@@ -157,6 +157,32 @@ def read_netlist(data: bytes) -> Circuit:
     return Circuit(title, sha256(data).hexdigest(), tuple(list(nodes.values())[1:]), tuple(elements), *timing)
 
 
+def source_pulse(data: bytes, source: str, start_s: float, clear_s: float, ramp_s: float, level: float) -> bytes:
+    """Add a finite-edge pulse in volts or amps to one DC/PWL source and return a derived netlist."""
+    circuit = read_netlist(data)
+    element = next((item for item in circuit.elements if item.name == source), None)
+    if element is None or element.waveform not in {"dc", "pwl"}:
+        raise ValueError("Choose an independent DC or PWL voltage or current source from this netlist.")
+    stop_s = clear_s + ramp_s
+    if (not all(isfinite(x) for x in (start_s, clear_s, ramp_s, level, stop_s)) or level == 0 or
+            not 0 <= start_s < start_s + ramp_s <= clear_s < stop_s <= circuit.duration_s):
+        raise ValueError("Set a nonzero pulse and positive ramps fitting between the start, return time and netlist stop.")
+    times = sorted({0., start_s, start_s + ramp_s, clear_s, stop_s,
+                    *(element.values[::2] if element.waveform == "pwl" else ())})
+    baseline = element.evaluate(np.array(times))
+    pulse = np.interp(times, [start_s, start_s + ramp_s, clear_s, stop_s], [0., level, level, 0.])
+    pairs = " ".join(f"{t:.17g} {v:.17g}" for t, v in zip(times, baseline + pulse, strict=True))
+    lines = data.decode("utf-8-sig").splitlines()
+    for i in range(1, len(lines)):
+        tokens = lines[i].split(maxsplit=3)
+        if tokens and tokens[0] == source:
+            lines[i] = f"{source} {element.positive} {element.negative} PWL({pairs})"
+            break
+    derived = ("\n".join(lines) + "\n").encode()
+    read_netlist(derived)
+    return derived
+
+
 @dataclass
 class _System:
     incidence: np.ndarray

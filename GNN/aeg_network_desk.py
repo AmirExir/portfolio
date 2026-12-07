@@ -7,8 +7,10 @@ from typing import TYPE_CHECKING
 import pandas as pd
 import streamlit as st
 
+from .aeg_interactive import equipment_drawing, equipment_sheet
+from .aeg_property_ui import properties_button, show_requested_properties
 from .aeg_meter_ui import meter_caption, meter_controls
-from .aeg_network_tables import bus_terminals, matching_records, network_sheet
+from .aeg_network_tables import bus_terminals, matching_records, network_sheet, spreadsheet_csv
 from .aeg_workspace import Workspace
 from .network_drawing import network_figure
 from .one_line_meters import MeterLayers
@@ -87,10 +89,6 @@ def _add_predictions(frame: pd.DataFrame, group: str, screen: WorkingScreen | No
     return col
 
 
-def _sheet_config() -> dict:
-    return {**LABELS, **{k: st.column_config.NumberColumn(label, format=fmt) for k, (label, fmt) in NUMBERS.items()}}
-
-
 def _heading(title: str, detail: str = "", *, help_text: str | None = None) -> None:
     markup = f'<div class="aeg-sheet-title"><strong>{escape(title)}</strong> <small>{escape(detail)}</small></div>'
     if help_text:
@@ -111,42 +109,24 @@ def _open_table(ws: Workspace, group: str, query: str) -> None:
     st.session_state.aeg_pending_section = "Equipment"
 
 
-def _property_editor(ws: Workspace, uid: str, key: str) -> None:
-    fields = ws.editable_values(uid)
-    if not fields:
-        return
-    labels = {"p_mw": "Active power (MW)", "q_mvar": "Reactive power (Mvar)", "vm_pu": "Regulated voltage (pu)"}
-    with st.form(key + repr(fields)):
-        values = {name: st.number_input(labels[name], value=value, format="%.6f") for name, value in fields.items()}
-        if st.form_submit_button("Apply setpoints"):
-            invoke(ws, "set_parameters", equipment_id=uid, values=values)
-
-
 def _sheet_row(data: pd.DataFrame, fields: list[str], default: str | None, key: str, height: int) -> str | None:
-    # Retain source order and stable IDs through a text filter or a client-side sort.
-    visible = [field for field in fields if field in data]
-    grid = st.dataframe(data[visible], column_config=_sheet_config(), use_container_width=True,
-                        hide_index=True, height=height, on_select="rerun", selection_mode="single-row", key=key)
-    rows = grid.selection.rows
-    if rows and 0 <= rows[0] < len(data):
-        return str(data.iloc[rows[0]].equipment_id)
-    if data.empty:
-        return None
-    return default if default is not None and data.equipment_id.eq(default).any() else str(data.iloc[0].equipment_id)
+    labels = {**LABELS, **{k: label for k, (label, _) in NUMBERS.items()}}
+    decimals = {k: int(fmt[2:-1]) for k, (_, fmt) in NUMBERS.items()}
+    return equipment_sheet(data, fields, labels, decimals, default, key, height)
 
 
 def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None) -> None:
     _heading("Network data", f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} circuits",
-             help_text="Search the full case by bus or circuit identifier. Select a row to inspect its connections or open it on the one-line.")
+             help_text="Search by bus or circuit. Double-click a row or press Enter to open its equipment properties.")
     group = st.radio("Network data table", ["Buses", "Branches"], horizontal=True, label_visibility="collapsed", key=key+"_type")
     query = st.text_input("Find in network data", placeholder="Find bus, circuit or name", label_visibility="collapsed", key=key+"_find")
     data = network_sheet(ws, group)
     prediction = _add_predictions(data, group, screen)
     data = matching_records(data, query)
     buses = group == "Buses"
-    cols = ["bus_id", "nominal_kv", "vm_pu", "angle_degree", "voltage_kv"] if buses else ["from_bus", "to_bus", "loading_percent", "equipment_id"]
+    cols = ["bus_id", "name", "nominal_kv", "vm_pu", "angle_degree", "voltage_kv"] if buses else ["from_bus", "to_bus", "loading_percent", "equipment_id"]
     if prediction:
-        cols.insert(3, prediction)
+        cols.insert(cols.index("vm_pu") + 1 if buses else cols.index("loading_percent") + 1, prediction)
     default = f"bus:{ws.focus_bus}" if buses else ws.focus_branch
     selected = _sheet_row(data, cols, default, key + f"_grid_{group}_{query}", 272)
     if selected:
@@ -154,6 +134,7 @@ def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None) -> Non
         display = str(rec["name"]) if buses else f"{int(rec.from_bus)} → {int(rec.to_bus)}"
         st.caption(f"{selected} · {display}")
         with st.container(horizontal=True, gap="small"):
+            properties_button(selected, key+"_row_props")
             st.button("Bus view", icon=":material/account_tree:", key=key+"_open_bus",
                       help="Inspect the selected bus or the starting terminal of the selected circuit.",
                       on_click=_go, args=(ws, selected, "Bus view"))
@@ -173,7 +154,7 @@ def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen
     buses, branches = ws.diagram()
     geo = buses[["lon", "lat"]].notna().all().all()
     _heading("Network drawing", f"{len(buses):,} buses · {len(branches):,} circuits",
-             help_text="Explore the visible portion of the network. Drawing controls change the view. Run AC power flow to update the electrical readings.")
+             help_text="Double-click a bus, circuit or device to edit its properties. A single click selects it. Run AC power flow to update the readings.")
     with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         if geo:
             geographic = st.radio("Drawing", ["One-line", "Geographic atlas"], horizontal=True,
@@ -193,15 +174,14 @@ def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen
     labels = st.session_state.get(preference_key, len(buses) <= 100)
     fig = network_figure(buses, branches, center_bus=ws.focus_bus, focused_branch=ws.focus_branch,
                          geographic=geographic, labels=labels, selectable=True, equipment=items, meters=layers)
-    chart = st.plotly_chart(fig, use_container_width=True, theme=None, config={"scrollZoom": True, "displaylogo": False},
-                            on_select="rerun", selection_mode="points", key=key+"_plot")
-    point = next((p["customdata"] for p in reversed(chart.selection.points) if isinstance(p.get("customdata"), str)), None)
     visible = items.bus_id.isin(buses.bus_id) | items.equipment_id.isin(branches.branch_id)
     visible |= items.pp_table.eq("switch") & items.from_bus.isin(buses.bus_id) & items.to_bus.isin(buses.bus_id)
-    if point and items.loc[visible, "equipment_id"].eq(point).any():
+    point = equipment_drawing(fig, set(items.loc[visible, "equipment_id"]), key+"_plot")
+    if point:
         st.caption(f"Drawing selection · {point}")
         active = ws.active(point)
         with st.container(horizontal=True, gap="small"):
+            properties_button(point, key+"_plot_props")
             st.button("Center here", on_click=ws.execute, args=("focus",), kwargs={"equipment_id": point})
             st.button("Grow here", on_click=ws.execute, args=("grow_at",), kwargs={"equipment_id": point})
             st.button("Inspect bus", on_click=_go, args=(ws, point, "Bus view"))
@@ -209,8 +189,6 @@ def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen
                 invoke(ws, "set_service", equipment_id=point, in_service=not active)
             if st.button("Study this outage", disabled=not active):
                 invoke(ws, "run_contingencies", outages=[point])
-        with st.expander("Selected equipment properties"):
-            _property_editor(ws, point, key + "_properties_" + point)
     st.caption(meter_caption(ws, branches, layers))
     if layers.gnn:
         st.caption(f"GNN {target} estimates · {screen.metadata['checkpoint']} · inference on {screen.metadata['gnn_device']}.")
@@ -226,7 +204,7 @@ def network_view(ws: Workspace) -> None:
     key = f"aeg_diagram_{_source_key(ws)}"
     screen = _matching_screen(ws)
     items = ws.working_equipment(include_readings=True)
-    items["working_in_service"] = items.equipment_id.map(ws.edits).astype("boolean").fillna(items.in_service)
+    items["working_in_service"] = items.in_service
     if ws.report and ws.report["outage"]:
         items.loc[items.equipment_id.eq(ws.report["outage"]), "working_in_service"] = False
     with st.container(key="aeg_network"):
@@ -235,6 +213,7 @@ def network_view(ws: Workspace) -> None:
             _compact_sheet(ws, key, screen)
         with canvas:
             _drawing(ws, key, items, screen)
+    show_requested_properties(ws)
 
 
 def inventory_view(ws: Workspace) -> None:
@@ -268,6 +247,7 @@ def inventory_view(ws: Workspace) -> None:
     st.caption(f"{uid} · {'Closed' if active else 'Open'}" if group == "switch" else
                f"{uid} · {'In service' if active else 'Out of service'} in the working case")
     with st.container(horizontal=True, gap="small"):
+        properties_button(uid, key+"_table_props")
         st.button("Open on diagram", icon=":material/schema:", on_click=_go, args=(ws, uid, "One-line & atlas"),
                   kwargs={"neighbors": group == "Buses"})
         st.button("Open bus view", icon=":material/account_tree:", on_click=_go, args=(ws, uid, "Bus view"))
@@ -278,14 +258,24 @@ def inventory_view(ws: Workspace) -> None:
             "Take out of service" if active else "Place in service")
         if st.button(label):
             invoke(ws, "set_service", equipment_id=uid, in_service=not active)
-        if st.button("Undo last service edit", disabled=not ws.edit_history):
+        if st.button("Undo last edit", disabled=not ws.edit_history):
             invoke(ws, "undo_edit")
-    _property_editor(ws, uid, key + uid)
+    show_requested_properties(ws)
     if group == "Branches":
         st.caption("Positive terminal MW and Mvar enter the circuit. The rating basis identifies MVA, line current "
                    "or transformer utilization for each loading percentage.")
     elif group == "switch":
         st.caption("The service flag represents the switch position. Energization depends on the connected network.")
+    if st.checkbox("Prepare filtered table for download", key=key+"_prepare_csv",
+                   help="Export all matching rows with source IDs, working-case fingerprint and study identity."):
+        from .aeg_gnn import working_id
+
+        report = ws.report or {}
+        export = data.assign(case_id=ws.case.case_id, source_sha256=ws.case.source_sha256,
+                             working_case_sha256=working_id(ws), study=ws.selected_report or "Unsolved",
+                             solved_utc=report.get("created_utc"), solver_version=report.get("solver", {}).get("version"))
+        st.download_button("Download equipment CSV", spreadsheet_csv(export),
+                           file_name=f"{ws.case.case_id}-{group.lower()}.csv", mime="text/csv", on_click="ignore")
 
 
 def bus_view(ws: Workspace) -> None:
@@ -303,6 +293,7 @@ def bus_view(ws: Workspace) -> None:
     with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
         bus = st.selectbox("Inspect bus", list(names), format_func=lambda n: f"{n} · {names[n]}", key=selector_key,
                            on_change=change_focus, width=260)
+        properties_button(f"bus:{bus}", key+"_bus_props")
         st.button("Open local one-line", icon=":material/schema:", on_click=_go,
                   args=(ws, f"bus:{bus}", "One-line & atlas"), kwargs={"neighbors": True})
     row = all_buses.loc[bus]
@@ -319,7 +310,7 @@ def bus_view(ws: Workspace) -> None:
     devices = ws.working_equipment(include_readings=True)
     directly_attached = devices.bus_id.eq(bus) | (devices.pp_table.eq("switch") & (devices.from_bus.eq(bus) | devices.to_bus.eq(bus)))
     devices = devices[directly_attached & devices.pp_table.ne("bus") & ~devices.equipment_id.isin(ws.case.branches.branch_id)].copy()
-    devices["working_in_service"] = devices.equipment_id.map(ws.edits).astype("boolean").fillna(devices.in_service)
+    devices["working_in_service"] = devices.in_service
     schematic, ledger = st.columns([1.05, 1], gap="medium")
     with schematic:
         local_buses, local_branches = ws.bus_diagram(int(bus))
@@ -328,9 +319,11 @@ def bus_view(ws: Workspace) -> None:
         if ws.report and ws.report["outage"]:
             symbols = devices.assign(working_in_service=devices.working_in_service & devices.equipment_id.ne(ws.report["outage"]))
         fig = network_figure(local_buses, local_branches, center_bus=int(bus), focused_branch=ws.focus_branch,
-                             geographic=False, labels=True, equipment=symbols, meters=MeterLayers(voltage=True, thermal=True))
-        st.plotly_chart(fig, use_container_width=True, theme=None, key=key+f"_schematic_{bus}",
-                        config={"scrollZoom": True, "displaylogo": False})
+                             geographic=False, labels=True, selectable=True, equipment=symbols, meters=MeterLayers(voltage=True, thermal=True))
+        symbol_ids = set(symbols.equipment_id) | set(local_buses.equipment_id) | set(local_branches.branch_id)
+        selected = equipment_drawing(fig, symbol_ids, key+f"_schematic_{bus}")
+        if selected:
+            properties_button(selected, key+"_symbol_props")
     with ledger:
         terminals = bus_terminals(network_sheet(ws, "Branches"), int(bus))
         _heading("Connected circuits", f"{len(terminals)} terminals")
@@ -348,5 +341,7 @@ def bus_view(ws: Workspace) -> None:
             fields = ["equipment_id", "kind", "solved_p_mw", "solved_q_mvar", "working_in_service", "name"]
             uid = _sheet_row(devices, fields, None, key+f"_devices_{bus}", min(240, 40+35*len(devices)))
             group = str(devices.loc[devices.equipment_id.eq(uid), "pp_table"].iloc[0])
+            properties_button(uid, key+"_device_props")
             st.button("Open device record", on_click=_open_table, args=(ws, group, uid))
             st.caption("Positive device MW and Mvar inject into this bus.")
+    show_requested_properties(ws)

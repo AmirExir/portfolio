@@ -1,0 +1,6 @@
+@! Synthetic three-bus example, 100 MVA base. Fault impedance j0.0001 pu at bus 330.
+BAT_RUN 0,1,0,1,0
+BAT_DIST_BUS_FAULT 330,1,0,0,-1000000
+BAT_RUN 0,1.1,0,1,0
+BAT_DIST_CLEAR_FAULT 1
+BAT_RUN 0,12,0,1,0

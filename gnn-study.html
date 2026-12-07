@@ -70,7 +70,12 @@
         <figure class="case-preview">
           <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab"><img src="assets/images/aeglab-network-desk.webp" width="1500" height="950"
             alt="Oberrhein bus spreadsheet and one-line with AC and GNN voltage side by side, circuit loading and the GNN labels toggle." loading="lazy" decoding="async" /></a>
-          <figcaption>Oberrhein contains 320 buses and 324 branch records. The one-line shows the solved base case with a Mac GPU voltage overlay. At bus 8, AC gives 100.34% of nominal voltage and the GNN gives 100.41%. Select any bus or circuit to inspect its connections.</figcaption>
+          <figcaption>Oberrhein contains 320 buses and 324 branch records. The one-line shows the solved base case with a Mac GPU voltage overlay. At bus 8, AC gives 100.34% of nominal voltage and the GNN gives 100.41%. Double-click a source record or an equipment symbol to inspect its properties. A working edit keeps its original equipment ID.</figcaption>
+        </figure>
+        <figure class="case-preview">
+          <a href="https://amirexirpe.com/GNN/AEGLAB_DESKTOP.html"><img src="assets/images/aeglab-python-desktop.webp" width="1500" height="964"
+            alt="Native AEGLab window showing the three-bus RAW case, equipment list, solved voltages and circuit loading, with controls for MW and Mvar." loading="lazy" decoding="async" /></a>
+          <figcaption>The Python desktop opens a local case directly. Here bus 330 is at 0.997 pu and the transformer is at 82.9% loading. Double-click equipment, edit the working copy, then solve again. The study tabs also open timed events, circuit netlists and fault specifications. <a href="https://amirexirpe.com/GNN/AEGLAB_DESKTOP.html">Install and run the native desktop ↗</a></figcaption>
         </figure>
       </section>
       <section class="results" id="results" aria-labelledby="results-heading">
@@ -186,7 +191,7 @@
         <div class="vendor-files">
           <section aria-labelledby="files-psse">
             <h3 id="files-psse">PSS®E</h3>
-            <p>Use a supported <code>.raw</code> revision 32 or 33 for AC power flow. In <strong>Contingencies</strong>, add a <code>.con</code> with one supported branch opening per named event. For a time-domain fault, open the RAW and a matching <code>.dyr</code> under <strong>Dynamics</strong>. The DYR supplies machine and control models. Choose the fault bus and duration in AEGLab for the optional ANDES solver. For events scripted in PSS®E command files (<code>.idv</code>) or Python (<code>.py</code>), or using compiled user models (<code>.dll</code>), run the study in the matching PSS®E environment.</p>
+            <p>Use a supported <code>.raw</code> revision 32 or 33 for AC power flow. In <strong>Contingencies</strong>, add a <code>.con</code> with one supported branch opening per named event. For a time-domain fault, open the RAW and a matching <code>.dyr</code> under <strong>Dynamics</strong>. The DYR supplies machine and control models. Set a balanced fault in AEGLab or attach a supported single-fault <code>.idv</code> or literal <code>psspy</code> event excerpt. AEGLab reads the event values and runs ANDES. General Python automation and compiled user models require the corresponding PSS®E environment.</p>
           </section>
           <section aria-labelledby="files-pscad">
             <h3 id="files-pscad">PSCAD</h3>
@@ -194,7 +199,7 @@
           </section>
           <section aria-labelledby="files-aspen">
             <h3 id="files-aspen">ASPEN OneLiner</h3>
-            <p>Open a supported full <code>.olx</code> export under <strong>Short circuit</strong> to calculate bus-fault currents with AEGLab’s sequence-network solver. The two-bus example gives 1.6652 kA per phase for a bolted three-phase fault at bus 102. Binary <code>.olr</code> cases and ordered <code>.adx</code> or <code>.chf</code> changes require the licensed Windows OneLiner adapter. An unresolved <code>.adr</code> attachment blocks a case-set solve.</p>
+            <p>Open a supported full <code>.olx</code> export under <strong>Short circuit</strong> to calculate bus-fault currents with AEGLab’s sequence-network solver. Choose a fault at a bus, or import matching single-bus events from a supported <code>.flt</code>. The two-bus example gives 1.6652 kA per phase for a bolted three-phase fault at bus 102. Binary <code>.olr</code> cases and ordered <code>.adx</code> or <code>.chf</code> changes require the licensed Windows OneLiner adapter. An unresolved <code>.adr</code> attachment blocks a case-set solve.</p>
           </section>
           <section aria-labelledby="files-pslf">
             <h3 id="files-pslf">GE PSLF</h3>

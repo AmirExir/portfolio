@@ -167,7 +167,7 @@ def show_vendor_cases() -> None:
     if vendor == "PSS®E":
         st.markdown("**Steady state** · Eligible PTI 32/33 RAW cases run in pandapower. RAW 34/35 and RAWX 35 open for source inspection and load edits.")
         st.markdown("**Contingencies** · Pair a qualified AC case with a CON file of supported single branch openings.")
-        st.markdown("**Dynamics** · Match a supported RAW and DYR. Select the fault in Dynamics and run it on a configured ANDES installation. IDV and Python event scripts run in PSS®E.")
+        st.markdown("**Dynamics** · Match a supported RAW and DYR. Set a balanced fault in Dynamics or attach a single-fault IDV or numeric psspy excerpt, then run ANDES. Full response files or Python automation require PSS®E.")
         actions = (
             ("Steady state", "Open power-flow files", "Choose a network RAW to open as an AC case or a source document."),
             ("Contingencies", "Open contingency files", "Choose a supported network and its named CON or CSV outages."),

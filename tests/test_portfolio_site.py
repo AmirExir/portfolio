@@ -197,6 +197,8 @@ class PortfolioAddressTests(unittest.TestCase):
         self.assertIn('990 of 1,001', study)
         self.assertIn('288 false alarms', study)
         self.assertIn('https://amirexirpe.com/GNN/AEGLAB_HELP.html', study)
+        self.assertIn('https://amirexirpe.com/GNN/AEGLAB_DESKTOP.html', study)
+        self.assertIn('src="assets/images/aeglab-python-desktop.webp"', study)
         self.assertTrue((REPOSITORY_ROOT / "GNN" / "AEGLAB_HELP.md").is_file())
         for vendor in ("PSS®E", "PSCAD", "ASPEN OneLiner", "GE PSLF", "PowerWorld Simulator"):
             self.assertRegex(study, rf"<h3\b[^>]*>{re.escape(vendor)}</h3>")

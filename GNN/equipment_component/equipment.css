@@ -1,0 +1,17 @@
+:root {color-scheme:light dark;--paper:#fff;--ink:#26333c;--rule:#d5dce0;--soft:#f3f6f7;--focus:#167769;--active:#e1f1ef}
+* {box-sizing:border-box} [hidden]{display:none !important}
+body {padding:0;margin:0;background:transparent;color:var(--ink);font:13px system-ui,-apple-system,sans-serif}
+#sheet {border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--paper)}
+#scroll {overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+table {width:100%;min-width:max-content;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+thead {position:sticky;top:0;z-index:1;background:var(--soft)}
+th,td {text-align:left;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:0 .58rem;height:32px;white-space:nowrap}
+th:last-child,td:last-child {border-right:0}
+th {font-weight:550;font-size:12px} th button {width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit;padding:.3rem 0;cursor:pointer}
+tbody tr {cursor:pointer} tbody tr:hover {background:var(--soft)} tr[aria-selected="true"] {background:var(--active)}
+tr[aria-selected="true"] td:first-child {box-shadow:inset 3px 0 var(--focus)}
+tr:focus-visible,button:focus-visible {outline:2px solid var(--focus);outline-offset:-2px}
+td.numeric {text-align:right}
+nav {height:30px;border-top:1px solid var(--rule);align-items:center;display:flex;justify-content:flex-end;gap:.55rem;padding:0 .45rem;font-size:11px}
+nav button {background:var(--soft);border:1px solid var(--rule);border-radius:3px;color:inherit;cursor:pointer;font-size:17px;line-height:20px;width:25px}
+nav button:disabled {opacity:.45;cursor:default} #error {color:#b24235}

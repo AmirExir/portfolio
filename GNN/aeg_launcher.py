@@ -30,9 +30,11 @@ def runtime_mtime(root: Path) -> float:
     folder = root / "GNN"
     paths = [p for p in (*folder.glob("*.py"), *(folder / "pages").glob("*.py"))
              if p.name != Path(__file__).name]
-    assets = {".cir", ".csv", ".dyr", ".gmodel", ".gz", ".inf", ".json", ".m", ".npz", ".olx", ".out", ".pt", ".raw"}
+    paths.extend(path for path in (folder / "equipment_component").glob("*") if path.suffix in {".html", ".js", ".css"})
+    assets = {".cir", ".con", ".csv", ".dyr", ".flt", ".idv", ".gmodel", ".gz", ".inf", ".json", ".m", ".npz", ".olx", ".out", ".pt", ".raw"}
     for area in ("demo", "runs/reference"):
-        paths.extend(p for p in (folder / area).rglob("*") if p.suffix.lower() in assets and p.is_file())
+        paths.extend(p for p in (folder / area).rglob("*")
+                     if (p.suffix.lower() in assets or p.name.endswith(".py.txt")) and p.is_file())
     return max(p.stat().st_mtime for p in paths)
 
 

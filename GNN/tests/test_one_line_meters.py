@@ -1,7 +1,5 @@
 """Regression checks for on-drawing AC values, units, source keys and independent layers."""
 from dataclasses import replace
-import json
-from GNN.tests.desk_navigation import go_to
 import unittest
 
 from GNN.aeg_case import load_demo
@@ -9,6 +7,7 @@ from GNN.aeg_meter_ui import meter_caption
 from GNN.aeg_workspace import Workspace
 from GNN.network_drawing import network_figure
 from GNN.one_line_meters import MeterLayers, branch_meter, bus_meter
+from GNN.tests.desk_navigation import drawing_spec, go_to
 from GNN.tests.test_aeg_workbench import open_workspace, widget
 
 
@@ -110,7 +109,8 @@ class LineMeterTests(unittest.TestCase):
         self.assertTrue(widget(app.toggle, "Mvar").value)
         self.assertFalse(widget(app.toggle, "Thermal %").value)
         self.assertEqual(widget(app.selectbox, "Flow terminal").value, "To bus")
-        spec = json.loads(app.get("plotly_chart")[0].proto.spec)
+        spec = drawing_spec(app)
+        self.assertTrue(spec["layout"]["annotations"])
         self.assertTrue(all("Mvar" in a["text"] and "% load" not in a["text"] for a in spec["layout"]["annotations"]))
         self.assertFalse(app.error)
         self.assertFalse(app.exception)

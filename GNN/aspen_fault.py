@@ -24,6 +24,7 @@ class FaultSpec:
     r_ohm: float = 0.
     x_ohm: float = 0.
     prefault_pu: float = 1.
+    outage_branch_id: str | None = None
 
     def validate(self) -> None:
         """Check independent electrical inputs before assembling a matrix."""
@@ -57,17 +58,23 @@ def _admittance(z: complex, key: str) -> complex:
     return 1 / z
 
 
-def _network(case: AspenCase, root: ET.Element, sequences: tuple[int, ...]) -> tuple[dict, list, list]:
+def _network(case: AspenCase, root: ET.Element, sequences: tuple[int, ...], outage: str | None) -> tuple[dict, list, list]:
     tables = _tables(root)
     other = sorted(k for k, table in tables.items() if len(table) and k not in {"BUS", "LINE", "GEN", "GENUNIT", "AREA", "ZONE", "OWNER"})
     if other:
         raise ValueError("The portable fault engine covers lines and synchronous generator units. "
                          "This file also contains " + ", ".join(other) + ". Use the native OneLiner engine.")
     buses = {UUID(row["bus_id"]): row for row in case.buses.to_dict("records")}
+    excluded = _guid(outage) if outage is not None else None
+    if excluded is not None and not any(
+        UUID(row.branch_id) == excluded and row.kind == "LINE" and row.status == "In service"
+        for row in case.branches.itertuples()
+    ):
+        raise ValueError("Select one in-service OLX line GUID for the pre-fault outage.")
     lines = []
     for record in tables.get("LINE", []):
         f = _fields(record, "LINE")
-        if not _in_service(f, "LN_FLAG"):
+        if not _in_service(f, "LN_FLAG") or (excluded is not None and _guid(f["OBJGUID"]) == excluded):
             continue
         a, b = (UUID(_check_terminal(f, end, buses)) for end in (1, 2))
         if a == b or not isclose(buses[a]["nominal_kv"], buses[b]["nominal_kv"], rel_tol=1e-8):
@@ -161,7 +168,7 @@ def solve_olx_fault(data: bytes, spec: FaultSpec) -> dict:
     root = ET.fromstring(data, parser=ET.XMLParser(target=_CaseTree()))
     sequences = {"3PH": (1,), "LL-BC": (1, 2), "1LG-A": (1, 2, 0), "2LG-BC": (1, 2, 0)}[spec.connection]
     try:
-        buses, lines, sources = _network(case, root, sequences)
+        buses, lines, sources = _network(case, root, sequences, spec.outage_branch_id)
     except KeyError as exc:
         raise ValueError(f"The OLX fault input lacks a required source field {exc}.") from exc
     uid = _guid(spec.bus_id)
@@ -217,6 +224,7 @@ def solve_olx_fault(data: bytes, spec: FaultSpec) -> dict:
             "base_mva": case.base_mva, "bus_guid": spec.bus_id, "bus_number": buses[uid]["bus_number"],
             "bus_name": buses[uid]["name"], "bus_kv": kv, "fault": spec.connection, "r_ohm": spec.r_ohm, "x_ohm": spec.x_ohm,
             "prefault_positive_sequence_pu": spec.prefault_pu, "prefault_angle_deg": 0., "island_buses": len(island),
+            "prefault_outage_line_guid": spec.outage_branch_id,
             "source_units_in_island": sum(s[0] in island for s in sources),
             "z1_r_pu": z[1].real, "z1_x_pu": z[1].imag,
             "z2_r_pu": z[2].real if 2 in z else None, "z2_x_pu": z[2].imag if 2 in z else None,

@@ -6,11 +6,13 @@ Advanced Engineering Graph Lab (AEGLab) combines a network editor, graph neural 
 
 If you know the producing software, open **Project → Vendor cases** and choose **PSS®E**, **PSCAD**, **GE PSLF**, **PowerWorld** or **ASPEN OneLiner**. For instructions on an extension, use the vendor's topic in this Help menu.
 
+To use the native Python interface on your Mac, start **GNN/Open AEGLab Desktop.command**. Its File menu opens local cases and each study opens its own model and event inputs. [Desktop installation and walkthrough](https://github.com/AmirExir/portfolio/blob/main/GNN/AEGLAB_DESKTOP.md)
+
 | What do you want to calculate? | Engine available through AEGLab | Input to start with |
 | --- | --- | --- |
 | Balanced steady-state bus voltages and branch flows | Included pandapower Newton–Raphson solver on CPU | Supported AC network case |
 | Independent N−1 outages | Same AC solver, with an intact base and a separate solution per outage | Same network, plus selected equipment or a supported CON/CSV |
-| Electromechanical dynamics | Optional open-source ANDES on CPU. The hosted example includes recorded results. | Matched supported PSS®E RAW and DYR, then a fault bus and duration |
+| Electromechanical dynamics | Optional open-source ANDES on CPU. The hosted example includes recorded results. | Matched supported PSS®E RAW and DYR, plus GUI controls or a single-fault IDV or numeric psspy event file |
 | Electromagnetic transients (EMT) | Included linear RLC solver on CPU, or an optional native PSCAD/EMTDC installation | CIR/NET for the included solver, or a registered PSCAD project for native execution |
 | Initial symmetrical short-circuit currents | Included sequence-network solver on CPU, or licensed ASPEN OneLiner on Windows | Supported full OLX for the included solver, or OLR with its applicable changes for OneLiner |
 | Voltage or thermal predictions | PyTorch GNN on an available GPU or CPU | A case and operating point covered by the trained checkpoint |
@@ -30,6 +32,24 @@ If you know the producing software, open **Project → Vendor cases** and choose
 
 If a file opens a source-inventory or vendor document view, use its own commands. For example, newer RAW revisions open for inspection and load edits. Check the PSS®E topic for the revision boundary.
 
+### Open and edit an equipment record
+
+Double-click a row in **Network data** or a bus, circuit or device symbol on the one-line. On a touchscreen, select the record and choose **Properties**. In a table, focus a row and press Enter. The dialog identifies the original equipment and terminal buses. **Apply changes** updates the working case. Use **Run AC power flow** to calculate fresh values or **Undo last edit** in Network data to reverse the change.
+
+| Equipment | Working properties and interpretation |
+| --- | --- |
+| Bus or switch | Change the display name and bus service state or switch position. The source bus number, circuit ID and connections retain their identity. |
+| Load | Enter MW and Mvar, or enter positive consuming MW and a power-factor magnitude with a leading or lagging direction. For example, 80 MW at 0.8 lagging gives 60 Mvar demand. Leading gives −60 Mvar. The solved injection table uses the opposite sign for demand. |
+| Regulated generator or reference source | Edit eligible MW setpoints, regulated voltage in pu and available P/Q bounds in MW/Mvar. The reference machine supplies the balancing power. A capability limit is separate from dispatch and from the solved output. |
+| Fixed-power generation or shunt | Edit available P and Q inputs. Fixed shunt power is specified at nominal voltage. A voltage-dependent shunt's solved Mvar varies with bus voltage. |
+| Line, transformer or equivalent impedance | Use the fields and base shown for the actual solver element. A physical line may expose km, Ω/km and nF/km. A two-winding transformer may expose impedance percentages. Converted equivalents use their modeled impedances. Review the source record for ratings and identifiers. |
+
+A **working name** is an alias. Use a portable **.aegcase** to carry the full set of supported edits. Native RAW or EPC export depends on whether the source revision and record layout can represent the requested edits. Blank generator limits mean unspecified. Equipment under a capability curve or tabular controller can have a narrower list of editable fields.
+
+In **PSS®E** and **GE PSLF**, bus names, electrical IDs and generator controls depend on the source format. AEGLab retains the source identifiers when it builds a working copy. In **PowerWorld**, MW dispatch, generator limits and voltage regulation have distinct controls. Its loads can include constant-power, constant-current and impedance components. AEGLab exposes the working solver inputs for each supported conversion. [PowerWorld's PSS®E and PSLF format comparison](https://www.powerworld.com/WebHelp/Content/MainDocumentation_HTML/Differences_In_File_Formats.htm) · [Generator controls](https://www.powerworld.com/WebHelp/Content/MainDocumentation_HTML/Generator_Information_Power_and_Voltage_Control.htm) · [Load fields](https://www.powerworld.com/WebHelp/Content/MainDocumentation_HTML/Load_Display_Objects.htm)
+
+In **PSCAD**, double-click a component in an open project to inspect its native parameters and edit supported numeric literals with their original units. In **ASPEN OneLiner**, fault calculations require sequence impedances and grounding data. The portable AEGLab fault study opens the source OLX inventory and takes fault conditions as study inputs. [PSCAD component properties](https://www.pscad.com/webhelp-v502-ol/PSCAD/Features_and_Operations/Components_and_Modules/Editing_Component_Properties.htm) · [ASPEN equipment inspection](https://www1.aspeninc.com/man/1lv15/81shortcutsforthemainwindow.htm) · [ASPEN sequence data](https://www1.aspeninc.com/man/1lv15/addingequipment.htm)
+
 ## Contingencies
 
 Choose **Open study files** for the AC base and its outage set. **Selected equipment** builds a study from the open case. **Contingency file** reads named events. **All circuits** offers an interactive sweep on eligible case sizes. Check the pre- and post-contingency voltage bands and rating period in **Study criteria**.
@@ -42,15 +62,15 @@ Select the events, then **Run selected contingencies**. Open an individual outag
 
 ## Dynamics
 
-**Dynamics → Open study files** takes the original RAW network and its matching DYR machine/control models. Select **Current PSS®E model files**, the faulted bus and the clearing duration. A configured ANDES installation enables **Run uploaded dynamic study** for validated PTI 32/33 cases up to 150 buses using the supported GENCLS, GENROU, EXDC2 and TGOV1 models. Open the matching edited source if the operating point has changed.
+**Dynamics → Open study files** takes the original RAW network and its matching DYR machine/control models. Select **Current PSS®E model files**. The dynamic one-line reads the RAW and the machine table reads the DYR. Choose **Fault controls** or attach a single-fault IDV or numeric psspy excerpt under **PSS®E event file**. A configured ANDES installation enables **Run uploaded dynamic study** for validated PTI 32/33 cases up to 150 buses using the supported GENCLS, GENROU, EXDC2 and TGOV1 models. Open the matching edited source if the operating point has changed.
 
-The implemented event is a balanced three-phase fault applied at 1 s and cleared to the original intact network. The run calculates a 12 s trajectory and analyzes the intact equilibrium. Select bus voltage, bus angle, rotor angle or rotor speed to view available channels. The **Recorded three-bus result** is offered for its exact example inputs and event settings. A fresh run is labeled **Live dynamic result**. See the PSS®E topic for timed scripts and user-written models. [ANDES input formats](https://docs.andes.app/en/stable/tutorials/05-data-and-formats.html)
+The default applies a balanced three-phase fault at 1 s and clears to the intact network at 1.1 s. Set the application time, duration, stop time and R/X on the RAW MVA base in **Event timing and fault impedance**. The default ends at 12 s. A run with fewer than ten seconds after clearing reports the voltage-recovery window as unassessed. Eigenanalysis uses the initial, intact equilibrium. The local launcher uses an installed ANDES 2.0.0 environment. The standard web deployment bundles the recording and input readers. Fresh simulations require the separate ANDES environment. Select bus voltage, bus angle, rotor angle or rotor speed to view available channels. The **Recorded three-bus result** is offered for its exact example inputs and event settings. A fresh run is labeled **Live dynamic result**. See the PSS®E topic for timed scripts and user-written models. [ANDES input formats](https://docs.andes.app/en/stable/tutorials/05-data-and-formats.html)
 
 ## EMT
 
 ### Linear RLC circuit
 
-Choose **Linear RLC circuit** and open a supported `.cir` or `.net`, or use the example. Click **Run free EMT** to calculate instantaneous node voltage in V and element current in A. The engine takes the netlist's resistors, inductors, capacitors, independent sources, timestep and stop time. It compares two timestep resolutions and exports waveform CSV and a study report. This route requires no PSCAD installation. [Netlist syntax, supported components and analytical check](https://github.com/AmirExir/portfolio/blob/main/GNN/FREE_EMT.md)
+Choose **Linear RLC circuit** and open a supported `.cir` or `.net`, or use the example. Click **Run free EMT** to calculate instantaneous node voltage in V and element current in A. The engine takes the netlist's resistors, inductors, capacitors, independent sources, timestep and stop time. It compares two timestep resolutions and exports waveform CSV and a study report. For a time-dependent disturbance, choose **Timed source pulse**. Select a DC or PWL source and enter an additive voltage or current offset, start, return and edge duration. AEGLab adds a finite ramp at both edges to the original waveform. **Download disturbed netlist** saves the exact derived circuit. Its report retains both original and solved netlist hashes. The circuit schematic and equipment table use the selected source network. This route requires no PSCAD installation. [Netlist syntax, supported components and analytical check](https://github.com/AmirExir/portfolio/blob/main/GNN/FREE_EMT.md)
 
 ### PSCAD project or channels
 
@@ -60,7 +80,7 @@ Select this option for an existing PSCAD project or simulation output. Opening a
 
 Choose **Open study files** for a full ASPEN OLX or a native OneLiner OLR case. To try the included solver immediately, select the example, bus 102, a three-phase fault, 1 pu prefault voltage and zero fault impedance. **Run short circuit** gives about **1.6652 kA RMS per phase** for this specific 115 kV teaching case. The study exports per-phase phasors and a report.
 
-The included solver builds sequence networks from supported lines and synchronous machines with explicit impedances. It solves three-phase, B–C, A-to-ground and B–C-to-ground bus faults. Ground faults also require the return path and zero-sequence data. You specify the positive-sequence prefault voltage magnitude at the faulted bus. Relay coordination, breaker duty and a general PSS®E SEQ import are outside this workflow. [Model assumptions and independent OpenDSS check](https://github.com/AmirExir/portfolio/blob/main/GNN/ASPEN_CASES.md)
+The included solver builds sequence networks from supported lines and synchronous machines with explicit impedances. It solves three-phase, B–C, A-to-ground and B–C-to-ground bus faults. Ground faults also require the return path and zero-sequence data. You specify the positive-sequence prefault voltage magnitude at the faulted bus. Under **Pre-fault network condition**, choose **Intact** or one source line to open before the fault. The one-line draws the selected outage dashed, and the report records its GUID. A faulted island without an in-service synchronous source is reported as unsupplied for this solver. Native change sets use the OneLiner workflow below. [ASPEN classical fault options](https://www1.aspeninc.com/man/olx/34shortcircuitsolution.htm) Relay coordination, breaker duty and a general PSS®E SEQ import are outside this workflow. [Model assumptions and independent OpenDSS check](https://github.com/AmirExir/portfolio/blob/main/GNN/ASPEN_CASES.md)
 
 ## Graph learning
 
@@ -86,7 +106,9 @@ A `.dyr` identifies machine, exciter, governor or other model parameters and the
 
 ### IDV and PY — automation and timed disturbances
 
-An `.idv` is a PSS®E response file and `.py` can drive PSS®E through Python APIs. The commands determine whether the file edits a network, applies and clears a timed fault, trips equipment or performs another operation. For example, PNNL’s DCAT manual assigns the initiating event to an IDV input and saves the resulting channel values in an OUT file. AEGLab's dynamics adapter takes explicit event settings in the GUI. IDV and Python event-script upload or execution are unsupported. [PNNL DCAT 2.0 manual, p. 59, ControlFiles](https://www.osti.gov/servlets/purl/1569643#page=68) · [Siemens PSS®E automation course, §2.6](https://assets.ctfassets.net/17si5cpawjzf/42jk5bc1nJANhGqn1DJJGH/d2ab4fc952aef63f515a8fe6728321ef/SIE-GSW-U-PTI-PSS-E-Course-Catalog-EN-2025.pdf#page=11)
+An `.idv` is a PSS®E response file and `.py` can drive PSS®E through Python APIs. The commands determine whether the file edits a network, applies and clears a timed fault, trips equipment or performs another operation. For example, PNNL’s DCAT manual assigns the initiating event to an IDV input and saves the resulting channel values in an OUT file. AEGLab reads a numeric subset of IDV as study data. Supply exactly three BAT_RUN commands bracketing a BAT_DIST_BUS_FAULT and BAT_DIST_CLEAR_FAULT 1. The first RUN time applies the fault, the second clears it and the third ends the study. The bus must match the RAW. Supply UNITS 1, BASEKV 0 and a finite fault admittance G + jB in MVA. AEGLab computes Z in pu as the RAW system MVA base divided by that complex admittance. The run uses ANDES integration and sampling. An unknown or extra command rejects the sequence. Native scripts with switching, multiple faults or Python logic require PSS®E. [Download a three-bus IDV example](https://raw.githubusercontent.com/AmirExir/portfolio/main/GNN/demo/psse/three_bus.idv) [PNNL DCAT 2.0 manual, p. 59, ControlFiles](https://www.osti.gov/servlets/purl/1569643#page=68) · [Siemens PSS®E automation course, §2.6](https://assets.ctfassets.net/17si5cpawjzf/42jk5bc1nJANhGqn1DJJGH/d2ab4fc952aef63f515a8fe6728321ef/SIE-GSW-U-PTI-PSS-E-Course-Catalog-EN-2025.pdf#page=11)
+
+The PY reader accepts the same three RUN times, one bus fault and one clearance written as five positional calls to `psspy.run`, `psspy.dist_bus_fault` and `psspy.dist_clear_fault`. An optional leading `import psspy` is recognized as a declaration. Only numeric literals and a two-value fault admittance list or tuple are accepted. AEGLab reads the syntax tree without executing Python or importing psspy. Initialization, expressions, assignments, trips and other statements require the native environment. Attach one IDV or PY file per study. Download both equivalent example events from **Dynamics → Open study files → Example files**. [University of Houston example, fault application and clearing](https://rpglab.github.io/pdfs/documents/Procedure_for_Dynamic-Simulation-with-Fault_in_PSSE.pdf#page=7)
 
 ### SEQ, OUT and OUTX — fault inputs and dynamic outputs
 
@@ -104,13 +126,17 @@ Select the `.inf` channel index and all matching numbered ASCII `.out` blocks fo
 
 ### Why native execution needs PSCAD
 
-A project can call master-library components, custom controls and compiled models. PSCAD builds the project for EMTDC using a compatible Fortran compiler. AEGLab's Windows bridge calls PSCAD through its Automation Library for a registered, matching project. That requires an automation-capable licensed installation. The v5.1 Free Edition has size limits and excludes the Python Automation UI/Library. A compatible free GFortran compiler is available. AEGLab's independent linear RLC engine uses its own netlist and equations. Native Windows execution still needs project-specific validation. [PSCAD editions, §§3.2–3.3](https://www.pscad.com/knowledge-base/download/Getting%20Started%20PSCAD%20v5-1-0.pdf#page=5) · [Vendor compiler requirements](https://www.pscad.com/knowledge-base/article/743)
+A PSCAD timed fault can use a fault component and a Timed Fault Logic setting for application time and duration in seconds. Open the corresponding project schematic, inspect the component and use supported numeric parameter edits to stage a change. A project can call master-library components, custom controls and compiled models. [PSCAD timed-fault settings](https://www.pscad.com/webhelp-pscad-v5.1.0-ol/Master_Library_Models/Breakers_And_Faults/Faults/fault_log.htm) PSCAD builds the project for EMTDC using a compatible Fortran compiler. AEGLab's Windows bridge calls PSCAD through its Automation Library for a registered, matching project. That requires an automation-capable licensed installation. The v5.1 Free Edition has size limits and excludes the Python Automation UI/Library. A compatible free GFortran compiler is available. AEGLab's independent linear RLC engine uses its own netlist and equations. Native Windows execution still needs project-specific validation. [PSCAD editions, §§3.2–3.3](https://www.pscad.com/knowledge-base/download/Getting%20Started%20PSCAD%20v5-1-0.pdf#page=5) · [Vendor compiler requirements](https://www.pscad.com/knowledge-base/article/743)
 
 ## ASPEN OneLiner
 
 ### OLX and OLR — fault study base
 
 `.olx` is an XML export. **Short circuit** reads supported full v15 networks with the required sequence data. The vendor inspector can list additional record classes beyond those the fault engine solves. A binary `.olr` needs the optional licensed Windows OneLiner v15.8+ v15-series worker for native reading and fault calculation, or a full OLX export from OneLiner for the portable route. Native Windows qualification remains an installation-specific step. [ASPEN v15 file definitions, §11.1](https://www1.aspeninc.com/man/1lv15/111olxandadxdatafiles.htm)
+
+### FLT — fault specifications
+
+Open the full OLX with one v15 `.flt` under **Short circuit → Open study files**. Select a named fault from **ASPEN FLT event**, set prefault voltage, then run. The imported subset covers independent bolted bus faults (ABC, A–ground, BC–ground or B–C). Each single-record event matches the source bus by name and kV. Blank lines separate independent studies. The report retains the FLT hash and description. Simultaneous actions, branch and intermediate locations, individual phase impedances and other phase combinations require OneLiner. For a manual event use **Fault connection**, impedance and **Pre-fault network condition**. [ASPEN v15 Appendix I.2, FLT fields and codes](https://www1.aspeninc.com/man/1lv15/i2faultspecificationfileformat.htm)
 
 ### ADX, CHF and ADR — attachments
 

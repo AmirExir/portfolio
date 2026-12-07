@@ -10,7 +10,7 @@ import torch
 from streamlit.testing.v1 import AppTest
 
 
-from GNN.tests.desk_navigation import go_to
+from GNN.tests.desk_navigation import drawing_spec, go_to
 
 
 def control(elements, label):
@@ -31,7 +31,7 @@ class ApplicationTests(unittest.TestCase):
                     app = AppTest.from_file(str(directory / launcher), default_timeout=30).run()
                 self.assertFalse(app.exception)
                 self.assertFalse(app.error)
-                self.assertTrue(app.get("plotly_chart"))
+                self.assertTrue(drawing_spec(app)["data"])
                 self.assertEqual(app.session_state.aeg_section, "One-line & atlas")
                 self.assertEqual(app.session_state.aeg_workspace.case.case_id, "mv_oberrhein")
                 self.assertFalse(app.sidebar.radio)

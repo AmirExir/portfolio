@@ -13,6 +13,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from .aeg_dynamic_event import DynamicFault
 from .dynamic_benchmark import END_S, FAULT_START_S, count_poles, extra_channels, initial_ac, modal_damping, voltage_recovery
 from .raw_interchange import _check_subset, _source_records
 
@@ -67,7 +68,8 @@ def _check_dynamic_raw(tables: dict) -> None:
             raise ValueError("Model the generator step-up transformer explicitly; RT/XT must be zero and GTAP one.")
 
 
-def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Path | None, *, include_states: bool = False) -> tuple[dict, pd.DataFrame]:
+def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Path | None, *, include_states: bool = False,
+             start_s: float = FAULT_START_S, stop_s: float = END_S, rf_pu: float = 0., xf_pu: float = 1e-4) -> tuple[dict, pd.DataFrame]:
     """Return fault voltage trajectories and independent intact-equilibrium oscillatory modes."""
     import andes
     if andes.__version__ != "2.0.0":
@@ -76,8 +78,10 @@ def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Pa
     info, tables = _source_records(raw_data)
     _check_dynamic_raw(tables)
     ids = [int(r[0]) for r in tables["bus"]]
-    if fault_bus not in ids or len(ids) > 150 or not 0.01 <= duration_s <= 0.5:
-        raise ValueError("Choose a source bus, at most 150 buses, and fault duration 0.01–0.50 seconds.")
+    event = DynamicFault(fault_bus, start_s, start_s + duration_s, stop_s, rf_pu, xf_pu)
+    event.validate(set(ids))
+    if len(ids) > 150:
+        raise ValueError("The interactive ANDES adapter accepts up to 150 source buses.")
     counts = validate_dyr(dyr_data, {(int(r[0]), r[1].strip()) for r in tables["generator"]})
     options = dict(no_output=True, default_config=True, config_option=[
         "PQ.pq2z=0", "PV.pv2pq=1", *(f"PQ.{k}={v}" for k, v in _LOAD_FRACTIONS.items())])
@@ -89,6 +93,8 @@ def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Pa
             or system.PV.n + system.Slack.n != len(tables["generator"])
             or system.Shunt.n != len(tables["fixed shunt"]) or system.PQ.n != len(tables["load"])):
         raise ValueError("ANDES imported an unexpected source equipment or dynamic model inventory.")
+    if not np.isclose(float(system.config.mva), info["base_mva"], rtol=1e-12, atol=0.):
+        raise ValueError("The ANDES system MVA base differs from the RAW base used for fault impedance.")
     expected = [(int(r[0]), int(r[1]), int(r[13])) for r in tables["branch"]]
     expected += [(int(r[0]), int(r[1]), int(r[11])) for r in tables["transformer"][::4]]
     if list(zip(system.Line.bus1.v, system.Line.bus2.v, system.Line.u.v, strict=True)) != expected:
@@ -96,9 +102,9 @@ def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Pa
     machines = [system.models[m] for m in counts if MODEL_CLASSES[m] == "machine"]
     for model in machines:
         model.fn.v[:] = [info["frequency_hz"]] * model.n
-    clear = FAULT_START_S + duration_s
-    system.add("Fault", bus=fault_bus, tf=FAULT_START_S, tc=clear, rf=0, xf=1e-4)
-    system.TDS.config.tf = END_S
+    clear = event.clear_s
+    system.add("Fault", bus=fault_bus, tf=start_s, tc=clear, rf=rf_pu, xf=xf_pu)
+    system.TDS.config.tf = stop_s
     system.TDS.config.tstep = 1/120
     system.TDS.config.tol = 1e-6
     system.TDS.config.test_init = 1
@@ -125,10 +131,11 @@ def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Pa
     if not system.TDS.run() or system.exit_code or system.TDS.busted or not system.TDS.initialized:
         raise RuntimeError("The dynamic trajectory failed to initialize or converge.")
     t = np.asarray(system.dae.ts.t)
-    if not np.isclose(t[-1], END_S, atol=1e-8, rtol=0):
-        raise RuntimeError("The time-domain study ended before 12 seconds.")
+    if not np.isclose(t[-1], stop_s, atol=1e-8, rtol=0):
+        raise RuntimeError(f"The time-domain study ended before {stop_s:g} seconds.")
     vm = np.asarray(system.dae.ts.y[:, system.Bus.v.a])
-    recovery = voltage_recovery(t, vm, list(map(str, ids)), system.Bus.Vn.v, clear)
+    window_complete = t[-1] >= clear + 10
+    recovery = voltage_recovery(t, vm, list(map(str, ids)), system.Bus.Vn.v, clear) if window_complete else []
     frame = pd.DataFrame(vm, columns=[f"bus_{b}_vm_pu" for b in ids])
     frame.insert(0, "time_s", t)
     report = {"case": "Uploaded RAW and DYR pair", "case_sha256": hashlib.sha256(raw_data).hexdigest(),
@@ -139,13 +146,14 @@ def run_pair(raw: Path, dyr: Path, fault_bus: int, duration_s: float, pycode: Pa
               "initial_ac": starting, "dynamic_load_fraction": fractions,
               "machine_frequency_hz": info["frequency_hz"],
               "event": {"bus": fault_bus, "type": "temporary balanced three-phase ground fault",
-                        "applied_s": FAULT_START_S, "cleared_s": clear, "rf_pu": 0, "xf_pu": 1e-4,
+                        "applied_s": start_s, "cleared_s": clear, "rf_pu": rf_pu, "xf_pu": xf_pu,
                         "post_clear_network": "original intact network"},
               "simulation": {"method": system.TDS.config.method, "requested_step_s": 1/120,
-                             "run_horizon_s": END_S, "number_of_samples": len(frame), "converged": True,
+                             "run_horizon_s": stop_s, "number_of_samples": len(frame), "converged": True,
                              "nonlinear_tolerance": 1e-6, "initial_residual_check_passed": bool(system.TDS.test_ok),
                              "actual_max_sample_interval_s": float(np.diff(t).max()), "options": options["config_option"]},
               "voltage_scope": "0.90 pu recovery at source buses above 100 kV", "recovery": recovery,
+              "recovery_window_complete": bool(window_complete),
               "modes": modes, "eigenvalue_real_tolerance_per_s": system.EIG.config.tol, "eigenvalue_counts": eigen_counts}
     if include_states:
         frame, report["state_channels"] = extra_channels(system, frame)
@@ -160,11 +168,16 @@ def main() -> None:
         args.add_argument("--" + key, required=True, type=Path)
     args.add_argument("--bus", required=True, type=int)
     args.add_argument("--duration", required=True, type=float)
+    args.add_argument("--start", type=float, default=FAULT_START_S)
+    args.add_argument("--stop", type=float, default=END_S)
+    args.add_argument("--rf", type=float, default=0.)
+    args.add_argument("--xf", type=float, default=1e-4)
     args.add_argument("--include-states", action="store_true", help="Add bus angles and machine states to the CSV")
     args.add_argument("--pycode-dir", type=Path)
     parsed = args.parse_args()
     from .output_files import new_output
-    report, trace = run_pair(parsed.raw, parsed.dyr, parsed.bus, parsed.duration, parsed.pycode_dir, include_states=parsed.include_states)
+    report, trace = run_pair(parsed.raw, parsed.dyr, parsed.bus, parsed.duration, parsed.pycode_dir, include_states=parsed.include_states,
+                             start_s=parsed.start, stop_s=parsed.stop, rf_pu=parsed.rf, xf_pu=parsed.xf)
     if len({p.resolve() for p in (parsed.raw, parsed.dyr, parsed.trace, parsed.report)}) != 4:
         raise ValueError("Inputs and outputs must have distinct paths.")
     with new_output(parsed.trace) as temp:

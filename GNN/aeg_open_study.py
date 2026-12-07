@@ -8,7 +8,7 @@ from .aeg_model_set import ModelSet, PSCAD_ROLES, PSSE_ROLES, open_model_set, ch
 from .aeg_modern_ui import open_modern_document
 from .aeg_workspace import Workspace
 
-ASPEN = {".olr", ".olx", ".adx", ".adr", ".chf"}
+ASPEN = {".olr", ".olx", ".adx", ".adr", ".chf", ".flt"}
 
 
 @dataclass

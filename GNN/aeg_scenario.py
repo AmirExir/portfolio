@@ -11,14 +11,15 @@ from .aeg_studies import StudyLimits
 from .aeg_workspace import Workspace
 
 LEGACY_FORMAT = "aeglab-switching-v1"
-FORMAT = "aeglab-scenario-v2"
+SETPOINT_FORMAT = "aeglab-scenario-v2"
+FORMAT = "aeglab-scenario-v3"
 
 
 def save_scenario(ws: Workspace) -> bytes:
     """Serialize input assumptions, switching edits and the source identity."""
     return json.dumps({"format": FORMAT, "saved_utc": datetime.now(timezone.utc).isoformat(),
                        "case": ws.case.name, "source_sha256": ws.case.source_sha256,
-                       "edits": ws.edits, "parameters": ws.parameters, "criteria": asdict(ws.limits)}, indent=2, allow_nan=False).encode()
+                       "edits": ws.edits, "parameters": ws.parameters, "names": ws.names, "criteria": asdict(ws.limits)}, indent=2, allow_nan=False).encode()
 
 
 def _read_json(data: bytes) -> dict:
@@ -38,7 +39,7 @@ def open_scenario(case: AegCase, data: bytes) -> Workspace:
     if not 0 < len(data) <= 4 * 1024**2:
         raise ValueError("Supply a nonempty scenario up to 4 MiB.")
     record = _read_json(data)
-    if not isinstance(record, dict) or record.get("format") not in (LEGACY_FORMAT, FORMAT):
+    if not isinstance(record, dict) or record.get("format") not in (LEGACY_FORMAT, SETPOINT_FORMAT, FORMAT):
         raise ValueError("Unrecognized AEGLab scenario format.")
     if record.get("source_sha256") != case.source_sha256:
         raise ValueError("Source fingerprint mismatch. Load the original case for this scenario.")
@@ -54,7 +55,14 @@ def open_scenario(case: AegCase, data: bytes) -> Workspace:
     parameters = record.get("parameters", {} if record["format"] == LEGACY_FORMAT else None)
     if not isinstance(parameters, dict):
         raise ValueError("Expected an equipment setpoint table in the scenario.")
+    names = record.get("names", {} if record["format"] != FORMAT else None)
+    if not isinstance(names, dict):
+        raise ValueError("Expected a working equipment name table in the scenario.")
     ws = Workspace(case)
+    for uid, name in names.items():
+        label = ws.name_override(uid, name)
+        if label is not None:
+            ws.names[uid] = label
     validated = {}
     for uid, fields in parameters.items():
         # Build only the final record; restoring large overlays must not create undo snapshots.

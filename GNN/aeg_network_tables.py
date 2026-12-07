@@ -6,6 +6,15 @@ import pandas as pd
 from .aeg_workspace import Workspace
 
 
+def spreadsheet_csv(records: pd.DataFrame) -> bytes:
+    """Export records with numeric values intact and untrusted text treated as spreadsheet text."""
+    data = records.copy()
+    for column in data.select_dtypes(include=["object", "string"]):
+        data[column] = data[column].map(lambda value: "'" + value if isinstance(value, str)
+                                        and value.lstrip().startswith(("=", "+", "-", "@")) else value)
+    return data.to_csv(index=False).encode("utf-8")
+
+
 def network_sheet(ws: Workspace, group: str) -> pd.DataFrame:
     """Join the active AC report to a complete source inventory, retaining offline and unassessed records."""
     inventory = ws.working_equipment(include_readings=group not in ("Buses", "Branches"))
@@ -27,10 +36,11 @@ def network_sheet(ws: Workspace, group: str) -> pd.DataFrame:
         rows, fields = [], []
 
     # The source and working service flags refer to the editable base. Outages belong to the selected report.
-    flags = inventory.set_index("equipment_id").in_service
-    data["source_in_service"] = data.equipment_id.map(flags)
-    overrides = data.equipment_id.map(ws.edits).astype("boolean")
-    data["working_in_service"] = overrides.where(overrides.notna(), data.source_in_service).astype(bool)
+    working = inventory.set_index("equipment_id")
+    if group in ("Buses", "Branches"):
+        data["name"] = data.equipment_id.map(working["name"])
+    data["source_in_service"] = data.equipment_id.map(working.source_in_service)
+    data["working_in_service"] = data.equipment_id.map(working.in_service)
     data = data.drop(columns=["in_service"], errors="ignore")
     if rows:
         readings = pd.DataFrame(rows).set_index("equipment_id", verify_integrity=True)

@@ -57,6 +57,8 @@ def working_id(ws: Workspace) -> str:
     """Fingerprint original input, dispatch and switching overlays, and the assessment criteria."""
     inputs = dict(case=ws.case.case_id, source=ws.case.source_sha256, service=ws.edits,
                   setpoints=ws.parameters, criteria=asdict(ws.limits))
+    if ws.names:
+        inputs["working_names"] = ws.names
     return sha256(json.dumps(inputs, sort_keys=True, allow_nan=False).encode()).hexdigest()
 
 
@@ -126,6 +128,8 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
     report = solve_case(ws.case, ws.edits, parameters=ws.parameters, limits=limits,
                         include_device_readings=True) if verify_ac else None
     ac_ms = 1000 * (perf_counter() - ac_started) if report is not None else None
+    if report is not None:
+        ws.label_report(report)
     if report is not None and report["status"] == "converged":
         collection, value, status = (("buses", "vm_pu", "voltage_status") if target == "voltage"
                                      else ("branches", "loading_percent", "thermal_status"))
@@ -145,7 +149,7 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
                 "run_at_utc": datetime.now(timezone.utc).isoformat(), "criteria": asdict(limits),
                 "code_sha256": {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                                 for name in ("aeg_gnn.py", "radial_features.py", "public_feeder.py", "residual_screen.py")},
-                "service_edits": ws.edits.copy(), "setpoint_edits": deepcopy(ws.parameters),
+                "service_edits": ws.edits.copy(), "setpoint_edits": deepcopy(ws.parameters), "working_names": ws.names.copy(),
                 "ac_status": report["status"] if report else "not_requested",
                 "ac_solver": report["solver"] if report else None,
                 "operating_point": "working dispatch on the fixed public feeder; training calibration coverage unverified"}

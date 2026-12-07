@@ -13,7 +13,7 @@ from .aeg_pscad_file import ProjectDocument, open_project
 
 PSSE_ROLES = {".raw": "Power-flow case", ".rawx": "Power-flow case", ".sav": "Native saved case",
               ".dyr": "Dynamics records", ".dll": "User-model library", ".snp": "Dynamics snapshot",
-              ".seq": "Sequence network data"}
+              ".seq": "Sequence network data", ".idv": "Dynamic event definition", ".py": "PSS®E event source text"}
 PSCAD_ROLES = {".pswx": "Workspace", ".pscx": "Case project", ".pslx": "Library project",
                ".inf": "EMT channel index", ".out": "EMT channel block", ".psout": "Native channel output"}
 PSCAD_EXTERNAL_ROLES = {".dll": "External model DLL", ".lib": "External library", ".obj": "Object file",
@@ -174,6 +174,8 @@ def open_model_set(primary: str, files: dict[str, bytes]) -> ModelSet:
     result = ModelSet(primary, "PSS®E" if psse else "PSCAD", [], {})
     for name, data in files.items():
         ext = Path(name).suffix.lower()
+        if ext in {".idv", ".py"} and len(data) > 64 * 1024:
+            raise ValueError("Choose a dynamic event file up to 64 KiB.")
         if ext not in roles:
             raise ValueError(f"{name} is outside the selected {result.family} file family.")
         if ext in {".raw", ".rawx", ".dyr", ".pswx", ".pscx", ".pslx"} and len(data) > 8 * 1024**2:
@@ -192,6 +194,20 @@ def open_model_set(primary: str, files: dict[str, bytes]) -> ModelSet:
         result.records.append(row)
     if psse and sum(len(result.names(x)) for x in (".raw", ".rawx", ".sav")) > 1:
         raise ValueError("Select one PSS®E power-flow base per working study.")
+    if len(result.names(".idv")) + len(result.names(".py")) > 1:
+        raise ValueError("Attach one dynamic event per study. Choose a single IDV or PY file.")
+    events = result.names(".idv") + result.names(".py")
+    raw_names = result.names(".raw")
+    if events and raw_names and not (result.names(".dll") or result.names(".snp")):
+        from .aeg_dynamic_event import read_psse_event
+        from .raw_interchange import _source_records
+        try:
+            info, rows = _source_records(result.data[raw_names[0]])
+        except ValueError as exc:
+            result.note = f"The attached event requires a compatible RAW before it can be interpreted. {exc}"
+        else:
+            name = events[0]
+            read_psse_event(name, result.data[name], info["base_mva"], {int(row[0]) for row in rows["bus"]})
     if len(result.names(".pswx")) > 1:
         raise ValueError("Select one PSCAD workspace per working study.")
     available = {name.casefold(): name for name in result.projects}

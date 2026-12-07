@@ -113,7 +113,7 @@ def show_desktop() -> None:
             document_title(ws.case.name,
                            f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {ws.case.net.sn_mva:g} MVA base",
                            ws.change_count, status=(ws.report["status"] if ws.report else "Unsolved") if area == "Network" else "",
-                           scenario=(ws.selected_report or "Working case") if area == "Network" else "Network case")
+                           scenario=(ws.selected_report or "Working case") if area == "Network" else ("Background AC case" if area in {"Dynamics", "EMT", "Short circuit"} else "Network case"))
         if area == "Network":
             study_readouts(ws)
             {"One-line & atlas": network_view, "Equipment": inventory_view,
@@ -124,6 +124,8 @@ def show_desktop() -> None:
                 with st.expander(f"Working changes ({ws.change_count})"):
                     if ws.edits:
                         st.json(ws.edits)
+                    if ws.names:
+                        st.json(ws.names)
                     if ws.parameters:
                         st.json(ws.parameters)
                     st.button("Undo last change", disabled=not ws.edit_history, on_click=invoke,

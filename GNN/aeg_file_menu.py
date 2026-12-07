@@ -100,7 +100,7 @@ def _open_dialog() -> None:
                   "Contingencies": {*UPLOAD_EXTENSIONS, "aegcase"}, "Dynamics": {"raw", "rawx", "sav", "dyr"},
                   "Short circuit": {"olx", "olr"}, "EMT": {"cir", "net", "pscx", "pslx", "pswx", "inf", "out", "psout"}}
     companions_by_study = {"Contingencies": {"csv", "con"}, "Dynamics": {s[1:] for s in PSSE_ROLES},
-                           "Short circuit": {"adx", "adr", "chf"}, "EMT": {s[1:] for s in PSCAD_ROLES | PSCAD_EXTERNAL_ROLES}}
+                           "Short circuit": {"adx", "adr", "chf", "flt"}, "EMT": {s[1:] for s in PSCAD_ROLES | PSCAD_EXTERNAL_ROLES}}
     suffixes = case_types.get(purpose, {*UPLOAD_EXTENSIONS, "aegcase", "cir", "net",
                                        *(s[1:] for s in PSSE_ROLES | PSCAD_ROLES), *(s[1:] for s in ASPEN)})
     companion_types = companions_by_study.get(purpose, {"con", "csv", *(s[1:] for s in PSSE_ROLES | PSCAD_ROLES | PSCAD_EXTERNAL_ROLES),
@@ -121,11 +121,11 @@ def _open_dialog() -> None:
     if purpose == "Contingencies":
         st.caption("Open a supported AC case. Optionally attach a named single-outage CON or a CSV with contingency,equipment_id columns.")
     elif purpose == "Dynamics":
-        st.caption("Choose a base RAW and matching DYR. Native PSS®E libraries are identified with their case.")
+        st.caption("Choose a base RAW and matching DYR. Attach one numeric IDV or psspy event excerpt for fault timing. Native PSS®E libraries are identified with their case.")
     elif purpose == "EMT":
         st.caption("Open a circuit netlist, PSCAD project with its dependencies, or an INF with matching OUT channel blocks.")
     elif purpose == "Short circuit":
-        st.caption("Open a full OLX or a native OLR. Select related ADX or CHF change files in application order.")
+        st.caption("Open a full OLX with an optional v15 single-bus FLT, or a native OLR with ordered ADX/CHF changes.")
     elif purpose is None:
         st.caption("PSS®E RAW / RAWX / SAV · PSCAD project or workspace · ASPEN OneLiner · PSLF EPC · MATPOWER · PowerWorld AUX · RLC netlist")
     sample = Path(__file__).with_name("demo") / "psse" / "three_bus.raw"
@@ -139,6 +139,11 @@ def _open_dialog() -> None:
             elif purpose != "Steady state":
                 dyr_sample = sample.with_suffix(".dyr")
                 companion.download_button("Example dynamics file", dyr_sample.read_bytes(), dyr_sample.name, "application/octet-stream")
+                if purpose == "Dynamics":
+                    event, python_event = st.columns(2)
+                    event.download_button("Example fault IDV", sample.with_suffix(".idv").read_bytes(), "three_bus.idv", "text/plain")
+                    python_event.download_button("Example psspy event file", sample.with_name("three_bus_event.py.txt").read_bytes(),
+                                                 "three_bus_event.py", "text/plain")
     ws = st.session_state.aeg_workspace
     doc = st.session_state.get("aeg_native_document")
     attached = st.session_state.get("aeg_model_set")
@@ -238,7 +243,7 @@ def save_menu(ws: Workspace) -> None:
         st.caption("Write a solved copy for a supported column layout with eligible setpoint edits and unchanged service states.")
     else:
         st.caption("A compact JSON edit set for reopening against the identical source.")
-    sig = (ws.case.source_sha256, repr(ws.edits), repr(ws.parameters), repr(ws.limits), kind)
+    sig = (ws.case.source_sha256, repr(ws.edits), repr(ws.parameters), repr(ws.names), repr(ws.limits), kind)
     if st.button("Prepare file"):
         try:
             if kind == "PSS®E RAW":
