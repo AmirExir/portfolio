@@ -91,8 +91,12 @@ def _sheet_config() -> dict:
     return {**LABELS, **{k: st.column_config.NumberColumn(label, format=fmt) for k, (label, fmt) in NUMBERS.items()}}
 
 
-def _heading(title: str, detail: str = "") -> None:
-    st.html(f'<div class="aeg-sheet-title"><strong>{escape(title)}</strong> <small>{escape(detail)}</small></div>')
+def _heading(title: str, detail: str = "", *, help_text: str | None = None) -> None:
+    markup = f'<div class="aeg-sheet-title"><strong>{escape(title)}</strong> <small>{escape(detail)}</small></div>'
+    if help_text:
+        st.markdown(markup, unsafe_allow_html=True, help=help_text)
+    else:
+        st.html(markup)
 
 
 def _go(ws: Workspace, equipment_id: str, section: str, *, neighbors: bool = False) -> None:
@@ -132,7 +136,8 @@ def _sheet_row(data: pd.DataFrame, fields: list[str], default: str | None, key: 
 
 
 def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None) -> None:
-    _heading("Network data", f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} circuits")
+    _heading("Network data", f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} circuits",
+             help_text="Search the full case by bus or circuit identifier. Select a row to inspect its connections or open it on the one-line.")
     group = st.radio("Network data table", ["Buses", "Branches"], horizontal=True, label_visibility="collapsed", key=key+"_type")
     query = st.text_input("Find in network data", placeholder="Find bus, circuit or name", label_visibility="collapsed", key=key+"_find")
     data = network_sheet(ws, group)
@@ -150,10 +155,13 @@ def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None) -> Non
         st.caption(f"{selected} · {display}")
         with st.container(horizontal=True, gap="small"):
             st.button("Bus view", icon=":material/account_tree:", key=key+"_open_bus",
+                      help="Inspect the selected bus or the starting terminal of the selected circuit.",
                       on_click=_go, args=(ws, selected, "Bus view"))
             st.button("Open one-line", icon=":material/schema:", key=key+"_open_diagram",
+                      help="Center the drawing on this equipment. Selecting a bus also shows its first neighbors.",
                       on_click=_go, args=(ws, selected, "One-line & atlas"), kwargs={"neighbors": buses})
             st.button("Add to view", icon=":material/add:", key=key+"_append",
+                      help="Add this equipment to the current drawing and retain the existing selection of buses.",
                       on_click=ws.execute, args=("append",), kwargs={"equipment_id": selected})
     else:
         st.caption("No matching source records.")
@@ -164,16 +172,19 @@ def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None) -> Non
 def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen | None) -> None:
     buses, branches = ws.diagram()
     geo = buses[["lon", "lat"]].notna().all().all()
-    _heading("Network drawing", f"{len(buses):,} buses · {len(branches):,} circuits")
+    _heading("Network drawing", f"{len(buses):,} buses · {len(branches):,} circuits",
+             help_text="Explore the visible portion of the network. Drawing controls change the view. Run AC power flow to update the electrical readings.")
     with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         if geo:
             geographic = st.radio("Drawing", ["One-line", "Geographic atlas"], horizontal=True,
                                   label_visibility="collapsed", key=key+"_mode") == "Geographic atlas"
         else:
             geographic = False
-        st.button("Grow one hop", icon=":material/hub:", on_click=ws.execute, args=("grow",))
-        st.button("Whole case", on_click=ws.execute, args=("all",))
-        st.button("Previous view", disabled=not ws.view_history, on_click=ws.execute, args=("shrink",))
+        st.button("Grow one hop", icon=":material/hub:", on_click=ws.execute, args=("grow",),
+                  help="Extend the drawing to buses directly connected to those already in view.")
+        st.button("Whole case", on_click=ws.execute, args=("all",), help="Draw every bus and circuit in the source case.")
+        st.button("Previous view", disabled=not ws.view_history, on_click=ws.execute, args=("shrink",),
+                  help="Return to the prior extent of the drawing.")
     _add_predictions(buses, "Buses", screen)
     _add_predictions(branches, "Branches", screen)
     target = screen.metadata["target"] if screen else None

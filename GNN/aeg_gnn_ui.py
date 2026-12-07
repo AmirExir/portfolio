@@ -35,7 +35,8 @@ def render_gnn(ws: Workspace, open_demo: Callable[[str], None] | None = None) ->
         st.session_state.aeg_graph_study = requested
     elif "aeg_graph_study" not in st.session_state:
         st.session_state.aeg_graph_study = st.session_state.get("aeg_last_graph_study", GRAPH_STUDIES[0])
-    scope = st.radio("Graph study", GRAPH_STUDIES, horizontal=True, key="aeg_graph_study")
+    scope = st.radio("Graph study", GRAPH_STUDIES, horizontal=True, key="aeg_graph_study",
+                     help="Working case uses the open feeder and its setpoints. The other options run independent, reproducible benchmark dispatches.")
     st.session_state.aeg_last_graph_study = scope
     if scope == "Working case":
         _working_screen(ws, open_demo)
@@ -83,7 +84,8 @@ def _working_screen(ws: Workspace, open_demo: Callable[[str], None] | None) -> N
     st.session_state.setdefault("aeg_gnn_verify", previous[3] if previous and previous[0] == working_hash else True)
     col1, col2 = st.columns(2)
     target = col1.selectbox("Prediction target", tuple(TARGETS), format_func=TARGETS.get, key="aeg_gnn_target")
-    device = col2.selectbox("GNN compute device", tuple(devices), format_func=devices.get, key="aeg_gnn_device")
+    device = col2.selectbox("GNN compute device", tuple(devices), format_func=devices.get, key="aeg_gnn_device",
+                            help="Select the host device for GNN inference. AC verification uses the pandapower CPU solver.")
     verify = st.checkbox("Verify against AC power flow", key="aeg_gnn_verify",
                          help="Solve the same edited base dispatch with pandapower on the CPU.")
     path = checkpoint_path(ws.case.case_id, target)
@@ -95,7 +97,8 @@ def _working_screen(ws: Workspace, open_demo: Callable[[str], None] | None) -> N
     config = (working_hash, target, device, verify, model_id)
     if st.session_state.get("aeg_gnn_configuration") != config:
         st.session_state.pop("aeg_gnn_result", None)
-    if st.button("Run GNN on working case", type="primary", key="aeg_gnn_run"):
+    if st.button("Run GNN on working case", type="primary", key="aeg_gnn_run",
+                 help="Predict the selected quantity using the compatible feeder checkpoint and the current working setpoints."):
         st.session_state.pop("aeg_gnn_result", None)
         try:
             with st.spinner("Scoring the working feeder…"):

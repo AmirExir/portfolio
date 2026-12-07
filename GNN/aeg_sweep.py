@@ -113,7 +113,8 @@ def show_sweep(ws: Workspace, *, expanded: bool = False) -> None:
         ids = _active_ids(ws.case, ws.edits)
         st.caption(f"Solve the working base, then {len(ids)} independent line and transformer outages. "
                    "Each circuit’s service flag determines inclusion. The table includes its initial connection state.")
-        if st.button("Run all circuit outages", disabled=not ids, key="aeg_run_circuit_sweep"):
+        if st.button("Run all circuit outages", disabled=not ids, key="aeg_run_circuit_sweep",
+                     help="Run one independent AC power flow per eligible circuit outage and report convergence, supply and violations."):
             counter = st.progress(0.0, text="Solving the working base…")
             def update(done: int, total: int, uid: str) -> None:
                 counter.progress(done / total, text=f"{done}/{total} outages completed · {uid}")

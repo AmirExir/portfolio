@@ -194,7 +194,8 @@ def _dynamic_result(report: dict, data: bytes, key: str) -> None:
 
 def _kundur() -> None:
     st.caption("Independent public ten-bus Kundur two-area system. The source includes four machines, exciters and governors.")
-    if st.button("Run Kundur fault and eigenanalysis", disabled=not andes_python()):
+    if st.button("Run Kundur fault and eigenanalysis", disabled=not andes_python(),
+                 help="Use the configured ANDES environment to calculate a new Kundur fault trajectory and intact-system modes."):
         st.session_state.pop("aeg_live_kundur", None)
         with st.spinner("Running ANDES time-domain and modal analyses…"):
             st.session_state["aeg_live_kundur"] = live_stability()
@@ -263,10 +264,12 @@ def _pair(model_set: ModelSet | None = None) -> None:
         return
     buses = [int(r[0]) for r in tables["bus"]]
     bus = st.selectbox("Fault bus", buses, index=buses.index(recorded["event"]["bus"]) if exact_example else 0)
-    duration = st.number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01)
+    duration = st.number_input("Fault duration (s)", min_value=0.01, max_value=0.5, value=0.1, step=0.01,
+                               help="Time between applying and clearing the three-phase fault in this ANDES scenario.")
     identity = (*fingerprints, bus, duration, tuple(names))
     warn_original_study({identity[0]})
-    if st.button("Run uploaded dynamic study", disabled=not runtime):
+    if st.button("Run uploaded dynamic study", disabled=not runtime,
+                 help="Start a fresh ANDES simulation using the matched original RAW/DYR and selected fault. A configured ANDES runtime is required."):
         st.session_state.pop("aeg_live_pair", None)
         with st.spinner("Solving the uploaded dynamic study…"):
             report, csv_bytes = live_stability(data, bus=bus, duration=duration)
@@ -325,7 +328,8 @@ def show_emt(document: Any = None, *, group: ModelSet | None = None) -> None:
         if inputs is not None:
             libraries = " → ".join(p for p, _ in inputs.libraries) or "No external project libraries"
             st.caption(f"Registered project libraries in load order · {libraries}")
-        if st.button("Run native PSCAD project", disabled=inputs is None):
+        if st.button("Run native PSCAD project", disabled=inputs is None,
+                     help="Run the registered project and dependencies on the configured licensed Windows PSCAD host."):
             st.session_state.pop("aeg_live_emt", None)
             with st.spinner("Building and running the selected PSCAD project…"):
                 try:

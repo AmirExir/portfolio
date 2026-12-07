@@ -94,7 +94,12 @@ def open_workspace(timeout: int, case: str | None = None) -> AppTest:
 class GuiTests(unittest.TestCase):
     def test_open_library_case_through_dialog(self):
         app = open_workspace(60)
-        widget(app.button, "Open case").click().run()
+        widget(app.button, "Open study files").click().run()
+        self.assertEqual(widget(app.radio, "File selection").value, "Steady-state cases")
+        self.assertEqual({d.proto.label for d in app.get("download_button")
+                          if d.proto.label.startswith("Example")}, {"Example RAW file"})
+        self.assertEqual([u.proto.label for u in app.get("file_uploader")], ["Open a case file"])
+        widget(app.radio, "File selection").set_value("All supported files").run()
         self.assertEqual({d.proto.label for d in app.get("download_button")
                           if d.proto.label.startswith("Example")}, {"Example RAW file", "Example dynamics file"})
         widget(app.selectbox, "Network model").select("raw3").run()

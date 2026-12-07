@@ -41,11 +41,14 @@ def results_view(ws: Workspace) -> None:
             st.write(statement)
         if report.get("source_limit_violations"):
             st.dataframe(pd.DataFrame(report["source_limit_violations"]), hide_index=True, use_container_width=True)
-    only = st.checkbox("Show violations only", value=False)
+    only = st.checkbox("Show violations only", value=False,
+                       help="Filter the visible tables to assessed low/high voltages or overloads. CSV downloads include every row.")
     for key, title, status, flag in [("buses", "Bus voltages", "voltage_status", ["Low", "High"]),
                                       ("branches", "Branch loadings", "thermal_status", ["Overloaded"])]:
         frame = pd.DataFrame(report[key])
-        st.subheader(title)
+        st.subheader(title, help=("Voltage magnitude and phase angle from the selected AC solution. "
+                                  "The status uses this study's voltage bands." if key == "buses" else
+                                  "Loading uses the applied circuit rating for the selected base or outage. Check rating basis and coverage."))
         filtered = frame[frame[status].isin(flag)] if only and status in frame else frame
         headings = {"bus_id": "Bus ID", "equipment_id": "Equipment ID", "nominal_kv": "Nominal kV",
                     "vm_pu": "Voltage (pu)", "angle_degree": "Angle (°)", "voltage_status": "Voltage status",

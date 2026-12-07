@@ -21,7 +21,7 @@
       <div class="wrap nav">
         <a class="identity" href="index.html">Amir Exir, P.E.</a>
         <nav aria-label="Project">
-          <a href="index.html#gnn-predictor">Portfolio</a><a href="#network">One-line</a>
+          <a href="index.html#gnn-predictor">Portfolio</a><a href="#case-formats">Case files</a>
           <a href="#testing">Run a test <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
@@ -89,6 +89,7 @@
           <div id="study-panel" aria-live="polite">
             <p class="note">Loading the published solver comparisons…</p>
           </div>
+          <p class="benchmark-note">Across 48 held-out Oberrhein dispatches, the thermal GNN detected 990 of 1,001 overloads with 15 false alarms. On 73 held-out synthetic Texas dispatches, it detected 10 of 12 with 288 false alarms. The DC approximation detected nine with two false alarms on the same transmission cases.</p>
           <p class="fallback">
             <a href="assets/data/gnn-study.json" download>Download the benchmark data (JSON)</a>
             <span aria-hidden="true">↗</span>
@@ -118,7 +119,7 @@
         <p class="note">
           This schematic excerpt shows the sampled open circuit and its immediate neighbors. Open AEGLab to
           start at the selected bus in the original case, choose any circuit, grow the diagram, switch equipment and solve the entire network.
-          The one-line and atlas can display signed MW and Mvar at either terminal, bus voltage as a percentage of nominal, and thermal loading as a percentage of the applied rating. Toggle each reading directly on the drawing. The case editor opens supported PSS®E RAW and PSLF EPC files. The newer RAW and RAWX views preserve the original load and circuit IDs when saving load edits. Use <strong>Open case</strong> for your file, or <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3">try the editable three-bus RAW example</a>.
+          The one-line and atlas can display signed MW and Mvar at either terminal, bus voltage as a percentage of nominal, and thermal loading as a percentage of the applied rating. Toggle each reading directly on the drawing.
         </p>
         <div class="network-panel">
           <div class="network-legend"><span>In service</span><span>Opened in this case</span></div>
@@ -177,7 +178,33 @@
         <p class="source-line"><a href="assets/data/gnn-rts24-sweep.json" download>Download all 38 results and solver settings (JSON)</a></p>
       </section>
       <section id="case-formats" class="wrap network-section" aria-labelledby="case-formats-heading">
-        <h2 id="case-formats-heading">Open a vendor case</h2>
+        <div class="section-head">
+          <h2 id="case-formats-heading">Open a case by software</h2>
+          <a class="text-link" href="https://github.com/AmirExir/portfolio/blob/main/GNN/AEGLAB_HELP.md">Study and file guide ↗</a>
+        </div>
+        <p class="note">Choose the analysis in AEGLab and select <strong>Open study files</strong>. Load a primary case and its matching companion files. The file guide lists the supported revisions, equipment and solver requirements.</p>
+        <div class="vendor-files">
+          <section aria-labelledby="files-psse">
+            <h3 id="files-psse">PSS®E</h3>
+            <p>Use a supported <code>.raw</code> revision 32 or 33 for AC power flow. In <strong>Contingencies</strong>, add a <code>.con</code> with one supported branch opening per named event. For a time-domain fault, open the RAW and a matching <code>.dyr</code> under <strong>Dynamics</strong>. The DYR supplies machine and control models. Choose the fault bus and duration in AEGLab for the optional ANDES solver. For events scripted in PSS®E command files (<code>.idv</code>) or Python (<code>.py</code>), or using compiled user models (<code>.dll</code>), run the study in the matching PSS®E environment.</p>
+          </section>
+          <section aria-labelledby="files-pscad">
+            <h3 id="files-pscad">PSCAD</h3>
+            <p>Open a workspace (<code>.pswx</code>) with its projects (<code>.pscx</code>) and libraries (<code>.pslx</code>) to inspect schematics. Pair <code>.inf</code> with ASCII <code>.out</code> files to plot saved waveforms. Running a native project requires a configured Windows host with appropriately licensed PSCAD/EMTDC and a compatible compiler. AEGLab’s free EMT solver accepts a separately specified linear RLC circuit (<code>.cir</code> or <code>.net</code>).</p>
+          </section>
+          <section aria-labelledby="files-aspen">
+            <h3 id="files-aspen">ASPEN OneLiner</h3>
+            <p>Open a supported full <code>.olx</code> export under <strong>Short circuit</strong> to calculate bus-fault currents with AEGLab’s sequence-network solver. The two-bus example gives 1.6652 kA per phase for a bolted three-phase fault at bus 102. Binary <code>.olr</code> cases and ordered <code>.adx</code> or <code>.chf</code> changes require the licensed Windows OneLiner adapter. An unresolved <code>.adr</code> attachment blocks a case-set solve.</p>
+          </section>
+          <section aria-labelledby="files-pslf">
+            <h3 id="files-pslf">GE PSLF</h3>
+            <p>Open a complete <code>.epc</code> export to inspect equipment and replay an eligible steady-state case in pandapower with controls held fixed. Native <code>.dyd</code> dynamics and EPCL automation require a separate PSLF study.</p>
+          </section>
+          <section aria-labelledby="files-powerworld">
+            <h3 id="files-powerworld">PowerWorld Simulator</h3>
+            <p>Inspect source records in supported <code>.pwb</code> binaries and complete <code>.aux</code> files under <strong>Project → Vendor cases</strong>. The packaged public cases support AC replay. The qualified February 2018 AUX example also opens as an editable network in AEGLab.</p>
+          </section>
+        </div>
         <figure class="case-preview">
           <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3">
             <img src="assets/images/aeglab-case-editor.webp" width="1480" height="1040" loading="lazy" decoding="async"
@@ -185,12 +212,7 @@
           </a>
           <figcaption>Three-bus teaching case. Bus 330 operates at 99.70% of nominal voltage and its transformer carries 82.9% of its continuous rating.</figcaption>
         </figure>
-        <p>Explore a GE PSLF EPC, a PowerWorld PWB or AUX, and an ASPEN OneLiner OLX. Select a bus to inspect its
-          neighboring circuits and equipment identifiers. The PSLF and PowerWorld examples also let you replay
-          the saved operating point and compare calculated voltages with the source.</p>
-        <p>In AEGLab, open a RAW with its DYR and user-model libraries, or a PSCAD workspace with its project and library files. A supported RAW/DYR pair runs in ANDES on the configured local installation. The free circuit EMT study runs a linear RLC netlist and exports instantaneous voltage and current waveforms.</p>
-        <p>Under <strong>Short circuit</strong>, the two-bus ASPEN OLX example gives 1.6652 kA per phase for a bolted three-phase fault at bus 102. The independent OpenDSS check agrees within 0.000001 kA. Binary OLR studies and ADX/CHF changes use a licensed Windows OneLiner installation.</p>
-        <p class="source-line"><a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/Case_workbench">Open the case workbench ↗</a> · <a href="https://github.com/AmirExir/portfolio/blob/main/GNN/FREE_EMT.md">EMT benchmark and supported components</a></p>
+        <p class="source-line"><a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3">Open the PSS®E teaching case ↗</a> · <a href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/Case_workbench">Inspect a vendor example ↗</a></p>
       </section>
     </main>
     <footer>

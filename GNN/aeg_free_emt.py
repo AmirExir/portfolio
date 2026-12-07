@@ -98,7 +98,8 @@ def show_free_emt(source: tuple[str, bytes] | None = None) -> None:
     st.write(circuit.title)
     st.caption(f"{Path(filename).name} · {len(circuit.nodes)} nodes plus ground · {len(circuit.elements)} elements · "
                f"{1e3*circuit.duration_s:g} ms duration")
-    if st.button("Run free EMT", type="primary", key=scope+"_run"):
+    if st.button("Run free EMT", type="primary", key=scope+"_run",
+                 help="Simulate the selected linear RLC netlist on the CPU and compare two timestep sizes. This engine runs without PSCAD."):
         st.session_state.pop("aeg_emt_rlc_result", None)
         try:
             with st.spinner("Solving both transient grids…"):

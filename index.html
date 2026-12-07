@@ -221,7 +221,7 @@
           </article>
           <article class="work-card" data-project-card data-category="engineering ai data" data-search="GraphSAGE AC power flow distribution transmission voltage thermal benchmark OpenDSS ANDES">
             <a class="work-image project-window" href="gnn-study.html" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>AEGLab · Oberrhein network desk</span><span>&#x2197;&#xFE0E;</span></span><img src="assets/images/aeglab-network-desk.webp" alt="" loading="lazy" decoding="async" width="1500" height="950" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
-            <div class="work-body"><p class="work-kind">POWER SYSTEMS &amp; MACHINE LEARNING</p><h3><a href="#gnn-predictor">Power Grid GNN</a></h3><p>AEGLab pairs GPU-capable graph inference with an AC solver. On 48 held-out feeder dispatches the GNN detected 990 of 1,001 overloads with 15 false alarms.</p><span class="work-stack">PyTorch Geometric · pandapower</span><a class="work-link" href="gnn-study.html">Explore the test results <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
+            <div class="work-body"><p class="work-kind">POWER SYSTEMS &amp; MACHINE LEARNING</p><h3><a href="#gnn-predictor">Power Grid GNN</a></h3><p>Use a graph neural network to flag voltage and thermal violations, then check its predictions against AC power flow.</p><span class="work-stack">PyTorch Geometric · pandapower</span><a class="work-link" href="gnn-study.html">Explore AEGLab <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
           </article>
           <article class="work-card" data-project-card data-category="ai data">
             <a class="work-image project-window" href="#market-agent" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>Market intelligence · Workflow orchestration</span><span>&#x2197;&#xFE0E;</span></span><img src="Market_Intelligence_Agent.jpg" alt="" loading="lazy" decoding="async" width="640" height="400" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
@@ -820,7 +820,6 @@
               <div class="carousel-track">
                 <div class="carousel-slide"><img src="assets/images/aeglab-network-desk.webp" alt="Oberrhein bus spreadsheet beside a solved one-line comparing AC and GNN voltages" width="1500" height="950" loading="lazy" decoding="async" /></div>
                 <div class="carousel-slide"><img src="assets/images/aeglab-feeder-verification.webp" alt="Feeder dispatch thermal predictions compared with AC reference loadings" loading="lazy" decoding="async" /></div>
-                <div class="carousel-slide"><img src="assets/images/gnn-thermal-benchmark.webp" alt="Streamlit comparison of precision and recall on 73 held-out ACTIVSg2000 cases with 12 AC-confirmed overload observations" width="1026" height="634" loading="lazy" decoding="async" /></div>
                 <div class="carousel-slide"><img src="assets/images/aeglab-case-editor.webp" alt="AEGLab solved three-bus RAW one-line with terminal MW and Mvar, voltage, transformer loading and device injections" width="1480" height="1040" loading="lazy" decoding="async" /></div>
                 <div class="carousel-slide"><img src="assets/images/aeglab-network-atlas.webp" alt="AEGLab showing 15 synthetic buses and 23 circuits around source bus 5375 after AC power flow, over a map of the Fort Worth area" width="1280" height="900" loading="lazy" decoding="async" /></div>
                 <div class="carousel-slide"><img src="GNN_Graph_Visualizer.png" alt="Earlier GNN graph visualizer showing the source topology" loading="lazy" decoding="async" /></div>
@@ -831,21 +830,17 @@
             </div>
             <div class="project-body">
               <h3 id="gnn-predictor">Power Grid GNN</h3>
-              <p>Advanced Engineering Graph Lab (AEGLab) opens a solved network beside its bus and branch tables. Grow a one-line from any bus, change equipment status and run power flow or contingencies. Graph learning, dynamics, EMT and short-circuit studies open inside the same application.</p>
-              <p>On 48 held-out operating points of the 320-bus Oberrhein feeder, the model caught 990 of 1,001 overloads and raised 15 false alarms. On 73 held-out 2,000-bus transmission dispatches, the GNN detected 10 of 12 overloads with 288 false alarms. A DC approximation detected nine with two false alarms. Run an example to compare predictions with AC on the same dispatch.</p>
-              <p>Atlas basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The network overlay comes from the public synthetic case.</p>
+              <p>In Advanced Engineering Graph Lab (AEGLab), open a case, follow a circuit on the one-line and run a power flow. On supported networks, compare the GNN’s predicted voltage or loading with the solved value at each bus or branch.</p>
               <div class="card-actions">
-                <a class="btn" href="gnn-study.html">Explore the test results</a>
-                <a class="btn light" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?study=feeder">Run the feeder demo</a>
-                <a class="btn light" href="gnn-study.html#case-formats">Explore vendor cases</a>
-                <a class="btn light" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/" target="_blank" rel="noopener noreferrer">Open Power Grid GNN</a>
-                <a class="btn light" href="https://github.com/AmirExir/portfolio/blob/main/GNN/README.md">Run a case locally</a>
+                <a class="btn" href="https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/" target="_blank" rel="noopener noreferrer">Open Power Grid GNN</a>
+                <a class="btn light" href="gnn-study.html">Benchmarks &amp; case files</a>
               </div>
               <div class="tag-row">
                 <span class="tag">PyTorch Geometric</span>
                 <span class="tag">Power flow</span>
                 <span class="tag">Voltage and thermal limits</span>
               </div>
+              <small>Atlas basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</small>
             </div>
           </article>
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from .aeg_file_menu import activate_demo, initial_case, open_case_button, save_menu
+from .aeg_help_ui import help_button
 from .aeg_navigation import study_navigation, view_navigation
 from .aeg_network_desk import bus_view, inventory_view, invoke, network_view
 from .aeg_power_flow_ui import results_view
@@ -20,28 +21,34 @@ def _select_report(ws: Workspace) -> None:
     if st.session_state.get("aeg_prior_selection") != selected or st.session_state.get(key) not in options:
         st.session_state[key] = selected
         st.session_state.aeg_prior_selection = selected
-    choice = st.selectbox("Displayed study", options, key=key)
+    choice = st.selectbox("Displayed study", options, key=key,
+                          help="Use this solved operating point for the one-line, meter readings and AC result tables.")
     if choice != selected:
         ws.selected_report = choice
         st.session_state.aeg_prior_selection = choice
         st.rerun()
 
 
-def _case_toolbar(ws: Workspace, area: str) -> None:
+def _case_toolbar(ws: Workspace, area: str, section: str) -> None:
     with st.container(key="aeg_toolbar"):
         if area == "Network":
-            file_open, save, views, solve = st.columns([1, .9, 4.45, 1.62], vertical_alignment="center", gap="small")
+            file_open, save, views, solve, help_col = st.columns([1.22, .83, 3.9, 1.53, .73], vertical_alignment="center", gap="small")
         else:
-            file_open, save, views = st.columns([1, .9, 6.07], vertical_alignment="center", gap="small")
+            file_open, save, views, help_col = st.columns([1.22, .83, 5.43, .73], vertical_alignment="center", gap="small")
         with file_open:
-            open_case_button()
-        with save.popover("Save As", icon=":material/save:", use_container_width=True):
+            open_case_button("Steady state" if area == "Network" else None)
+        with save.popover("Save As", icon=":material/save:", use_container_width=True,
+                          help="Prepare a new file from the working case and its edits. Available formats depend on the source."):
             save_menu(ws)
         with views:
             view_navigation(area)
         if area == "Network" and solve.button("Run AC power flow", type="primary", icon=":material/play_arrow:",
-                                             use_container_width=True):
+                                             use_container_width=True, help="Solve the current working base with pandapower on the CPU. "
+                                             "Inspect bus voltages, branch flows and rating checks in AC results."):
             invoke(ws, "run_ac", refresh=False)
+        with help_col:
+            help_button("Vendor cases" if section == "Vendor cases" else
+                        {"Network": "Steady state", "Project": "Start here"}.get(area, area))
 
 
 def _project(ws: Workspace, section: str) -> None:
@@ -99,7 +106,7 @@ def show_desktop() -> None:
             return
         masthead = st.container()
         area, section = study_navigation()
-        _case_toolbar(ws, area)
+        _case_toolbar(ws, area, section)
         if area == "Network":
             _select_report(ws)
         with masthead:

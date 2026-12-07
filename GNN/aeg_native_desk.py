@@ -4,6 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from .aeg_file_menu import open_case_button
+from .aeg_help_ui import help_button
 from .aeg_model_set import ModelSet
 from .aeg_modern_ui import ModernDocument, edit_modern_loads, save_modern_menu
 from .aeg_open_study import NetlistDocument
@@ -21,16 +22,20 @@ def native_desk(doc: object) -> None:
     group = st.session_state.get("aeg_model_set")
     if modern:
         description = f"PSS®E revision {doc.report['revision']} · source inventory"
+        topic = "PSS®E"
     elif bundle:
         description = f"{doc.family} · {len(doc.records)} model files"
+        topic = doc.family
     elif aspen:
         description = "ASPEN OneLiner · fault studies"
+        topic = "ASPEN OneLiner"
     else:
         description = "PSCAD project" if project else "RLC circuit · electromagnetic transients"
+        topic = "PSCAD" if project else "EMT"
     dirty = len(getattr(doc, "edits", {}))
     document_title(doc.filename, description, dirty)
     with st.container(key="aeg_toolbar"):
-        buttons = st.columns([1, 1, 1.3, 1, 1.5], gap="small")
+        buttons = st.columns([1, 1, 1.3, 1, 1.5, .75], gap="small")
         with buttons[0]:
             open_case_button()
         if modern or project:
@@ -55,6 +60,8 @@ def native_desk(doc: object) -> None:
             st.session_state.pop("aeg_native_files_open", None)
             st.session_state.aeg_model_set = st.session_state.pop("aeg_background_model_set", None)
             st.rerun()
+        with buttons[5]:
+            help_button("Vendor cases" if st.session_state.get("aeg_native_files_open") == "vendor" else topic)
     mode = st.session_state.get("aeg_native_files_open")
     if mode == "vendor" or (not bundle and mode and group is not None):
         if st.button("Back to document", icon=":material/arrow_back:"):

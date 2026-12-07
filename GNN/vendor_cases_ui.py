@@ -46,7 +46,7 @@ def show_case(report: dict, fmt: str, replay: bool) -> None:
         metrics[2].metric("System base", f"{base:g} MVA")
     if fmt == "olx":
         st.caption("OLX equipment IDs and switch positions come from the XML. Any stored voltage is a source field. "
-                   "Short-circuit current and protective device operation require a separate ASPEN study.")
+                   "Use Short circuit with a supported sequence model to calculate bus fault currents.")
         if report["inventory_only"]:
             st.write("Additional source records counted outside the one-line")
             st.dataframe(pd.DataFrame(report["inventory_only"].items(), columns=["Record type", "Count"]), hide_index=True)
@@ -114,9 +114,8 @@ def show_case(report: dict, fmt: str, replay: bool) -> None:
                        file_name=f"{fmt}-{report['source_sha256'][:12]}.json")
 
 
-def show_workbench() -> None:
+def show_workbench(fmt: str) -> None:
     """Handle bundled examples and optionally session-local file imports on private instances."""
-    fmt = st.selectbox("Case format", list(FORMATS), format_func=FORMATS.get)
     private = os.getenv("GNN_ENABLE_CASE_UPLOAD") == "1"
     custom = private and st.radio("Case source", ["Bundled example", "My case"], horizontal=True) == "My case"
     if not custom:
@@ -158,16 +157,47 @@ def show_workbench() -> None:
 
 
 def show_vendor_cases() -> None:
-    """Display the selected source and its corresponding study outputs."""
+    """Route vendor file families to the relevant case loader or source-record inspector."""
+    from GNN.aeg_file_menu import request_study_files
+
     st.subheader("Vendor case inspector")
-    st.write("Inspect source equipment in PSLF, PowerWorld and ASPEN cases. Use AC replay on supported cases to compare "
-             "a saved operating point with a new power-flow calculation. Imported grids need separate GNN training and validation.")
+    vendor = st.radio("Study software", ["PSS®E", "PSCAD", "GE PSLF", "PowerWorld", "ASPEN OneLiner"],
+                      horizontal=True, key="aeg_vendor_family",
+                      help="Choose the software that produced the files. Each study accepts a different set of inputs.")
+    if vendor == "PSS®E":
+        st.markdown("**Steady state** · Eligible PTI 32/33 RAW cases run in pandapower. RAW 34/35 and RAWX 35 open for source inspection and load edits.")
+        st.markdown("**Contingencies** · Pair a qualified AC case with a CON file of supported single branch openings.")
+        st.markdown("**Dynamics** · Match a supported RAW and DYR. Select the fault in Dynamics and run it on a configured ANDES installation. IDV and Python event scripts run in PSS®E.")
+        actions = (
+            ("Steady state", "Open power-flow files", "Choose a network RAW to open as an AC case or a source document."),
+            ("Contingencies", "Open contingency files", "Choose a supported network and its named CON or CSV outages."),
+            ("Dynamics", "Open dynamics files", "Choose the original network and matching DYR machine and control models."),
+        )
+        for col, (study, title, hint) in zip(st.columns(len(actions)), actions, strict=True):
+            col.button(title, key=f"aeg_psse_files_{study}", on_click=request_study_files, args=(study,),
+                       icon=":material/folder_open:", use_container_width=True, help=hint)
+        return
+    if vendor == "PSCAD":
+        st.markdown("**EMT projects** · Open a PSCX case, a PSLX library or a PSWX workspace. Attach the matching projects and libraries. Native execution uses a configured PSCAD host.")
+        st.markdown("**Recorded channels** · Load the INF channel index and numbered ASCII OUT blocks from the same run. These waveforms can be reviewed without a PSCAD installation.")
+        st.button("Open EMT files", icon=":material/folder_open:", on_click=request_study_files, args=("EMT",),
+                  help="Select a PSCAD project, its dependencies, or an INF index and the matching OUT files.")
+        return
+    if vendor == "GE PSLF":
+        fmt = "epc"
+        st.caption("Inspect full EPC text exports and replay eligible fixed-control power-flow cases.")
+    elif vendor == "PowerWorld":
+        fmt = st.selectbox("Case format", ["pwb", "aux"], format_func=FORMATS.get,
+                           help="PWB is a binary case. AUX is a text data exchange file. Replay is qualified for identified public exports.")
+    else:
+        fmt = "olx"
+        st.caption("Inspect the inventory in a full OLX export below. For a fault calculation, open the sequence case in Short circuit.")
+        st.button("Open short-circuit files", icon=":material/folder_open:", on_click=request_study_files, args=("Short circuit",),
+                  help="Choose a full OLX sequence case, or an OLR and its changes for the native OneLiner worker.")
     with st.expander("Open your own case"):
-        st.write("For controlled study files, start a private instance from the repository root. Choose My case and "
-                 "select a full EPC, PWB, AUX or exported ASPEN OLX. The browser sends the file to that instance.")
+        st.write("On a private instance, select My case to inspect a source file. Uploaded files are processed on the running instance.")
         st.code("GNN_ENABLE_CASE_UPLOAD=1 .venv/bin/python -m streamlit run GNN/app_streamlit_gnn_powergrid.py", language="bash")
-        st.markdown("[Native files, export instructions and CLI commands](https://github.com/AmirExir/portfolio/blob/main/GNN/CASE_FORMATS.md)")
     try:
-        show_workbench()
+        show_workbench(fmt)
     except (OSError, ImportError, ValueError, RuntimeError, KeyError, IndexError, TypeError) as exc:
         st.error(f"The selected case could not be displayed. {exc}")

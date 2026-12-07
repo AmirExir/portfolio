@@ -69,12 +69,17 @@ def request_study_files(section: str) -> None:
     """Request the toolbar's file dialog for a particular analysis on the next app rerun."""
     st.session_state.aeg_open_purpose = section
     st.session_state.aeg_open_dialog = True
+    st.session_state.pop("aeg_open_scope", None)
 
 
-def open_case_button() -> None:
+def open_case_button(study: str | None = None) -> None:
     """Open the same file dialog from the network and native document toolbars."""
-    if st.button("Open case", icon=":material/folder_open:", use_container_width=True):
-        st.session_state.pop("aeg_open_purpose", None)
+    label = "Open study files" if study else "Open case"
+    if st.button(label, icon=":material/folder_open:", use_container_width=True,
+                 help="Open a network case for AC power flow, or choose All supported files for other studies."
+                 if study else "Open a supported case, project or native file set. Choose a public example or upload a working copy."):
+        st.session_state.aeg_open_purpose = study
+        st.session_state.pop("aeg_open_scope", None)
         st.session_state.aeg_open_dialog = True
     if st.session_state.get("aeg_open_dialog"):
         _open_dialog()
@@ -86,7 +91,13 @@ def _open_dialog() -> None:
     from .aeg_open_study import open_study, ASPEN
     from .aeg_model_set import PSSE_ROLES, PSCAD_ROLES, PSCAD_EXTERNAL_ROLES, SET_LIMIT
     purpose = st.session_state.get("aeg_open_purpose")
-    case_types = {"Contingencies": {*UPLOAD_EXTENSIONS, "aegcase"}, "Dynamics": {"raw", "rawx", "sav", "dyr"},
+    if purpose == "Steady state":
+        scope = st.radio("File selection", ["Steady-state cases", "All supported files"], horizontal=True,
+                         key="aeg_open_scope", help="Choose All supported files to open PSS®E dynamics, PSCAD or ASPEN documents.")
+        if scope == "All supported files":
+            purpose = None
+    case_types = {"Steady state": {*UPLOAD_EXTENSIONS, "aegcase", "sav", "rawx"},
+                  "Contingencies": {*UPLOAD_EXTENSIONS, "aegcase"}, "Dynamics": {"raw", "rawx", "sav", "dyr"},
                   "Short circuit": {"olx", "olr"}, "EMT": {"cir", "net", "pscx", "pslx", "pswx", "inf", "out", "psout"}}
     companions_by_study = {"Contingencies": {"csv", "con"}, "Dynamics": {s[1:] for s in PSSE_ROLES},
                            "Short circuit": {"adx", "adr", "chf"}, "EMT": {s[1:] for s in PSCAD_ROLES | PSCAD_EXTERNAL_ROLES}}
@@ -98,9 +109,15 @@ def _open_dialog() -> None:
         st.markdown(f"**{purpose} study files**")
     upload = st.file_uploader("Open a case file", type=sorted(suffixes),
                               help="Select the primary case, project or workspace. Use the Mac launcher for private files.")
-    companions = st.file_uploader("Companion models and libraries", accept_multiple_files=True,
-                                  type=sorted(companion_types),
-                                  help="Select the matching outage definitions, dynamic models, project libraries or ordered ASPEN changes.")
+    companions = []
+    if purpose == "Steady state":
+        st.caption("A single supported PSS®E RAW, PSLF EPC, PowerWorld AUX or MATPOWER case supplies the AC model. "
+                   "SAV, RAWX and newer RAW revisions have separate inventory workflows. "
+                   "Use Contingencies for outage definitions or Dynamics for a matching DYR.")
+    else:
+        companions = st.file_uploader("Companion models and libraries", accept_multiple_files=True,
+                                      type=sorted(companion_types),
+                                      help="Select matching outage definitions, dynamic models, project libraries or ordered ASPEN changes.")
     if purpose == "Contingencies":
         st.caption("Open a supported AC case. Optionally attach a named single-outage CON or a CSV with contingency,equipment_id columns.")
     elif purpose == "Dynamics":
@@ -109,17 +126,17 @@ def _open_dialog() -> None:
         st.caption("Open a circuit netlist, PSCAD project with its dependencies, or an INF with matching OUT channel blocks.")
     elif purpose == "Short circuit":
         st.caption("Open a full OLX or a native OLR. Select related ADX or CHF change files in application order.")
-    else:
-        st.caption("RAW / RAWX / SAV · PSCAD project or workspace · ASPEN OneLiner · PSLF EPC · MATPOWER · PowerWorld AUX · RLC netlist")
+    elif purpose is None:
+        st.caption("PSS®E RAW / RAWX / SAV · PSCAD project or workspace · ASPEN OneLiner · PSLF EPC · MATPOWER · PowerWorld AUX · RLC netlist")
     sample = Path(__file__).with_name("demo") / "psse" / "three_bus.raw"
-    if purpose in (None, "Dynamics", "Contingencies"):
+    if purpose in (None, "Steady state", "Dynamics", "Contingencies"):
         with st.expander("Example files"):
             static, companion = st.columns(2)
             static.download_button("Example RAW file", sample.read_bytes(), sample.name, "application/octet-stream")
             if purpose == "Contingencies":
                 companion.download_button("Example outage file", "CONTINGENCY 'West to East A'\nOPEN BRANCH FROM BUS 101 TO BUS 205 CKT A\nEND\n",
                                           "three_bus.con", "text/plain")
-            else:
+            elif purpose != "Steady state":
                 dyr_sample = sample.with_suffix(".dyr")
                 companion.download_button("Example dynamics file", dyr_sample.read_bytes(), dyr_sample.name, "application/octet-stream")
     ws = st.session_state.aeg_workspace
@@ -133,7 +150,8 @@ def _open_dialog() -> None:
     if document_edits:
         st.warning(f"Opening another case replaces {document_edits} unsaved document "
                    f"{'change' if document_edits == 1 else 'changes'}. Save As keeps a copy.")
-    if st.button("Open uploaded case", type="primary", disabled=upload is None):
+    if st.button("Open uploaded case", type="primary", disabled=upload is None,
+                 help="Validate the selected inputs and open their working document in this AEGLab session."):
         try:
             ext = Path(upload.name).suffix.lower()
             if ext == ".aegcase":
@@ -151,8 +169,10 @@ def _open_dialog() -> None:
                     activate_workspace(document)
                     if document.contingency_set or purpose == "Contingencies":
                         st.session_state.aeg_pending_section = "Contingencies"
+                    elif purpose and purpose != "Steady state":
+                        st.session_state.aeg_pending_section = purpose
                     else:
-                        st.session_state.aeg_pending_section = purpose or ("Model files" if group and companions else "One-line & atlas")
+                        st.session_state.aeg_pending_section = "Model files" if group and companions else "One-line & atlas"
                 else:
                     if purpose == "Contingencies":
                         raise ValueError("This source has no qualified AC conversion for a contingency study.")
@@ -169,7 +189,7 @@ def _open_dialog() -> None:
         else:
             _close_open_dialog()
             st.rerun()
-    show_library = purpose in {None, "Contingencies"}
+    show_library = purpose in {None, "Steady state", "Contingencies"}
     if show_library:
         st.divider()
         demos = list(DEMO_CASES)
@@ -181,7 +201,7 @@ def _open_dialog() -> None:
         except (ValueError, OSError, ImportError) as exc:
             st.error(str(exc))
         else:
-            st.session_state.aeg_pending_section = purpose or "One-line & atlas"
+            st.session_state.aeg_pending_section = "Contingencies" if purpose == "Contingencies" else "One-line & atlas"
             _close_open_dialog()
             st.rerun()
     with st.expander("Other vendor formats"):

@@ -189,8 +189,16 @@ class PortfolioAddressTests(unittest.TestCase):
         for section in (card, detail):
             self.assertIn('href="gnn-study.html"', section)
             self.assertIn('src="assets/images/aeglab-network-desk.webp"', section)
+            for paragraph in re.findall(r"<p\b[^>]*>(.*?)</p>", section, re.DOTALL):
+                self.assertNotRegex(paragraph, r"\d[\d,]*\s+(?:of\s+\d|false alarms|held-out)")
         self.assertIn('src="assets/images/aeglab-feeder-verification.webp"', detail)
-        self.assertIn('AEGLab?study=feeder', detail)
+        study = (REPOSITORY_ROOT / "gnn-study.html").read_text(encoding="utf-8")
+        self.assertIn('AEGLab?study=feeder', study)
+        self.assertIn('990 of 1,001', study)
+        self.assertIn('288 false alarms', study)
+        self.assertIn('GNN/AEGLAB_HELP.md', study)
+        for vendor in ("PSS®E", "PSCAD", "ASPEN OneLiner", "GE PSLF", "PowerWorld Simulator"):
+            self.assertRegex(study, rf"<h3\b[^>]*>{re.escape(vendor)}</h3>")
         sitemap = ET.parse(REPOSITORY_ROOT / "sitemap.xml")
         self.assertIn("https://amirexirpe.com/gnn-study.html",
                       [entry.text for entry in sitemap.findall(".//{*}loc")])

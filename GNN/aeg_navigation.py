@@ -82,7 +82,8 @@ def study_navigation() -> tuple[str, str]:
         st.session_state[_view_key(area)] = selected
     with st.container(key="aeg_nav"):
         st.radio("Study workspace", list(AREAS), key="aeg_work_area", on_change=_area_changed,
-                 format_func=lambda v: f":material/{AREA_ICONS[v]}: {v}", horizontal=True, label_visibility="collapsed")
+                 format_func=lambda v: f":material/{AREA_ICONS[v]}: {'Steady state' if v == 'Network' else v}",
+                 horizontal=True, label_visibility="collapsed")
     return area, selected
 
 

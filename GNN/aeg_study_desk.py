@@ -13,13 +13,26 @@ from .aeg_file_menu import request_study_files
 from .aeg_studies import StudyLimits, contingency_batch_limit
 from .aeg_workspace import Workspace
 
+STUDY_HELP = {
+    "Contingencies": "Solve independent steady-state equipment outages and inspect voltage, loading, supply and convergence for each case.",
+    "Dynamics": "Simulate a timed fault on a matching dynamic model. ANDES calculates how voltages and machine states evolve after the disturbance.",
+    "EMT": "Simulate instantaneous voltage and current in a linear RLC netlist, or open a PSCAD project and its recorded output channels.",
+    "Short circuit": "Calculate phase fault-current phasors at a selected bus using the case's source and branch sequence impedances.",
+}
+FILE_HELP = {
+    "Contingencies": "Open a steady-state case and optionally attach a supported .con file or AEGLab outage CSV.",
+    "Dynamics": "Choose a PSS®E .raw and its matching .dyr models. Define the supported fault in the Dynamics controls.",
+    "EMT": "Open a .cir or .net RLC case, a PSCAD project with its libraries, or a channel index with its output files.",
+    "Short circuit": "Open an ASPEN .olx or native .olr. Ordered change files require a configured OneLiner host.",
+}
+
 
 def _study_header(title: str, source: str, section: str) -> None:
     label, action = st.columns([3.5, 1], vertical_alignment="center")
-    label.subheader(title)
+    label.subheader(title, help=STUDY_HELP[section])
     label.caption(source)
     action.button("Open study files", icon=":material/folder_open:", key="aeg_inputs_"+section,
-                  on_click=request_study_files, args=(section,), use_container_width=True)
+                  on_click=request_study_files, args=(section,), use_container_width=True, help=FILE_HELP[section])
 
 
 def criteria_controls(ws: Workspace) -> None:
@@ -40,7 +53,8 @@ def criteria_controls(ws: Workspace) -> None:
                 for col, (field, label) in zip(st.columns(2), (left, right)):
                     cfg[field] = col.number_input(label, value=float(cfg[field]), format="%.3f")
             options = ["continuous", "emergency"]
-            cfg["post_rating"] = st.selectbox("Post-contingency rating", options, index=options.index(cfg["post_rating"]))
+            cfg["post_rating"] = st.selectbox("Post-contingency rating", options, index=options.index(cfg["post_rating"]),
+                                              help="Choose which source rating applies after an outage. Inspect the report for unrated circuits.")
             if st.form_submit_button("Apply criteria"):
                 try:
                     ws.set_limits(StudyLimits(**cfg))
@@ -70,7 +84,8 @@ def _selected_outages(ws: Workspace, *, from_file: bool) -> None:
                                max_selections=limit,
                                key=f"aeg_selected_{ws.case.source_sha256}_{file.sha256 if file else 'manual'}")
     st.caption(f"One independent outage per selection · up to {limit} per batch · post-contingency rating {ws.limits.post_rating}.")
-    if st.button("Run selected contingencies", disabled=not selection, type="primary", icon=":material/play_arrow:"):
+    if st.button("Run selected contingencies", disabled=not selection, type="primary", icon=":material/play_arrow:",
+                 help="Open each selected item in its own AC study. All runs use the same working base and study criteria."):
         with st.spinner("Solving the working base and the selected N−1 cases…"):
             if "Base case" not in ws.reports:
                 ws.execute("run_ac")
@@ -156,7 +171,8 @@ def _dynamics() -> None:
     if group and group.family == "PSS®E":
         sources.insert(0, "Current PSS®E model files")
     _study_header("Dynamic stability", "Positive-sequence transient and modal analysis · ANDES · CPU", "Dynamics")
-    chosen = st.radio("Dynamics study model", sources, horizontal=True)
+    chosen = st.radio("Dynamics study model", sources, horizontal=True,
+                      help="Choose the source model for the fault study. The examples have their own network and machine data.")
     if chosen == "Kundur two-area benchmark":
         _kundur()
     else:

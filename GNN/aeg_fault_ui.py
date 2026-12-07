@@ -21,7 +21,7 @@ NATIVE = "ASPEN OneLiner · licensed Windows"
 
 
 def _render_result(report: dict, key: str) -> None:
-    st.subheader("Fault currents")
+    st.subheader("Fault currents", help="Each phasor gives RMS current magnitude in kA and angle in degrees for one phase at the fault.")
     for col, phase in zip(st.columns(3), report["phase_currents"], strict=True):
         col.metric(f"Phase {phase['phase']} RMS", f"{phase['rms_ka']:.5f} kA")
     table = pd.DataFrame(report["phase_currents"]).rename(
@@ -73,7 +73,8 @@ def _render_study(doc: AspenDocument, key: str, *, example: bool) -> None:
                 "with AEGLAB_ASPEN_PYTHON set to its OlxAPI Python executable. You can also export a working "
                 "full OLX from OneLiner and open it here.")
         return
-    engine = st.selectbox("Short-circuit engine", available, key=f"{key}_engine")
+    engine = st.selectbox("Short-circuit engine", available, key=f"{key}_engine",
+                          help="The portable engine solves supported full OLX sequence networks. Native case runs use a configured ASPEN OneLiner installation.")
     case = doc.inventory
     if engine == NATIVE:
         if st.button("Read working case in OneLiner", key=f"{key}_inspect"):
@@ -119,7 +120,8 @@ def _render_study(doc: AspenDocument, key: str, *, example: bool) -> None:
     else:
         st.caption("The native engine uses the configured OneLiner fault preferences. Review these on the study host.")
     request = (doc.digest, case.source_sha256, engine, bus, kind, r, x, v)
-    if st.button("Run short circuit", key=f"{key}_run", type="primary"):
+    if st.button("Run short circuit", key=f"{key}_run", type="primary",
+                 help="Apply the chosen fault connection and impedance at this bus. Inspect the three phase-current phasors in kA."):
         st.session_state.pop(f"{key}_result", None)
         try:
             with st.spinner("Solving the selected bus fault…"):

@@ -1,3 +1,4 @@
+# AEGLab Community Cloud release: 2026-12-07.2 (study help and vendor file selection).
 streamlit==1.48.0
 pandas==2.3.1
 numpy==2.3.2
