@@ -1,0 +1,21 @@
+Market brief — Dec 7, 2026, 4:05 AM CST
+
+What matters:
+1) Bitcoin and crypto-linked activity remain under pressure as several reports point to weaker mining economics and fresh supply overhang concerns. Bitcoinfoundation.org reported Bitcoin mining hashprice fell below $20, which it said squeezes older rigs, while newsBTC reported 216 long-dormant miner wallets holding about 10,800 BTC, valued near $471 million in its snapshot, were reactivated; that wallet activity does not itself prove selling, but it can heighten market sensitivity.
+Source: Bitcoinfoundation.org, Dec 6, 2026, 2:27 AM CST, https://bitcoinfoundation.org/news/bitcoin/bitcoin-mining-hashprice-falls-below-20-squeezing-older-rigs/
+Source: newsBTC, Dec 6, 2026, 3:35 AM CST, https://www.newsbtc.com/bitcoin-news/bitcoin-miner-wallets-10800-btc/
+
+2) U.S. labor data reported by The Times of India showed employers cut 6,000 jobs in November versus forecasts for roughly 92,000 new jobs, while unemployment unexpectedly fell to 4% because fewer people participated in the labor force. That mix matters for rate expectations because it suggests softer hiring but not an unambiguously weaker labor market.
+Source: The Times of India, Dec 6, 2026, 3:36 AM CST, https://timesofindia.indiatimes.com/world/us/us-employers-cut-6000-jobs-in-november-despite-forecasts-for-92000-new-positions-while-unemployment-unexpectedly-falls-to-4-as-fewer-people-participate-in-the-labour-force-raising-fresh-questions-about-hiring/articleshow/136474691.cms
+
+3) Micron (MU) faces a more cautious near-term setup after Bernstein warned its memory-chip advantage could turn into a disadvantage because of its relatively high exposure to conventional DRAM, according to MarketWatch. This is an analyst view rather than a company announcement, but it matters because MU is a key read-through for broader memory and AI-semiconductor positioning.
+Source: MarketWatch, Dec 6, 2026, 8:37 PM CST, https://www.marketwatch.com/story/microns-stock-set-to-fall-as-bernstein-warns-its-memory-chip-advantage-could-flip-a26164b5?mod=mw_rss_topstories
+
+4) India equity investors are heading into a macro-heavy week, with The Times of India saying the Federal Reserve decision, foreign institutional investor flows, and crude oil prices are likely to shape Dalal Street. That raises sensitivity for rate-linked sectors and for India markets exposed to energy costs and cross-border capital flows.
+Source: The Times of India, Dec 6, 2026, 3:44 AM CST, https://timesofindia.indiatimes.com/business/india-business/dalal-street-outlook-feds-rate-decision-fii-flows-and-crude-oil-prices-to-shape-stock-market-this-week/articleshow/136497079.cms
+
+What to watch:
+- BTC / crypto miners — bearish if dormant-wallet transfers are followed by confirmed exchange inflows or on-chain selling; mixed if coins remain idle and miner difficulty relief improves unit economics.
+- Fed-sensitive U.S. equities and Treasuries — mixed; a softer payroll print could support easing hopes, but a lower jobless rate and weaker participation complicate that read. Watch official policy messaging next.
+- Micron (MU) — mixed to bearish unless company guidance or memory pricing data counters Bernstein’s concern about conventional DRAM exposure.
+- India equities / rupee / oil-sensitive sectors — mixed; watch FII flow data, crude direction, and the Fed outcome for evidence that macro pressure is easing or intensifying.
