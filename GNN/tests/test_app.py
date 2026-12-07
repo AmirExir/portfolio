@@ -22,6 +22,22 @@ class ApplicationTests(unittest.TestCase):
     def setUpClass(cls):
         torch.set_num_threads(1)
 
+    def test_cold_study_links_open_the_integrated_desktop(self) -> None:
+        launcher = Path(__file__).resolve().parents[1] / "app_streamlit_gnn_powergrid.py"
+        routes = {
+            "1_Feeder_screen.py": "GNN screening", "2_Study_results.py": "Saved reports",
+            "3_Transmission_screen.py": "GNN screening", "4_Transmission_thermal.py": "GNN screening",
+            "5_Network_explorer.py": "Network explorer", "6_Case_workbench.py": "Vendor cases",
+            "7_AEGLab.py": "One-line & atlas",
+        }
+        for script, section in routes.items():
+            with self.subTest(script=script):
+                app = AppTest.from_file(str(launcher), default_timeout=60)
+                app.switch_page(f"pages/{script}").run()
+                self.assertFalse(app.exception or app.error)
+                self.assertIn("aeg_work_area", [radio.key for radio in app.radio])
+                self.assertEqual(app.session_state.aeg_section, section)
+
     def test_all_launchers_offer_the_same_title_modes_and_scenarios(self):
         directory = Path(__file__).resolve().parents[1]
         for launcher in ("app_gnn_streamlit.py", "app_streamlit_gnn_powergrid.py",

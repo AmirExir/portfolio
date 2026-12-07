@@ -96,6 +96,8 @@ The application opens on AEGLab. The same workspace is available at `/AEGLab` on
 
 Community Cloud runs `GNN/app_streamlit_gnn_powergrid.py` with the versions in `GNN/requirements.txt`. Streamlit 1.68.0 includes fixes for sessions importing Python modules during an update and for sessions opened after that update. The Arrow pin matches the version the deployment service selected for this app. [Streamlit’s concurrent import fix](https://github.com/streamlit/streamlit/pull/17985) · [New-session reload fix](https://github.com/streamlit/streamlit/pull/17981)
 
+Study bookmarks such as `/Transmission_screen` open their study inside AEGLab, including on the first visit after a restart. The router registers the original page scripts so a bookmark and an in-app page switch resolve to the same study. Running one of those scripts directly with `streamlit run` opens its standalone interface.
+
 After publishing, open `/AEGLab?case=raw3` in a new browser session. Click **Run AC power flow** and open **AC results**. With the unedited three-bus teaching case, pandapower converges to **1.020 pu at bus 101**, **1.010 pu at bus 205**, and **0.997 pu at bus 330** (rounded). If the public page reports a startup error, **Manage app** shows the dependency and worker logs for that deployment. A reboot starts a fresh worker and interrupts active web sessions. [Community Cloud recovery instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/reboot-your-app)
 
 ## Stability and EMT
