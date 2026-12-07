@@ -86,7 +86,7 @@ A `.dyr` identifies machine, exciter, governor or other model parameters and the
 
 ### IDV and PY — automation and timed disturbances
 
-An `.idv` is a PSS®E response file and `.py` can drive PSS®E through Python APIs. The commands determine whether the file edits a network, applies and clears a timed fault, trips equipment or performs another operation. PNNL's example runs to 5 seconds, applies a bus fault and clears it at 5.16 seconds. AEGLab's dynamics adapter takes explicit event settings in the GUI. IDV and Python event-script upload or execution are unsupported. [PNNL DCAT manual, figure 3.3](https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-26197.pdf#page=23) · [Siemens PSS®E automation course, §2.6](https://assets.ctfassets.net/17si5cpawjzf/42jk5bc1nJANhGqn1DJJGH/d2ab4fc952aef63f515a8fe6728321ef/SIE-GSW-U-PTI-PSS-E-Course-Catalog-EN-2025.pdf#page=11)
+An `.idv` is a PSS®E response file and `.py` can drive PSS®E through Python APIs. The commands determine whether the file edits a network, applies and clears a timed fault, trips equipment or performs another operation. For example, PNNL’s DCAT manual assigns the initiating event to an IDV input and saves the resulting channel values in an OUT file. AEGLab's dynamics adapter takes explicit event settings in the GUI. IDV and Python event-script upload or execution are unsupported. [PNNL DCAT 2.0 manual, p. 59, ControlFiles](https://www.osti.gov/servlets/purl/1569643#page=68) · [Siemens PSS®E automation course, §2.6](https://assets.ctfassets.net/17si5cpawjzf/42jk5bc1nJANhGqn1DJJGH/d2ab4fc952aef63f515a8fe6728321ef/SIE-GSW-U-PTI-PSS-E-Course-Catalog-EN-2025.pdf#page=11)
 
 ### SEQ, OUT and OUTX — fault inputs and dynamic outputs
 
