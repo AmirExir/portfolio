@@ -1,0 +1,617 @@
+{
+  "case_sha256": "8d00618de8fd10bf35a599f59d2deebfecd0d86e28fcff73219ad7c4ebab860b",
+  "residual_sha256": "c6a4c1aed5179f9f230a74527753c7495f2e609a6c343e423a747b5f525fead0",
+  "legacy_classifier_sha256": "23cf2fb01f3ae1ff5fed9ec4d6ab683bbf4ae3ca17d2d479d045a07e5e392032",
+  "executed_at_utc": "2026-12-07T20:42:26.232325+00:00",
+  "panel": "original",
+  "seed": 731205,
+  "condition": "intact; fixed source commitment, unit taps and source continuous rate A",
+  "solver": "pandapower 3.2.1, Newton-Raphson with Q limits and distributed MW balance",
+  "versions": {
+    "torch": "2.8.0",
+    "numpy": "2.3.2"
+  },
+  "device": "cpu",
+  "confirmation_code_sha256": "f5cba05e31c58f9725d17a974184c3d3bc76a4ee4d8dd2d23ceca17720ed3ee3",
+  "review_thresholds": {
+    "residual_percent": 99.66887485317915,
+    "dc_percent": 97.96138503968986,
+    "classifier_score": 0.9773272275924683
+  },
+  "cohorts": {
+    "original_test": {
+      "statuses": {
+        "accepted": 73
+      },
+      "accepted": 73,
+      "dc": {
+        "scenarios": 73,
+        "observations": 234038,
+        "loading_mae_pp": 0.5306730625700955,
+        "loading_rmse_pp": 1.052509198718486,
+        "max_abs_loading_error_pp": 27.561995156248297,
+        "loading_bias_pp": -0.0827265270630853,
+        "near_limit_ac_band_percent": [
+          90,
+          110
+        ],
+        "near_limit_observations": 268,
+        "near_limit_mae_pp": 1.7379323628420327,
+        "per_terminal_mae": {
+          "p_from_mw": 0.9299425233863964,
+          "q_from_mvar": 6.990287349369044,
+          "p_to_mw": 0.9377784525383162,
+          "q_to_mvar": 7.263426641671101
+        },
+        "per_terminal_mva_mae": {
+          "from_mva": 1.901593097203548,
+          "to_mva": 1.9569799861029291
+        },
+        "fixed_100": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 5,
+          "tn": 234026,
+          "positives": 12,
+          "precision": 1.0,
+          "recall": 0.5833333333333334,
+          "f1": 0.7368421052631579,
+          "accuracy": 0.9999786359480084,
+          "average_precision": 0.9462343212343212,
+          "positive_groups": 7,
+          "positive_groups_with_correct_detection": 4,
+          "negative_groups_with_false_alarm": 0
+        },
+        "validation_cutoff_percent": 97.96138503968986,
+        "validation_threshold": {
+          "tp": 9,
+          "fp": 2,
+          "fn": 3,
+          "tn": 234024,
+          "positives": 12,
+          "precision": 0.8181818181818182,
+          "recall": 0.75,
+          "f1": 0.782608695652174,
+          "accuracy": 0.9999786359480084,
+          "average_precision": 0.9462343212343212,
+          "positive_groups": 7,
+          "positive_groups_with_correct_detection": 6,
+          "negative_groups_with_false_alarm": 2
+        }
+      },
+      "residual": {
+        "scenarios": 73,
+        "observations": 234038,
+        "loading_mae_pp": 0.21082964712349708,
+        "loading_rmse_pp": 0.4717059206503201,
+        "max_abs_loading_error_pp": 17.351326726949647,
+        "loading_bias_pp": -0.020683656682514474,
+        "near_limit_ac_band_percent": [
+          90,
+          110
+        ],
+        "near_limit_observations": 268,
+        "near_limit_mae_pp": 0.510310589948271,
+        "per_terminal_mae": {
+          "p_from_mw": 0.4322315037769865,
+          "q_from_mvar": 2.3286118373011466,
+          "p_to_mw": 0.4307395896169983,
+          "q_to_mvar": 2.3356148197105773
+        },
+        "per_terminal_mva_mae": {
+          "from_mva": 0.7572188401804136,
+          "to_mva": 0.7497721279519133
+        },
+        "fixed_100": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 3,
+          "tn": 234026,
+          "positives": 12,
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "accuracy": 0.9999871815688051,
+          "average_precision": 1.0,
+          "positive_groups": 7,
+          "positive_groups_with_correct_detection": 6,
+          "negative_groups_with_false_alarm": 0
+        },
+        "validation_cutoff_percent": 99.66887485317915,
+        "validation_threshold": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 0,
+          "tn": 234025,
+          "positives": 12,
+          "precision": 0.9230769230769231,
+          "recall": 1.0,
+          "f1": 0.96,
+          "accuracy": 0.9999957271896017,
+          "average_precision": 1.0,
+          "positive_groups": 7,
+          "positive_groups_with_correct_detection": 7,
+          "negative_groups_with_false_alarm": 1
+        }
+      },
+      "previous_classifier": {
+        "tp": 10,
+        "fp": 288,
+        "fn": 2,
+        "tn": 233738,
+        "positives": 12,
+        "precision": 0.03355704697986577,
+        "recall": 0.8333333333333334,
+        "f1": 0.06451612903225806,
+        "accuracy": 0.9987608849844897,
+        "average_precision": 0.5866417842901853,
+        "positive_groups": 7,
+        "positive_groups_with_correct_detection": 7,
+        "negative_groups_with_false_alarm": 38
+      },
+      "passive_branch_real_loss_check": {
+        "ac": {
+          "minimum_terminal_sum_mw": -0.0,
+          "branches_below_minus_0_01_mw": 0
+        },
+        "dc": {
+          "minimum_terminal_sum_mw": 0.0,
+          "branches_below_minus_0_01_mw": 0
+        },
+        "residual": {
+          "minimum_terminal_sum_mw": -2.1254227569628696,
+          "branches_below_minus_0_01_mw": 4043
+        }
+      },
+      "paired_loading_error": {
+        "mean_dc_minus_residual_mae_pp": 0.31984341544659833,
+        "group_bootstrap_draws": 4000,
+        "seed": 2861,
+        "percentile_95_interval_pp": [
+          0.29374329815878897,
+          0.34707980423007484
+        ]
+      }
+    }
+  },
+  "attempts": [
+    {
+      "index": 587,
+      "cohort": "original_test",
+      "scale": 0.9507687885235545,
+      "status": "accepted"
+    },
+    {
+      "index": 30,
+      "cohort": "original_test",
+      "scale": 0.9687408888743785,
+      "status": "accepted"
+    },
+    {
+      "index": 206,
+      "cohort": "original_test",
+      "scale": 0.9076594780682637,
+      "status": "accepted"
+    },
+    {
+      "index": 453,
+      "cohort": "original_test",
+      "scale": 1.0475131796218764,
+      "status": "accepted"
+    },
+    {
+      "index": 6,
+      "cohort": "original_test",
+      "scale": 0.9341080815060864,
+      "status": "accepted"
+    },
+    {
+      "index": 46,
+      "cohort": "original_test",
+      "scale": 1.0070006736932238,
+      "status": "accepted"
+    },
+    {
+      "index": 152,
+      "cohort": "original_test",
+      "scale": 1.0554787521382847,
+      "status": "accepted"
+    },
+    {
+      "index": 237,
+      "cohort": "original_test",
+      "scale": 1.0051071578961313,
+      "status": "accepted"
+    },
+    {
+      "index": 467,
+      "cohort": "original_test",
+      "scale": 0.9377864560960848,
+      "status": "accepted"
+    },
+    {
+      "index": 301,
+      "cohort": "original_test",
+      "scale": 1.0877156054185175,
+      "status": "accepted"
+    },
+    {
+      "index": 158,
+      "cohort": "original_test",
+      "scale": 1.0026725934345029,
+      "status": "accepted"
+    },
+    {
+      "index": 580,
+      "cohort": "original_test",
+      "scale": 0.9643362599567942,
+      "status": "accepted"
+    },
+    {
+      "index": 34,
+      "cohort": "original_test",
+      "scale": 0.9797355317881833,
+      "status": "accepted"
+    },
+    {
+      "index": 535,
+      "cohort": "original_test",
+      "scale": 1.1074593581941088,
+      "status": "accepted"
+    },
+    {
+      "index": 179,
+      "cohort": "original_test",
+      "scale": 1.0611867571025175,
+      "status": "accepted"
+    },
+    {
+      "index": 67,
+      "cohort": "original_test",
+      "scale": 0.9156826440004088,
+      "status": "accepted"
+    },
+    {
+      "index": 170,
+      "cohort": "original_test",
+      "scale": 0.9209013129708084,
+      "status": "accepted"
+    },
+    {
+      "index": 292,
+      "cohort": "original_test",
+      "scale": 0.9905905461280948,
+      "status": "accepted"
+    },
+    {
+      "index": 350,
+      "cohort": "original_test",
+      "scale": 0.9543082973563712,
+      "status": "accepted"
+    },
+    {
+      "index": 317,
+      "cohort": "original_test",
+      "scale": 0.946452769277208,
+      "status": "accepted"
+    },
+    {
+      "index": 329,
+      "cohort": "original_test",
+      "scale": 1.035570224485076,
+      "status": "accepted"
+    },
+    {
+      "index": 527,
+      "cohort": "original_test",
+      "scale": 0.9632856110806683,
+      "status": "accepted"
+    },
+    {
+      "index": 24,
+      "cohort": "original_test",
+      "scale": 1.0466430936606448,
+      "status": "accepted"
+    },
+    {
+      "index": 304,
+      "cohort": "original_test",
+      "scale": 0.9002239849927239,
+      "status": "accepted"
+    },
+    {
+      "index": 567,
+      "cohort": "original_test",
+      "scale": 1.0439650109607475,
+      "status": "accepted"
+    },
+    {
+      "index": 290,
+      "cohort": "original_test",
+      "scale": 0.9855830150734256,
+      "status": "accepted"
+    },
+    {
+      "index": 573,
+      "cohort": "original_test",
+      "scale": 1.045618701594433,
+      "status": "accepted"
+    },
+    {
+      "index": 180,
+      "cohort": "original_test",
+      "scale": 0.9035407015069042,
+      "status": "accepted"
+    },
+    {
+      "index": 556,
+      "cohort": "original_test",
+      "scale": 0.9343563915502371,
+      "status": "accepted"
+    },
+    {
+      "index": 586,
+      "cohort": "original_test",
+      "scale": 1.0002004956975223,
+      "status": "accepted"
+    },
+    {
+      "index": 250,
+      "cohort": "original_test",
+      "scale": 0.9003694450682745,
+      "status": "accepted"
+    },
+    {
+      "index": 164,
+      "cohort": "original_test",
+      "scale": 1.041781171355213,
+      "status": "accepted"
+    },
+    {
+      "index": 574,
+      "cohort": "original_test",
+      "scale": 1.0983941670247317,
+      "status": "accepted"
+    },
+    {
+      "index": 276,
+      "cohort": "original_test",
+      "scale": 0.9450198637374501,
+      "status": "accepted"
+    },
+    {
+      "index": 369,
+      "cohort": "original_test",
+      "scale": 0.9894772897692006,
+      "status": "accepted"
+    },
+    {
+      "index": 520,
+      "cohort": "original_test",
+      "scale": 0.9662418356984864,
+      "status": "accepted"
+    },
+    {
+      "index": 229,
+      "cohort": "original_test",
+      "scale": 0.9106425026779286,
+      "status": "accepted"
+    },
+    {
+      "index": 526,
+      "cohort": "original_test",
+      "scale": 0.9901718387470582,
+      "status": "accepted"
+    },
+    {
+      "index": 284,
+      "cohort": "original_test",
+      "scale": 1.069441162803742,
+      "status": "accepted"
+    },
+    {
+      "index": 191,
+      "cohort": "original_test",
+      "scale": 0.9385594983272929,
+      "status": "accepted"
+    },
+    {
+      "index": 334,
+      "cohort": "original_test",
+      "scale": 0.9787423446388951,
+      "status": "accepted"
+    },
+    {
+      "index": 517,
+      "cohort": "original_test",
+      "scale": 0.9592957521117333,
+      "status": "accepted"
+    },
+    {
+      "index": 345,
+      "cohort": "original_test",
+      "scale": 0.9402359911455687,
+      "status": "accepted"
+    },
+    {
+      "index": 406,
+      "cohort": "original_test",
+      "scale": 0.935952504123753,
+      "status": "accepted"
+    },
+    {
+      "index": 542,
+      "cohort": "original_test",
+      "scale": 0.9471957893460715,
+      "status": "accepted"
+    },
+    {
+      "index": 335,
+      "cohort": "original_test",
+      "scale": 1.1062592949681849,
+      "status": "accepted"
+    },
+    {
+      "index": 215,
+      "cohort": "original_test",
+      "scale": 1.082034697042561,
+      "status": "accepted"
+    },
+    {
+      "index": 107,
+      "cohort": "original_test",
+      "scale": 0.9059821740790507,
+      "status": "accepted"
+    },
+    {
+      "index": 522,
+      "cohort": "original_test",
+      "scale": 0.9747519912059937,
+      "status": "accepted"
+    },
+    {
+      "index": 507,
+      "cohort": "original_test",
+      "scale": 0.9527506627388579,
+      "status": "accepted"
+    },
+    {
+      "index": 203,
+      "cohort": "original_test",
+      "scale": 1.0260048202738035,
+      "status": "accepted"
+    },
+    {
+      "index": 501,
+      "cohort": "original_test",
+      "scale": 0.9179807106418895,
+      "status": "accepted"
+    },
+    {
+      "index": 300,
+      "cohort": "original_test",
+      "scale": 0.9418942093930004,
+      "status": "accepted"
+    },
+    {
+      "index": 524,
+      "cohort": "original_test",
+      "scale": 1.1031515599285908,
+      "status": "accepted"
+    },
+    {
+      "index": 273,
+      "cohort": "original_test",
+      "scale": 0.9538752429945311,
+      "status": "accepted"
+    },
+    {
+      "index": 451,
+      "cohort": "original_test",
+      "scale": 1.0781623209762403,
+      "status": "accepted"
+    },
+    {
+      "index": 344,
+      "cohort": "original_test",
+      "scale": 1.0709996261600465,
+      "status": "accepted"
+    },
+    {
+      "index": 420,
+      "cohort": "original_test",
+      "scale": 0.9421949829196159,
+      "status": "accepted"
+    },
+    {
+      "index": 405,
+      "cohort": "original_test",
+      "scale": 1.0560861289038734,
+      "status": "accepted"
+    },
+    {
+      "index": 264,
+      "cohort": "original_test",
+      "scale": 0.9009863983920035,
+      "status": "accepted"
+    },
+    {
+      "index": 495,
+      "cohort": "original_test",
+      "scale": 0.9503622470139038,
+      "status": "accepted"
+    },
+    {
+      "index": 455,
+      "cohort": "original_test",
+      "scale": 0.9031245104529683,
+      "status": "accepted"
+    },
+    {
+      "index": 557,
+      "cohort": "original_test",
+      "scale": 1.0087149712899681,
+      "status": "accepted"
+    },
+    {
+      "index": 563,
+      "cohort": "original_test",
+      "scale": 1.1163459528995412,
+      "status": "accepted"
+    },
+    {
+      "index": 205,
+      "cohort": "original_test",
+      "scale": 0.9738047585428572,
+      "status": "accepted"
+    },
+    {
+      "index": 519,
+      "cohort": "original_test",
+      "scale": 0.9776484251681321,
+      "status": "accepted"
+    },
+    {
+      "index": 272,
+      "cohort": "original_test",
+      "scale": 1.0627261956454253,
+      "status": "accepted"
+    },
+    {
+      "index": 342,
+      "cohort": "original_test",
+      "scale": 1.0472180011973355,
+      "status": "accepted"
+    },
+    {
+      "index": 491,
+      "cohort": "original_test",
+      "scale": 0.9596688441627432,
+      "status": "accepted"
+    },
+    {
+      "index": 88,
+      "cohort": "original_test",
+      "scale": 0.9085389648647353,
+      "status": "accepted"
+    },
+    {
+      "index": 484,
+      "cohort": "original_test",
+      "scale": 0.9691056331501742,
+      "status": "accepted"
+    },
+    {
+      "index": 298,
+      "cohort": "original_test",
+      "scale": 0.991942816208231,
+      "status": "accepted"
+    },
+    {
+      "index": 286,
+      "cohort": "original_test",
+      "scale": 0.9307565802783536,
+      "status": "accepted"
+    }
+  ]
+}

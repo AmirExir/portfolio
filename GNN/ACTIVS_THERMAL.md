@@ -1,5 +1,7 @@
 # Intact ACTIVSg2000 thermal screening
 
+The original classification experiment and its checkpoints are documented below. A subsequent paired study regenerated signed terminal MW/Mvar for these same dispatches and trained continuous residual models. It compares branch-wise linear regression, GraphSAGE, the DC approximation and this classifier at frozen operating thresholds. [Transmission residual regression benchmark](ACTIVS_RESIDUAL.md)
+
 This experiment asks whether independent synthetic load and dispatch changes can overload a branch in the public 2,000-bus case while all online generators remain within their published steady-state MW and Mvar bounds. It examines all 3,206 branches, including all 847 cross-voltage impedance elements. The topology, source bus IDs, commitment, generator voltage setpoints and equipment ratings stay fixed. The case contains continuous rate A in MVA and zero rate B/C throughout. The study covers intact operation with finite positive voltage magnitude at every bus. [Pinned MATPOWER 8.1 case](https://github.com/MATPOWER/matpower/blob/8.1/data/case_ACTIVSg2000.m)
 
 ## Scenario and acceptance rules
