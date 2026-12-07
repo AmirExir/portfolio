@@ -1,0 +1,24 @@
+Market brief — Dec 6, 2026, 10:59 PM CST
+
+What matters:
+1) U.S. equity market access expanded as 23-hour-a-day Wall Street trading began in Asia, according to BBC Business. That matters for exchanges, brokers, market makers and U.S.-listed stocks because it could deepen global liquidity and extend price discovery beyond the traditional U.S. session, though the article does not quantify early volumes or market impact.
+Source: BBC Business — Dec 6, 2026, 10:25 PM CST
+https://www.bbc.co.uk/news/articles/cm7025epy6n3o?at_medium=RSS&at_campaign=rss
+
+2) Airline cost pressure remains a live market risk after BBC Business reported budget airlines are struggling with a deep, sustained rise in fuel costs tied to the Middle East conflict. That matters for low-cost carriers and travel pricing because higher fuel bills can pressure margins and raise bankruptcy risk or fares, but the report as presented does not identify specific issuers announcing distress.
+Source: BBC Business — Dec 6, 2026, 6:05 PM CST
+https://www.bbc.co.uk/news/articles/cklyew7pg22go?at_medium=RSS&at_campaign=rss
+
+3) Micron (MU) faces a fresh sell-side caution after MarketWatch reported Bernstein warned the company’s memory-chip advantage could turn into a disadvantage. That matters because Micron’s relatively high exposure to conventional DRAM is described as having helped performance so far, but the reported call suggests product mix could become a headwind if market conditions shift as Bernstein expects.
+Source: MarketWatch — Dec 6, 2026, 8:37 PM CST
+https://www.marketwatch.com/story/microns-stock-set-to-fall-as-bernstein-warns-its-memory-chip-advantage-could-flip-a26164b5?mod=mw_rss_topstories
+
+4) India’s semiconductor ambitions remain strategically important but constrained, with BBC Business reporting the country’s push to become a chip powerhouse still faces significant obstacles and will take time to catch up with Taiwan or South Korea. That matters for semiconductor supply-chain positioning and long-term capital allocation, though the report points to a gradual buildout rather than an immediate shift in global chip leadership.
+Source: BBC Business — Dec 6, 2026, 6:28 PM CST
+https://www.bbc.co.uk/news/articles/c54gn3mwgx8no?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- U.S. exchanges/brokers — watch whether 23-hour trading brings sustained liquidity and tighter spreads in U.S. shares during Asian hours; bullish if participation broadens beyond headline names, mixed if volumes stay thin.
+- Airlines/travel — watch for carrier-specific guidance, fare changes or restructuring tied to fuel costs; bearish if operators confirm margin compression or liquidity stress.
+- Micron (MU) — watch for management commentary on DRAM exposure and product mix; bearish if conventional memory pricing weakens faster than higher-value demand improves.
+- India chip buildout — watch for concrete fab, packaging or subsidy milestones; mixed until project execution and customer commitments become clearer.
