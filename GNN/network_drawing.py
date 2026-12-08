@@ -3,12 +3,13 @@ from __future__ import annotations
 
 from collections import defaultdict
 from html import escape
-from math import cos, log2, radians
+from math import cos, radians
 
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from . import grid_atlas_style as atlas
 from .one_line_meters import MeterCallout, MeterLayers, add_meter_callouts, branch_meter, bus_meter, device_meter
 from .one_line_symbols import (INK, PAPER, add_busbars, add_equipment, add_switches, add_windings,
                                bus_switch_links, place_schematic, winding_paths)
@@ -31,19 +32,15 @@ def _details(row: dict, fields: list[str]) -> str:
     return "<br>".join(lines)
 
 
-def _view_zoom(lon: np.ndarray, lat: np.ndarray) -> float:
-    """Fit a neighborhood using the Web Mercator tile scale and the chart's shorter axis."""
-    span = max(float(np.ptp(lon)), float(np.ptp(lat)) / max(.15, cos(radians(float(lat.mean())))), .001)
-    return max(0, min(15, log2(360 / span) - 1))
-
-
 def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: int,
                    focused_branch: str | None, geographic: bool, labels: bool, selectable: bool = False,
-                   equipment: pd.DataFrame | None = None, meters: MeterLayers | None = None) -> go.Figure:
+                   equipment: pd.DataFrame | None = None, meters: MeterLayers | None = None,
+                   project_bus: bool = False) -> go.Figure:
     """Draw all source circuits, with independent midpoint hover and curved parallel schematic paths."""
     fig = go.Figure()
     group = go.Scattermapbox if geographic else (go.Scatter if len(buses) <= 500 else go.Scattergl)
     xkey, ykey = ("lon", "lat") if geographic else ("x", "y")
+    ac_colors = atlas.BUS_COLORS if geographic else AC_BUS_COLORS
 
     def position(x, y) -> dict:
         return {"lon": x, "lat": y} if geographic else {"x": x, "y": y}
@@ -92,7 +89,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         status = row["status"]
         decision = row.get("Screen")
         if row.get("AC thermal status") == "Overloaded":
-            name, color, width = "Overloaded", "#ce5614", 4
+            name, color, width = "Overloaded", atlas.OVERLOAD if geographic else "#ce5614", 4
         elif not row["in_service"]:
             name = status
             color = "#80868a" if "AC status" in buses else "#d54834"
@@ -104,7 +101,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         elif decision in DECISIONS and decision not in ("In range", "No GNN alert"):
             name, color, width = decision, DECISIONS[decision], 3
         else:
-            name, color, width = str(row["kind"]), "#738c95", 1.4
+            name, color, width = str(row["kind"]), "#8099a3" if geographic else "#738c95", 1.4
         xs, ys = segments.setdefault((name, color, width, bool(row["in_service"])), ([], []))
         path = row.get("route_lonlat") if geographic else None
         if isinstance(path, (tuple, list, np.ndarray)) and len(path) >= 2:
@@ -202,21 +199,22 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                             hovertemplate="%{text}<extra></extra>"))
     if overload_labels and labels and meters is None:
         fig.add_trace(group(**position(overload_x, overload_y), mode="text", name="Branch loading",
-                            text=overload_labels, textfont=dict(size=12, color="#963700"), hoverinfo="skip"))
+                            text=overload_labels, textfont=dict(size=12, color=atlas.OVERLOAD if geographic else "#963700"), hoverinfo="skip"))
     bus_fields = [k for k in buses.columns if k in screening_fields or k.startswith(("AC ", "GNN voltage"))]
     node_groups = defaultdict(list)
     for row in nodes.to_dict("records"):
         decision = row.get("Screen")
-        if row.get("AC status") in AC_BUS_COLORS:
+        if row.get("AC status") in ac_colors:
             label = row["AC status"]
-            color = AC_BUS_COLORS[label]
+            color = ac_colors[label]
         elif decision in DECISIONS:
             label, color = decision, DECISIONS[decision]
         else:
             label = f"{row['nominal_kv']:g} kV"
             color = kv_colors[row["nominal_kv"]]
         node_groups[label, color].append(row)
-    for (label, color), members in node_groups.items():
+    # Draw AC violations last so normal buses at the same station cannot cover them.
+    for (label, color), members in sorted(node_groups.items(), key=lambda item: item[0][0] in ("Low", "High")):
         x = [r[xkey] for r in members]
         y = [r[ykey] for r in members]
         info = []
@@ -241,14 +239,38 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                             name=label, marker={"color": color, "size": 5 if detailed else 9 if len(nodes) < 100 else 6},
                             text=bus_labels if show_text else None,
                             textposition="bottom center" if detailed else "top center",
-                            textfont=None if geographic else dict(color=INK, size=13),
+                            textfont=dict(color=atlas.INK if geographic else INK, size=13),
                             customdata=ids, hovertext=info if selectable else None,
                             hovertemplate="%{hovertext}<extra></extra>" if selectable else "%{customdata}<extra></extra>"))
-    if center_bus in nodes.index and len(nodes) <= 100:
+    if geographic and len(nodes) > 100 and overload_labels:
+        hot = branches.reset_index(drop=True)
+        hot = hot.loc[hot["AC thermal status"].eq("Overloaded")].nlargest(6, "AC loading (%)")
+        fig.add_trace(group(**position([mids_x[i] for i in hot.index], [mids_y[i] for i in hot.index]),
+                            mode="markers", name="Highest overloads", marker=dict(color=atlas.OVERLOAD, size=12),
+                            customdata=hot.branch_id.tolist(), text=hot["AC loading (%)"].tolist(),
+                            hovertemplate="%{customdata} · %{text:.1f}% loading<extra></extra>"))
+    alerts = nodes.loc[nodes["GNN alert"]] if "GNN alert" in nodes else nodes.iloc[0:0]
+    if not alerts.empty:
+        coords = position(alerts[xkey].tolist(), alerts[ykey].tolist())
+        fig.add_trace(group(**coords, mode="markers", name="GNN voltage alert",
+                            marker=dict(size=16, color=atlas.GNN_ALERT if geographic else "#733b94"),
+                            customdata=alerts.bus_id.tolist(), hovertemplate="GNN voltage alert · bus %{customdata}<extra></extra>"))
+        if "AC voltage (pu)" in alerts:
+            solved = alerts.dropna(subset=["AC voltage (pu)"])
+            if not solved.empty:
+                fig.add_trace(group(**position(solved[xkey].tolist(), solved[ykey].tolist()),
+                                    mode="markers", showlegend=False, name="AC at GNN alert",
+                                    marker=dict(size=8, color=solved["AC status"].map(ac_colors).fillna("#888888").tolist()),
+                                    customdata=solved.bus_id.tolist(), text=solved["AC voltage (pu)"].tolist(),
+                                    hovertemplate="GNN-flagged bus %{customdata} · AC %{text:.4f} pu<extra></extra>"))
+    if center_bus in nodes.index and (len(nodes) <= 100 or project_bus):
         center = nodes.loc[center_bus]
-        fig.add_trace(group(**position([center[xkey]], [center[ykey]]), mode="markers", name="Focus bus",
+        fig.add_trace(group(**position([center[xkey]], [center[ykey]]), mode="markers+text" if project_bus else "markers",
+                            name="Project bus" if project_bus else "Focus bus",
+                            text=[f"POI {center_bus}"] if project_bus else None, textposition="bottom right",
+                            textfont=dict(color=atlas.GOLD if geographic else INK, size=14),
                             customdata=[center["equipment_id"]] if selectable else None,
-                            marker=({"size": 17, "color": "rgba(36,60,118,0.35)"} if geographic
+                            marker=({"size": 17, "color": "rgba(245,185,66,0.6)"} if geographic
                                     else {"size": 16, "symbol": "circle-open", "color": "#243c76", "line": {"width": 2}}),
                             hoverinfo="skip"))
     fig.update_layout(height=465 if meters is not None else 510, margin=dict(l=4, r=4, t=4, b=2), hovermode="closest",
@@ -256,8 +278,10 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                       legend=dict(orientation="h", yanchor="top", y=-.015), showlegend=True)
     if geographic:
         lon, lat = xy.T
-        fig.update_layout(mapbox=dict(style="open-street-map", center={"lon": float(np.mean(lon)), "lat": float(np.mean(lat))},
-                                      zoom=_view_zoom(lon, lat)))
+        fig.update_layout(mapbox=dict(style=atlas.BASEMAP_STYLE, **atlas.atlas_viewport(lon, lat)),
+                          height=520, paper_bgcolor=atlas.NAVY, font=dict(color=atlas.INK),
+                          legend=dict(font=dict(color=atlas.INK), bgcolor=atlas.NAVY),
+                          hoverlabel=dict(bgcolor=atlas.NAVY, font=dict(color=atlas.INK)))
     else:
         # Plotly autorange can clip offline/isolated elements and scale a three-bus pocket to a few pixels.
         minimum_span = max(float(np.ptp(xy, axis=0).max()) * .10, 8 * size, .01)

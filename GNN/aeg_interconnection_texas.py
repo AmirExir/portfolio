@@ -14,7 +14,7 @@ from .aeg_interconnection import demand_for_project, solve_interconnection_snaps
 from .aeg_workspace import Workspace
 from .demo_assets import screen_directory
 from .gnn_comparison import compare_alerts
-from .gnn_device import checked_device
+from .gnn_device import checked_device, execution_device
 from .ieee_benchmark import voltage_screen
 from .predict_activs import decision, voltage_scores
 
@@ -81,6 +81,7 @@ def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str
         except (ValueError, FileNotFoundError) as exc:
             unavailable["thermal"] = str(exc)
     return dict(hour=hour, bus_id=inputs["bus_id"], requested_mw=mw, device=device, outage=outage,
+                runtime=execution_device(next(model.parameters()).device),
                 source_sha256=ws.case.source_sha256, targets=targets, unavailable=unavailable, voltage_band_pu=band,
                 nominal_kv_exclusive_min=max(limits.min_kv_exclusive, TARGET["nominal_kv_exclusive_min"]),
                 validation_cutoff=contract["validation_cutoff"],

@@ -225,6 +225,10 @@ class DesktopInterconnectionTests(unittest.TestCase):
         self.assertEqual(len(window.atlas.buses), 2000)
         self.assertEqual(len(window.atlas.branches), len(ws.case.branches))
         self.assertTrue(window.atlas.find_withtag(f"uid=bus:{bus}"))
+        overlay = window.atlas.find_withtag("gnn_alert")
+        self.assertEqual({window.atlas.gettags(item)[0] for item in overlay},
+                         {f"uid=bus:{uid}" for uid in predicted})
+        self.assertEqual(len(window.atlas.find_withtag("project")), 1)
         window.inspect_equipment(f"bus:{bus}")
         self.assertIn("pu", window.map_status.get())
         window.atlas.zoom(1.5)
@@ -233,4 +237,5 @@ class DesktopInterconnectionTests(unittest.TestCase):
         window.pf.set("0.98")
         self.assertIsNone(timeline.report)
         self.assertIsNone(window.drawing_ws)
+        self.assertFalse(window.atlas.find_withtag("gnn_alert"))
         self.assertIn("disabled", timeline.save.state())

@@ -8,6 +8,12 @@ The compute selector lists backends detected by the server's PyTorch runtime, pr
 
 To reproduce an overload example, choose **Feeder dispatch** with `mv_oberrhein-thermal.gmodel`, seed **1803**, index **195**, and AC verification. This dispatch has the highest demand in the checkpoint's held-out test split. Across 318 assessed lines and transformers, the GNN detected all 58 AC overloads and flagged one additional asset. Transformer `trafo:66` reached 131.22% of rated current in AC and 131.70% in the prediction. Select **Show screened network** to inspect that dispatch, or download the equipment CSV. Accuracy was 99.69% and violation-class F1 was 0.991 for this single dispatch. The **Benchmarks** view reports performance across held-out scenarios.
 
+## Verify CUDA on the study computer
+
+From the repository root, use the Python environment that launches AEGLab. With that environment active, run `python -m GNN.gnn_runtime_check --device cuda`. The command runs the bundled Texas voltage GNN on the intact synthetic case, checks every monitored bus score and alert decision against the same checkpoint on CPU, and prints the device name, PyTorch and CUDA build versions, and case and model hashes. An unavailable device or a failed comparison exits with an error. Use `--device mps` for an Apple GPU or `--device cpu` for a CPU installation check. This checks numerical agreement between backends on one operating point. For model accuracy, use AEGLab’s independent AC verification.
+
+In the native and Streamlit **Interconnection** studies, choose the displayed **NVIDIA CUDA** device for the Texas profile voltage screen or a supported selected-hour GNN comparison. The case, feature preparation and AC verification run on the study computer’s CPU. Local Streamlit can use that computer’s GPU. When you open a remotely hosted app, the available devices belong to its server. The exported study records the hardware and backend used for inference.
+
 ## Export a trained classifier
 
 After training, **Evaluation** in Streamlit offers the model package, the evaluation report, and predictions for a selected held-out scenario. The training CLI exposes the same checkpoint. Keep its evaluation report alongside the model.

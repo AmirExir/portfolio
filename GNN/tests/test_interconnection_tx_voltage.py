@@ -28,6 +28,7 @@ class TexasProjectVoltageTests(unittest.TestCase):
         outage = "branch:1"
         args = dict(bus_id=1001, peak_mw=25., power_factor=.98, profile=profile, outages=[outage])
         result = screen_voltage_timeline(ws, **args, device="cpu")
+        self.assertEqual(result["metadata"]["runtime"]["device"], "cpu")
         self.assertEqual((result["summary"]["model_graphs"], len(result["rows"])), (34, 36))
         self.assertFalse(ws.edits)
         model, contract = load_model(DEMO_CASE.with_name("activsg2000-prior-voltage.gmodel"))
@@ -58,6 +59,7 @@ class TexasProjectVoltageTests(unittest.TestCase):
                     profile=[dict(hour=1, background_factor=1., project_fraction=1.)], outages=["branch:1"])
         report = run_interconnection(ws, **args)
         check = project_crosscheck(ws, report, 1, "cpu", outage="branch:1")
+        self.assertEqual(check["runtime"]["hardware"], "CPU")
         self.assertEqual(check["targets"]["voltage"]["assessed"], 1551)
         self.assertEqual(check["targets"]["voltage"]["missed"], len(check["missed_bus_ids"]))
         with self.assertRaisesRegex(ValueError, "included"):

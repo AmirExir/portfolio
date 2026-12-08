@@ -3,55 +3,15 @@ from __future__ import annotations
 
 from copy import copy
 
-import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from .aeg_interconnection import solve_interconnection_snapshot
 from .aeg_workspace import Workspace
-from .network_drawing import AC_BUS_COLORS, network_figure
+from .grid_atlas_style import PUBLIC_ATLAS_URL
+from .network_drawing import network_figure
 from .one_line_meters import MeterLayers
-
-
-def _atlas_violations(fig: go.Figure, buses: pd.DataFrame, branches: pd.DataFrame) -> None:
-    """Bring AC voltage violations and the most heavily overloaded circuits above the dense base-map traces."""
-    for status, color in (("High", "#bd243e"), ("Low", "#115bc4")):
-        flagged = buses[buses["AC status"].eq(status)]
-        if not flagged.empty:
-            fig.add_trace(go.Scattermapbox(lon=flagged.lon, lat=flagged.lat, mode="markers", showlegend=False,
-                                          marker={"color": color, "size": 10}, customdata=flagged.bus_id,
-                                          text=flagged["AC voltage (pu)"], name=f"{status} voltage",
-                                          hovertemplate="Bus %{customdata} · %{text:.4f} pu<extra></extra>"))
-    ranks = branches[branches["AC thermal status"].eq("Overloaded")]
-    if ranks.empty:
-        return
-    ranks = ranks.nlargest(6, "AC loading (%)")
-    nodes = buses.set_index("bus_id")
-    points = []
-    for row in ranks.itertuples():
-        route = row.route_lonlat
-        if isinstance(route, (tuple, list, np.ndarray)) and len(route) >= 2:
-            path = np.asarray(route, dtype=float)
-        else:
-            path = nodes.loc[[row.from_bus, row.to_bus], ["lon", "lat"]].to_numpy()
-        distance = np.r_[0., np.cumsum(np.hypot(*np.diff(path, axis=0).T))]
-        points.append([np.interp(distance[-1] / 2, distance, axis) for axis in path.T])
-    x, y = zip(*points)
-    fig.add_trace(go.Scattermapbox(lon=x, lat=y, mode="markers", name="Highest overloads",
-                                  marker={"color": "#e47111", "size": 13}, customdata=ranks.branch_id,
-                                  text=ranks["AC loading (%)"],
-                                  hovertemplate="%{customdata} · %{text:.1f}% loading<extra></extra>"))
-
-
-def _fit_atlas(fig: go.Figure, buses: pd.DataFrame) -> None:
-    # MapLibre uses a 512-pixel Mercator world at zoom zero. Fit the usable height and a phone-width map.
-    x = np.deg2rad(buses.lon.to_numpy())
-    y = np.arcsinh(np.tan(np.deg2rad(np.clip(buses.lat.to_numpy(), -85, 85))))
-    scale = min(355 / max(np.ptp(x), 1e-8), 370 / max(np.ptp(y), 1e-8))
-    center = dict(lon=np.rad2deg((x.min() + x.max()) / 2),
-                  lat=np.rad2deg(np.arctan(np.sinh((y.min() + y.max()) / 2))))
-    fig.update_layout(height=520, mapbox_center=center, mapbox_zoom=np.clip(np.log2(2*np.pi*scale / 512), 0, 15))
 
 
 def delivery_chart(report: dict) -> None:
@@ -104,10 +64,22 @@ def _snapshot_view(ws: Workspace, row: dict, request: dict, signature: str, key:
     drawing.reports = {"Selected hour": snap}
     drawing.selected_report = "Selected hour"
     bus_id = request["bus_id"]
-    buses, branches = drawing.diagram(bus_ids=frozenset(ws.case.buses.bus_id))
+    has_geo = ws.case.buses[["lon", "lat"]].notna().all().all()
     geographic = False
-    if buses[["lon", "lat"]].notna().all().all():
-        geographic = st.radio("Planning map", ["Geographic atlas", "One-line"], horizontal=True, key=key+"_geo") == "Geographic atlas"
+    if has_geo:
+        geographic = st.radio("Planning map", ["Geographic atlas", "One-line"],
+                              horizontal=True, key=key + "_geo") == "Geographic atlas"
+    if len(ws.case.buses) > 100:
+        extent = st.radio("Drawing extent", ["Whole case", "Project bus and its circuits"],
+                          horizontal=True, key=key + "_extent")
+    else:
+        extent = "Whole case"
+    if extent == "Project bus and its circuits":
+        buses, branches = drawing.bus_diagram(bus_id)
+    else:
+        buses, branches = drawing.diagram(bus_ids=frozenset(ws.case.buses.bus_id))
+    if load_choice == "Requested load" and row.get("gnn_alert_ids"):
+        buses["GNN alert"] = buses.bus_id.isin(row["gnn_alert_ids"])
     meter_options, flow_options = st.columns(2)
     labels = meter_options.checkbox("Show voltage and loading labels", value=len(buses) <= 64, key=key+"_labels",
                          help="Display solved bus voltage as a percentage of nominal and circuit loading as a percentage of its applied rating.")
@@ -127,31 +99,14 @@ def _snapshot_view(ws: Workspace, row: dict, request: dict, signature: str, key:
             equipment = pd.concat([equipment, pd.DataFrame([project])], ignore_index=True)
     fig = network_figure(buses, branches, center_bus=bus_id, focused_branch=None,
                          geographic=geographic, labels=labels and len(buses) <= 100,
-                         equipment=equipment, meters=MeterLayers(voltage=labels, thermal=labels, mw=flows, mvar=flows))
-    fig.update_traces(name="Project bus", selector={"name": "Focus bus"})
-    if geographic and len(buses) > 100:
-        _fit_atlas(fig, buses)
-        _atlas_violations(fig, buses, branches)
-    if len(buses) > 100:
-        point = buses.loc[buses.bus_id.eq(bus_id)].iloc[0]
-        trace = go.Scattermapbox if geographic else go.Scatter
-        location = {"lon": [point.lon], "lat": [point.lat]} if geographic else {"x": [point.x], "y": [point.y]}
-        if load_choice == "Requested load" and row.get("gnn_alert_ids"):
-            flagged = buses[buses.bus_id.isin(row["gnn_alert_ids"])]
-            locations = dict(lon=flagged.lon, lat=flagged.lat) if geographic else dict(x=flagged.x, y=flagged.y)
-            fig.add_trace(trace(**locations, mode="markers", name="GNN voltage alert", marker={"size": 16, "color": "#733b94"},
-                                customdata=flagged.bus_id,
-                                hovertemplate="GNN voltage alert · bus %{customdata}<extra></extra>"))
-            fig.add_trace(trace(**locations, mode="markers", showlegend=False, name="AC at GNN alert",
-                                marker={"size": 8, "color": flagged["AC status"].map(AC_BUS_COLORS).fillna("#888888")},
-                                customdata=flagged.bus_id, text=flagged["AC voltage (pu)"],
-                                hovertemplate="GNN-flagged bus %{customdata} · AC %{text:.4f} pu<extra></extra>"))
-        fig.add_trace(trace(**location, mode="markers+text", name="Project bus",
-                            marker={"size": 14, "color": "#183499"}, text=[f"POI {bus_id}"],
-                            textposition="top center", hovertemplate=f"Project at bus {bus_id}<extra></extra>"))
-    st.plotly_chart(fig, use_container_width=True, key=key+"_network")
+                         equipment=equipment, meters=MeterLayers(voltage=labels, thermal=labels, mw=flows, mvar=flows),
+                         project_bus=True)
+    st.plotly_chart(fig, use_container_width=True, key=key + "_network", config={"scrollZoom": True, "displaylogo": False})
     st.caption(f"Hour {row['hour']} · {row['outage'] or 'Intact network'} · {load_mw:g} MW project at bus {bus_id} · "
-               f"{snap['status']} · Blue = low voltage, red = high voltage, orange = thermal overload.")
+               f"{snap['status']} · {len(buses):,} buses and {len(branches):,} circuits in view.")
+    if geographic:
+        st.caption(f"Mapped equipment comes from {ws.case.name}. For public infrastructure, open the "
+                   f"[North American Public Grid Atlas]({PUBLIC_ATLAS_URL}).")
     for issue in snap["diagnostics"]:
         st.caption(issue)
 

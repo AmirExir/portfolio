@@ -81,6 +81,7 @@ class InterconnectionOptionTests(unittest.TestCase):
         report = run_interconnection(ws, bus_id=3, peak_mw=.4, power_factor=.95,
                                      profile=[dict(hour=1, background_factor=.9, project_fraction=.5)], outages=[])
         reference = feeder_crosscheck(ws, report, 1, "cpu")
+        self.assertEqual(reference["runtime"]["device"], "cpu")
         self.assertEqual(reference["requested_mw"], .2)
         self.assertEqual(reference["targets"]["voltage"]["assessed"], 15)
         self.assertEqual(reference["targets"]["thermal"]["assessed"], 14)

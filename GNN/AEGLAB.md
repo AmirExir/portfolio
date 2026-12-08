@@ -2,7 +2,7 @@
 
 AEGLab is the interactive engineering workspace in the Power Grid GNN Streamlit app. The selected network, service edits, displayed study, diagram and result tables share one session. The AC and dynamic engines calculate the electrical quantities shown here. The **GNN screen** command predicts bus voltage or branch loading for a supported intact feeder and can verify the current dispatch against an independent AC solve. [Open AEGLab](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab)
 
-**Help** in the toolbar opens the [study and file guide](AEGLAB_HELP.md), organized by analysis and source software. For a native Python window on the Mac, start **Open AEGLab Desktop.command**. The desktop uses the shared case editor, electrical engines and GNN checkpoints. [Native desktop guide](AEGLAB_DESKTOP.md)
+**Help** in the toolbar opens the [study and file guide](AEGLAB_HELP.md), organized by analysis and source software. On Windows x64 use **Set up AEGLab.cmd** once, then **Open AEGLab Desktop.cmd** or **Open AEGLab Browser.cmd**. On macOS start **Open AEGLab Desktop.command** for the native window. Both interfaces use the shared case editor, electrical engines and GNN checkpoints. [Native desktop guide](AEGLAB_DESKTOP.md)
 
 ## Open, edit and save a file
 
@@ -37,6 +37,8 @@ For a private PSS®E load check, set `AEGLAB_PSSE_PYTHON` to a Windows interpret
 ## First study
 
 **Steady state → Interconnection** opens the large-load planning study. Select a source bus, enter MW and power factor, supply hourly demand and choose independent outages. Compare the same working network with and without the project, inspect an hour on the one-line or available geographic atlas, and compare load flexibility, storage discharge and a hypothetical rating increase. The desktop has the same study under **Study → Interconnection planning**. [Teaching-case walkthrough and input format](AEGLAB_HELP.md#interconnection)
+
+The geographic view uses the open case's bus IDs and coordinates. A gold marker locates the project, purple rings identify GNN voltage alerts, and the AC solution supplies the bus voltages and circuit loading. The browser can focus the map on the project and its connected circuits. The separate North American Public Grid Atlas provides regional reference geography. [Open the interconnection teaching case](https://ai-in-power-system-electrical-engineering-hw6ktvbujtbw5zygqxxj.streamlit.app/AEGLab?case=raw3&study=interconnection) · [Public Grid Atlas](https://amirexirpe.com/grid-atlas.html)
 
 1. From the top toolbar choose **Open study files → Network model → IEEE RTS 24-bus → Open library case**. This example has continuous circuit ratings. Select **Steady state → Network data** to search buses, branches, loads, generators and shunts. Select a row and **Open on diagram**. In **Steady state → One-line / atlas**, choose **Grow one hop**, **Add to view**, **Previous view** or **Whole case**. Open equipment stays available for inspection. ACTIVSg2000 also has a geographic atlas with synthetic station locations. [Geographic sources](NETWORK_GEOGRAPHY.md)
 2. Click **Run AC power flow**. Under **Steady state → AC results** inspect the applied criteria, number of assessed elements, source limit warnings, voltages, terminal MW/Mvar and circuit loading. The RTS example with the default settings produces six low buses and one high bus out of 24, with zero overloads among 38 assessed circuits.

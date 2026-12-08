@@ -1,0 +1,58 @@
+name: AEGLab Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/aeglab-windows.yml"
+      - "scripts/package_aeglab_windows.py"
+      - "GNN/*.cmd"
+      - "GNN/windows_setup.py"
+      - "GNN/requirements*.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-desktop:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /GNN/
+            /assets/data/gnn-*.json
+            /scripts/package_aeglab_windows.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Build and extract the Windows source package
+        run: |
+          python scripts/package_aeglab_windows.py AEGLab-Windows.zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive AEGLab-Windows.zip "$env:RUNNER_TEMP/AEGLab test"
+      - name: Install and verify the packaged CPU build
+        run: |
+          Set-Location "$env:RUNNER_TEMP/AEGLab test/AEGLab"
+          python GNN/windows_setup.py cpu
+      - name: Run desktop, interconnection and Streamlit checks from the extracted package
+        env:
+          AEGLAB_TEST_TK: "1"
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+          PYTHONUTF8: "1"
+        run: |
+          Set-Location "$env:RUNNER_TEMP/AEGLab test/AEGLab"
+          & 'GNN/.venv-windows/Scripts/python.exe' -m unittest GNN.tests.test_windows_setup GNN.tests.test_aeg_tk GNN.tests.test_aeg_tk_interconnection GNN.tests.test_aeg_interconnection_ui -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AEGLab-Windows-source
+          path: AEGLab-Windows.zip
+          retention-days: 7

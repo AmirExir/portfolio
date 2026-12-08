@@ -88,6 +88,7 @@ def feeder_crosscheck(ws: Workspace, report: dict, hour: int, device: str) -> di
                                assessed=len(errors), **asdict(counts), violation_f1=counts.violation_f1,
                                checkpoint_sha256=check.metadata["model_sha256"])
     return dict(hour=hour, bus_id=inputs["bus_id"], requested_mw=mw, device=device, targets=targets,
+                runtime=check.metadata["runtime"],
                 source_sha256=ws.case.source_sha256, working_case_sha256=check.metadata["working_case_sha256"],
                 assessment="Single intact operating point. AC determines all outage and mitigation decisions.")
 

@@ -103,7 +103,8 @@ class GnnTimeline(ttk.Frame):
         row = dict(hour=hour, outage=outage, requested_mw=float(selected.requested_mw),
                    background_factor=self.window.profile[hour-1]["background_factor"])
         focus = f"bus:{int(selected.highest_score_bus_id)}" if pd.notna(selected.highest_score_bus_id) else None
-        self.window.solve_snapshot(row, focus=focus)
+        alert_buses = frozenset(self.report["alert_bus_sets"][int(selected.alert_set)])
+        self.window.solve_snapshot(row, focus=focus, alert_buses=alert_buses)
 
     def export(self) -> None:
         """Write a new, separately identified GNN screening report."""

@@ -18,7 +18,7 @@ Train a grid-specific screening model, predict bus voltage or branch loading, an
 
 ## AEGLab interactive network studies
 
-AEGLab has a browser interface and a native Python desktop. On this Mac, open **GNN/Open AEGLab Desktop.command** for the native editor. It opens the three-bus teaching case. Double-click a load on the one-line, change MW and power factor, apply the change and run AC power flow. The two interfaces use the same electrical engines and GNN checkpoints. [Desktop installation and study walkthroughs](AEGLAB_DESKTOP.md)
+AEGLab has a browser interface and a native Python desktop. On Windows x64, run **Set up AEGLab.cmd** in the GNN folder, choose `cuda` for a supported NVIDIA GPU or `cpu`, then open **Open AEGLab Desktop.cmd** or **Open AEGLab Browser.cmd**. On macOS, **Open AEGLab Desktop.command** starts the native editor. It opens the three-bus teaching case. Double-click a load on the one-line, change MW and power factor, apply the change and run AC power flow. The two interfaces use the same electrical engines and GNN checkpoints. [Desktop installation and study walkthroughs](AEGLAB_DESKTOP.md)
 
 Use **Steady state → Open study files** for an AC case. Open **Help** for instructions by study and vendor, including the difference between loading equipment, verifying a saved solution and running a fresh simulation. [AEGLab study and file guide](AEGLAB_HELP.md)
 

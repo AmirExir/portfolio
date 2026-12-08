@@ -65,6 +65,7 @@ class InterconnectionWindow(tk.Toplevel):
         self.cost_result: dict | None = None
         self.checks: dict[tuple[int, str | None], dict] = {}
         self.drawing_ws: Workspace | None = None
+        self.drawing_alert_buses: frozenset[int] = frozenset()
         texas = self.ws.case.case_id == "activsg2000"
         self.profile = [dict(hour=1, background_factor=1., project_fraction=1.)] if texas else demo_profile()
         self.profile_name = tk.StringVar(self)
@@ -186,11 +187,11 @@ class InterconnectionWindow(tk.Toplevel):
                 choice.state(["disabled"])
         self.snapshot_export = self.button(maps, "Export AC snapshot…", self.export_snapshot)
         self.atlas_tools = ttk.Frame(maps)
-        ttk.Label(self.atlas_tools, text="Drag to pan").pack(side="left", padx=5)
         self.button(self.atlas_tools, "Zoom in", lambda: self.atlas.zoom(1.5))
         self.button(self.atlas_tools, "Zoom out", lambda: self.atlas.zoom(1 / 1.5))
         self.button(self.atlas_tools, "Fit", lambda: self.atlas.fit())
         self.atlas = HourAtlas(self.drawing_tab, self.inspect_equipment)
+        self.atlas_legend = ttk.Label(self.drawing_tab, wraplength=850)
         self.drawing = OneLine(self.drawing_tab, self.inspect_equipment)
         self.drawing.pack(fill="both", expand=True)
         self.drawing.bind("<Configure>", self.redraw)
@@ -229,8 +230,10 @@ class InterconnectionWindow(tk.Toplevel):
         self.report = None
         self.checks.clear()
         self.drawing_ws = None
+        self.drawing_alert_buses = frozenset()
         self.drawing.delete("all")
         self.atlas.clear()
+        self.atlas_legend.configure(text="")
         self.timeline.delete("all")
         self.map_status.set("Select a calculated hourly state and open its network view.")
         self.selected_info.set("")
@@ -425,7 +428,8 @@ class InterconnectionWindow(tk.Toplevel):
         focus = row["constraints"][0]["equipment_id"] if row["constraints"] else None
         self.solve_snapshot(row, focus=focus)
 
-    def solve_snapshot(self, row: dict, *, focus: str | None = None) -> None:
+    def solve_snapshot(self, row: dict, *, focus: str | None = None,
+                       alert_buses: frozenset[int] = frozenset()) -> None:
         """Solve a chosen AC result or learned candidate at its actual input setpoints."""
         bus, pf = int(self.bus.get()), float(self.pf.get())
         def done(result: dict) -> None:
@@ -441,6 +445,7 @@ class InterconnectionWindow(tk.Toplevel):
                            else f"bus:{bus}")
                 view.execute("grow")
             self.drawing_ws = view
+            self.drawing_alert_buses = alert_buses
             self.atlas.clear()
             self.snapshot_export.state(["!disabled"])
             counts = result["summary"]
@@ -472,12 +477,18 @@ class InterconnectionWindow(tk.Toplevel):
         if self.map_kind.get() == "Geographic atlas":
             self.drawing.pack_forget()
             self.atlas_tools.pack(side="left")
+            legend = "Project bus ◇ gold     AC low voltage · blue     AC high voltage · red     Overload · orange"
+            if self.drawing_alert_buses:
+                legend += "     GNN voltage alert ○ purple"
+            self.atlas_legend.configure(text=legend)
+            self.atlas_legend.pack(side="bottom", anchor="w")
             self.atlas.pack(fill="both", expand=True)
             if self.drawing_ws is not None and self.atlas.buses.empty:
-                self.atlas.set_view(self.drawing_ws, int(self.bus.get()))
+                self.atlas.set_view(self.drawing_ws, int(self.bus.get()), self.drawing_alert_buses)
         else:
             self.atlas.pack_forget()
             self.atlas_tools.pack_forget()
+            self.atlas_legend.pack_forget()
             self.drawing.pack(fill="both", expand=True)
             self.redraw()
 

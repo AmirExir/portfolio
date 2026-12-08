@@ -1,0 +1,5 @@
+# Preserve the bytes hashed by the case readers, model provenance and example datasets.
+demo/** -text
+*.py text eol=lf
+*.csv text eol=lf
+*.cmd text eol=crlf

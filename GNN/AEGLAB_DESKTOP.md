@@ -17,6 +17,23 @@ Use the project environment with [GNN/requirements.txt](requirements.txt) instal
 
 **Help → Desktop instructions** opens this file locally. **Help → Study and file guide** opens the complete web reference.
 
+## Windows desktop and CUDA
+
+Extract the Windows source package or open the repository on a Windows x64 PC. Install 64-bit CPython 3.12 with the **py launcher**, **pip** and **Tcl/Tk** components. CUDA also requires a compatible NVIDIA graphics card and driver. The setup installs PyTorch 2.8.0 with its CUDA 12.8 runtime or its CPU build. [Python for Windows](https://docs.python.org/3.12/using/windows.html#the-full-installer) · [PyTorch 2.8 Windows builds](https://pytorch.org/get-started/previous-versions/#v280)
+
+1. Open the `GNN` folder and double-click **Set up AEGLab.cmd**. Enter `cuda` or `cpu`. Setup downloads the dependencies into `GNN\.venv-windows` and verifies a bundled GNN on the selected device. You can rerun setup after an interrupted download or to change devices.
+2. Double-click **Open AEGLab Desktop.cmd** for the native window. Double-click **Open AEGLab Browser.cmd** for local Streamlit. In Streamlit choose **Steady state → Interconnection**. Close its terminal or press Ctrl+C there to stop the local server.
+3. In the native window, open **File → Public library → ACTIVSg2000 synthetic Texas → Interconnection → Synthetic Texas year**. Click **Screen voltage with GNN** and select **NVIDIA CUDA** when using the CUDA build. Choose an hour and **Verify selected state with AC** to calculate an independent CPU power flow. The GPU runs the GNN screening, and pandapower runs the AC verification.
+
+From PowerShell in the `GNN` folder, the corresponding setup and desktop commands are
+
+```powershell
+& '.\Set up AEGLab.cmd' cuda
+.\.venv-windows\Scripts\python.exe aeg_tk.py
+```
+
+If CUDA verification fails, run `nvidia-smi` to check whether the graphics driver sees the card. From the directory containing `GNN`, repeat the model check with `.\GNN\.venv-windows\Scripts\python.exe -m GNN.gnn_runtime_check --device cuda`. Its output identifies the device and compares the requested backend with a CPU reference. [Windows CUDA installation and driver checks](https://docs.nvidia.com/cuda/archive/12.8.1/cuda-installation-guide-microsoft-windows/index.html)
+
 ## Open, inspect and save a network
 
 1. Choose **Open case** for an eligible PTI revision 32/33 RAW, PSLF EPC, MATPOWER M, qualified PowerWorld AUX or a previously saved AEGLab working case. **File → Public library** lists the bundled examples.

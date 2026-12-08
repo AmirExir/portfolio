@@ -12,13 +12,12 @@ from time import perf_counter
 
 import numpy as np
 import pandas as pd
-import torch
 
 from .aeg_parameters import apply_parameters
 from .aeg_studies import DemandOverlay, solve_case
 from .aeg_workspace import Workspace
 from .demo_assets import screen_directory
-from .gnn_device import available_devices, checked_device
+from .gnn_device import available_devices, checked_device, execution_device
 from .public_feeder import PublicFeeder, input_graphs, load_public_feeder
 from .residual_screen import device_prediction, load_screen
 
@@ -145,10 +144,12 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
         rows["ac_violation"] = pd.array(reference[status].isin(["Low", "High", "Overloaded"]), dtype="boolean")
         rows.loc[~monitored, "ac_violation"] = pd.NA
         rows["gnn_minus_ac"] = prediction - rows.ac_value
+    runtime = execution_device(next(fitted.model.parameters()).device)
     metadata = {"case": ws.case.name, "case_id": ws.case.case_id, "source_sha256": ws.case.source_sha256,
                 "working_case_sha256": scenario, "model_sha256": meta["artifact_sha256"], "checkpoint": path.name,
                 "architecture": meta["architecture"], "target": target, "unit": "pu" if target == "voltage" else "%",
-                "gnn_device": str(next(fitted.model.parameters()).device), "torch_version": str(torch.__version__), "graph_inference_ms": inference_ms,
+                "gnn_device": runtime["device"], "torch_version": runtime["torch_version"], "runtime": runtime,
+                "graph_inference_ms": inference_ms,
                 "ac_verification_ms": ac_ms,
                 "run_at_utc": datetime.now(timezone.utc).isoformat(), "criteria": asdict(limits),
                 "code_sha256": {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()

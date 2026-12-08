@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
+from GNN.grid_atlas_style import BASEMAP_STYLE
 from GNN.network_explorer import load_network, neighborhood
 from GNN.network_plot import network_figure, screen_values
 from GNN.tests.test_aeg_workbench import widget
@@ -21,6 +22,17 @@ APP = PROJECT / "app_streamlit_gnn_powergrid.py"
 
 
 class NetworkPlotTests(unittest.TestCase):
+    def test_unconfirmed_gnn_alert_remains_visible_without_ac_measurements(self) -> None:
+        view = neighborhood(load_network("activsg2000"), 5375)
+        buses = view.buses.copy()
+        buses["GNN alert"] = buses.bus_id.eq(5375)
+        fig = network_figure(buses, view.branches, center_bus=5375, focused_branch=None,
+                             geographic=True, labels=False, project_bus=True)
+        traces = {trace.name: trace for trace in fig.data}
+        self.assertEqual(list(traces["GNN voltage alert"].customdata), [5375])
+        self.assertNotIn("AC at GNN alert", traces)
+        self.assertEqual(list(traces["Project bus"].text), ["POI 5375"])
+
     def test_thermal_reference_acceptance_case_and_source_order(self) -> None:
         rows = pd.DataFrame({
             "source_case_sha256": "h", "verification_status": "accepted", "matpower_branch_row_1based": [4, 1, 2, 3],
@@ -69,7 +81,7 @@ class NetworkPageTests(unittest.TestCase):
             self.assertFalse(app.error)
             self.assertEqual([len(frame.value) for frame in app.dataframe], [2000, 3206])
             spec = json.loads(app.get("plotly_chart")[0].proto.spec)
-            self.assertEqual(spec["layout"]["mapbox"]["style"], "open-street-map")
+            self.assertEqual(spec["layout"]["mapbox"]["style"], BASEMAP_STYLE)
             self.assertTrue(any(t["type"] == "scattermapbox" for t in spec["data"]))
 
     @unittest.skipUnless(find_spec("pandapower"), "requires optional GNN/requirements-ac.txt")

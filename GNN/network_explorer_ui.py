@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from GNN.demo_assets import screen_directory
+from GNN.grid_atlas_style import PUBLIC_ATLAS_URL
 from GNN.network_explorer import NetworkModel, load_network, neighborhood
 from GNN.network_plot import network_figure, screen_values
 
@@ -151,7 +152,8 @@ def show_network(*, screen_only: bool = False) -> None:
             st.caption("Lines follow source routes where supplied. Other segments connect their source terminals.")
         else:
             st.caption("Map segments connect station locations. The source supplies endpoints only.")
-        st.caption("Co-located buses can overlap on the map. The electrical one-line separates them. Basemap © OpenStreetMap contributors.")
+        st.caption("Co-located buses can overlap on the map. The electrical one-line separates them. "
+                   f"[Open the North American Public Grid Atlas]({PUBLIC_ATLAS_URL})")
     elif extent == "Bus neighborhood":
         st.caption("The one-line arranges buses by electrical connectivity. Diagram length and direction have no physical scale.")
     else:

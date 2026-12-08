@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
+from GNN.grid_atlas_style import BASEMAP_STYLE, PUBLIC_ATLAS_URL
 
 
 APP = Path(__file__).resolve().parents[1] / "pages/7_AEGLab.py"
@@ -39,7 +40,21 @@ class BrowserInterconnectionTests(unittest.TestCase):
         confirmation = app.session_state.aeg_interconnection_candidate[1]
         self.assertEqual(confirmation["metadata"]["gnn_candidate"]["selected_outage"], "branch:1")
         self.assertEqual(confirmation["metadata"]["gnn_candidate"]["source_profile_hour"], 1)
-        self.assertTrue(app.get("plotly_chart"))
+        atlas = json.loads(app.get("plotly_chart")[-1].proto.spec)
+        self.assertEqual(atlas["layout"]["mapbox"]["style"], BASEMAP_STYLE)
+        markers = {trace.get("name"): trace for trace in atlas["data"]}
+        self.assertIn("POI 2132", markers["Project bus"]["text"])
+        self.assertEqual(markers["GNN voltage alert"]["customdata"], markers["AC at GNN alert"]["customdata"])
+        self.assertIn("Highest overloads", markers)
+        self.assertTrue(any(PUBLIC_ATLAS_URL in item.value for item in app.caption))
+        widget(app.radio, "Drawing extent").set_value("Project bus and its circuits").run()
+        local = json.loads(app.get("plotly_chart")[-1].proto.spec)
+        self.assertGreater(local["layout"]["mapbox"]["zoom"], atlas["layout"]["mapbox"]["zoom"])
+        self.assertIn("Project bus", [trace.get("name") for trace in local["data"]])
+        widget(app.radio, "Planning map").set_value("One-line").run()
+        self.assertFalse(app.exception or app.error)
+        drawing = json.loads(app.get("plotly_chart")[-1].proto.spec)
+        self.assertFalse(any(trace["type"] == "scattermapbox" for trace in drawing["data"]))
         self.assertNotIn("aeg_interconnection_result", app.session_state)
         widget(app.radio, "Hourly profile").set_value("Synthetic Texas year").run()
         self.assertTrue(any("35,040 baseline and project evaluations" in item.value for item in app.info))

@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 
+from . import grid_atlas_style as atlas
+
 
 @dataclass(frozen=True)
 class MeterLayers:
@@ -114,7 +116,8 @@ def add_meter_callouts(fig: go.Figure, readings: list[MeterCallout], symbol_xy: 
         return
     if geographic or len(readings) > 80:
         # A map or whole-system view needs a small number of traces while panning and zooming.
-        for overloaded, color in ((False, "#193e53"), (True, "#a7370a")):
+        colors = (atlas.INK, atlas.OVERLOAD) if geographic else ("#193e53", "#a7370a")
+        for overloaded, color in zip((False, True), colors):
             rows = [r for r in readings if r.overloaded == overloaded]
             if not rows:
                 continue

@@ -19,7 +19,7 @@ from .aeg_interconnection_texas import checked_texas_base
 from .aeg_workspace import Workspace
 from .base_voltage_study import reference_features
 from .demo_assets import screen_directory
-from .gnn_device import checked_device
+from .gnn_device import checked_device, execution_device
 from .ieee_benchmark import BUS_FEATURES, _features, intact_reference
 
 _BATCH = 16
@@ -109,7 +109,8 @@ def screen_voltage_timeline(ws: Workspace, *, bus_id: int, peak_mw: float, power
                               limits=asdict(ws.limits), checkpoint_target=TARGET, assessed_buses=int(mask.sum()),
                               checkpoint_sha256=contract["artifact_sha256"], cutoff=contract["validation_cutoff"],
                               runner_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
-                              torch_version=str(torch.__version__), started_utc=started,
+                              torch_version=str(torch.__version__), runtime=execution_device(next(model.parameters()).device),
+                              started_utc=started,
                               completed_utc=datetime.now(timezone.utc).isoformat(),
                               assessment="Candidate voltage alerts on the synthetic network. Scores use one solved "
                                          "intact prior and proposed schedules. Confirm hour, topology, supply and "

@@ -11,6 +11,7 @@ from streamlit.testing.v1 import AppTest
 from GNN.aeg_case import load_demo
 from GNN.aeg_studies import StudyLimits
 from GNN.aeg_workspace import Workspace
+from GNN.grid_atlas_style import BASEMAP_STYLE
 from GNN.network_plot import AC_BUS_COLORS, network_figure
 
 
@@ -163,7 +164,7 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(widget(app.radio, "Drawing").value, "Geographic atlas")
         self.assertEqual(len(app.session_state.aeg_workspace.visible), 320)
         spec = drawing_spec(app)
-        self.assertEqual(spec["layout"]["mapbox"]["style"], "open-street-map")
+        self.assertEqual(spec["layout"]["mapbox"]["style"], BASEMAP_STYLE)
         widget(app.button, "Run AC power flow").click().run()
         go_to(app, "Contingencies")
         widget(app.multiselect, "Outage equipment IDs").select("line:0").run()

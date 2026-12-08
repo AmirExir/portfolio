@@ -12,6 +12,7 @@ from .aeg_property_ui import properties_button, show_requested_properties
 from .aeg_meter_ui import meter_caption, meter_controls
 from .aeg_network_tables import bus_terminals, matching_records, network_sheet, spreadsheet_csv
 from .aeg_workspace import Workspace
+from .grid_atlas_style import PUBLIC_ATLAS_URL
 from .network_drawing import network_figure
 from .one_line_meters import MeterLayers
 
@@ -196,6 +197,7 @@ def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen
         st.checkbox("Bus numbers", value=len(buses) <= 100, key=preference_key)
         if geographic:
             st.caption("Mapped routes follow source coordinates. Unmapped routes join terminal locations.")
+            st.markdown(f"[Open the North American Public Grid Atlas]({PUBLIC_ATLAS_URL})")
         st.caption("Low voltage · blue　 High voltage · red　 Thermal overload · orange")
 
 
