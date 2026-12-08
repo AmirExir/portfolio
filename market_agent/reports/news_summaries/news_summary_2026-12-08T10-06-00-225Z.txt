@@ -1,0 +1,23 @@
+Market brief — Dec 8, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) faces escalating governance and disclosure pressure. BBC reports the chipmaker’s general counsel disclosed details to Congress about CEO Jensen Huang’s affair with an alleged spy, framing this as testimony rather than proof of wrongdoing, while MarketWatch separately reports Nvidia is racing an SEC filing deadline and notes late filers have historically underperformed. Together, the reports raise execution, governance, and compliance risk around one of the market’s most important AI stocks; Nvidia’s side of the story is not provided in these articles.
+Source: BBC Business, Dec 7, 2026, 7:09 PM CST, https://www.bbc.co.uk/news/articles/cqpv9xw7dg8zo?at_medium=RSS&at_campaign=rss
+Source: MarketWatch, Dec 8, 2026, 3:06 AM CST, https://www.marketwatch.com/story/nvidia-is-scrambling-to-beat-an-sec-filing-deadline-history-says-late-filers-see-their-stocks-struggle-fe25f508?mod=mw_rss_topstories
+
+2) Tesla (TSLA) and SpaceX have called off merger talks, according to BBC Business. That is a material change from a Dec. 6 CleanTechnica article that had said a Tesla-SpaceX merger was likely soon; the newer report points the other way and matters because a combination would have been one of the largest mergers ever.
+Source: BBC Business, Dec 7, 2026, 8:50 AM CST, https://www.bbc.co.uk/news/articles/cmq5v9qpz638o?at_medium=RSS&at_campaign=rss
+Source: CleanTechnica, Dec 6, 2026, 4:39 PM CST, https://cleantechnica.com/2026/12/06/tesla-spacex-merger-likely-coming-soon/
+
+3) Oil moved higher on renewed supply concerns after tanker attacks in the Middle East. CNA reports Brent crude rose about 1% to nearly 2% on Dec. 7 as investors focused on tightening supply and the tanker attacks, a potential tailwind for energy producers and a risk factor for fuel-sensitive sectors if disruptions deepen.
+Source: CNA, Dec 7, 2026, 3:11 AM CST, https://www.channelnewsasia.com/business/oil-rises-1-tanker-attacks-add-supply-concerns-6608471
+
+4) AI infrastructure sentiment softened beyond Nvidia. MarketWatch reports CoreWeave and other neocloud stocks fell as CoreWeave moved to raise money through a stock offering and as a separate report questioned neocloud revenue prospects; MarketWatch also said Micron (MU) was falling as investors weighed cautious analyst commentary ahead of next week’s earnings.
+Source: MarketWatch, Dec 7, 2026, 3:24 PM CST, https://www.marketwatch.com/story/two-reasons-coreweave-and-other-neocloud-stocks-are-falling-on-monday-09b6f642?mod=mw_rss_topstories
+Source: MarketWatch, Dec 7, 2026, 3:30 PM CST, https://www.marketwatch.com/story/micron-is-the-canary-in-the-ai-coal-mine-raising-the-stakes-for-next-weeks-earnings-3c619dd3?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed to bearish near term; a timely SEC filing or a clear board/company response to the congressional testimony would reduce risk, while delay or broader official scrutiny would worsen it.
+- TSLA — mixed; watch whether either company comments formally on the reported end of merger talks, because confirmation would remove a major transaction overhang while any revived deal speculation could quickly shift sentiment again.
+- Oil/energy markets — bullish for crude if tanker attacks lead to confirmed shipping disruption or tighter physical supply; bearish if security risks ease and prices retrace.
+- MU/CoreWeave/neoclouds — mixed to bearish; Micron’s earnings and any evidence on AI demand quality or customer spending would be the key proof points that could either validate or reverse the current skepticism.
