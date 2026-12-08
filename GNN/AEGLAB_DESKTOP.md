@@ -19,6 +19,8 @@ Use the project environment with [GNN/requirements.txt](requirements.txt) instal
 
 ## Windows desktop and CUDA
 
+To download the tested package, open a successful **AEGLab Windows** run on GitHub, sign in and select **AEGLab-Windows-source** under **Artifacts**. Extract the downloaded archive, then extract **AEGLab-Windows.zip** inside it. The resulting **AEGLab** folder contains the application and bundled public cases. GitHub retains these downloads for seven days. From a Git checkout you can also run `python scripts/package_aeglab_windows.py AEGLab-Windows.zip` to build the package from the current commit. [Windows builds](https://github.com/AmirExir/portfolio/actions/workflows/aeglab-windows.yml)
+
 Extract the Windows source package or open the repository on a Windows x64 PC. Install 64-bit CPython 3.12 with the **py launcher**, **pip** and **Tcl/Tk** components. CUDA also requires a compatible NVIDIA graphics card and driver. The setup installs PyTorch 2.8.0 with its CUDA 12.8 runtime or its CPU build. [Python for Windows](https://docs.python.org/3.12/using/windows.html#the-full-installer) · [PyTorch 2.8 Windows builds](https://pytorch.org/get-started/previous-versions/#v280)
 
 1. Open the `GNN` folder and double-click **Set up AEGLab.cmd**. Enter `cuda` or `cpu`. Setup downloads the dependencies into `GNN\.venv-windows` and verifies a bundled GNN on the selected device. You can rerun setup after an interrupted download or to change devices.
