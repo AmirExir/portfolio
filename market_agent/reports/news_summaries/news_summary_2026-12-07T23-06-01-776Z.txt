@@ -1,0 +1,24 @@
+Market brief — Dec 7, 2026, 5:05 PM CST
+
+What matters:
+1) Nvidia (NVDA) remained under heavy scrutiny after BBC reported its shares fell further and that the company said it found “material weaknesses” in internal controls over financial reporting tied to the Jensen Huang affair, delaying a financial filing. That matters because filing delays and disclosed control weaknesses can widen governance and valuation risk; separate political reports also say lawmakers are continuing probes, but those are allegations and oversight actions, not proof of wrongdoing.
+Source: BBC Business, Dec 7, 2026, 3:16 PM CST, https://www.bbc.co.uk/news/articles/cmvg2ljp9lrdo?at_medium=RSS&at_campaign=rss
+Source: ABC News, Dec 6, 2026, 4:18 PM CST, https://abcnews.com/Politics/beginning-incoming-house-foreign-affairs-committee-chair-vows/story?id=138701451
+Source: Free Malaysia Today, Dec 6, 2026, 4:58 PM CST, https://www.freemalaysiatoday.com/category/business/2026/12/07/us-lawmakers-question-lutnick-s-oversight-amid-nvidia-scandal
+
+2) Tesla (TSLA) and SpaceX have called off merger talks, according to BBC, superseding earlier speculation that a deal was likely soon. MarketWatch separately reported Tesla stock slid on the news; the failed tie-up matters because it removes a potential mega-merger catalyst and leaves Tesla investors focused on standalone execution.
+Source: BBC Business, Dec 7, 2026, 8:50 AM CST, https://www.bbc.co.uk/news/articles/cmq5v9qpz638o?at_medium=RSS&at_campaign=rss
+Source: MarketWatch, Dec 7, 2026, 3:20 PM CST, https://www.marketwatch.com/story/teslas-stock-slides-as-spacex-merger-talks-are-called-off-f67d7d6a?mod=mw_rss_topstories
+
+3) The UK government will start a social-media ban for under-16s on May 26, with BBC saying roughly 200 services could meet the criteria, including YouTube, Facebook, Instagram, Snapchat and TikTok. This is a material regulatory move for platform operators and digital-ad exposure in the UK, though implementation details and enforcement effects still matter.
+Source: BBC Business, Dec 7, 2026, 4:30 PM CST, https://www.bbc.co.uk/news/articles/c6ly59eq830po?at_medium=RSS&at_campaign=rss
+
+4) AI-linked infrastructure and memory names were under pressure: MarketWatch said CoreWeave and other neocloud stocks fell as CoreWeave moved to raise money via a stock offering and as a report questioned neocloud revenue prospects, while Micron (MU) was framed as a key read-through ahead of next week’s earnings. Together, the reports suggest investors are reassessing AI-demand durability and financing conditions rather than reacting to a single company event.
+Source: MarketWatch, Dec 7, 2026, 3:24 PM CST, https://www.marketwatch.com/story/two-reasons-coreweave-and-other-neocloud-stocks-are-falling-on-monday-09b6f642?mod=mw_rss_topstories
+Source: MarketWatch, Dec 7, 2026, 3:30 PM CST, https://www.marketwatch.com/story/micron-is-the-canary-in-the-ai-coal-mine-raising-the-stakes-for-next-weeks-earnings-3c619dd3?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed/bearish: watch for the delayed filing, any remediation plan for internal-control weaknesses, and whether congressional scrutiny escalates into formal regulatory action; confirmed containment would reduce downside risk.
+- TSLA — mixed: watch for any company or board statement on strategic alternatives after the SpaceX talks ended; evidence of renewed M&A or a clearer standalone capital-allocation plan would change the read-through.
+- UK social platforms/online ads — bearish for exposed operators if the May 26 rollout is broad; final scope, exemptions, and enforcement guidance would determine how material user and revenue effects become.
+- MU/CoreWeave/AI infrastructure — mixed: Micron’s earnings commentary and details of CoreWeave’s offering should show whether AI demand is merely rotating or weakening; stronger orders or stable pricing would challenge the cautious read.
