@@ -1,9 +1,10 @@
-"""Native Python AEGLab desktop. Run from the repository with python -m GNN.aeg_tk."""
+"""AEGLab native desktop for editing cases and running power-system studies."""
 
 from __future__ import annotations
 
 import json
 import logging
+import sys
 import tkinter as tk
 import webbrowser
 from argparse import ArgumentParser
@@ -15,15 +16,19 @@ from typing import Any
 
 import pandas as pd
 
-from .aeg_case import DEMO_CASES, MAX_UPLOAD_BYTES, load_demo, load_upload
-from .aeg_casefile import MAX_CASEFILE_BYTES, open_case, save_case
-from .aeg_contingency_file import read_contingencies
-from .aeg_network_tables import matching_records
-from .aeg_scenario import save_scenario
-from .aeg_tk_studies import ENGINES, Specialist, bounded_input
-from .aeg_tk_widgets import DataGrid, OneLine, edit_properties
-from .aeg_workspace import Workspace
-from .output_files import new_output
+# A direct script launch puts GNN/ on the import path. Its parent contains the package.
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from GNN.aeg_case import DEMO_CASES, MAX_UPLOAD_BYTES, load_demo, load_upload
+from GNN.aeg_casefile import MAX_CASEFILE_BYTES, open_case, save_case
+from GNN.aeg_contingency_file import read_contingencies
+from GNN.aeg_network_tables import matching_records
+from GNN.aeg_scenario import save_scenario
+from GNN.aeg_tk_studies import ENGINES, Specialist, bounded_input
+from GNN.aeg_tk_widgets import DataGrid, OneLine, edit_properties
+from GNN.aeg_workspace import Workspace
+from GNN.output_files import new_output
 
 LOG = logging.getLogger(__name__)
 GUIDE_URL = "https://amirexirpe.com/GNN/AEGLAB_HELP.html"

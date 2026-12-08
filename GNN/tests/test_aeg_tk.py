@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -19,6 +21,23 @@ DEMO = Path(__file__).resolve().parents[1] / "demo"
 
 @unittest.skipIf(tk is None, "Python's optional Tk binding is unavailable")
 class DesktopCaseTests(unittest.TestCase):
+    def test_terminal_launch_commands_show_desktop_help(self) -> None:
+        package_dir = DEMO.parent
+        env = os.environ.copy()
+        env.pop("PYTHONPATH", None)
+        for cwd, args in (
+            (package_dir, ["aeg_tk.py"]),
+            (package_dir.parent, ["-m", "GNN.aeg_tk"]),
+        ):
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, *args, "--help"],
+                    cwd=cwd, env=env, capture_output=True, text=True, timeout=60,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--solve", result.stdout)
+                self.assertIn(".aegcase", result.stdout)
+
     def test_native_save_reopens_edits_and_preserves_original(self) -> None:
         from GNN.aeg_casefile import save_case
         from GNN.aeg_tk import load_workspace, working_state

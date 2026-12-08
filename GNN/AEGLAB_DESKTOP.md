@@ -1,6 +1,12 @@
 # AEGLab Python desktop
 
-Open [Open AEGLab Desktop.command](Open%20AEGLab%20Desktop.command) on macOS or run the following from the portfolio repository. The desktop opens a three-bus teaching case. Files and calculations stay on the host running Python.
+With the project virtual environment active and Terminal in the `GNN` folder, run:
+
+```sh
+python aeg_tk.py
+```
+
+The desktop opens a three-bus teaching case. Files and calculations stay on the host running Python. On macOS you can also double-click [Open AEGLab Desktop.command](Open%20AEGLab%20Desktop.command). From the portfolio root, these commands open and solve the teaching case or load a case file:
 
 ```sh
 .venv/bin/python -m GNN.aeg_tk --solve
