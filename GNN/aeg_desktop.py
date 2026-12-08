@@ -31,23 +31,24 @@ def _select_report(ws: Workspace) -> None:
 
 def _case_toolbar(ws: Workspace, area: str, section: str) -> None:
     with st.container(key="aeg_toolbar"):
-        if area == "Network":
+        single_solve = area == "Network" and section != "Interconnection"
+        if single_solve:
             file_open, save, views, solve, help_col = st.columns([1.22, .83, 3.9, 1.53, .73], vertical_alignment="center", gap="small")
         else:
             file_open, save, views, help_col = st.columns([1.22, .83, 5.43, .73], vertical_alignment="center", gap="small")
         with file_open:
-            open_case_button("Steady state" if area == "Network" else None)
+            open_case_button("Interconnection" if section == "Interconnection" else "Steady state" if area == "Network" else None)
         with save.popover("Save As", icon=":material/save:", use_container_width=True,
                           help="Prepare a new file from the working case and its edits. Available formats depend on the source."):
             save_menu(ws)
         with views:
             view_navigation(area)
-        if area == "Network" and solve.button("Run AC power flow", type="primary", icon=":material/play_arrow:",
+        if single_solve and solve.button("Run AC power flow", type="primary", icon=":material/play_arrow:",
                                              use_container_width=True, help="Solve the current working base with pandapower on the CPU. "
                                              "Inspect bus voltages, branch flows and rating checks in AC results."):
             invoke(ws, "run_ac", refresh=False)
         with help_col:
-            help_button("Vendor cases" if section == "Vendor cases" else
+            help_button(section if section in {"Vendor cases", "Interconnection"} else
                         {"Network": "Steady state", "Project": "Start here"}.get(area, area))
 
 
@@ -107,14 +108,20 @@ def show_desktop() -> None:
         masthead = st.container()
         area, section = study_navigation()
         _case_toolbar(ws, area, section)
-        if area == "Network":
+        active_ac = area == "Network" and section != "Interconnection"
+        if active_ac:
             _select_report(ws)
         with masthead:
             document_title(ws.case.name,
                            f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} branches · {ws.case.net.sn_mva:g} MVA base",
-                           ws.change_count, status=(ws.report["status"] if ws.report else "Unsolved") if area == "Network" else "",
-                           scenario=(ws.selected_report or "Working case") if area == "Network" else ("Background AC case" if area in {"Dynamics", "EMT", "Short circuit"} else "Network case"))
-        if area == "Network":
+                           ws.change_count, status=(ws.report["status"] if ws.report else "Unsolved") if active_ac else "",
+                           scenario=(ws.selected_report or "Working case") if active_ac else ("Background AC case" if area in {"Dynamics", "EMT", "Short circuit"} else "Network case"))
+        if section == "Interconnection":
+            from .aeg_interconnection_ui import interconnection_view
+            from .aeg_study_desk import criteria_controls
+            criteria_controls(ws)
+            interconnection_view(ws)
+        elif area == "Network":
             study_readouts(ws)
             {"One-line & atlas": network_view, "Equipment": inventory_view,
              "Bus view": bus_view, "Study results": results_view}[section](ws)

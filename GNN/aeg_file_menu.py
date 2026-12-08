@@ -33,6 +33,8 @@ def activate_workspace(ws: Workspace) -> None:
     st.session_state.pop("aeg_model_set", None)
     st.session_state.pop("aeg_native_files_open", None)
     st.session_state.pop("aeg_prepared_case", None)
+    for key in ("result", "snapshot", "sensitivity", "gnn", "timeline", "candidate", "candidate_snapshot"):
+        st.session_state.pop(f"aeg_interconnection_{key}", None)
     st.session_state.aeg_output = [f"Opened {ws.case.name}."]
     st.session_state.aeg_file_revision = st.session_state.get("aeg_file_revision", 0) + 1
 
@@ -97,9 +99,11 @@ def _open_dialog() -> None:
         if scope == "All supported files":
             purpose = None
     case_types = {"Steady state": {*UPLOAD_EXTENSIONS, "aegcase", "sav", "rawx"},
+                  "Interconnection": {*UPLOAD_EXTENSIONS, "aegcase"},
                   "Contingencies": {*UPLOAD_EXTENSIONS, "aegcase"}, "Dynamics": {"raw", "rawx", "sav", "dyr"},
                   "Short circuit": {"olx", "olr"}, "EMT": {"cir", "net", "pscx", "pslx", "pswx", "inf", "out", "psout"}}
-    companions_by_study = {"Contingencies": {"csv", "con"}, "Dynamics": {s[1:] for s in PSSE_ROLES},
+    companions_by_study = {"Contingencies": {"csv", "con"}, "Interconnection": {"csv", "con"},
+                           "Dynamics": {s[1:] for s in PSSE_ROLES},
                            "Short circuit": {"adx", "adr", "chf", "flt"}, "EMT": {s[1:] for s in PSCAD_ROLES | PSCAD_EXTERNAL_ROLES}}
     suffixes = case_types.get(purpose, {*UPLOAD_EXTENSIONS, "aegcase", "cir", "net",
                                        *(s[1:] for s in PSSE_ROLES | PSCAD_ROLES), *(s[1:] for s in ASPEN)})
@@ -120,6 +124,8 @@ def _open_dialog() -> None:
                                       help="Select matching outage definitions, dynamic models, project libraries or ordered ASPEN changes.")
     if purpose == "Contingencies":
         st.caption("Open a supported AC case. Optionally attach a named single-outage CON or a CSV with contingency,equipment_id columns.")
+    elif purpose == "Interconnection":
+        st.caption("Open a supported AC case and optional single-outage definitions. Load the hourly demand profile in the Interconnection view.")
     elif purpose == "Dynamics":
         st.caption("Choose a base RAW and matching DYR. Attach one numeric IDV or psspy event excerpt for fault timing. Native PSS®E libraries are identified with their case.")
     elif purpose == "EMT":
@@ -172,15 +178,17 @@ def _open_dialog() -> None:
                 document, group = open_study(upload.name, entries)
                 if isinstance(document, Workspace):
                     activate_workspace(document)
-                    if document.contingency_set or purpose == "Contingencies":
+                    if purpose == "Interconnection":
+                        st.session_state.aeg_pending_section = purpose
+                    elif document.contingency_set or purpose == "Contingencies":
                         st.session_state.aeg_pending_section = "Contingencies"
                     elif purpose and purpose != "Steady state":
                         st.session_state.aeg_pending_section = purpose
                     else:
                         st.session_state.aeg_pending_section = "Model files" if group and companions else "One-line & atlas"
                 else:
-                    if purpose == "Contingencies":
-                        raise ValueError("This source has no qualified AC conversion for a contingency study.")
+                    if purpose in {"Contingencies", "Interconnection"}:
+                        raise ValueError("This source has no qualified AC conversion for the selected study.")
                     if st.session_state.get("aeg_native_document") is None:
                         st.session_state.aeg_background_model_set = st.session_state.get("aeg_model_set")
                     st.session_state.aeg_native_document = document
@@ -194,7 +202,7 @@ def _open_dialog() -> None:
         else:
             _close_open_dialog()
             st.rerun()
-    show_library = purpose in {None, "Steady state", "Contingencies"}
+    show_library = purpose in {None, "Steady state", "Contingencies", "Interconnection"}
     if show_library:
         st.divider()
         demos = list(DEMO_CASES)
@@ -206,7 +214,7 @@ def _open_dialog() -> None:
         except (ValueError, OSError, ImportError) as exc:
             st.error(str(exc))
         else:
-            st.session_state.aeg_pending_section = "Contingencies" if purpose == "Contingencies" else "One-line & atlas"
+            st.session_state.aeg_pending_section = purpose if purpose in {"Contingencies", "Interconnection"} else "One-line & atlas"
             _close_open_dialog()
             st.rerun()
     with st.expander("Other vendor formats"):

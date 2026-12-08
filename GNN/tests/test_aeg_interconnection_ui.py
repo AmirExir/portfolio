@@ -1,0 +1,101 @@
+"""Exercise the interconnection workflow through the public AEGLab Streamlit entry point."""
+import json
+import unittest
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+
+APP = Path(__file__).resolve().parents[1] / "pages/7_AEGLab.py"
+
+
+def widget(items, label: str):
+    """Find an interactive control by the label shown to the engineer."""
+    return next(item for item in items if item.label == label)
+
+
+def open_study(case: str = "raw3") -> AppTest:
+    """Open a public model directly in the interconnection study."""
+    app = AppTest.from_file(str(APP), default_timeout=90)
+    app.query_params.update({"case": case, "study": "interconnection"})
+    return app.run()
+
+
+class BrowserInterconnectionTests(unittest.TestCase):
+    def test_texas_profile_screens_before_ac_and_changed_horizon_hides_results(self):
+        app = open_study("activsg2000")
+        self.assertEqual(widget(app.selectbox, "Point of interconnection").value, 2132)
+        self.assertEqual(widget(app.number_input, "Proposed peak (MW)").value, 24.)
+        self.assertEqual(widget(app.multiselect, "Independent circuit outages").value, ["branch:1"])
+        widget(app.selectbox, "Profile screening device").select("cpu").run()
+        widget(app.button, "Run GNN voltage screen").click().run()
+        self.assertFalse(app.exception or app.error)
+        screen = app.session_state.aeg_interconnection_timeline[1]
+        self.assertEqual(screen["summary"]["scored_states"], 2)
+        self.assertNotIn("aeg_interconnection_result", app.session_state)
+        widget(app.selectbox, "Candidate network state").select("branch:1").run()
+        widget(app.button, "Verify selected hour with AC").click().run()
+        self.assertFalse(app.exception or app.error)
+        confirmation = app.session_state.aeg_interconnection_candidate[1]
+        self.assertEqual(confirmation["metadata"]["gnn_candidate"]["selected_outage"], "branch:1")
+        self.assertEqual(confirmation["metadata"]["gnn_candidate"]["source_profile_hour"], 1)
+        self.assertTrue(app.get("plotly_chart"))
+        self.assertNotIn("aeg_interconnection_result", app.session_state)
+        widget(app.radio, "Hourly profile").set_value("Synthetic Texas year").run()
+        self.assertTrue(any("35,040 baseline and project evaluations" in item.value for item in app.info))
+        self.assertNotIn("Download GNN profile screen (JSON)", [b.proto.label for b in app.get("download_button")])
+
+    def test_solve_select_outage_draw_and_invalidate(self):
+        app = open_study()
+        self.assertEqual(app.session_state.aeg_section, "Interconnection")
+        self.assertEqual(widget(app.selectbox, "Point of interconnection").value, 330)
+        self.assertNotIn("Run AC power flow", [button.label for button in app.button])
+        ws = app.session_state.aeg_workspace
+        original_base = ws.report
+        outage = "line:101:205:A"
+        widget(app.multiselect, "Independent circuit outages").set_value([outage]).run()
+        widget(app.button, "Run interconnection study").click().run()
+        self.assertFalse(app.exception or app.error)
+        _, report = app.session_state.aeg_interconnection_result
+        self.assertEqual(report["summary"]["network_states"], 2)
+        self.assertEqual(len(report["rows"]), report["summary"]["hours"] * 2)
+        widget(app.selectbox, "Network state").select(outage).run()
+        self.assertFalse(app.exception or app.error)
+        _, snapshot = app.session_state.aeg_interconnection_snapshot
+        self.assertEqual(snapshot["outage"], outage)
+        self.assertTrue(any(trace.get("name") == "Out of service" for trace in
+                            json.loads(app.get("plotly_chart")[-1].proto.spec)["data"]))
+        self.assertIs(ws.report, original_base)
+        downloads = [item.proto.label for item in app.get("download_button")]
+        self.assertIn("Download hourly states (CSV)", downloads)
+        self.assertIn("Download complete study (JSON)", downloads)
+        widget(app.button, "Run rating sensitivity").click().run()
+        self.assertFalse(app.exception or app.error)
+        self.assertIn("rating_sensitivity", app.session_state.aeg_interconnection_sensitivity[1]["metadata"])
+        widget(app.number_input, "Load curtailment (USD/MWh)").set_value(200.).run()
+        self.assertIn("Download cost assumptions and comparison", [b.proto.label for b in app.get("download_button")])
+        widget(app.button, "Run interconnection study").click().run()
+        self.assertFalse(app.exception or app.error)
+        self.assertNotIn("aeg_interconnection_sensitivity", app.session_state)
+        widget(app.number_input, "Proposed peak (MW)").set_value(42.).run()
+        self.assertNotIn("aeg_interconnection_result", app.session_state)
+        self.assertFalse(app.get("plotly_chart"))
+
+    def test_case_open_stays_in_planning(self):
+        app = open_study()
+        widget(app.button, "Open study files").click().run()
+        widget(app.button, "Open library case").click().run()
+        self.assertEqual(app.session_state.aeg_section, "Interconnection")
+        self.assertFalse(app.session_state.aeg_open_dialog)
+        self.assertFalse(app.exception or app.error)
+
+    def test_edit_invalidates_result(self):
+        app = open_study()
+        widget(app.button, "Run interconnection study").click().run()
+        self.assertFalse(app.exception or app.error)
+        ws = app.session_state.aeg_workspace
+        ws.set_service("line:101:205:A", False)
+        app.run()
+        self.assertFalse(app.exception or app.error)
+        self.assertNotIn("aeg_interconnection_result", app.session_state)
+        self.assertFalse(app.get("plotly_chart"))

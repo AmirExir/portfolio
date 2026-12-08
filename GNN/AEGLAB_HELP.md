@@ -50,6 +50,36 @@ In **PSS®E** and **GE PSLF**, bus names, electrical IDs and generator controls 
 
 In **PSCAD**, double-click a component in an open project to inspect its native parameters and edit supported numeric literals with their original units. In **ASPEN OneLiner**, fault calculations require sequence impedances and grounding data. The portable AEGLab fault study opens the source OLX inventory and takes fault conditions as study inputs. [PSCAD component properties](https://www.pscad.com/webhelp-v502-ol/PSCAD/Features_and_Operations/Components_and_Modules/Editing_Component_Properties.htm) · [ASPEN equipment inspection](https://www1.aspeninc.com/man/1lv15/81shortcutsforthemainwindow.htm) · [ASPEN sequence data](https://www1.aspeninc.com/man/1lv15/addingequipment.htm)
 
+## Interconnection
+
+Use **Steady state → Interconnection** in the browser or **Study → Interconnection planning** in the Python desktop. Open a supported AC case, choose a point of interconnection by its source bus number, enter the proposed peak MW and lagging power factor, and select any independent circuit outages to study. The intact working network is always included.
+
+**Try the teaching case.** Open **Three-bus teaching case · PSS®E RAW**. Choose bus **330**, **40 MW**, **0.95** power factor, the six-hour example and outage **line:101:205:A**. Run the study and inspect hour **4**. Compare the no-project values and project values for transformer **205–330 T1** and remaining line **101–205 B**. Select the corresponding network state to see where those elements sit on the drawing.
+
+**Hourly inputs.** Supply a UTF-8 CSV up to 2 MiB with the following columns. One row represents one hour. Hours start at 1 and run consecutively, up to 8,784. The background factor scales the active and reactive demand of existing loads after working edits and source scaling. The project fraction ranges from zero to one and multiplies the proposed peak. AEGLab adds the resulting constant-PQ load at the selected bus. Generators retain their working schedules and the reference source balances the change in demand and losses.
+
+```csv
+hour,background_factor,project_fraction
+1,0.80,0.25
+2,0.85,0.50
+3,0.90,0.75
+4,1.00,1.00
+```
+
+**Reading the results.** Each row pairs two AC solves at the same background load and outage. The constraint table identifies new, worsened, unchanged, improved and resolved violations by source ID. Generator and reference P/Q bounds are included when specified in the case. Voltage limits, thermal thresholds and post-contingency ratings come from the active study criteria. Missing applicable ratings, loss of supply and failed solves can make a state indeterminate. Check the diagnostics and coverage before interpreting the counts. Exact repeats reuse prior evaluations within the run.
+
+**Flexible load and storage.** AEGLab tests 100%, 75%, 50%, 25% and 0% of each hour's requested load at the stated power factor. The hourly schedule gives the largest tested MW level that passes in every selected state. A blank means no common tested level could be verified. The schedule is limited to those discrete levels and outages. Storage estimates assume a fully charged, co-located inverter that supplies the same MW and Mvar as the verified reduction, with no recharge over the modeled period. The results give peak MW, peak inverter MVA and usable AC-terminal MWh. Battery nameplate capacity and a repeatable charging schedule require losses, reserve and charging studies.
+
+**Circuit and cost comparisons.** For an MVA-rated circuit, enter a hypothetical rating increase and rerun the study. AEGLab changes the qualified continuous and, where present, emergency rating on a study copy. Impedance and dispatch follow the original model. Establish the achievable rating separately for a proposed physical upgrade. Optional costs use the installed amounts and energy or curtailment prices you enter. Totals combine one-time costs and the modeled hours only. The options can serve different amounts of customer energy. Unknown prices stay blank.
+
+**GNN verification.** On CIGRE MV and Oberrhein, compare the intact project hour's voltage and thermal predictions against AC. On the original ACTIVSg2000 network, compare voltage alerts above 100 kV for an intact hour or a selected line outage using the checkpoint's voltage bands. For a supported intact project bus with an existing constant-PQ load, AEGLab also compares the transmission GNN's terminal-flow-derived loading against AC and the base-AC-plus-incremental-DC estimate. The device selector lists the available PyTorch backends. The curtailment schedule and the rating sensitivity use CPU AC power flow.
+
+**Try the Texas GPU study.** Open the public **ACTIVSg2000 synthetic Texas** case and choose **Interconnection**. Use bus **2132**, **24 MW**, **0.95 lagging** and outage **branch:1**. Start with **Synthetic Texas year** and the voltage GNN screen. It batches 8,760 distinct hourly dispatches on the original 2,000-bus topology and on the selected line-out topology. The synthetic profile ramps the project from 75% to 100% and varies the background sinusoidally by ±1.5%. Each result identifies the count of flagged buses and the highest-scoring bus. The JSON includes the full set of flagged source IDs. Use AC to investigate a candidate. **Texas project hour** uses a flat background multiplier of 1 and the full 24 MW request.
+
+In the flat-background, full-request example, the intact AC solution loaded **branch:291** to **151.77%**. The thermal GNN found that overload with zero false alerts. Its mean loading error across the 3,206 circuits was **0.108 percentage points** and the physics estimate's was **0.012 percentage points**. On the same hour, AC identified three voltage violations among 1,551 monitored buses. The GNN detected all three and raised three additional alerts. The no-project intact case already had 14 monitored violations under the working criteria, and the study found no tested project MW level that cleared all constraints. These are single-hour comparisons on a deliberately stressed public case. Annual GPU output contains predicted candidates. Full-year AC agreement and transfer to other grids require their own measurements.
+
+Use the hourly CSV for a state-by-state table or the JSON report for the complete input profile, working edits, criteria, source identity, solver metadata, state comparisons and common schedule. Electrical results describe independent steady-state snapshots. Studies of protection, stability and EMT use their own analyses and inputs.
+
 ## Contingencies
 
 Choose **Open study files** for the AC base and its outage set. **Selected equipment** builds a study from the open case. **Contingency file** reads named events. **All circuits** offers an interactive sweep on eligible case sizes. Check the pre- and post-contingency voltage bands and rating period in **Study criteria**.

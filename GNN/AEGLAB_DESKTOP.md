@@ -31,6 +31,12 @@ The drawing uses schematic coordinates. It shows per-equipment labels and device
 
 Choose one or more working circuits, or use **Open CON or CSV** for named outage definitions matching the AC base. Each selection gets an independent AC solution. Use the report selector in **AC results** to compare the base and each outage. The input reader and network-size study limits are shared with the web app.
 
+## Large-load interconnection
+
+Choose **Study → Interconnection planning** or **Interconnection** on the toolbar. In the opening three-bus case, select bus **330**, **40 MW**, **0.95 lagging** and outage **line:101:205:A**. Run the example profile. Select hour 4 in the result table to inspect the transformer and parallel line, then compare the requested and AC-verified MW on the timeline. The study runs in the background and can be cancelled. Use the JSON and CSV controls to save the results. [Hourly inputs, alternatives and GNN coverage](AEGLAB_HELP.md#interconnection)
+
+For GPU screening, open **File → Public library → ACTIVSg2000 synthetic Texas**, then **Interconnection → Synthetic Texas year → Screen voltage with GNN**. Select an available GPU. Choose an hour under **Voltage GNN candidates** and **Verify selected state with AC**. Open **Hourly network** to inspect the results on the geographic atlas.
+
 ## Dynamics
 
 The window initially shows the teaching RAW/DYR pair. **Open study files** selects the dynamics network and machine/control models explicitly. **Read IDV or PY event** imports the supported numerical run, apply, clear and recovery sequence from a PSS®E response file or literal Python calls. The reader inspects the statements as data and never executes the selected file. The form displays bus, absolute application and clearing times, run horizon and fault impedance on the network base. Native project scripts or DLLs require their vendor environment. A configured ANDES worker runs the original pair and event and returns bus and machine channels. Working AC edits require a corresponding updated RAW and matching DYR to study the revised initial model. [Dynamic solver setup](AEGLAB.md#stability-and-emt)

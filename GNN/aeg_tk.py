@@ -9,8 +9,10 @@ import tkinter as tk
 import webbrowser
 from argparse import ArgumentParser
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import CancelledError, ThreadPoolExecutor
 from pathlib import Path
+from queue import Empty, SimpleQueue
+from threading import Event
 from tkinter import filedialog, messagebox, ttk
 from typing import Any
 
@@ -84,6 +86,7 @@ class Desktop:
             ("Save As…", self.save),
             ("Run AC power flow", self.run_ac),
             ("Contingencies", self.contingencies),
+            ("Interconnection", self.interconnection),
             *((item, lambda s=item: self.specialist(s)) for item in ENGINES),
         ):
             ttk.Button(bar, text=title, command=lambda f=fn: self.guard(f)).pack(side="left", padx=2)
@@ -175,6 +178,7 @@ class Desktop:
         study = tk.Menu(bar, tearoff=False)
         study.add_command(label="Run AC power flow", command=lambda: self.guard(self.run_ac))
         study.add_command(label="Contingencies", command=lambda: self.guard(self.contingencies))
+        study.add_command(label="Interconnection planning…", command=lambda: self.guard(self.interconnection))
         for title in ENGINES:
             study.add_command(label=title, command=lambda s=title: self.guard(lambda: self.specialist(s)))
         bar.add_cascade(label="Study", menu=study)
@@ -203,7 +207,8 @@ class Desktop:
         except (OSError, ValueError, RuntimeError, ImportError) as exc:
             messagebox.showerror("AEGLab", str(exc), parent=owner or self.root)
 
-    def work(self, job: Callable, done: Callable, title: str, owner: tk.Misc | None = None) -> None:
+    def work(self, job: Callable, done: Callable, title: str, owner: tk.Misc | None = None,
+             *, track_progress: bool = False) -> None:
         """Run jobs off the Tk event loop and publish results on its owner thread."""
         if self.running:
             return
@@ -214,13 +219,44 @@ class Desktop:
         busy.transient(parent)
         busy.protocol("WM_DELETE_WINDOW", busy.bell)
         busy.grab_set()
-        ttk.Label(busy, text=title + "…", padding=14).pack()
-        progress = ttk.Progressbar(busy, mode="indeterminate", length=240)
+        label = ttk.Label(busy, text=title + "…", padding=14)
+        label.pack()
+        progress = ttk.Progressbar(busy, mode="determinate" if track_progress else "indeterminate", length=290)
         progress.pack(padx=14, pady=(0, 12))
-        progress.start()
-        future = self.pool.submit(job)
+        updates: SimpleQueue[tuple[int, int, str]] = SimpleQueue()
+        cancel = Event()
+
+        def notify(count: int, total: int, detail: str) -> None:
+            if cancel.is_set():
+                raise CancelledError()
+            updates.put((count, total, detail))
+
+        if track_progress:
+            button = ttk.Button(busy, text="Cancel study")
+
+            def stop() -> None:
+                cancel.set()
+                label.configure(text="Stopping at the next study progress update…")
+                button.state(["disabled"])
+
+            button.configure(command=stop)
+            button.pack(pady=(0, 10))
+            future = self.pool.submit(job, notify)
+        else:
+            progress.start()
+            future = self.pool.submit(job)
 
         def finish() -> None:
+            latest = None
+            try:
+                while True:
+                    latest = updates.get_nowait()
+            except Empty:
+                pass
+            if latest is not None and not cancel.is_set():
+                count, total, detail = latest
+                progress.configure(maximum=max(total, 1), value=count)
+                label.configure(text=f"{count:,}/{total:,} · {detail}")
             if not future.done():
                 self.root.after(80, finish)
                 return
@@ -231,7 +267,12 @@ class Desktop:
                 owner.grab_set()
             try:
                 value = future.result()
-                done(value)
+                if cancel.is_set():
+                    self.status.set(f"{title} cancelled.")
+                else:
+                    done(value)
+            except CancelledError:
+                self.status.set(f"{title} cancelled.")
             except Exception as exc:
                 # Surface unexpected backend errors as well as expected failures at the desktop boundary.
                 LOG.exception("Desktop study failed during %s", title)
@@ -413,6 +454,12 @@ class Desktop:
 
     def contingencies(self) -> None:
         OutageWindow(self)
+
+    def interconnection(self) -> None:
+        """Open the hourly large-load study on the current working network."""
+        from GNN.aeg_tk_interconnection import InterconnectionWindow
+
+        InterconnectionWindow(self)
 
     def close(self) -> None:
         if self.running:

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -22,6 +23,20 @@ def decision(scores: np.ndarray, cutoff: float) -> np.ndarray:
     return scores >= cutoff
 
 
+def voltage_scores(model: torch.nn.Module, base: Any, net: Any, scale: float, post: bool,
+                   backend: torch.device) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Score a supplied schedule using the checkpoint's original intact reference and graph features."""
+    vm_base, base_schedule = intact_reference(base)
+    x, edges, _, _ = _features(net, scale, post)
+    extra = reference_features(vm_base, base_schedule, x[:, [2, 3, 4]], post)
+    features = torch.tensor(np.column_stack([x, extra]), dtype=torch.float32)
+    with torch.inference_mode():
+        scores = model(features.to(backend), edges.to(backend)).softmax(dim=1)[:, 1].cpu().numpy()
+    if not np.isfinite(scores).all():
+        raise ValueError("Classifier returned nonfinite voltage scores.")
+    return scores, vm_base, x[:, 0]
+
+
 def predict(model_path: Path, source_case: Path, seed: int, index: int, condition: str,
             verify_ac: bool = False, *, device: str = "cpu") -> pd.DataFrame:
     """Score eligible source buses from a known base and proposed schedules and topology."""
@@ -31,19 +46,12 @@ def predict(model_path: Path, source_case: Path, seed: int, index: int, conditio
     model, contract = load_model(model_path)
     model.to(backend)
     base, conversion = load_activs(source_case)
-    vm_base, base_schedule = intact_reference(base)
     net, scale, outage = sample_group(base, conversion, seed, index)
     post = condition == "line-open"
     if post:
         net.line.at[outage, "in_service"] = False
-    x, edges, _, _ = _features(net, scale, post)
-    extra = reference_features(vm_base, base_schedule, x[:, [2, 3, 4]], post)
-    features = torch.tensor(np.column_stack([x, extra]), dtype=torch.float32)
-    with torch.inference_mode():
-        scores = model(features.to(backend), edges.to(backend)).softmax(dim=1)[:, 1].cpu().numpy()
-    if not np.isfinite(scores).all():
-        raise ValueError("Classifier returned nonfinite voltage scores.")
-    naive, monitored = voltage_screen(vm_base, x[:, 0], post)
+    scores, vm_base, nominal_kv = voltage_scores(model, base, net, scale, post, backend)
+    naive, monitored = voltage_screen(vm_base, nominal_kv, post)
     cutoff = contract["validation_cutoff"]
     split = "unseen_group"
     if seed == contract["training_seed"]:
@@ -52,7 +60,7 @@ def predict(model_path: Path, source_case: Path, seed: int, index: int, conditio
     output = pd.DataFrame({
         "case": "activsg2000", "gnn_device": str(next(model.parameters()).device), "seed": seed, "scenario_index": index, "condition": condition,
         "opened_matpower_branch_row_1based": int(net.line.at[outage, "source_branch_row"]) + 1 if post else None,
-        "source_bus_id": net.bus.index.to_numpy()[monitored], "nominal_kv": x[monitored, 0],
+        "source_bus_id": net.bus.index.to_numpy()[monitored], "nominal_kv": nominal_kv[monitored],
         "prior_intact_voltage_pu": vm_base[monitored], "unchanged_base_would_flag": naive[monitored],
         "lower_limit_pu": TARGET["post_opening_limits_pu" if post else "intact_limits_pu"][0],
         "upper_limit_pu": TARGET["intact_limits_pu"][1], "comparison_tolerance_pu": TARGET["comparison_tolerance_pu"],
@@ -77,7 +85,7 @@ def predict(model_path: Path, source_case: Path, seed: int, index: int, conditio
                 and limits.min_q_mvar - 1e-6 <= slack.q_mvar <= limits.max_q_mvar + 1e-6):
             output["verification_status"] = "outside_slack_capability"
             return output
-        actual_flags, _ = voltage_screen(actual, x[:, 0], post)
+        actual_flags, _ = voltage_screen(actual, nominal_kv, post)
         output["verification_status"] = "solved_within_study_acceptance"
         output["verified_voltage_pu"] = actual[monitored]
         output["verified_voltage_violation"] = actual_flags[monitored]

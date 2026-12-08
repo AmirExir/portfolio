@@ -9,7 +9,7 @@
   "source_release": "MATPOWER 8.1",
   "source_code_sha256": {
     "activs_source.py": "07a2d16b5035bdb7b3e94ffe5099bae8b43aa96b0ada7e07563a89a23687dd57",
-    "predict_activs.py": "37b898a962635bd9c0e28b9642717aeecc1e02b3defc3becdc60d598436cec40",
+    "predict_activs.py": "ec4f5c401c9a4710a52de435156ece5ad36e51ceb5032d0cc3e4c4ccf0ede79e",
     "ieee_benchmark.py": "4af3e26a748d08bec91b2ade7df0fa13884afb8af2de4805ef95925478123f9c",
     "export_public_oneline.py": "ec0f2bd33b34b38fb3e1d3d27d1484d933d1fd2232ddb2f505e7d85f7b644cd6"
   },
@@ -130,5 +130,5 @@
       "rating_mva": 310.0
     }
   ],
-  "generated_at_utc": "2026-12-07T07:45:25.228005+00:00"
+  "generated_at_utc": "2026-12-08T04:53:18.077402+00:00"
 }

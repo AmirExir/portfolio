@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 AREAS = {
-    "Network": ("One-line & atlas", "Equipment", "Bus view", "Study results"),
+    "Network": ("One-line & atlas", "Equipment", "Bus view", "Study results", "Interconnection"),
     "Graph learning": ("GNN screening", "Training and topology", "Benchmarks", "Saved reports"),
     "Contingencies": ("Contingencies",),
     "Dynamics": ("Dynamics",),
@@ -18,11 +18,11 @@ VIEW_LABELS = {"One-line & atlas": "One-line / atlas", "Equipment": "Network dat
                "GNN screening": "Screen a network", "Training and topology": "Train a model",
                "Study assistant": "Assistant", "Network explorer": "Archived network explorer"}
 VIEW_ICONS = {"One-line & atlas": "schema", "Equipment": "table_chart", "Bus view": "my_location",
-              "Study results": "analytics"}
+              "Study results": "analytics", "Interconnection": "electrical_services"}
 STUDY_LINKS = {"network": "One-line & atlas", "data": "Equipment", "bus": "Bus view", "results": "Study results",
                "gnn": "GNN screening", "training": "Training and topology", "benchmarks": "Benchmarks",
                "contingencies": "Contingencies", "dynamics": "Dynamics", "emt": "EMT", "fault": "Short circuit",
-               "files": "Model files", "assistant": "Study assistant"}
+               "files": "Model files", "assistant": "Study assistant", "interconnection": "Interconnection"}
 LEGACY = {"Feeder_screen": ("GNN screening", "Feeder dispatch"),
           "Transmission_screen": ("GNN screening", "Transmission voltage"),
           "Transmission_thermal": ("GNN screening", "Transmission thermal"),

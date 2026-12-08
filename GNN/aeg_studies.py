@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from hashlib import sha256
 from math import hypot, isfinite
-from numbers import Real
+from numbers import Integral, Real
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 import warnings
@@ -54,6 +54,32 @@ class StudyLimits:
             raise ValueError("Thermal threshold must be positive and the nominal kV cutoff nonnegative.")
         if self.post_rating not in ("continuous", "emergency"):
             raise ValueError("Post-contingency rating must be continuous or emergency.")
+
+
+@dataclass(frozen=True)
+class DemandOverlay:
+    """Scale existing load records and add one constant-PQ consuming project to a source bus."""
+
+    bus_id: int
+    background_factor: float
+    p_mw: float
+    q_mvar: float
+
+    def apply(self, net: Any, inventory: dict) -> int | None:
+        """Apply demand to the solver's private copy after working edits, returning the project load index."""
+        if isinstance(self.bus_id, bool) or not isinstance(self.bus_id, Integral):
+            raise ValueError("Select a source bus number for the project.")
+        bus = inventory.get(f"bus:{self.bus_id}")
+        if bus is None or not net.bus.at[bus.pp_index, "in_service"]:
+            raise ValueError("The project bus must exist and be in service in the working case.")
+        for value in (self.background_factor, self.p_mw, self.q_mvar):
+            if isinstance(value, bool) or not isinstance(value, Real) or not isfinite(value) or value < 0:
+                raise ValueError("Demand multipliers and project MW/Mvar must be finite and nonnegative.")
+        net.load["scaling"] = net.load.scaling * self.background_factor
+        if self.p_mw == self.q_mvar == 0:
+            return None
+        return pp.create_load(net, int(bus.pp_index), p_mw=self.p_mw, q_mvar=self.q_mvar,
+                              name="Interconnection study project")
 
 
 def contingency_batch_limit(case: AegCase) -> int:
@@ -205,6 +231,7 @@ def _branch_results(case: AegCase, net: Any, buses: list[dict], solved: bool,
                          pp_table=table, pp_index=int(index), source_row=int(source_row) if pd.notna(source_row) else None,
                          circuit_id=str(circuit_id) if pd.notna(circuit_id) else None,
                          from_bus=ends[0], to_bus=ends[1], in_service=active, connection_status=connection,
+                         connected_terminals=sum(terminal_connected) if active else 0,
                          p_from_mw=p1, q_from_mvar=q1, p_to_mw=p2, q_to_mvar=q2, terminal_max_mva=terminal_mva,
                          i_from_ka=current_from, i_to_ka=current_to, rating_ka=_number(ampacity),
                          rating_type="emergency" if use_emergency else "continuous", rating_mva=rating,
@@ -253,7 +280,7 @@ def _references(case: AegCase, net: Any, solved: bool) -> list[dict]:
     return rows
 
 
-def _device_bus_injections(case: AegCase, net: Any, solved: bool) -> dict:
+def _device_bus_injections(case: AegCase, net: Any, solved: bool, project_load: int | None = None) -> dict:
     """Read energized one-terminal device results, positive when injecting into their bus."""
     readings = {}
     if not solved:
@@ -266,13 +293,15 @@ def _device_bus_injections(case: AegCase, net: Any, solved: bool) -> dict:
         ids = case.equipment.loc[case.equipment.pp_table.eq(table)].set_index("pp_index").equipment_id
         results = sign * net["res_" + table].loc[active, ["p_mw", "q_mvar"]]
         for index, p_mw, q_mvar in results.itertuples():
-            readings[str(ids.at[index])] = {"p_mw": _number(p_mw), "q_mvar": _number(q_mvar)}
+            uid = "interconnection:project" if table == "load" and index == project_load else str(ids.at[index])
+            readings[uid] = {"p_mw": _number(p_mw), "q_mvar": _number(q_mvar)}
     return readings
 
 
 def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
                outage: str | None = None, parameters: Mapping[str, Mapping[str, float | None]] | None = None,
-               include_injections: bool = False, include_device_readings: bool = False) -> dict:
+               include_injections: bool = False, include_device_readings: bool = False,
+               demand: DemandOverlay | None = None) -> dict:
     """Solve one model copy, retaining original IDs, explicit unsupplied buses and applied ratings."""
     limits = limits or StudyLimits()
     edits = {} if edits is None else dict(edits)
@@ -283,6 +312,7 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
     for uid, active in changes.items():
         equipment = inventory[uid]
         _set_service(net, equipment.pp_table, equipment.pp_index, bool(active))
+    project_load = demand.apply(net, inventory) if demand is not None else None
     # This controlled runner uses its recorded options, including for imported cases.
     net.user_pf_options = {}
     disconnected = unsupplied_buses(net, respect_switches=True)
@@ -346,8 +376,12 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
                 case_notes=list(case.notes), summary=summary, diagnostics=diagnostics,
                 reference_sources=_references(case, net, solved), source_limit_violations=source_violations,
                 buses=buses, branches=branches)
+    if demand is not None:
+        report["demand_overlay"] = asdict(demand)
+        report["assumptions"].append("Background multiplier applies to edited load MW and Mvar via source scaling. "
+                                     "The additive project is constant PQ, independently of the background multiplier.")
     if include_device_readings:
-        report["device_bus_injections"] = _device_bus_injections(case, net, solved)
+        report["device_bus_injections"] = _device_bus_injections(case, net, solved, project_load)
         report["assumptions"].append("Device bus injections are solved MW and Mvar, positive into the device's bus.")
     if include_injections:
         # EPC saved snapshots contain actual terminal injections for each unit.

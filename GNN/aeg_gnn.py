@@ -15,7 +15,7 @@ import pandas as pd
 import torch
 
 from .aeg_parameters import apply_parameters
-from .aeg_studies import solve_case
+from .aeg_studies import DemandOverlay, solve_case
 from .aeg_workspace import Workspace
 from .demo_assets import screen_directory
 from .gnn_device import available_devices, checked_device
@@ -91,7 +91,8 @@ def _working_feeder(ws: Workspace) -> PublicFeeder:
     return replace(source, net=net)
 
 
-def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: bool = True) -> WorkingScreen:
+def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: bool = True,
+                        demand: DemandOverlay | None = None) -> WorkingScreen:
     """Predict one physical quantity for the exact working dispatch and optionally solve it."""
     mismatch = compatibility(ws)
     if mismatch:
@@ -103,6 +104,9 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
         raise ValueError("The selected checkpoint does not match the active source, target and case fingerprint.")
     feeder = _working_feeder(ws)
     scenario = working_id(ws)
+    if demand is not None:
+        demand.apply(feeder.net, {row.equipment_id: row for row in ws.case.equipment.itertuples()})
+        scenario = sha256(json.dumps([scenario, asdict(demand)], sort_keys=True).encode()).hexdigest()
     graph = input_graphs(feeder, scenario)[target]
     started = perf_counter()
     prediction = device_prediction(fitted, graph, backend)
@@ -126,7 +130,7 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
     rows.loc[~monitored, "gnn_violation"] = pd.NA
     ac_started = perf_counter()
     report = solve_case(ws.case, ws.edits, parameters=ws.parameters, limits=limits,
-                        include_device_readings=True) if verify_ac else None
+                        include_device_readings=True, demand=demand) if verify_ac else None
     ac_ms = 1000 * (perf_counter() - ac_started) if report is not None else None
     if report is not None:
         ws.label_report(report)
@@ -153,4 +157,7 @@ def screen_working_case(ws: Workspace, target: str, device: str, *, verify_ac: b
                 "ac_status": report["status"] if report else "not_requested",
                 "ac_solver": report["solver"] if report else None,
                 "operating_point": "working dispatch on the fixed public feeder; training calibration coverage unverified"}
+    if demand is not None:
+        metadata["demand_overlay"] = asdict(demand)
+        metadata["operating_point"] = "intact feeder with hourly background scaling and an additive constant-PQ project"
     return WorkingScreen(rows, metadata, report)
