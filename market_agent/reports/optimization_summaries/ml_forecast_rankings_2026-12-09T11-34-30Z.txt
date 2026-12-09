@@ -1,0 +1,69 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 9, 2026 at 5:24 AM CST (UTC-06:00)
+As of: Dec 8, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 8, 2026).
+SPY benchmark (Dec 8, 2026) +0.45% in one session, closing at 724.36. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 759.81.
+  SPY · 30-session model estimate +2.86% by Jan 22, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+MNT27075-USD (Dec 8, 2026) closed at 0.2523 (-4.24%). Already below 0.2630. Recovery needs a close back above that level.
+  MNT27075-USD · 30-session model estimate -0.93% by Jan 7, 2027 (unqualified) · estimated error 30.2 percentage points.
+COMP5692-USD (Dec 8, 2026) closed at 11.11 (-3.81%). Already below 11.18. Recovery needs a close back above that level.
+  COMP5692-USD · 30-session model estimate +15.54% by Jan 7, 2027 (unqualified) · estimated error 23.4 percentage points.
+DAL (Dec 8, 2026) closed at 79.44 (-1.45%). Already below 80.01. Recovery needs a close back above that level.
+  DAL · 30-session model estimate +1.99% by Jan 22, 2027 (unqualified) · estimated error 15.4 percentage points.
+AAL (Dec 8, 2026) closed at 11.54 (-1.54%). Already below 11.72. Recovery needs a close back above that level.
+  AAL · 30-session model estimate -0.25% by Jan 22, 2027 (unqualified) · estimated error 19.7 percentage points.
+PEP (Dec 8, 2026) closed at 137.10 (-0.40%). Already below 137.65. Recovery needs a close back above that level.
+  PEP · 30-session model estimate -1.51% by Jan 22, 2027 (unqualified) · estimated error 6.5 percentage points.
+
+Entry watch (5 of 6 shown)
+PG (Dec 8, 2026) closed at 177.08. Already above the prior 20-session closing high of 176.77. Watch the next close for follow-through. A close back below 176.77 invalidates the breakout.
+  PG · 30-session model estimate -1.43% by Jan 22, 2027 (unqualified) · estimated error 5.5 percentage points.
+V (Dec 8, 2026) closed at 437.47. Already above the prior 20-session closing high of 433.56. Watch the next close for follow-through. A close back below 433.56 invalidates the breakout.
+  V · 30-session model estimate +7.43% by Jan 22, 2027 (unqualified) · estimated error 6.6 percentage points.
+META (Dec 8, 2026) closed at 660.62. Already above the prior 20-session closing high of 650.60. Watch the next close for follow-through. A close back below 650.60 invalidates the breakout.
+  META · 30-session model estimate -1.08% by Jan 22, 2027 (unqualified) · estimated error 13.6 percentage points.
+ENA-USD (Dec 8, 2026) closed at 0.10960. Watch for an entry on a close above 0.10960, the latest 20-session closing high. A close below 0.08498 invalidates the setup.
+  ENA-USD · 30-session model estimate -3.50% by Jan 7, 2027 (unqualified) · estimated error 44.4 percentage points.
+AAPL (Dec 8, 2026) closed at 354.05. Watch for an entry on a close above 358.54, the latest 20-session closing high. A close below 342.56 invalidates the setup.
+  AAPL · 30-session model estimate +0.92% by Jan 22, 2027 (unqualified) · estimated error 8.6 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 18 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 8, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 46.8 (neutral)
+  Support 716.70 | Resistance 739.18
+MNT27075-USD (Dec 8, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 28.5 (oversold)
+  Support unconfirmed below | Resistance 0.2762
+COMP5692-USD (Dec 8, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 18.3 (oversold)
+  Support unconfirmed below | Resistance 18.21
+DAL (Dec 8, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 38.6 (neutral)
+  Support 76.78 | Resistance 83.92
+AAL (Dec 8, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 32.6 (oversold)
+  Support unconfirmed below | Resistance 12.60
+PEP (Dec 8, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 34.5 (oversold)
+  Support 132.63 | Resistance 138.83
+PG (Dec 8, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 67.0 (neutral) | Near 60-Day High
+  Support 172.02 | Resistance unconfirmed above
+V (Dec 8, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 65.9 (neutral) | Near 60-Day High
+  Support 424.97 | Resistance unconfirmed above
+META (Dec 8, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 59.6 (neutral)
+  Support 625.70 | Resistance 741.90
+ENA-USD (Dec 8, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 58.3 (neutral)
+  Support 0.09953 | Resistance 0.18065
+AAPL (Dec 8, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 52.3 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 345.87 | Resistance 356.27
+SHIB-USD (Dec 8, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+  SHIB-USD · 30-session model estimate +6.35% by Jan 7, 2027 (unqualified) · estimated error 22.8 percentage points.
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.
