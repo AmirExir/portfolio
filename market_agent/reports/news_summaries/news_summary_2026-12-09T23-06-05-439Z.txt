@@ -1,0 +1,36 @@
+Market brief — Dec 9, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia (NVDA) filed its delayed 10-Q by its extended deadline and warned about stock volatility and investor lawsuits, according to MarketWatch. A completed filing removes one immediate overhang, but the disclosure points to ongoing legal and market-risk fallout tied to the company’s broader controversy.
+Source: MarketWatch — Dec 9, 2026, 5:03 PM CST
+https://www.marketwatch.com/story/nvidia-warns-of-stock-volatility-and-investor-lawsuits-as-it-finally-files-its-10-q-470f8667?mod=mw_rss_topstories
+
+2. Nvidia (NVDA) also faces escalating governance and legal pressure: BBC reports Jensen Huang’s salary was cut to $1 and that Nvidia warned of potential fines after an alleged China spy scandal. Separately, earlier reports said U.S. authorities accused outside parties of helping divert Nvidia-linked AI servers or chips to China, but those are allegations in indictments and reporting, not proof that Nvidia itself committed wrongdoing.
+Source: BBC Business — Dec 9, 2026, 4:55 PM CST
+https://www.bbc.co.uk/news/articles/cw62pd2vdv0go?at_medium=RSS&at_campaign=rss
+Source: Al Jazeera English — Dec 8, 2026, 4:18 PM CST
+https://www.aljazeera.com/news/2026/12/8/whos-the-ceo-allegedly-working-to-divert-nvidia-ai-chips-to-china
+Source: Tom's Hardware UK — Dec 8, 2026, 3:30 PM CST
+https://www.tomshardware.com/tech-industry/big-tech/chinese-electronics-ceo-indicted-over-claims-he-worked-with-megaspeed-to-finance-nvidia-chip-smuggling-unsealed-indictment-the-first-to-directly-allege-megaspeed-involved-in-export-control-dodging
+
+3. The Federal Reserve raised U.S. interest rates and signaled further hikes could still come, according to BBC and MarketWatch. That keeps pressure on rate-sensitive valuations and financing conditions even as MarketWatch reported stocks staged a late comeback after the decision.
+Source: BBC Business — Dec 9, 2026, 3:02 PM CST
+https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&at_campaign=rss
+Source: MarketWatch — Dec 9, 2026, 4:27 PM CST
+https://www.marketwatch.com/story/the-fed-brings-a-knife-to-the-inflation-fight-it-sees-as-many-as-three-rate-hikes-next-year-28d1ed87?mod=mw_rss_topstories
+Source: MarketWatch — Dec 9, 2026, 4:10 PM CST
+https://www.marketwatch.com/story/why-stocks-staged-a-late-comeback-even-after-the-fed-warned-of-more-rate-hikes-b440006d?mod=mw_rss_topstories
+
+4. Broadcom (AVGO) gave a strong outlook, with MarketWatch reporting the chipmaker expects revenue to double after 245% growth in AI chip revenue in the latest quarter. That stands out as a bullish AI-semiconductor read-through at a time when Nvidia-specific headlines remain dominated by legal and governance issues.
+Source: MarketWatch — Dec 9, 2026, 3:48 PM CST
+https://www.marketwatch.com/story/broadcoms-stock-rises-as-the-chip-maker-expects-revenue-to-double-253d77cb?mod=mw_rss_topstories
+
+5. Adobe (ADBE) pressured software sentiment after a weak outlook, with MarketWatch saying its revenue projections and growth rate raised red flags. The report matters beyond Adobe because it adds to concerns about software demand durability under tighter financial conditions.
+Source: MarketWatch — Dec 9, 2026, 3:55 PM CST
+https://www.marketwatch.com/story/adobes-stock-falls-as-weak-outlook-adds-to-the-software-sectors-gloom-601a0774?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed; watch for any company or regulator detail on fines, board actions, or litigation. Confirmed findings against Nvidia itself would be more bearish than third-party indictment spillover.
+- AVGO — bullish if the revenue-doubling outlook is backed by durable orders and margins. Any sign the guidance depends on a narrow customer set would weaken the read-through.
+- ADBE — bearish unless management clarifies whether the weak outlook is cyclical or execution-specific. Stronger bookings or demand commentary would soften the concern.
+- U.S. equities/rates — mixed; further Fed-hike signaling is a headwind for valuations, but resilience in broad indexes would suggest investors are looking through near-term tightening.
