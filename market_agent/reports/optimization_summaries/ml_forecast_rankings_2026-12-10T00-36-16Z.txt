@@ -1,0 +1,66 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 9, 2026 at 6:26 PM CST (UTC-06:00)
+As of: Dec 9, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 9, 2026).
+SPY benchmark (Dec 9, 2026) +0.05% in one session, closing at 724.75. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 759.81.
+  SPY · 30-session model estimate +2.12% by Jan 25, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+MSFT (Dec 9, 2026) closed at 457.89 (-3.98%). Loss reached the 3.82% alert threshold. Watch for a close below 450.00. Recheck for a breakout on a close above 522.87.
+  MSFT · 30-session model estimate +1.23% by Jan 25, 2027 (unqualified) · estimated error 9.3 percentage points.
+LUV (Dec 9, 2026) closed at 42.84 (-2.88%). Already below 44.08. Recovery needs a close back above that level.
+  LUV · 30-session model estimate +3.57% by Jan 25, 2027 (unqualified) · estimated error 14.6 percentage points.
+PEP (Dec 9, 2026) closed at 136.46 (-0.47%). Already below 137.10. Recovery needs a close back above that level.
+  PEP · 30-session model estimate -0.27% by Jan 25, 2027 (unqualified) · estimated error 6.5 percentage points.
+COMP5692-USD (Dec 9, 2026) closed at 10.91 (-1.83%). Already below 11.11. Recovery needs a close back above that level.
+  COMP5692-USD · 30-session model estimate +7.38% by Jan 8, 2027 (unqualified) · estimated error 23.4 percentage points.
+BAC (Dec 9, 2026) closed at 46.44 (-0.21%). Already below 46.54. Recovery needs a close back above that level.
+  BAC · 30-session model estimate -0.46% by Jan 25, 2027 (unqualified) · estimated error 11.3 percentage points.
+
+Entry watch (5)
+V (Dec 9, 2026) closed at 439.72. Already above the prior 20-session closing high of 437.47. Watch the next close for follow-through. A close back below 437.47 invalidates the breakout.
+  V · 30-session model estimate +4.79% by Jan 25, 2027 (unqualified) · estimated error 6.6 percentage points.
+PG (Dec 9, 2026) closed at 176.53. Watch for an entry on a close above 177.08, the latest 20-session closing high. A close below 167.67 invalidates the setup.
+  PG · 30-session model estimate -2.23% by Jan 25, 2027 (unqualified) · estimated error 5.5 percentage points.
+TLT (Dec 9, 2026) closed at 81.07. Watch for an entry on a close above 82.24, the latest 20-session closing high. A close below 79.38 invalidates the setup.
+  TLT · 30-session model estimate +0.33% by Jan 25, 2027 (unqualified) · estimated error 4.6 percentage points.
+META (Dec 9, 2026) closed at 651.17. Watch for an entry on a close above 660.62, the latest 20-session closing high. A close below 560.84 invalidates the setup.
+  META · 30-session model estimate -0.84% by Jan 25, 2027 (unqualified) · estimated error 13.6 percentage points.
+AAPL (Dec 9, 2026) closed at 352.27. Watch for an entry on a close above 358.54, the latest 20-session closing high. A close below 342.56 invalidates the setup.
+  AAPL · 30-session model estimate +0.63% by Jan 25, 2027 (unqualified) · estimated error 8.5 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 17 oversold (below 35) | 1 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 9, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 47.8 (neutral)
+  Support 721.14 | Resistance 739.18
+MSFT (Dec 9, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 31.6 (oversold)
+  Support 450.00 | Resistance 496.13
+LUV (Dec 9, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 33.0 (oversold)
+  Support 42.43 | Resistance 46.42
+PEP (Dec 9, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 33.5 (oversold)
+  Support 132.63 | Resistance 138.83
+COMP5692-USD (Dec 9, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 12.3 (oversold)
+  Support unconfirmed below | Resistance 11.55
+BAC (Dec 9, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 29.5 (oversold)
+  Support unconfirmed below | Resistance 48.74
+V (Dec 9, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 68.6 (neutral) | Near 60-Day High
+  Support 424.97 | Resistance unconfirmed above
+PG (Dec 9, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 71.0 (overbought) | Near 60-Day High
+  Support 172.02 | Resistance unconfirmed above
+TLT (Dec 9, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 56.0 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 80.99 | Resistance 81.74
+META (Dec 9, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 57.7 (neutral)
+  Support 625.70 | Resistance 741.90
+AAPL (Dec 9, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 49.8 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 345.87 | Resistance 356.27
+
+No qualifying forecast setups today.
+
+Model forecasts, not trade instructions. Not financial advice.

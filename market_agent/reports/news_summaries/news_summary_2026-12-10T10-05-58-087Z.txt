@@ -1,0 +1,24 @@
+Market brief — Dec 10, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) faces a potentially serious governance and regulatory overhang after BBC Business reported Jensen Huang’s pay was cut to $1 and the company warned of potential fines tied to an alleged China spy scandal. The report says several investigations into Nvidia’s operations are underway; that is an allegation and investigation report, not proof of wrongdoing, but it matters because any confirmed enforcement or operating restrictions could hit sentiment and AI-chip policy risk.
+Source: BBC Business — Dec 10, 2026, 3:49 AM CST
+https://www.bbc.co.uk/news/articles/cw62pd2vdv0go?at_medium=RSS&at_campaign=rss
+
+2) Adobe (ADBE) is under pressure after MarketWatch reported weak 2027 revenue guidance that sent the stock lower. The outlook matters more than the quarter itself because it adds to concerns that generative AI competition may be compressing growth expectations for established software vendors; the article frames the guidance and growth rate as investor red flags.
+Source: MarketWatch — Dec 10, 2026, 4:02 AM CST
+https://www.marketwatch.com/story/adobes-stock-falls-as-weak-outlook-adds-to-the-software-sectors-gloom-601a0774?mod=mw_rss_topstories
+
+3) Broadcom (AVGO) offered a sharply more bullish AI narrative, with MarketWatch reporting the chipmaker expects revenue to double after 245% AI chip revenue growth in its latest quarter. MarketWatch also says an analyst identified SpaceX as a “mystery client”; that client detail is analyst commentary rather than company confirmation, but the company’s own growth outlook still supports the stronger read-through for AI infrastructure demand.
+Source: MarketWatch — Dec 10, 2026, 3:28 AM CST
+https://www.marketwatch.com/story/broadcoms-stock-rises-as-the-chip-maker-expects-revenue-to-double-253d77cb?mod=mw_rss_topstories
+
+4) The Federal Reserve has already moved from expectation to action: BBC Business reported the Fed raised interest rates, overtaking earlier preview stories that had only anticipated a hike. That matters across equities, rates-sensitive sectors, crypto and the dollar, while the policy path from here remains the key uncertainty.
+Source: BBC Business — Dec 9, 2026, 3:05 PM CST
+https://www.bbc.co.uk/news/articles/cr15jxzv4w24o?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — mixed/bearish: watch for board, regulator, or company statements that clarify the reported investigations; confirmed fines or operational limits would worsen downside risk.
+- ADBE — bearish unless guidance improves: watch whether management ties the weak outlook to demand timing, pricing, or AI competition; firmer reacceleration evidence would change the read-through.
+- AVGO — bullish if execution holds: watch whether management substantiates the projected revenue doubling with customer concentration and capacity details; weaker backlog visibility would soften the AI-demand signal.
+- Fed-sensitive markets — mixed: watch the next policy guidance and yield response; evidence of further hikes would extend pressure on duration-sensitive tech and crypto.

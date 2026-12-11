@@ -1,0 +1,21 @@
+Market brief — Dec 10, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia (NVDA) remains the standout company story after fresh disclosures and new congressional testimony plans tied to export-control and smuggling concerns. Wired reported the company, in a delayed earnings filing, warned investors it could face significant fines and penalties and disclosed new details about government investigations; later reports said CEO Jensen Huang outlined a plan to overhaul chip sales and prevent diversion, as he returned to Congress. The reports describe investigations and compliance risks, not proof of wrongdoing, but the mix of legal, political and operational exposure is material.
+Source: Wired, Dec 9, 2026, 4:45 PM CST, https://www.wired.com/story/nvidia-warns-of-coming-financial-hits-for-jensen-huang-scandal/
+Source: BBC Business, Dec 10, 2026, 3:17 PM CST, https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss
+Source: MarketWatch, Dec 10, 2026, 4:25 PM CST, https://www.marketwatch.com/story/jensen-huang-outlines-new-plan-to-stop-nvidia-chip-smuggling-as-he-appears-before-congress-once-more-3dfd17f4?mod=mw_rss_topstories
+
+2. The Federal Reserve raised rates and signaled more hikes ahead, keeping pressure on risk assets and rate-sensitive borrowing. BBC said US inflation was steady at 3.7% and eased only slightly in November due to lower petrol prices, while multiple Dec. 9 reports said the Fed still tightened policy and projected a longer inflation fight. That combination matters for equities, credit and AI-linked financing conditions.
+Source: BBC Business, Dec 10, 2026, 8:37 AM CST, https://www.bbc.co.uk/news/articles/cwy8lx3pg4k2o?at_medium=RSS&at_campaign=rss
+Source: NBC News, Dec 9, 2026, 5:00 PM CST, https://www.nbcnews.com/business/economy/cpi-preview-federal-reserve-inflation-rcna613368
+Source: MarketWatch, Dec 10, 2026, 3:39 PM CST, https://www.marketwatch.com/story/did-the-fed-just-go-too-far-in-hiking-rates-cracks-in-ai-debt-and-riskier-credit-say-so-e97fa3da?mod=mw_rss_topstories
+
+3. UK tech regulation is tightening, with Ofcom publishing draft guidance to stop under-16s accessing social-media sites from May 26. That raises compliance and enforcement risk for major platforms if the rules proceed as described, and Ofcom said it is not “shying away from fight” with tech firms.
+Source: BBC Business, Dec 10, 2026, 2:18 AM CST, https://www.bbc.co.uk/news/articles/c84gnypv12qxo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — watch for details of Nvidia’s revised sales controls and any formal enforcement action; bearish if confirmed penalties or customer disruption rise, mixed if oversight changes contain fallout.
+- Semiconductor supply chain — watch whether tighter export-control proposals widen beyond Nvidia to equipment makers like ASML; bearish if servicing or tool restrictions broaden.
+- US rates/credit — watch upcoming inflation and Fed guidance; bearish for high-duration and leveraged AI trades if inflation stays sticky enough to justify further hikes.
+- Social-media platforms — watch final Ofcom rules and company responses before May 26; bearish if age-gating requirements force costly product or ad changes.
