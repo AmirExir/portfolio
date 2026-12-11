@@ -1,0 +1,22 @@
+Market brief — Dec 11, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) faces a fresh governance and compliance overhang after CEO Jensen Huang said the company will overhaul its chip sales model amid smuggling concerns, according to BBC. The report says Huang told U.S. lawmakers this comes days after he admitted Nvidia AI chips were smuggled into China, raising national-security concerns; a separate report says Nvidia also created an in-house intelligence team meant to move faster on emerging issues.
+Source: BBC Business, Dec 10, 2026, 8:42 PM CST, https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss
+Source: Tom's Hardware UK, Dec 10, 2026, 4:00 AM CST, https://www.tomshardware.com/tech-industry/big-tech/nvidia-creates-in-house-intelligence-team-to-try-to-beat-investigative-reporters-to-the-punch-general-counsel-tim-teter-hopes-gins-will-interdict-and-intercept-future-stories
+Source: MarketWatch, Dec 10, 2026, 4:41 PM CST, https://www.marketwatch.com/story/nvidia-has-lost-nearly-1-trillion-in-market-cap-since-jensen-huangs-return-61f70ce4?mod=mw_rss_topstories
+
+2) U.S. inflation was reported at 3.7% in November, with BBC saying price growth eased slightly because of lower petrol prices. That matters for Fed-rate expectations and broader risk appetite, but the article does not indicate a decisive policy pivot.
+Source: BBC Business, Dec 10, 2026, 8:37 AM CST, https://www.bbc.co.uk/news/articles/cwy8lx3pg4k2o?at_medium=RSS&at_campaign=rss
+
+3) Costco (COST) said it has received $489 million in tariff refunds so far, about 90% of what it expects, and is using that benefit to lower prices on items including steaks and coffee, according to MarketWatch. The same report says the benefit may be running out, which could matter for margin support and pricing flexibility if refunds fade.
+Source: MarketWatch, Dec 10, 2026, 5:32 PM CST, https://www.marketwatch.com/story/costco-says-its-using-tariff-refunds-to-cut-prices-on-steaks-and-coffee-but-the-benefits-could-be-running-out-9269682d?mod=mw_rss_topstories
+
+4) U.K. regulator Ofcom said it is not “shying away from fight” with tech firms as it set out draft guidance to block under-16s from accessing social media from May 26, BBC reports. That points to possible compliance costs, product changes, and enforcement risk for social-media platforms serving U.K. users.
+Source: BBC Business, Dec 10, 2026, 2:18 AM CST, https://www.bbc.co.uk/news/articles/c84gnypv12qxo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — mixed to bearish unless Nvidia shows credible export-control fixes; confirmed tighter controls without major customer disruption would ease some downside risk.
+- COST — mixed; watch whether management frames refund exhaustion as a pricing or margin headwind. Evidence of sustained lower prices without earnings pressure would be more constructive.
+- U.S. rates/risk assets — mixed; watch whether follow-through inflation data or Fed commentary changes the 3.7% read-through for cuts or further restraint.
+- U.K. social-media platforms — bearish if draft guidance becomes strict final rules with enforcement teeth; softer implementation details would reduce the risk.
