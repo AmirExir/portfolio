@@ -1,0 +1,70 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 10, 2026 at 6:26 PM CST (UTC-06:00)
+As of: Dec 10, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 10, 2026).
+SPY benchmark (Dec 10, 2026) -2.93% in one session, closing at 703.50. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 757.12.
+  SPY · 30-session model estimate +2.61% by Jan 26, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 23 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+AAPL (Dec 10, 2026) closed at 341.43 (-3.08%). Loss reached the 2.20% alert threshold. Already below 342.56. Recovery needs a close back above that level.
+  AAPL · 30-session model estimate +1.90% by Jan 26, 2027 (unqualified) · estimated error 8.6 percentage points.
+WFC (Dec 10, 2026) closed at 76.81 (-3.23%). Loss reached the 2.45% alert threshold. Already below 78.62. Recovery needs a close back above that level.
+  WFC · 30-session model estimate +1.69% by Jan 26, 2027 (unqualified) · estimated error 10.5 percentage points.
+JNJ (Dec 10, 2026) closed at 257.19 (-3.52%). Loss reached the 2.74% alert threshold. Already below 264.38. Recovery needs a close back above that level.
+  JNJ · 30-session model estimate +0.44% by Jan 26, 2027 (unqualified) · estimated error 7.4 percentage points.
+JPM (Dec 10, 2026) closed at 303.18 (-3.04%). Loss reached the 2.72% alert threshold. Already below 310.53. Recovery needs a close back above that level.
+  JPM · 30-session model estimate +3.03% by Jan 26, 2027 (unqualified) · estimated error 8.1 percentage points.
+BAC (Dec 10, 2026) closed at 45.32 (-2.41%). Loss reached the 2.37% alert threshold. Already below 46.44. Recovery needs a close back above that level.
+  BAC · 30-session model estimate +0.56% by Jan 26, 2027 (unqualified) · estimated error 11.4 percentage points.
+
+Entry watch (2)
+TLT (Dec 10, 2026) closed at 81.55. Watch for an entry on a close above 82.24, the latest 20-session closing high. A close below 79.38 invalidates the setup.
+  TLT · 30-session model estimate +0.22% by Jan 26, 2027 (unqualified) · estimated error 4.6 percentage points.
+META (Dec 10, 2026) closed at 649.34. Watch for an entry on a close above 660.62, the latest 20-session closing high. A close below 560.84 invalidates the setup.
+  META · 30-session model estimate -1.23% by Jan 26, 2027 (unqualified) · estimated error 13.5 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 22 oversold (below 35) | 1 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 45.2 (neutral)
+  Support 689.81 | Resistance 722.29
+AAPL (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 43.1 (neutral)
+  Support 339.50 | Resistance 343.46
+WFC (Dec 10, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 34.9 (oversold) | Bearish MA Crossover
+  Support unconfirmed below | Resistance 81.86
+JNJ (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 40.4 (neutral)
+  Support 252.93 | Resistance 263.73
+JPM (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 33.1 (oversold)
+  Support unconfirmed below | Resistance 325.10
+BAC (Dec 10, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 26.1 (oversold)
+  Support unconfirmed below | Resistance 48.74
+TLT (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 58.0 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 81.11 | Resistance 81.74
+META (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 62.9 (neutral)
+  Support 625.70 | Resistance 660.62
+USO (Dec 10, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 47.6 (neutral)
+  Support 136.11 | Resistance 139.63
+  USO · 30-session model estimate +10.93% by Jan 26, 2027 (qualified) · estimated error 10.7 percentage points.
+COMP5692-USD (Dec 10, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 11.7 (oversold)
+  Support unconfirmed below | Resistance 11.55
+  COMP5692-USD · 30-session model estimate +7.70% by Jan 9, 2027 (unqualified) · estimated error 23.4 percentage points.
+V (Dec 10, 2026) | Uptrend (SMA 20/50/200) | RSI(14) 72.7 (overbought)
+  Support 424.97 | Resistance 433.11
+  V · 30-session model estimate +6.03% by Jan 26, 2027 (unqualified) · estimated error 6.6 percentage points.
+
+No downside forecast qualified for the 30-session horizon.
+
+UPSIDE WATCHLIST
+
+1. USO: forecast +10.93% by Jan 26, 2027
+  Reliability: high; model-estimated chance of a rise: 80%; estimated error: 10.7 percentage points.
+
+Returns are estimates for the target date; prices may move against the forecast before then.
+
+Model forecasts, not trade instructions. Not financial advice.
