@@ -23,6 +23,32 @@ def open_study(case: str = "raw3") -> AppTest:
 
 
 class BrowserInterconnectionTests(unittest.TestCase):
+    def test_sampled_texas_voltage_check_tracks_screen_and_sampling_inputs(self) -> None:
+        app = open_study("activsg2000")
+        widget(app.selectbox, "Profile screening device").select("cpu").run()
+        widget(app.button, "Run GNN voltage screen").click().run()
+        self.assertFalse(app.exception or app.error)
+        self.assertEqual(widget(app.number_input, "Hours to verify").value, 1)
+        self.assertEqual(widget(app.number_input, "Sampling seed").value, 2026)
+        widget(app.button, "Verify sampled hours with AC").click().run()
+        self.assertFalse(app.exception or app.error)
+        audit = app.session_state.aeg_interconnection_audit[1]
+        self.assertEqual(audit["summary"]["attempted_states"], 2)
+        self.assertEqual(audit["summary"]["accepted_states"], 2)
+        self.assertEqual({row["outage"] for row in audit["by_topology"]}, {None, "branch:1"})
+        table = next(df.value for df in app.dataframe if "Intact-prior F1" in df.value.columns)
+        self.assertEqual(set(table["Network state"]), {"Intact network", "branch:1"})
+        download = "Download sample verification (JSON)"
+        self.assertIn(download, [item.proto.label for item in app.get("download_button")])
+        widget(app.number_input, "Sampling seed").set_value(77).run()
+        self.assertNotIn("aeg_interconnection_audit", app.session_state)
+        self.assertNotIn(download, [item.proto.label for item in app.get("download_button")])
+        widget(app.button, "Verify sampled hours with AC").click().run()
+        self.assertFalse(app.exception or app.error)
+        widget(app.button, "Run GNN voltage screen").click().run()
+        self.assertNotIn("aeg_interconnection_audit", app.session_state)
+        self.assertNotIn(download, [item.proto.label for item in app.get("download_button")])
+
     def test_texas_profile_screens_before_ac_and_changed_horizon_hides_results(self):
         app = open_study("activsg2000")
         self.assertEqual(widget(app.selectbox, "Point of interconnection").value, 2132)

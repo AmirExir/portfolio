@@ -290,8 +290,58 @@ def _verify_candidate(ws: Workspace, request: dict, signature: str, screen: dict
                            f"hour-{hour}-candidate.json", "application/json", key="ix_candidate_json")
 
 
+def _sampled_voltage_check(ws: Workspace, screen: dict, signature: str) -> None:
+    with st.expander("Verify a sample of screened hours with AC"):
+        hours = screen["summary"]["hours"]
+        hcol, scol = st.columns(2)
+        sample_hours = hcol.number_input("Hours to verify", min_value=1, max_value=hours, value=min(12, hours))
+        seed = scol.number_input("Sampling seed", min_value=0, value=2026, step=1)
+        st.caption("The seed selects hours independently of GNN alerts. AC checks the intact network and every "
+                   "screened outage at those hours. Voltage agreement uses only accepted AC results.")
+        key = (signature, screen["metadata"]["started_utc"], sample_hours, seed)
+        saved = st.session_state.get("aeg_interconnection_audit")
+        if saved is not None and saved[0] != key:
+            st.session_state.pop("aeg_interconnection_audit")
+            saved = None
+        if st.button("Verify sampled hours with AC"):
+            st.session_state.pop("aeg_interconnection_audit", None)
+            try:
+                from .aeg_interconnection_audit import audit_voltage_timeline
+                audit = _run_progress(audit_voltage_timeline, ws, screen, sample_hours=sample_hours, seed=seed)
+            except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError) as exc:
+                st.error(f"Sample verification stopped. {exc}")
+                return
+            saved = st.session_state.aeg_interconnection_audit = (key, audit)
+        if saved is None:
+            return
+        audit = saved[1]
+        summary = audit["summary"]
+        st.write(f"Sampled **{summary['sampled_hours']:,} of {hours:,} profile hours**. "
+                 f"AC accepted {summary['accepted_states']:,} of {summary['attempted_states']:,} hour / network pairs "
+                 f"and rejected {summary['rejected_states']:,}.")
+        st.caption(f"The sample covers {summary['assessed_bus_states']:,} assessed bus observations. "
+                   "Each alert or violation count uses one bus in one accepted hour and network state as its unit.")
+        labels = {"outage": "Network state", "attempted_states": "Attempted states", "accepted_states": "Accepted states",
+                  "rejected_states": "Rejected states", "detected": "Detected violations", "false_alerts": "False alerts",
+                  "missed": "Missed violations", "in_range": "True negatives", "precision": "Precision",
+                  "recall": "Recall", "violation_f1": "GNN violation F1", "prior_f1": "Intact-prior F1"}
+        metrics = pd.DataFrame(audit["by_topology"])
+        metrics["outage"] = metrics["outage"].fillna("Intact network")
+        metrics["prior_f1"] = [row["intact_prior"]["violation_f1"] for row in audit["by_topology"]]
+        st.dataframe(metrics[list(labels)].rename(columns=labels), hide_index=True, use_container_width=True)
+        st.caption("The intact-prior baseline applies each network state's voltage limits to the intact base-case voltages.")
+        if summary["rejected_states"]:
+            rows = pd.DataFrame(audit["rows"])[["hour", "outage", "status", "reason"]]
+            rows["outage"] = rows["outage"].fillna("Intact network")
+            st.dataframe(rows.rename(columns={"hour": "Hour", "outage": "Network state", "status": "AC status",
+                                              "reason": "Reason"}), hide_index=True, use_container_width=True)
+        st.download_button("Download sample verification (JSON)", json.dumps(audit, allow_nan=False),
+                           f"{ws.case.case_id}-voltage-sample.json", "application/json", key="ix_audit_json")
+
+
 def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
     if ws.case.case_id != "activsg2000":
+        st.session_state.pop("aeg_interconnection_audit", None)
         return
     with st.expander("Screen the hourly profile with the Texas voltage GNN"):
         from .gnn_device import available_devices
@@ -301,6 +351,7 @@ def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
         key = (signature, device)
         if st.button("Run GNN voltage screen"):
             st.session_state.pop("aeg_interconnection_timeline", None)
+            st.session_state.pop("aeg_interconnection_audit", None)
             try:
                 from .aeg_interconnection_timeline import screen_voltage_timeline
                 screening = _run_progress(screen_voltage_timeline, ws, **request, device=device)
@@ -309,6 +360,7 @@ def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
                 st.error(f"Profile screening stopped. {exc}")
         saved = st.session_state.get("aeg_interconnection_timeline")
         if saved is None or saved[0] != key:
+            st.session_state.pop("aeg_interconnection_audit", None)
             return
         output = saved[1]
         summary = output["summary"]
@@ -324,6 +376,7 @@ def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
             key="ix_candidates_"+signature)
         st.download_button("Download GNN profile screen (JSON)", json.dumps(output, allow_nan=False),
                            f"{ws.case.case_id}-gnn-profile.json", "application/json", key="ix_gnn_profile_json")
+    _sampled_voltage_check(ws, output, signature)
     _verify_candidate(ws, request, signature, output, selection.selection.rows)
 
 
@@ -335,6 +388,7 @@ def interconnection_view(ws: Workspace) -> None:
     inputs = _inputs(ws)
     if inputs is None:
         st.session_state.pop("aeg_interconnection_result", None)
+        st.session_state.pop("aeg_interconnection_audit", None)
         return
     request, source = inputs
     signature = _signature(ws, request, source)

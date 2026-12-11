@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import asdict
+from math import isfinite
 from typing import Any
 
 import pandas as pd
@@ -39,6 +40,24 @@ def checked_texas_base(ws: Workspace, states: tuple[str | None, ...]) -> Any:
     return base
 
 
+def reference_voltage_flags(reference: dict, nominal_kv: pd.Series, min_kv_exclusive: float) -> pd.Series:
+    """Classify the accepted AC voltages on the intersection of checkpoint and study bus scopes."""
+    if reference["status"] != "converged":
+        raise ValueError(f"The Texas voltage comparison requires a fully supplied AC solution ({reference['status']}).")
+    if any(row["pp_table"] == "ext_grid" for row in reference["source_limit_violations"]):
+        raise ValueError("The AC reference source exceeds its declared capability for this operating point.")
+    active_sources = [source for source in reference["reference_sources"] if source["in_service"]]
+    balance = ("p_mw", "q_mvar", "min_p_mw", "max_p_mw", "min_q_mvar", "max_q_mvar")
+    if not active_sources or any(source[key] is None or not isfinite(source[key])
+                                 for source in active_sources for key in balance):
+        raise ValueError("The AC reference source has incomplete injections or capability bounds.")
+    readings = pd.DataFrame(reference["buses"]).set_index("bus_id", verify_integrity=True)
+    vm = readings.vm_pu.reindex(nominal_kv.index).to_numpy(dtype=float)
+    actual, mask = voltage_screen(vm, nominal_kv.to_numpy(), reference["outage"] is not None)
+    mask &= nominal_kv.to_numpy() > min_kv_exclusive
+    return pd.Series(actual[mask], index=nominal_kv.index[mask])
+
+
 def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str, outage: str | None) -> dict:
     """Compare registered Texas GNNs with AC at a specific project hour and topology."""
     backend = checked_device(device)
@@ -56,21 +75,14 @@ def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str
     # This feature represented total relative real demand during training. Include the project MW.
     scale = float((net.load.p_mw * net.load.scaling).sum() / (base.load.p_mw * base.load.scaling).sum())
     model, contract = load_model(screen_directory("ieee") / "activsg2000-prior-voltage.gmodel")
-    scores, _, kv = voltage_scores(model.to(backend), base, net, scale, post, backend)
+    scores, _, _ = voltage_scores(model.to(backend), base, net, scale, post, backend)
     reference = solve_interconnection_snapshot(ws, bus_id=inputs["bus_id"], requested_mw=mw,
                                               power_factor=inputs["power_factor"],
                                               background_factor=profile["background_factor"], outage=outage)
-    if reference["status"] != "converged":
-        raise ValueError(f"The Texas voltage comparison requires a fully supplied AC solution ({reference['status']}).")
-    if any(row["pp_table"] == "ext_grid" for row in reference["source_limit_violations"]):
-        raise ValueError("The AC reference source exceeds its declared capability for this operating point.")
-    readings = pd.DataFrame(reference["buses"]).set_index("bus_id").loc[net.bus.index]
-    actual, mask = voltage_screen(readings.vm_pu.to_numpy(), kv, post)
-    mask &= kv > limits.min_kv_exclusive
-    predicted = decision(scores, contract["validation_cutoff"])
-    truth = pd.Series(actual[mask], index=net.bus.index[mask])
-    counts = compare_alerts(pd.Series(predicted[mask], index=truth.index), truth)
-    metrics = dict(unit="class", mae=None, assessed=int(mask.sum()), **asdict(counts),
+    truth = reference_voltage_flags(reference, net.bus.vn_kv, limits.min_kv_exclusive)
+    predicted = pd.Series(decision(scores, contract["validation_cutoff"]), index=net.bus.index).loc[truth.index]
+    counts = compare_alerts(predicted, truth)
+    metrics = dict(unit="class", mae=None, assessed=len(truth), **asdict(counts),
                    violation_f1=counts.violation_f1, checkpoint_sha256=contract["artifact_sha256"])
     targets, unavailable = {"voltage": metrics}, {}
     if not post:
@@ -85,8 +97,8 @@ def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str
                 source_sha256=ws.case.source_sha256, targets=targets, unavailable=unavailable, voltage_band_pu=band,
                 nominal_kv_exclusive_min=max(limits.min_kv_exclusive, TARGET["nominal_kv_exclusive_min"]),
                 validation_cutoff=contract["validation_cutoff"],
-                missed_bus_ids=net.bus.index[mask & actual & ~predicted].astype(int).tolist(),
-                false_alert_bus_ids=net.bus.index[mask & predicted & ~actual].astype(int).tolist(),
+                missed_bus_ids=truth.index[truth & ~predicted].tolist(),
+                false_alert_bus_ids=truth.index[predicted & ~truth].tolist(),
                 assessment="GNN comparison with AC at one operating point. Localized project loads "
                            "differ from the randomized regional dispatches used to train the checkpoint. "
                            "AC determines the planning and mitigation results.")

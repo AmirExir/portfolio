@@ -2,6 +2,286 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "30440b0cae2686766c245985842d48b0e9710d4dba2b205deff4644dd512d727",
+      "title": "1355NPRR-04 PRS Report 120926",
+      "document_number": "NPRR1355",
+      "source": "NPRR",
+      "published_date": "Dec 11, 2026",
+      "downloaded_at": "2026-12-11T21:00:44Z",
+      "observed_at": "2026-12-11T21:00:44Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/11/1355NPRR-04-PRS-Report-120926.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1355",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) addresses the implementation of an electronic Real-Time operations communication tool under System Change Request (SCR) 820, Operator Real-Time Messaging During Emergency, which facilitated the development of the system/tool without revising the Protocols. Therefore, this NPRR (together with companion NOGRR292) makes the revisions needed for SCR820's implementation. This NPRR: 1) Adds the new, defined term \"Electronic Real-Time Operations Communications\"; 2) Updates references that currently require verbal/voice/Hotline notifications such that these obligations will no longer be tied exclusively to these methods; and 3) Adds Electronic Real-Time Operations Communications as a recognized communication channel for each Qualified Scheduling Entity (QSE), Data Agent-Only QSE, and Transmission Operator (TO).",
+      "issue_title": "Implementation of Electronic Real-Time Operations Communications",
+      "affected_sections": "2.1, 3.1.4.5, 3.1.6.9, 6.5.9.3.3, 16.2.1, 16.2.1.2, 16.19, 23F",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "bf9e86fcfae4b104c8021fa46f5207b2050055d3784528cd2a5261bc160716b4",
+      "title": "NPRR1355",
+      "document_number": "NPRR1355",
+      "source": "NPRR",
+      "published_date": "Nov 24, 2026",
+      "downloaded_at": "2026-12-11T21:00:42Z",
+      "observed_at": "2026-12-11T21:00:42Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1355",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1355",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) addresses the implementation of an electronic Real-Time operations communication tool under System Change Request (SCR) 820, Operator Real-Time Messaging During Emergency, which facilitated the development of the system/tool without revising the Protocols. Therefore, this NPRR (together with companion NOGRR292) makes the revisions needed for SCR820's implementation. This NPRR: 1) Adds the new, defined term \"Electronic Real-Time Operations Communications\"; 2) Updates references that currently require verbal/voice/Hotline notifications such that these obligations will no longer be tied exclusively to these methods; and 3) Adds Electronic Real-Time Operations Communications as a recognized communication channel for each Qualified Scheduling Entity (QSE), Data Agent-Only QSE, and Transmission Operator (TO).",
+      "issue_title": "Implementation of Electronic Real-Time Operations Communications",
+      "affected_sections": "2.1, 3.1.4.5, 3.1.6.9, 6.5.9.3.3, 16.2.1, 16.2.1.2, 16.19, 23F",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "65e9829969fd39e96cd6d9214b8da7e8f4ec307a338120e15dca1e3a5fd86a6e",
+      "title": "PGRR146",
+      "document_number": "PGRR146",
+      "source": "PGRR",
+      "published_date": "May 20, 2026",
+      "downloaded_at": "2026-12-10T21:00:56Z",
+      "observed_at": "2026-12-10T21:00:56Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/PGRR146",
+      "sources": [
+        "PGRR"
+      ],
+      "revision_id": "PGRR146",
+      "revision_family": "PGRR",
+      "explanation": "This Planning Guide Revision Request (PGRR) modifies the stability assessment schedule for planned large generators and Large Loads from every three months to every four months and rename the stability assessment from quarterly stability assessment to qualifying stability assessment.",
+      "issue_title": "Rename Quarterly Stability Assessment and Modify the Assessment Schedule",
+      "affected_sections": "5.3.2.5, 5.3.4, 5.3.5, and 5.5",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "496a840444d32707221e6afee2751293aef9c589275120f3817e225cf0d3d089",
+      "title": "NPRR1354",
+      "document_number": "NPRR1354",
+      "source": "NPRR",
+      "published_date": "Nov 24, 2026",
+      "downloaded_at": "2026-12-10T21:00:46Z",
+      "observed_at": "2026-12-10T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1354",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1354",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) makes general improvements to the Firm Fuel Supply Service (FFSS) based on lessons learned from initial implementation and the first FFSS Obligation Period under Phase 3. One of the primary improvements is that it allows a Qualified Scheduling Entity (QSE) to restore an FFSS Resource’s (FFSSR’s) emissions credits or permit allowances after its third FFSS deployment, either by purchasing additional allowances or by reallocating existing allowances from other Resources in the QSE’s fleet, with ERCOT approval and control room notifications. It also creates new Section 6.6.14.2, Firm Fuel Supply Service Emissions Credits or Permit Allowance Replacement Costs Recovery, so these costs are recovered and reported separately from fuel replacement costs. The NPRR also revises timelines and program requirements in Section 3.14.5, Firm Fuel Supply Service. A QSE must give 24 hours’ notice, instead of six, before it exhausts its emissions credits or permit allowances. ERCOT’s deployment report to the Technical Advisory Committee is due 50 days, instead of 45, after the end of the FFSS Obligation Period. Alternate FFSSRs must share the same substation and the same pipeline and storage system as the primary Resource, and the NPRR adds ERCOT audit and site-access provisions. Section 8.1.1.2.1.6, Firm Fuel Supply Service Resource Qualification, Testing, Decertification, and Recertification, is clarified so that an FFSSR is not subject to Hourly Standby Fee claw back or withholding for unavailability after exhausting its fuel or emissions credits or permit allowance. The NPRR also clarifies decertification timing and the process for replacement of decertified capacity. The NPRR revises Section 22, Attachment F, Firm Fuel Supply Service Agreement, to streamline certain aspects. The Agreement becomes effective when the last Party signs it, and its term runs through the FFSS Obligation Period End Date. References to subsection (c)(2) of 16 Texas Administrative Code § 25.52 are removed in order to allow for alternate means of designation as a Critical Natural Gas Facility under subsection (h)(2). The NPRR also adds the Firm Gas Storage Agreement requirement for contractual off-site Resources, aligns the language with current Protocols, PURA, and PUCT rules, and makes other clean-up edits. The NPRR does not change the FFSS Offer Cap methodology or the eligibility, qualification, or performance requirements for Resources providing FFSS.",
+      "issue_title": "General Improvements to the Firm Fuel Supply Service",
+      "affected_sections": "2.1, 3.14.5, 6.6.14.1, 6.6.14.2 (new), 6.6.14.2, 6.6.14.3, 8.1.1.2.1.6, 9.5.3, and 22F",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "a716bea82fdc507b919ae273498682e6bf2d9dc12681bf4fee0e05b50eb711ce",
+      "title": "NPRR1353",
+      "document_number": "NPRR1353",
+      "source": "NPRR",
+      "published_date": "Nov 5, 2026",
+      "downloaded_at": "2026-12-10T21:00:46Z",
+      "observed_at": "2026-12-10T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1353",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1353",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) revises the posting timeline on the Market Information System (MIS) Secure Area of Security-Constrained Economic Dispatch (SCED) output from hourly to after every SCED interval in Section 6.5.7.1.13. The proposed change would improve market transparency and operational efficiency by publishing data ERCOT already calculates at the same cadence as the underlying SCED process, enabling Market Participants to respond to system conditions in Real-Time.",
+      "issue_title": "SCED Constraint Data and Shift Factor Reports",
+      "affected_sections": "6.5.7.1.13",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "96994c609dfdb60b5cddf1ab4b5667d1a1a8c3e8577c101ed3683825998a7b02",
+      "title": "1354NPRR-05 Vistra Comments 121026",
+      "document_number": "NPRR1354",
+      "source": "NPRR",
+      "published_date": "Dec 10, 2026",
+      "downloaded_at": "2026-12-10T21:00:46Z",
+      "observed_at": "2026-12-10T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/10/1354NPRR-05-Vistra-Comments-121026.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1354",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) makes general improvements to the Firm Fuel Supply Service (FFSS) based on lessons learned from initial implementation and the first FFSS Obligation Period under Phase 3. One of the primary improvements is that it allows a Qualified Scheduling Entity (QSE) to restore an FFSS Resource’s (FFSSR’s) emissions credits or permit allowances after its third FFSS deployment, either by purchasing additional allowances or by reallocating existing allowances from other Resources in the QSE’s fleet, with ERCOT approval and control room notifications. It also creates new Section 6.6.14.2, Firm Fuel Supply Service Emissions Credits or Permit Allowance Replacement Costs Recovery, so these costs are recovered and reported separately from fuel replacement costs. The NPRR also revises timelines and program requirements in Section 3.14.5, Firm Fuel Supply Service. A QSE must give 24 hours’ notice, instead of six, before it exhausts its emissions credits or permit allowances. ERCOT’s deployment report to the Technical Advisory Committee is due 50 days, instead of 45, after the end of the FFSS Obligation Period. Alternate FFSSRs must share the same substation and the same pipeline and storage system as the primary Resource, and the NPRR adds ERCOT audit and site-access provisions. Section 8.1.1.2.1.6, Firm Fuel Supply Service Resource Qualification, Testing, Decertification, and Recertification, is clarified so that an FFSSR is not subject to Hourly Standby Fee claw back or withholding for unavailability after exhausting its fuel or emissions credits or permit allowance. The NPRR also clarifies decertification timing and the process for replacement of decertified capacity. The NPRR revises Section 22, Attachment F, Firm Fuel Supply Service Agreement, to streamline certain aspects. The Agreement becomes effective when the last Party signs it, and its term runs through the FFSS Obligation Period End Date. References to subsection (c)(2) of 16 Texas Administrative Code § 25.52 are removed in order to allow for alternate means of designation as a Critical Natural Gas Facility under subsection (h)(2). The NPRR also adds the Firm Gas Storage Agreement requirement for contractual off-site Resources, aligns the language with current Protocols, PURA, and PUCT rules, and makes other clean-up edits. The NPRR does not change the FFSS Offer Cap methodology or the eligibility, qualification, or performance requirements for Resources providing FFSS.",
+      "issue_title": "General Improvements to the Firm Fuel Supply Service",
+      "affected_sections": "2.1, 3.14.5, 6.6.14.1, 6.6.14.2 (new), 6.6.14.2, 6.6.14.3, 8.1.1.2.1.6, 9.5.3, and 22F",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "8aee6abde83dd2b00bbae13e4a7e53e23534ae138651b804251186cbae9abe86",
+      "title": "1353NPRR-03 PRS Report 120926",
+      "document_number": "NPRR1353",
+      "source": "NPRR",
+      "published_date": "Dec 10, 2026",
+      "downloaded_at": "2026-12-10T21:00:46Z",
+      "observed_at": "2026-12-10T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/10/1353NPRR-03-PRS-Report-120926.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1353",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) revises the posting timeline on the Market Information System (MIS) Secure Area of Security-Constrained Economic Dispatch (SCED) output from hourly to after every SCED interval in Section 6.5.7.1.13. The proposed change would improve market transparency and operational efficiency by publishing data ERCOT already calculates at the same cadence as the underlying SCED process, enabling Market Participants to respond to system conditions in Real-Time.",
+      "issue_title": "SCED Constraint Data and Shift Factor Reports",
+      "affected_sections": "6.5.7.1.13",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "f54390a1170dbf58113ec4fb64817ee37d2a639bfa08009ae444592fe1dd1bf0",
+      "title": "288NOGRR-11 Board Report 120826",
+      "document_number": "NOGRR288",
+      "source": "NOGRR",
+      "published_date": "Dec 9, 2026",
+      "downloaded_at": "2026-12-10T12:00:49Z",
+      "observed_at": "2026-12-10T12:00:49Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/09/288NOGRR-11-Board-Report-120826.docx",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR288",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) and related NPRR1340 adds Energy Storage Resource (ESR) participation to the Dispatchable Reliability Reserve Service (DRRS) Ancillary Service.",
+      "issue_title": "Related to NPRR1340, Dispatchable Reliability Reserve Service Ancillary Service with Energy Storage Resource Participation",
+      "affected_sections": "2.3",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "992e008dc76125ee6d414a51dcc25378c508532288530e4ad57d7f86d696811c",
+      "title": "1356NPRR-04 PRS Report 120926",
+      "document_number": "NPRR1356",
+      "source": "NPRR",
+      "published_date": "Dec 9, 2026",
+      "downloaded_at": "2026-12-10T12:00:45Z",
+      "observed_at": "2026-12-10T12:00:45Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/09/1356NPRR-04-PRS-Report-120926.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1356",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) simplifies and clarifies the Counter-Party credit exposure and Financial Security provisions by consolidating Total Potential Exposure Any (TPEA) and Total Potential Exposure Secured (TPES) into a single Total Potential Exposure (TPE) structure. The NPRR restructures the Minimum Current Exposure (MCE) provisions to more clearly identify the applicable exposure components and formulas and simplifies the corresponding Financial Security and Available Credit Limit (ACL) provisions. The NPRR also makes related clarifying and conforming revisions to CRR Future Credit Exposure (CRRFCE), Initial Estimated Liability (IEL), Estimated Aggregate Liability (EAL), credit monitoring, and other affected credit provisions. These revisions do not change the underlying credit exposure calculation methodology.",
+      "issue_title": "Protocol Cleanup of Section 16.11, Financial Security for Counter-Parties",
+      "affected_sections": "16.11, 16.11.3, 16.11.4.1, 16.11.4.1.1 (new), 16.11.4.2, 16.11.4.3, 16.11.4.3.3, 16.11.4.5, 16.11.4.6, 16.11.4.6.1, 16.11.5, and 16.16.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "cb82db0ec0320cad69762ab320fe00a9709c9bd91fd18b788ad3fdbe1923c627",
+      "title": "1354NPRR-04 PRS Report 120926",
+      "document_number": "NPRR1354",
+      "source": "NPRR",
+      "published_date": "Dec 9, 2026",
+      "downloaded_at": "2026-12-10T12:00:45Z",
+      "observed_at": "2026-12-10T12:00:45Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/09/1354NPRR-04-PRS-Report-120926.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1354",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) makes general improvements to the Firm Fuel Supply Service (FFSS) based on lessons learned from initial implementation and the first FFSS Obligation Period under Phase 3. One of the primary improvements is that it allows a Qualified Scheduling Entity (QSE) to restore an FFSS Resource’s (FFSSR’s) emissions credits or permit allowances after its third FFSS deployment, either by purchasing additional allowances or by reallocating existing allowances from other Resources in the QSE’s fleet, with ERCOT approval and control room notifications. It also creates new Section 6.6.14.2, Firm Fuel Supply Service Emissions Credits or Permit Allowance Replacement Costs Recovery, so these costs are recovered and reported separately from fuel replacement costs. The NPRR also revises timelines and program requirements in Section 3.14.5, Firm Fuel Supply Service. A QSE must give 24 hours’ notice, instead of six, before it exhausts its emissions credits or permit allowances. ERCOT’s deployment report to the Technical Advisory Committee is due 50 days, instead of 45, after the end of the FFSS Obligation Period. Alternate FFSSRs must share the same substation and the same pipeline and storage system as the primary Resource, and the NPRR adds ERCOT audit and site-access provisions. Section 8.1.1.2.1.6, Firm Fuel Supply Service Resource Qualification, Testing, Decertification, and Recertification, is clarified so that an FFSSR is not subject to Hourly Standby Fee claw back or withholding for unavailability after exhausting its fuel or emissions credits or permit allowance. The NPRR also clarifies decertification timing and the process for replacement of decertified capacity. The NPRR revises Section 22, Attachment F, Firm Fuel Supply Service Agreement, to streamline certain aspects. The Agreement becomes effective when the last Party signs it, and its term runs through the FFSS Obligation Period End Date. References to subsection (c)(2) of 16 Texas Administrative Code § 25.52 are removed in order to allow for alternate means of designation as a Critical Natural Gas Facility under subsection (h)(2). The NPRR also adds the Firm Gas Storage Agreement requirement for contractual off-site Resources, aligns the language with current Protocols, PURA, and PUCT rules, and makes other clean-up edits. The NPRR does not change the FFSS Offer Cap methodology or the eligibility, qualification, or performance requirements for Resources providing FFSS.",
+      "issue_title": "General Improvements to the Firm Fuel Supply Service",
+      "affected_sections": "2.1, 3.14.5, 6.6.14.1, 6.6.14.2 (new), 6.6.14.2, 6.6.14.3, 8.1.1.2.1.6, 9.5.3, and 22F",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "c7968f6239b05a4cee200fcba1f0871e3f6bdd917165cee70f7e275415ec576d",
+      "title": "NPRR1356",
+      "document_number": "NPRR1356",
+      "source": "NPRR",
+      "published_date": "Nov 24, 2026",
+      "downloaded_at": "2026-12-10T12:00:43Z",
+      "observed_at": "2026-12-10T12:00:43Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1356",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1356",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) simplifies and clarifies the Counter-Party credit exposure and Financial Security provisions by consolidating Total Potential Exposure Any (TPEA) and Total Potential Exposure Secured (TPES) into a single Total Potential Exposure (TPE) structure. The NPRR restructures the Minimum Current Exposure (MCE) provisions to more clearly identify the applicable exposure components and formulas and simplifies the corresponding Financial Security and Available Credit Limit (ACL) provisions. The NPRR also makes related clarifying and conforming revisions to CRR Future Credit Exposure (CRRFCE), Initial Estimated Liability (IEL), Estimated Aggregate Liability (EAL), credit monitoring, and other affected credit provisions. These revisions do not change the underlying credit exposure calculation methodology.",
+      "issue_title": "Protocol Cleanup of Section 16.11, Financial Security for Counter-Parties",
+      "affected_sections": "16.11, 16.11.3, 16.11.4.1, 16.11.4.1.1 (new), 16.11.4.2, 16.11.4.3, 16.11.4.3.3, 16.11.4.5, 16.11.4.6, 16.11.4.6.1, 16.11.5, and 16.16.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "37d4ac0fdae039ccbba99294979f38ba6499b2d7a151017e5e9e525df7619026",
+      "title": "290NOGRR-04 ROS Report 120326",
+      "document_number": "NOGRR290",
+      "source": "NOGRR",
+      "published_date": "Dec 9, 2026",
+      "downloaded_at": "2026-12-09T21:00:50Z",
+      "observed_at": "2026-12-09T21:00:50Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/09/290NOGRR-04-ROS-Report-120326.docx",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR290",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) revises Section 1.5.4 to align language for the annual severe weather drill with current practices. Specifically, the revision: (1) replaces references to the Operations Working Group (OWG) in paragraphs (1)(a) and (1)(c) of Section 1.5.4 with references to “the working group designated by the Reliability and Operations Subcommittee (ROS),” reflecting that ERCOT develops the annual severe weather drill with the Working Group designed by ROS, currently, the Operations Training Working Group (OTWG); (2) clarifies the obligation in the existing language by relocating the scheduling and communication-function testing of the primary or backup control centers from paragraph (1) of Section 1.5.4 to paragraph (2); and (3) removes obligations in paragraph (3) of Section 1.5.4 that are more appropriately addressed in the applicable stakeholder group’s Scope document.",
+      "issue_title": "Update to Section 1.5.4, ERCOT Severe Weather Drill",
+      "affected_sections": "1.5.4",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "4d97886c00d17e358cf13c3adfc2d6ea9b58f59ef877503483c8a65fbf1997ea",
+      "title": "NOGRR288",
+      "document_number": "NOGRR288",
+      "source": "NOGRR",
+      "published_date": "May 29, 2026",
+      "downloaded_at": "2026-12-09T21:00:47Z",
+      "observed_at": "2026-12-09T21:00:47Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NOGRR288",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR288",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) and related NPRR1340 adds Energy Storage Resource (ESR) participation to the Dispatchable Reliability Reserve Service (DRRS) Ancillary Service.",
+      "issue_title": "Related to NPRR1340, Dispatchable Reliability Reserve Service Ancillary Service with Energy Storage Resource Participation",
+      "affected_sections": "2.3",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "65f88a6481916e1e936f400f1a0b6b9f4145b699e7204e3f33a86bd0909f67e0",
+      "title": "NOGRR290",
+      "document_number": "NOGRR290",
+      "source": "NOGRR",
+      "published_date": "Nov 10, 2026",
+      "downloaded_at": "2026-12-09T21:00:46Z",
+      "observed_at": "2026-12-09T21:00:46Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NOGRR290",
+      "sources": [
+        "NOGRR"
+      ],
+      "revision_id": "NOGRR290",
+      "revision_family": "NOGRR",
+      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) revises Section 1.5.4 to align language for the annual severe weather drill with current practices. Specifically, the revision: (1) replaces references to the Operations Working Group (OWG) in paragraphs (1)(a) and (1)(c) of Section 1.5.4 with references to “the working group designated by the Reliability and Operations Subcommittee (ROS),” reflecting that ERCOT develops the annual severe weather drill with the Working Group designed by ROS, currently, the Operations Training Working Group (OTWG); (2) clarifies the obligation in the existing language by relocating the scheduling and communication-function testing of the primary or backup control centers from paragraph (1) of Section 1.5.4 to paragraph (2); and (3) removes obligations in paragraph (3) of Section 1.5.4 that are more appropriately addressed in the applicable stakeholder group’s Scope document.",
+      "issue_title": "Update to Section 1.5.4, ERCOT Severe Weather Drill",
+      "affected_sections": "1.5.4",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
       "content_sha256": "2cd3dcdf6898a53cc577e2c430423a581738b6e0d7445c382ce4895d358b9cc9",
       "title": "NPRR1198",
       "document_number": "NPRR1198",
@@ -712,26 +992,6 @@
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
-      "content_sha256": "345c5de4341348b7ea160b3183d26d12d8804cb7f6f87457d4d54a7ed81cc463",
-      "title": "NPRR1356",
-      "document_number": "NPRR1356",
-      "source": "NPRR",
-      "published_date": "Nov 24, 2026",
-      "downloaded_at": "2026-11-25T21:00:45Z",
-      "observed_at": "2026-11-25T21:00:45Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1356",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1356",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) simplifies and clarifies the Counter-Party credit exposure and Financial Security provisions by consolidating Total Potential Exposure Any (TPEA) and Total Potential Exposure Secured (TPES) into a single Total Potential Exposure (TPE) structure. The NPRR restructures the Minimum Current Exposure (MCE) provisions to more clearly identify the applicable exposure components and formulas and simplifies the corresponding Financial Security and Available Credit Limit (ACL) provisions. The NPRR also makes related clarifying and conforming revisions to CRR Future Credit Exposure (CRRFCE), Initial Estimated Liability (IEL), Estimated Aggregate Liability (EAL), credit monitoring, and other affected credit provisions. These revisions do not change the underlying credit exposure calculation methodology.",
-      "issue_title": "Protocol Cleanup of Section 16.11, Financial Security for Counter-Parties",
-      "affected_sections": "16.11, 16.11.3, 16.11.4.1, 16.11.4.1.1 (new), 16.11.4.2, 16.11.4.3, 16.11.4.3.3, 16.11.4.5, 16.11.4.6, 16.11.4.6.1, 16.11.5, and 16.16.1",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
       "content_sha256": "846e211154b7c910d384bb7dac5bd75a3db3659cb0fadaa1eda28cd1aeee3a54",
       "title": "292NOGRR-02 Impact Analysis 112426",
       "document_number": "NOGRR292",
@@ -861,46 +1121,6 @@
       "observed_at": "2026-11-24T21:03:46Z",
       "status": "Pending",
       "url": "https://www.ercot.com/files/docs/2026/11/24/1354NPRR-02-Impact-Analysis-112426.docx",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1354",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) makes general improvements to the Firm Fuel Supply Service (FFSS) based on lessons learned from initial implementation and the first FFSS Obligation Period under Phase 3. One of the primary improvements is that it allows a Qualified Scheduling Entity (QSE) to restore an FFSS Resource’s (FFSSR’s) emissions credits or permit allowances after its third FFSS deployment, either by purchasing additional allowances or by reallocating existing allowances from other Resources in the QSE’s fleet, with ERCOT approval and control room notifications. It also creates new Section 6.6.14.2, Firm Fuel Supply Service Emissions Credits or Permit Allowance Replacement Costs Recovery, so these costs are recovered and reported separately from fuel replacement costs. The NPRR also revises timelines and program requirements in Section 3.14.5, Firm Fuel Supply Service. A QSE must give 24 hours’ notice, instead of six, before it exhausts its emissions credits or permit allowances. ERCOT’s deployment report to the Technical Advisory Committee is due 50 days, instead of 45, after the end of the FFSS Obligation Period. Alternate FFSSRs must share the same substation and the same pipeline and storage system as the primary Resource, and the NPRR adds ERCOT audit and site-access provisions. Section 8.1.1.2.1.6, Firm Fuel Supply Service Resource Qualification, Testing, Decertification, and Recertification, is clarified so that an FFSSR is not subject to Hourly Standby Fee claw back or withholding for unavailability after exhausting its fuel or emissions credits or permit allowance. The NPRR also clarifies decertification timing and the process for replacement of decertified capacity. The NPRR revises Section 22, Attachment F, Firm Fuel Supply Service Agreement, to streamline certain aspects. The Agreement becomes effective when the last Party signs it, and its term runs through the FFSS Obligation Period End Date. References to subsection (c)(2) of 16 Texas Administrative Code § 25.52 are removed in order to allow for alternate means of designation as a Critical Natural Gas Facility under subsection (h)(2). The NPRR also adds the Firm Gas Storage Agreement requirement for contractual off-site Resources, aligns the language with current Protocols, PURA, and PUCT rules, and makes other clean-up edits. The NPRR does not change the FFSS Offer Cap methodology or the eligibility, qualification, or performance requirements for Resources providing FFSS.",
-      "issue_title": "General Improvements to the Firm Fuel Supply Service",
-      "affected_sections": "2.1, 3.14.5, 6.6.14.1, 6.6.14.2 (new), 6.6.14.2, 6.6.14.3, 8.1.1.2.1.6, 9.5.3, and 22F",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "b55a6d22a2aab71640a7931141a9be2bff1cfeb5555a493c92ff520e1248985c",
-      "title": "NPRR1355",
-      "document_number": "NPRR1355",
-      "source": "NPRR",
-      "published_date": "Nov 24, 2026",
-      "downloaded_at": "2026-11-24T21:03:45Z",
-      "observed_at": "2026-11-24T21:03:45Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1355",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1355",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) addresses the implementation of an electronic Real-Time operations communication tool under System Change Request (SCR) 820, Operator Real-Time Messaging During Emergency, which facilitated the development of the system/tool without revising the Protocols. Therefore, this NPRR (together with companion NOGRR292) makes the revisions needed for SCR820's implementation. This NPRR: 1) Adds the new, defined term \"Electronic Real-Time Operations Communications\"; 2) Updates references that currently require verbal/voice/Hotline notifications such that these obligations will no longer be tied exclusively to these methods; and 3) Adds Electronic Real-Time Operations Communications as a recognized communication channel for each Qualified Scheduling Entity (QSE), Data Agent-Only QSE, and Transmission Operator (TO).",
-      "issue_title": "Implementation of Electronic Real-Time Operations Communications",
-      "affected_sections": "2.1, 3.1.4.5, 3.1.6.9, 6.5.9.3.3, 16.2.1, 16.2.1.2, 16.19, 23F",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "76b635ebe46816fbd6dcb0ad305e662398cfeb7b691ff830d9318a28e50aed25",
-      "title": "NPRR1354",
-      "document_number": "NPRR1354",
-      "source": "NPRR",
-      "published_date": "Nov 24, 2026",
-      "downloaded_at": "2026-11-24T21:03:45Z",
-      "observed_at": "2026-11-24T21:03:45Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1354",
       "sources": [
         "NPRR"
       ],
@@ -1109,26 +1329,6 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) introduces a Telemetry Offset framework to bridge the attributability gap between co-located Load and generation. It permits a Qualified Scheduling Entity (QSE) to dynamically raise the telemetered Low Power Consumption (LPC) limit of a Provisional Controllable Load Resource (PCLR) to match the Real-Time Market (RTM) availability of a paired, equivalent mitigating Resource (e.g., Energy Storage System (ESR) or natural gas) on a separate meter. This dynamic telemetry pairing temporarily firms the Load from Security-Constrained Economic Dispatch (SCED) curtailment while the offsetting capacity is actively offered on an equivalent, offsetting basis. To clear uninstructed Resource deviation flags resulting from this shielded operation, a post-Operating Day Settlement is run, proving the shielded megawatts (MW) were physically backed by the paired Resource. The paired Resource is subjected to the same automatic bid capping methodology as the paired PCLR, ensuring economic equivalency. Finally, it establishes deterministic yielding Protocols requiring the telemetry shield to drop, exposing the Load to curtailment, during system-wide macro-scarcity events.",
       "issue_title": "Telemetry Offsetting for Provisional Controllable Load Resources",
       "affected_sections": "2.1, 3.8.9 (new), 3.9.1, 4.4.9.4.4, 6.6.5.6, 8.1.1.2, 8.1.1.5 (new), 8.1.2, 16.5.6 (new), 23W, and 23AA (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "86327d19e790661376c50acdd7e6b3022f73b5711770fbc43a92aeb29dc1b929",
-      "title": "NOGRR288",
-      "document_number": "NOGRR288",
-      "source": "NOGRR",
-      "published_date": "May 29, 2026",
-      "downloaded_at": "2026-11-20T21:00:51Z",
-      "observed_at": "2026-11-20T21:00:51Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NOGRR288",
-      "sources": [
-        "NOGRR"
-      ],
-      "revision_id": "NOGRR288",
-      "revision_family": "NOGRR",
-      "explanation": "This Nodal Operating Guide Revision Request (NOGRR) and related NPRR1340 adds Energy Storage Resource (ESR) participation to the Dispatchable Reliability Reserve Service (DRRS) Ancillary Service.",
-      "issue_title": "Related to NPRR1340, Dispatchable Reliability Reserve Service Ancillary Service with Energy Storage Resource Participation",
-      "affected_sections": "2.3",
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
@@ -2151,26 +2351,6 @@
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
-      "content_sha256": "c94c5f6f2afaff45b1457db062903ac9a28a2e90be7e043f0ccc332f6f540614",
-      "title": "NPRR1353",
-      "document_number": "NPRR1353",
-      "source": "NPRR",
-      "published_date": "Nov 5, 2026",
-      "downloaded_at": "2026-11-10T21:02:03Z",
-      "observed_at": "2026-11-10T21:02:03Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1353",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1353",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) revises the posting timeline on the Market Information System (MIS) Secure Area of Security-Constrained Economic Dispatch (SCED) output from hourly to after every SCED interval in Section 6.5.7.1.13. The proposed change would improve market transparency and operational efficiency by publishing data ERCOT already calculates at the same cadence as the underlying SCED process, enabling Market Participants to respond to system conditions in Real-Time.",
-      "issue_title": "SCED Constraint Data and Shift Factor Reports",
-      "affected_sections": "6.5.7.1.13",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
       "content_sha256": "9a244914b4694de52764451fd4d118d7e4e57640c5c6f451019eef893534677d",
       "title": "144PGRR-21 PUCT Report 110526",
       "document_number": "PGRR144",
@@ -2508,26 +2688,6 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) adds Energy Storage Resource (ESR) participation to the Dispatchable Reliability Reserve Service (DRRS) Ancillary Service. In addition to eligible Off-Line Generation Resources and On-Line Generation Resources, this provides the framework for ESRs to provide DRRS. ESR participation in DRRS would only be permitted using the discharge capability, not the charging capability (i.e., positive High Sustained Limit (HSL)).",
       "issue_title": "Dispatchable Reliability Reserve Service Ancillary Service with Energy Storage Resource Participation",
       "affected_sections": "3.17.5 (new), 3.18, 4.5.1, 4.6.4.1.2, 5.7.4.1.1, 6.5.7.3, 6.5.7.5, and 6.7.2.7",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "86c4b9e96061d9bc4c2455779219b728874c75f6f79ea43d758e1e074f2f0be5",
-      "title": "PGRR146",
-      "document_number": "PGRR146",
-      "source": "PGRR",
-      "published_date": "May 20, 2026",
-      "downloaded_at": "2026-10-30T11:00:54Z",
-      "observed_at": "2026-10-30T11:00:54Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/PGRR146",
-      "sources": [
-        "PGRR"
-      ],
-      "revision_id": "PGRR146",
-      "revision_family": "PGRR",
-      "explanation": "This Planning Guide Revision Request (PGRR) modifies the stability assessment schedule for planned large generators and Large Loads from every three months to every four months and rename the stability assessment from quarterly stability assessment to qualifying stability assessment.",
-      "issue_title": "Rename Quarterly Stability Assessment and Modify the Assessment Schedule",
-      "affected_sections": "5.3.2.5, 5.3.4, 5.3.5, and 5.5",
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
@@ -17947,8 +18107,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 914,
-  "generated_at": "2026-12-06T12:01:37.589406+00:00",
+  "count": 922,
+  "generated_at": "2026-12-11T21:01:37.063810+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -18319,16 +18479,16 @@
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
-      "next_step": "Board for consideration",
+      "next_group": "PUCT",
+      "next_step": "PUCT for consideration",
       "latest_action": {
-        "date": "11/18/2026",
-        "governing_body": "TAC",
+        "date": "12/08/2026",
+        "governing_body": "BOARD",
         "action": "Recommended for Approval",
-        "next_step": "Board for consideration"
+        "next_step": "PUCT for consideration"
       },
-      "source_downloaded_at": "2026-11-21T21:00:51Z",
-      "source_observed_at": "2026-11-21T21:00:51Z"
+      "source_downloaded_at": "2026-12-10T12:00:49Z",
+      "source_observed_at": "2026-12-10T12:00:49Z"
     },
     "NOGRR289": {
       "revision_id": "NOGRR289",
@@ -18355,6 +18515,29 @@
       },
       "source_downloaded_at": "2026-10-14T11:00:46Z",
       "source_observed_at": "2026-10-14T11:00:46Z"
+    },
+    "NOGRR290": {
+      "revision_id": "NOGRR290",
+      "revision_family": "NOGRR",
+      "issue_title": "Update to Section 1.5.4, ERCOT Severe Weather Drill",
+      "official_description": "This Nodal Operating Guide Revision Request (NOGRR) revises Section 1.5.4 to align language for the annual severe weather drill with current practices. Specifically, the revision: (1) replaces references to the Operations Working Group (OWG) in paragraphs (1)(a) and (1)(c) of Section 1.5.4 with references to “the working group designated by the Reliability and Operations Subcommittee (ROS),” reflecting that ERCOT develops the annual severe weather drill with the Working Group designed by ROS, currently, the Operations Training Working Group (OTWG); (2) clarifies the obligation in the existing language by relocating the scheduling and communication-function testing of the primary or backup control centers from paragraph (1) of Section 1.5.4 to paragraph (2); and (3) removes obligations in paragraph (3) of Section 1.5.4 that are more appropriately addressed in the applicable stakeholder group’s Scope document.",
+      "status": "Pending",
+      "date_posted": "Nov 10, 2026",
+      "sponsor": "ERCOT",
+      "urgent": "No",
+      "affected_sections": "1.5.4",
+      "reason": "General system and/or process improvement(s)",
+      "issue_url": "https://www.ercot.com/mktrules/issues/NOGRR290",
+      "effective_state": "pending_proposal",
+      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "explanation_source": "official_ercot_issue_page",
+      "next_group": "ROS",
+      "next_step": "Language Consideration",
+      "latest_action": {
+        "action": "No action posted"
+      },
+      "source_downloaded_at": "2026-12-09T21:00:46Z",
+      "source_observed_at": "2026-12-09T21:00:46Z"
     },
     "NOGRR291": {
       "revision_id": "NOGRR291",
@@ -20304,12 +20487,15 @@
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
       "next_group": "PRS",
-      "next_step": "Language Consideration",
+      "next_step": "Impact Analysis Consideration",
       "latest_action": {
-        "action": "No action posted"
+        "date": "12/09/2026",
+        "governing_body": "PRS",
+        "action": "Recommended for Approval",
+        "next_step": "Impact Analysis Consideration"
       },
-      "source_downloaded_at": "2026-11-10T21:02:03Z",
-      "source_observed_at": "2026-11-10T21:02:03Z"
+      "source_downloaded_at": "2026-12-10T21:00:46Z",
+      "source_observed_at": "2026-12-10T21:00:46Z"
     },
     "NPRR1354": {
       "revision_id": "NPRR1354",
@@ -20327,12 +20513,15 @@
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
       "next_group": "PRS",
-      "next_step": "PRS for language consideration",
+      "next_step": "PRS for consideration",
       "latest_action": {
-        "action": "No action posted"
+        "date": "12/09/2026",
+        "governing_body": "PRS",
+        "action": "Deferred/Tabled",
+        "next_step": "PRS for consideration"
       },
-      "source_downloaded_at": "2026-11-24T21:03:45Z",
-      "source_observed_at": "2026-11-24T21:03:45Z"
+      "source_downloaded_at": "2026-12-10T21:00:46Z",
+      "source_observed_at": "2026-12-10T21:00:46Z"
     },
     "NPRR1355": {
       "revision_id": "NPRR1355",
@@ -20352,10 +20541,13 @@
       "next_group": "PRS",
       "next_step": "Language Consideration",
       "latest_action": {
-        "action": "No action posted"
+        "date": "12/09/2026",
+        "governing_body": "PRS",
+        "action": "Deferred/Tabled",
+        "next_step": "Language Consideration"
       },
-      "source_downloaded_at": "2026-11-24T21:03:45Z",
-      "source_observed_at": "2026-11-24T21:03:45Z"
+      "source_downloaded_at": "2026-12-11T21:00:42Z",
+      "source_observed_at": "2026-12-11T21:00:42Z"
     },
     "NPRR1356": {
       "revision_id": "NPRR1356",
@@ -20373,12 +20565,15 @@
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
       "next_group": "PRS",
-      "next_step": "PRS for language consideration",
+      "next_step": "PRS for consideration",
       "latest_action": {
-        "action": "No action posted"
+        "date": "12/09/2026",
+        "governing_body": "PRS",
+        "action": "Deferred/Tabled",
+        "next_step": "PRS for consideration"
       },
-      "source_downloaded_at": "2026-11-25T21:00:45Z",
-      "source_observed_at": "2026-11-25T21:00:45Z"
+      "source_downloaded_at": "2026-12-10T12:00:43Z",
+      "source_observed_at": "2026-12-10T12:00:43Z"
     },
     "NPRR1357": {
       "revision_id": "NPRR1357",
@@ -20842,16 +21037,16 @@
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
+      "next_group": "PUCT",
       "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "10/28/2026",
-        "governing_body": "TAC",
+        "date": "12/07/2026",
+        "governing_body": "BOARD",
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-11-01T12:00:53Z",
-      "source_observed_at": "2026-11-01T12:00:53Z"
+      "source_downloaded_at": "2026-12-10T21:00:56Z",
+      "source_observed_at": "2026-12-10T21:00:56Z"
     },
     "PGRR147": {
       "revision_id": "PGRR147",
