@@ -1,0 +1,24 @@
+Market brief — Dec 11, 2026, 5:05 PM CST
+
+What matters:
+1) Nvidia (NVDA) faces a dual overhang: compliance changes and leadership scrutiny. MarketWatch reports Nvidia is changing how it supplies new chips to curb diversion, with one analyst expecting a “modest” fiscal 2028 revenue hit; separate reports say CEO Jensen Huang told lawmakers Nvidia will retain ownership of some AI cloud systems, while CBC and BBC describe a congressional investigation into how advanced chips reached China and note Huang’s apology for security “mistakes.” These reports describe an investigation and policy response, not proof of wrongdoing.
+Source: MarketWatch, Dec 11, 2026, 4:27 PM CST, https://www.marketwatch.com/story/nvidia-is-changing-the-way-it-supplies-its-new-chips-heres-what-that-could-mean-for-revenue-08c2ddaa?mod=mw_rss_topstories
+Source: The Verge, Dec 10, 2026, 3:28 PM CST, https://www.theverge.com/tech/1054033/jensen-huang-nvidia-house-intelligence-hearing
+Source: CBC News, Dec 10, 2026, 3:10 PM CST, https://www.cbc.ca/news/world/jensen-huang-security-apology-9.7456335
+Source: BBC Business, Dec 11, 2026, 3:49 PM CST, https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&at_campaign=rss
+
+2) Principal Financial Group (PFG) is dealing with a cyber incident affecting retirement-plan access. MarketWatch says the incident has locked thousands of employees out of 401(k) accounts for a ninth day as of Friday, including at American Express and other companies, and that the stock tumbled as Wall Street reacted. The key market issue is operational disruption and potential reputational or remediation costs.
+Source: MarketWatch, Dec 11, 2026, 4:23 PM CST, https://www.marketwatch.com/story/principal-financial-stock-tumbles-as-wall-street-wakes-up-to-cyber-incident-that-is-locking-thousands-of-employees-from-their-401-k-plans-3fbba9ad?mod=mw_rss_topstories
+
+3) Oil fell to its lowest level since August on hopes of easing Middle East hostilities. BBC reports benchmark crude dropped after developments in the U.S. and Israel raised peace hopes around the U.S.-Iran war, a potentially important tailwind for inflation-sensitive assets if sustained. The move matters because lower energy prices can feed into inflation and rate expectations.
+Source: BBC Business, Dec 11, 2026, 7:53 AM CST, https://www.bbc.co.uk/news/articles/c3vg2qy2v857o?at_medium=RSS&at_campaign=rss
+
+4) Treasury yields are falling sharply in December, signaling a fast shift in rate expectations after a volatile week. MarketWatch says the 10-year Treasury yield has moved below its September level, with investors “flip[ping] between relief and fear,” while earlier reports tied broad risk-asset weakness to sticky inflation and more rate-hike concerns. The tension between easing yields and recent equity stress is the key macro setup to monitor.
+Source: MarketWatch, Dec 11, 2026, 3:41 PM CST, https://www.marketwatch.com/story/the-10-year-treasury-yield-is-falling-fast-in-december-as-investors-flip-between-relief-and-fear-c25de9fb?mod=mw_rss_topstories
+Source: CNA, Dec 10, 2026, 3:45 PM CST, https://www.channelnewsasia.com/world/stocks-slump-dollar-jumps-inflation-boosts-us-rate-hike-bets-6708891
+
+What to watch:
+- NVDA — watch for formal details on the new supply model and any confirmed customer constraints; bearish if controls materially limit shipments, mixed if compliance changes stay narrow and revenue impact remains modest.
+- PFG — watch restoration timing and any company disclosures on scope, client impact, or costs; bearish if outages persist or spread, less negative if access normalizes quickly.
+- Oil/inflation — watch whether lower crude is sustained and shows up in inflation expectations; bullish for rate-sensitive assets if energy keeps easing, mixed if geopolitical headlines reverse the move.
+- Treasuries/U.S. equities — watch whether falling long yields reflect durable inflation relief or growth fear; bullish if yields decline alongside stabilizing risk assets, bearish if yields fall as equities continue to weaken.
