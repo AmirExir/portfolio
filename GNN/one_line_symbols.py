@@ -118,8 +118,16 @@ def add_equipment(fig: go.Figure, nodes: pd.DataFrame, branches: pd.DataFrame, e
             center = origin + direction * size * (2.9 + 2.5 * (i // len(_PORTS)))
             table = item.pp_table
             enabled = getattr(item, "working_in_service", item.in_service)
-            live = enabled and bool(nodes.at[bus, "in_service"])
-            name = _DEVICE_NAMES[table] if live else "Offline device"
+            bus_status = nodes.at[bus, "AC status"] if "AC status" in nodes else None
+            if not enabled:
+                status, name = "Out of service", "Offline device"
+            elif not nodes.at[bus, "in_service"]:
+                status, name = "Bus out of service", "Offline device"
+            elif bus_status in ("Unsupplied", "Unavailable"):
+                status, name = bus_status, f"{bus_status} device"
+            else:
+                status, name = "In service", _DEVICE_NAMES[table]
+            live = status == "In service"
             color = _DEVICE_COLORS[table] if live else "#89919a"
             drawing = paths[name, color]
             side = np.array([-direction[1], direction[0]])
@@ -129,9 +137,8 @@ def add_equipment(fig: go.Figure, nodes: pd.DataFrame, branches: pd.DataFrame, e
             drawing.extend(center + size * shape @ basis for shape in _glyph(table))
             points.append(center)
             ids.append(item.equipment_id)
-            status = "In service" if live else "Bus out of service" if enabled else "Out of service"
             title = [escape(str(item.equipment_id)), f"{escape(str(item.kind))} · Bus {int(bus)}", status]
-            power = device_meter(item)
+            power = device_meter(item) if live else None
             if power:
                 title.append(f"Solved injection into bus {int(bus)} · {power}")
                 if readings is not None:

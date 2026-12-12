@@ -159,6 +159,10 @@ class OneLine(tk.Canvas):
                     label_y = ym + 11 if offset > 0 else ym - 11
                     self.create_text(xm, label_y, text=" · ".join(readings), fill=color, tags=tags)
         devices = ws.working_equipment()
+        if ws.report and ws.report["outage"]:
+            devices.loc[devices.equipment_id.eq(ws.report["outage"]), "in_service"] = False
+        inactive = {"Unsupplied", "Out of service", "Unavailable"}
+        dark_buses = set(buses.loc[buses["AC status"].isin(inactive), "bus_id"])
         between_buses = devices.pp_table.eq("switch") & devices.to_bus.notna() & devices.from_bus.notna()
         for switch in devices[
             between_buses & devices.to_bus.isin(xy) & devices.from_bus.isin(xy)
@@ -166,16 +170,17 @@ class OneLine(tk.Canvas):
             xa, ya = xy[switch.from_bus]
             xb, yb = xy[switch.to_bus]
             mx, my = (xa + xb) / 2, (ya + yb) / 2
-            closed = ws.active(switch.equipment_id)
+            closed = switch.in_service
+            color = "#9a9fa0" if switch.from_bus in dark_buses or switch.to_bus in dark_buses else "#537c77"
             tag = ("uid=" + switch.equipment_id,)
-            self.create_line(xa, ya, xb, yb, width=2, fill="#537c77", dash=() if closed else (5, 4), tags=tag)
+            self.create_line(xa, ya, xb, yb, width=2, fill=color, dash=() if closed else (5, 4), tags=tag)
             self.create_rectangle(
                 mx - 4,
                 my - 4,
                 mx + 4,
                 my + 4,
                 outline="#475c65",
-                fill="#537c77" if closed else "white",
+                fill=color if closed else "white",
                 tags=tag,
             )
         if labels:
@@ -189,7 +194,7 @@ class OneLine(tk.Canvas):
                     dx = (n % 5 - (min(len(group), 5) - 1) / 2) * 17
                     px, py = x + dx, y - 25 - int(n / 5) * 17
                     tag = ("uid=" + row.equipment_id,)
-                    color = "#176c63" if ws.active(row.equipment_id) else "#9a9fa0"
+                    color = "#176c63" if row.in_service and bus_id not in dark_buses else "#9a9fa0"
                     self.create_line(x, y, px, py, fill=color, tags=tag)
                     if row.pp_table == "load":
                         self.create_polygon(
@@ -206,20 +211,18 @@ class OneLine(tk.Canvas):
         for row in buses.to_dict("records"):
             key = row["bus_id"]
             x, y = xy[key]
-            color = {"Low": "#2865ab", "High": "#bd3a43"}.get(
-                row["AC status"], "#175b56" if row["in_service"] else "#939a9d"
-            )
+            status = row["AC status"]
+            color = {"Low": "#2865ab", "High": "#bd3a43", "Unsupplied": "#734e91",
+                     "Out of service": "#73797f", "Unavailable": "#747b80"}.get(status, "#175b56")
             tags = ("uid=" + row["equipment_id"],)
             self.create_line(x - 9, y, x + 9, y, fill=color, width=6, tags=tags)
             if labels:
                 value = row.get("AC voltage (pu)")
-                reading = (
-                    f" · {value:.3f} pu"
-                    if self.meters["Voltage pu"].get()
-                    and pd.notna(value)
-                    and row["AC status"] not in ("Unsupplied", "Out of service", "Unavailable")
-                    else ""
-                )
+                reading = ""
+                if status in inactive:
+                    reading = f" · {status}"
+                elif self.meters["Voltage pu"].get() and pd.notna(value):
+                    reading = f" · {value:.3f} pu"
                 self.create_text(x, y + 14, text=f"{key}{reading}", fill=color, tags=tags)
         self.create_text(
             12,

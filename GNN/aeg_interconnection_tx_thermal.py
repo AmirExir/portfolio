@@ -17,6 +17,7 @@ from .activs_residual_data import TERMINAL_COLUMNS, loading_percent, scheduled_i
 from .activs_source import SOURCE_SHA256
 from .activs_thermal_features import ThermalStudyCase
 from .activs_thermal_residual import load_residual, predict_terminals
+from .aeg_dispatch import TexasDispatch, dispatch_metadata
 from .aeg_interconnection import demand_for_project
 from .aeg_studies import DemandOverlay
 from .gnn_comparison import compare_alerts
@@ -27,11 +28,13 @@ from .model_artifact import load_package
 class _ProjectHour(ThermalStudyCase):
     """Build the original checkpoint inputs from a proposed load schedule instead of a random draw."""
 
-    def __init__(self, demand: DemandOverlay) -> None:
+    def __init__(self, demand: DemandOverlay, dispatch: str = "fixed") -> None:
+        self.scenario = dispatch_metadata(dispatch)
         super().__init__(DEMO_CASE)
         self.demand = demand
 
     def scheduled(self, seed: int, index: int) -> tuple[Data, Any, np.ndarray, dict]:
+        """Generate terminal, regional and DC inputs from the same pre-solve MW schedule."""
         # scheduled_inputs calls the same signature for randomized and explicit operating points.
         net = deepcopy(self.base)
         demand = self.demand
@@ -52,19 +55,25 @@ class _ProjectHour(ThermalStudyCase):
         scheduled_mw = float((loads.p_mw * loads.scaling)[loads.in_service].sum())
         base_mw = self.source["source_total_load_mw"]
         scale = scheduled_mw / base_mw
-        x, _, _, _ = _features(net, scale, False)
         pos, ext = self.units["members"]["ext_grid"]
-        schedule = self.units["base_p"].copy()
-        # The working case leaves all non-reference dispatch fixed. Estimate the
-        # reference schedule using the change in demand with fixed base losses, before AC.
-        schedule[pos] += scheduled_mw - base_mw
+        record = dict(system_load_scale=scale, demand_mw=scheduled_mw, **self.scenario)
+        if self.scenario["dispatch"] == "headroom":
+            planner = TexasDispatch(self.base, self.units)
+            schedule = planner.schedule(demand.background_factor, demand.p_mw)
+            planner.apply(net, schedule)
+            record["schedule_sha256"] = planner.digest(schedule)
+        else:
+            # With fixed non-reference MW, estimate the reference using unchanged base losses.
+            schedule = self.units["base_p"].copy()
+            schedule[pos] += scheduled_mw - base_mw
+        record["estimated_reference_mw"] = float(schedule[pos].item())
+        x, _, _, _ = _features(net, scale, False)
         x[net.bus.index.get_indexer(net.ext_grid.loc[ext, "bus"]), 4] += schedule[pos]
         baseline = self.physics.predict(net)
         branch_features = np.column_stack([x[self.a], x[self.b], self.static, self.base_loading, baseline])
         graph = Data(x=torch.tensor(branch_features, dtype=torch.float32), edge_index=self.edges,
                      physics_loading=torch.from_numpy(baseline))
-        return graph, net, schedule, {"system_load_scale": scale, "demand_mw": scheduled_mw,
-                                      "estimated_reference_mw": float(schedule[pos].item())}
+        return graph, net, schedule, record
 
 
 def _aligned_actual(rows: pd.DataFrame, reference: dict) -> pd.Series:
@@ -97,19 +106,25 @@ def texas_thermal_comparison(inputs: dict, hour: int, device: str, reference: di
     row = inputs["profile"][hour - 1]
     demand = demand_for_project(inputs["bus_id"], inputs["peak_mw"] * row["project_fraction"],
                                 inputs["power_factor"], row["background_factor"])
+    dispatch = inputs.get("dispatch", "fixed")
     if (reference["source_sha256"] != SOURCE_SHA256 or reference["outage"] is not None
             or reference["status"] != "converged" or reference["edits"] or reference["parameters"]
+            or reference.get("dispatch", "fixed") != dispatch
             or reference.get("demand_overlay") != asdict(demand) or reference["source_limit_violations"]):
         raise ValueError("Texas thermal GNN requires an intact, converged and source-capability-verified "
-                         "ACTIVSg2000 AC reference matching the proposed hour and original setpoints.")
-    study = _ProjectHour(demand)
+                         "ACTIVSg2000 AC reference matching the proposed hour and dispatch.")
+    study = _ProjectHour(demand, dispatch)
     rows = study.branches()
     actual = _aligned_actual(rows, reference)
+    # The explicit adapter supplies the selected hour's inputs. Neither argument samples a dispatch.
+    x, prior, _, _, schedule = scheduled_inputs(study, 0, hour - 1)
+    if dispatch == "headroom":
+        summary = reference.get("dispatch_summary")
+        if not isinstance(summary, dict) or summary.get("schedule_sha256") != schedule["schedule_sha256"]:
+            raise ValueError("The AC reference and thermal GNN require the same generator dispatch schedule.")
     checkpoint = DEMO_CASE.parent / "thermal" / "activsg2000-thermal-residual.gmodel"
     payload = load_package(checkpoint)
     model, contract = load_residual(payload, device=device)
-    # The explicit adapter supplies the selected hour's inputs. Neither argument samples a dispatch.
-    x, prior, _, _, schedule = scheduled_inputs(study, 0, hour - 1)
     ratings = rows.source_rate_a_mva.to_numpy()
     pq = predict_terminals(model, x, study.edges, prior, ratings,
                            branch_rows=rows.matpower_branch_row_1based.to_numpy(dtype=int))
@@ -123,6 +138,7 @@ def texas_thermal_comparison(inputs: dict, hour: int, device: str, reference: di
     alerts = counts.detected + counts.false_alerts
     error = (forecast - actual).abs()
     worst = error.idxmax()
+    policy = "MW shared by available headroom" if dispatch == "headroom" else "fixed non-reference generation"
     return dict(unit="% of continuous MVA rating", mae_unit="percentage points", mae=float(error.mean()),
                 physics_prior_mae=float(np.abs(baseline - actual.to_numpy()).mean()),
                 max_absolute_error=float(error.at[worst]), max_error_branch_id=worst,
@@ -133,6 +149,6 @@ def texas_thermal_comparison(inputs: dict, hour: int, device: str, reference: di
                 detected_branch_ids=actual.index[actual_flags & predicted_flags].tolist(),
                 missed_branch_ids=actual.index[actual_flags & ~predicted_flags].tolist(),
                 false_alert_branch_ids=actual.index[predicted_flags & ~actual_flags].tolist(),
-                operating_point="Localized project demand with fixed non-reference generation differs from the "
-                                "distributed redispatch used in training. The physical loading threshold applies to "
-                                "both AC and the estimate; statistics describe this hour only.")
+                operating_point=f"Localized project demand with {policy} differs from the randomized "
+                                "redispatch used in training. The physical loading threshold applies to "
+                                "both AC and the estimate. Statistics describe this hour only.")

@@ -285,10 +285,18 @@ class Workspace:
             if kind not in ("all", "high", "low", "thermal"):
                 raise ValueError("Choose low, high, thermal or all.")
             coverage = self.report["summary"]
-            scope = (f"{coverage['monitored_buses']} buses and {coverage['monitored_branches']} circuits assessed."
-                     if kind == "all" else f"{coverage['monitored_branches']} circuits assessed."
-                     if kind == "thermal" else f"{coverage['monitored_buses']} buses assessed.")
+            buses = coverage["monitored_buses"] if kind != "thermal" else 0
+            circuits = coverage["monitored_branches"] if kind in ("all", "thermal") else 0
+            scope = []
+            if kind != "thermal":
+                scope.append(f"{buses} buses assessed" if buses else "voltage unassessed")
+            if kind in ("all", "thermal"):
+                scope.append(f"{circuits} circuits assessed" if circuits else "thermal loading unassessed")
             hits = []
+            if kind == "all" and self.report["source_limit_violations"]:
+                from .aeg_dispatch import source_limit_message
+
+                hits.extend(source_limit_message(row).rstrip(".") for row in self.report["source_limit_violations"])
             for row in self.report["buses"]:
                 status = row["voltage_status"].lower()
                 if status in ("low", "high") and kind in ("all", status):
@@ -296,8 +304,12 @@ class Workspace:
             if kind in ("all", "thermal"):
                 hits.extend(f"{row['equipment_id']} {row['loading_percent']:.1f}%"
                             for row in self.report["branches"] if row["thermal_status"] == "Overloaded")
-            return (f"{self.selected_report} · {self.report['status']} · {scope} {len(hits)} observed violations. "
-                    + ", ".join(hits[:20]) + (" …" if len(hits) > 20 else ""))
+            heading = f"{self.selected_report} · {self.report['status']} · {', '.join(scope)}."
+            if not (buses or circuits or hits):
+                return heading
+            count = "1 observed violation" if len(hits) == 1 else f"{len(hits)} observed violations"
+            details = " " + ". ".join(hits[:20]) + (" …" if len(hits) > 20 else ".") if hits else ""
+            return f"{heading} {count}.{details}"
         elif action == "results":
             if self.selected_report is None:
                 return "Run power flow or a contingency to see calculated results."
@@ -307,8 +319,14 @@ class Workspace:
                        f"{summary['monitored_buses']} assessed buses" if summary["monitored_buses"] else "voltage unassessed")
             thermal = (f"{summary['overloaded_branches']} overloaded among {summary['monitored_branches']} assessed circuits"
                        if summary["monitored_branches"] else "thermal loading unassessed")
-            return (f"{self.selected_report} · {report['status']}. {voltage}, {thermal}, "
-                    f"unsupplied buses {summary['unsupplied_buses']}.")
+            sources = "source P/Q limits unassessed"
+            if report["status"] in ("converged", "partial supply"):
+                count = summary["source_limit_violations"]
+                sources = f"{count} source P/Q limit violation" + ("s" if count != 1 else "")
+            supply = f"unsupplied buses {summary['unsupplied_buses']}"
+            if summary["unsupplied_buses"]:
+                supply += f" ({summary['unsupplied_scheduled_load_mw']:.6g} MW scheduled load)"
+            return f"{self.selected_report} · {report['status']}. {voltage}, {thermal}, {sources}, {supply}."
         else:
             raise ValueError(f"Unknown study action {action!r}.")
         return f"The one-line shows {len(self.visible):,} of {len(self._all_buses):,} buses."
@@ -366,6 +384,7 @@ class Workspace:
             br = pd.DataFrame(self.report["branches"])
             if not bv.empty:
                 lookup = bv.set_index("bus_id")
+                buses["in_service"] = buses.bus_id.map(lookup.in_service)
                 buses["AC voltage (pu)"] = buses.bus_id.map(lookup.vm_pu)
                 buses["AC angle (°)"] = buses.bus_id.map(lookup.angle_degree)
                 buses["AC status"] = buses.bus_id.map(lookup.voltage_status)

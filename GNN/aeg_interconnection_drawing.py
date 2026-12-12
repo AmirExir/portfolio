@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from .aeg_dispatch import source_limit_message
 from .aeg_interconnection import solve_interconnection_snapshot
 from .aeg_workspace import Workspace
 from .grid_atlas_style import PUBLIC_ATLAS_URL
@@ -42,6 +43,29 @@ def delivery_chart(report: dict) -> None:
                      hide_index=True, use_container_width=True)
 
 
+def _generator_readings(equipment: pd.DataFrame, snap: dict) -> None:
+    """Show original setpoints, solved injections and source bounds for the selected state."""
+    if summary := snap.get("dispatch_summary"):
+        st.caption(f"Scheduled generation change from base · {summary['change_mw']:+,.3f} MW "
+                   f"across {summary['changed_units']:,} units. The reference balances residual losses.")
+    if violations := snap["source_limit_violations"]:
+        st.warning(" ".join(source_limit_message(v) for v in violations[:2]))
+    generators = equipment.pp_table.isin(["gen", "sgen", "ext_grid"])
+    if not generators.any():
+        return
+    for key in ("p_mw", "q_mvar"):
+        solved = {uid: pair[key] for uid, pair in snap["generator_injections"].items()}
+        equipment["solved_" + key] = equipment.equipment_id.map(solved)
+    with st.expander("Generator outputs and capability limits"):
+        labels = {"equipment_id": "Source ID", "bus_id": "Bus", "kind": "Device", "in_service": "In service",
+                  "p_mw": "Base setpoint (MW)", "solved_p_mw": "AC (MW)", "min_p_mw": "Min (MW)",
+                  "max_p_mw": "Max (MW)", "solved_q_mvar": "AC (Mvar)", "min_q_mvar": "Min (Mvar)",
+                  "max_q_mvar": "Max (Mvar)"}
+        data = equipment.loc[generators].reindex(columns=list(labels))
+        st.dataframe(data.rename(columns=labels), hide_index=True, use_container_width=True)
+        st.caption("Positive injections supply the bus. Blank readings or limits are unavailable.")
+
+
 def _snapshot_view(ws: Workspace, row: dict, request: dict, signature: str, key: str) -> None:
     load_levels = {"Requested load": row["requested_mw"], "Without project": 0.0}
     if row["verified_served_mw"] is not None and row["verified_served_mw"] not in load_levels.values():
@@ -55,6 +79,7 @@ def _snapshot_view(ws: Workspace, row: dict, request: dict, signature: str, key:
         with st.spinner("Solving the selected network for the drawing…"):
             snap = solve_interconnection_snapshot(ws, bus_id=request["bus_id"], requested_mw=load_mw,
                                                   power_factor=request["power_factor"],
+                                                  dispatch=request.get("dispatch", "fixed"),
                                                   background_factor=row["background_factor"], outage=row["outage"])
         st.session_state[cache] = (snap_key, snap)
     else:
@@ -85,6 +110,7 @@ def _snapshot_view(ws: Workspace, row: dict, request: dict, signature: str, key:
                          help="Display solved bus voltage as a percentage of nominal and circuit loading as a percentage of its applied rating.")
     flows = flow_options.checkbox("Show terminal MW and Mvar", key=key+"_flows", help="Label the signed power entering each circuit at its source from-bus terminal.")
     equipment = ws.working_equipment()
+    _generator_readings(equipment, snap)
     if not geographic and len(buses) <= 80:
         # Source load setpoints belong to the unscaled case. Show the hour's inputs for the drawing.
         loads = equipment.pp_table.eq("load")

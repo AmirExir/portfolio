@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 
+from .aeg_dispatch import check_schedule, source_limit_message
 from .aeg_interconnection import run_interconnection, solve_interconnection_snapshot
 from .aeg_interconnection_io import (
     MAX_PROFILE_BYTES, demo_profile, read_profile_csv, report_csv, scenario_costs, storage_requirement,
@@ -67,6 +68,7 @@ class InterconnectionWindow(tk.Toplevel):
         self.drawing_ws: Workspace | None = None
         self.drawing_alert_buses: frozenset[int] = frozenset()
         texas = self.ws.case.case_id == "activsg2000"
+        self.dispatch = tk.StringVar(self, value="fixed")
         self.profile = [dict(hour=1, background_factor=1., project_fraction=1.)] if texas else demo_profile()
         self.profile_name = tk.StringVar(self)
         self.status = tk.StringVar(self)
@@ -76,7 +78,13 @@ class InterconnectionWindow(tk.Toplevel):
         self.learned = tk.StringVar(self)
         outer = ttk.Frame(self, padding=12)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="Interconnection planning", font=("TkDefaultFont", 16, "bold")).pack(anchor="w")
+        heading = ttk.Frame(outer)
+        heading.pack(fill="x")
+        ttk.Label(heading, text="Interconnection planning", font=("TkDefaultFont", 16, "bold")).pack(side="left")
+        if texas:
+            ttk.Label(heading, text="Dispatch").pack(side="left", padx=(24, 6))
+            for mode, label in (("fixed", "Fixed generation"), ("headroom", "Share MW by headroom")):
+                ttk.Radiobutton(heading, text=label, variable=self.dispatch, value=mode).pack(side="left", padx=4)
         ttk.Label(outer, text=f"{self.ws.case.name}  ·  Paired AC power flow with and without the new load").pack(anchor="w")
         form = ttk.Frame(outer)
         form.pack(fill="x", pady=(8, 0))
@@ -175,7 +183,7 @@ class InterconnectionWindow(tk.Toplevel):
         self.cost_grid.pack(fill="both", expand=True, pady=5)
         self.drawing_tab = self.tab("Hourly network")
         self.map_status = tk.StringVar(self)
-        ttk.Label(self.drawing_tab, textvariable=self.map_status).pack(anchor="w")
+        ttk.Label(self.drawing_tab, textvariable=self.map_status, wraplength=940).pack(anchor="w")
         maps = ttk.Frame(self.drawing_tab)
         maps.pack(fill="x")
         self.map_kind = tk.StringVar(self, value="One-line")
@@ -205,7 +213,7 @@ class InterconnectionWindow(tk.Toplevel):
             self.pages.add(self.gnn_timeline, text="Voltage GNN candidates")
             self.button(actions, "Screen voltage with GNN…", self.gnn_timeline.start)
         self.set_profile(self.profile, "Single study hour" if texas else "Example hourly profile")
-        for v in (self.bus, self.mw, self.pf):
+        for v in (self.bus, self.mw, self.pf, self.dispatch):
             v.trace_add("write", lambda *_: self.invalidate())
         for v in (self.branch, self.increase):
             v.trace_add("write", lambda *_: self.clear_upgrade())
@@ -310,8 +318,11 @@ class InterconnectionWindow(tk.Toplevel):
     def study_inputs(self) -> dict:
         """Collect the same physical inputs for AC and accelerated screening."""
         self.check_case()
-        return dict(bus_id=int(self.bus.get()), peak_mw=float(self.mw.get()), power_factor=float(self.pf.get()),
-                    outages=[self.outage_ids[i] for i in self.outages.curselection()], profile=self.profile)
+        inputs = dict(bus_id=int(self.bus.get()), peak_mw=float(self.mw.get()), power_factor=float(self.pf.get()),
+                      outages=[self.outage_ids[i] for i in self.outages.curselection()], profile=self.profile)
+        if self.gnn_timeline is not None:
+            inputs["dispatch"] = self.dispatch.get()
+        return inputs
 
     def calculate(self) -> None:
         """Reserve the current inputs and run paired studies on the desktop worker."""
@@ -323,7 +334,8 @@ class InterconnectionWindow(tk.Toplevel):
         )
 
     def show_report(self, report: dict) -> None:
-        self.check_case()
+        if any(report["metadata"][key] != value for key, value in self.study_inputs().items()):
+            raise ValueError("The study inputs changed. Run the hourly study again.")
         self.report = report
         summary = report["summary"]
         self.status.set(f"{summary['hours']:,} hours · {summary['evaluated_states']:,} states · "
@@ -428,24 +440,42 @@ class InterconnectionWindow(tk.Toplevel):
         focus = row["constraints"][0]["equipment_id"] if row["constraints"] else None
         self.solve_snapshot(row, focus=focus)
 
-    def solve_snapshot(self, row: dict, *, focus: str | None = None,
-                       alert_buses: frozenset[int] = frozenset()) -> None:
+    def _map_status(self, text: str) -> None:
+        """Keep dispatch changes and source limits visible while inspecting equipment."""
+        report = self.drawing_ws.report if self.drawing_ws else None
+        if report and (schedule := report.get("dispatch_summary")):
+            text += (f"\nScheduled generation change from base · {schedule['change_mw']:+.3f} MW "
+                     f"across {schedule['changed_units']:,} units")
+        violations = report["source_limit_violations"] if report else []
+        if violations:
+            detail = " ".join(source_limit_message(v) for v in violations[:2])
+            text += f"\nSource limit violations ({len(violations)}) · {detail}"
+        self.map_status.set(text)
+
+    def solve_snapshot(self, row: dict, *, focus: str | None = None, candidate: dict | None = None) -> None:
         """Solve a chosen AC result or learned candidate at its actual input setpoints."""
-        bus, pf = int(self.bus.get()), float(self.pf.get())
+        inputs = self.study_inputs()
+        bus, pf = inputs["bus_id"], inputs["power_factor"]
+
         def done(result: dict) -> None:
-            self.check_case()
+            if inputs != self.study_inputs():
+                return
+            if candidate is not None:
+                check_schedule(inputs["dispatch"], candidate["schedule_sha256"], result.get("dispatch_summary"))
             view = Workspace(self.ws.case, edits=self.ws.edits.copy(), names=self.ws.names.copy(),
                              parameters=self.ws.parameters.copy(), limits=self.ws.limits)
             title = f"Hour {row['hour']} · {row['outage'] or 'Intact'} · {row['requested_mw']:g} MW"
             view.reports[title] = {**result, "interconnection_hour": row["hour"],
-                                   "project_peak_mw": float(self.mw.get()), "project_power_factor": pf}
+                                   "project_peak_mw": inputs["peak_mw"], "project_power_factor": pf}
+            if candidate is not None:
+                view.reports[title]["gnn_candidate"] = candidate
             view.selected_report = title
             if len(view.case.buses) > 64:
                 view.focus(focus if focus is not None and focus in self.ws.case.equipment.equipment_id.values
                            else f"bus:{bus}")
                 view.execute("grow")
             self.drawing_ws = view
-            self.drawing_alert_buses = alert_buses
+            self.drawing_alert_buses = frozenset(candidate["alert_buses"]) if candidate is not None else frozenset()
             self.atlas.clear()
             self.snapshot_export.state(["!disabled"])
             counts = result["summary"]
@@ -453,11 +483,12 @@ class InterconnectionWindow(tk.Toplevel):
                        f"{counts['monitored_buses']} buses" if counts["monitored_buses"] else "Voltage unassessed")
             thermal = (f"{counts['overloaded_branches']} overloads (orange) across {counts['monitored_branches']} circuits"
                        if counts["monitored_branches"] else "Loading unassessed")
-            self.map_status.set(f"{title} · AC {result['status']} · {voltage} · {thermal}")
+            self._map_status(f"{title} · AC {result['status']} · {voltage} · {thermal}")
             self.pages.select(self.drawing_tab)
             self.switch_map()
         self.app.work(lambda: solve_interconnection_snapshot(self.ws, bus_id=bus, requested_mw=row["requested_mw"],
-                      power_factor=pf, background_factor=row["background_factor"], outage=row["outage"]),
+                      power_factor=pf, background_factor=row["background_factor"], outage=row["outage"],
+                      dispatch=inputs.get("dispatch", "fixed")),
                       done, "Solving hourly network view", self)
 
     def export_snapshot(self) -> None:
@@ -500,7 +531,7 @@ class InterconnectionWindow(tk.Toplevel):
             quantities = (("vm_pu", "pu"), ("loading_percent", "% loading"), ("p_from_mw", "MW from"),
                           ("q_from_mvar", "Mvar from"))
             values = [f"{display(row[field])} {label}" for field, label in quantities if row.get(field) is not None]
-            self.map_status.set(" · ".join([self.drawing_ws.selected_report, uid, self.ws.working_name(uid), *values]))
+            self._map_status(" · ".join([self.drawing_ws.selected_report, uid, self.ws.working_name(uid), *values]))
 
     def run_upgrade(self) -> None:
         self.check_case()
@@ -510,6 +541,8 @@ class InterconnectionWindow(tk.Toplevel):
         self.clear_upgrade()
         def done(result: dict) -> None:
             self.check_case()
+            if self.report is not original:
+                return
             self.upgrade = result
             self.save_upgrade.state(["!disabled"])
             before, after = original["summary"], result["summary"]
@@ -530,6 +563,8 @@ class InterconnectionWindow(tk.Toplevel):
         report, hour = self.report, row["hour"]
         def run(device: str) -> None:
             def done(result: dict) -> None:
+                if self.report is not report:
+                    return
                 self.checks[hour, row["outage"]] = {**result, "outage": row["outage"]}
                 self.select_state()
             self.app.work(lambda: project_crosscheck(self.ws, report, hour, device, outage=row["outage"]),

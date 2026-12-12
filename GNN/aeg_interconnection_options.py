@@ -23,7 +23,8 @@ def _inputs(ws: Workspace, report: dict) -> dict:
         raise ValueError("The working case or criteria changed. Run the interconnection study again.")
     if "rating_sensitivity" in meta:
         raise ValueError("Select the original interconnection report for this comparison.")
-    return {key: meta[key] for key in ("bus_id", "peak_mw", "power_factor", "profile", "outages")}
+    inputs = {key: meta[key] for key in ("bus_id", "peak_mw", "power_factor", "profile", "outages")}
+    return dict(inputs, dispatch=meta.get("dispatch", "fixed"))
 
 
 def upratable_branches(ws: Workspace) -> list[str]:
@@ -96,6 +97,7 @@ def feeder_crosscheck(ws: Workspace, report: dict, hour: int, device: str) -> di
 def project_crosscheck(ws: Workspace, report: dict, hour: int, device: str, outage: str | None = None) -> dict:
     """Select the case-specific model and compare its decisions with AC for one studied state."""
     if ws.case.case_id == "activsg2000":
+        from .aeg_dispatch import check_schedule
         from .aeg_interconnection_texas import texas_voltage_comparison
 
         inputs = _inputs(ws, report)
@@ -104,6 +106,9 @@ def project_crosscheck(ws: Workspace, report: dict, hour: int, device: str, outa
         if outage is not None and outage not in inputs["outages"]:
             raise ValueError("Select an outage included in this interconnection study.")
         result = texas_voltage_comparison(ws, inputs, hour, device, outage)
+        studied = next(row for row in report["rows"] if row["hour"] == hour and row["outage"] == outage)
+        digest = (studied.get("project_dispatch") or {}).get("schedule_sha256")
+        check_schedule(inputs["dispatch"], digest, result.get("dispatch_summary"))
         adapter = "aeg_interconnection_texas.py"
     else:
         if outage is not None:

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from GNN.tests.desk_navigation import drawing_spec, go_to, record_table
 import unittest
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -19,6 +20,50 @@ PAGE = Path(__file__).resolve().parents[1] / "pages" / "7_AEGLab.py"
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_outaged_bus_and_island_use_report_state_only_on_the_drawing(self) -> None:
+        ws = Workspace(load_demo("raw3"))
+        ws.execute("run_ac")
+        ws.execute("run_contingencies", outages=["bus:205"])
+        buses, branches = ws.diagram()
+        status = buses.set_index("bus_id")
+        self.assertFalse(status.at[205, "in_service"])
+        self.assertTrue(status.at[330, "in_service"])
+        self.assertEqual(status.at[330, "AC status"], "Unsupplied")
+        self.assertIn("60 MW", ws.execute("results"))
+        fig = network_figure(buses, branches, center_bus=101, focused_branch=None, geographic=False,
+                             labels=True, selectable=True, equipment=ws.working_equipment(include_readings=True))
+        devices = next(t for t in fig.data if t.name == "Equipment inspection")
+        titles = dict(zip(devices.customdata, devices.hovertext))
+        self.assertIn("Bus out of service", titles["generator:205:G2"])
+        self.assertIn("Unsupplied", titles["load:330:L1"])
+        self.assertIn("In service", titles["generator:101:G1"])
+        self.assertTrue(ws.active("bus:205"))
+        self.assertFalse(ws.edits)
+        ws.selected_report = "Base case"
+        self.assertTrue(ws.diagram()[0].in_service.all())
+
+    def test_source_bounds_and_unassessed_results_are_explicit(self) -> None:
+        ws = Workspace(load_demo("raw3"))
+        ws.set_parameters("generator:101:G1", {"max_p_mw": 10.})
+        self.assertIn("1 source", ws.execute("run_ac"))
+        violations = ws.execute("violations")
+        self.assertIn("generator:101:G1", violations)
+        self.assertIn("MW", violations)
+        self.assertNotIn("generator:101:G1", ws.execute("violations", kind="thermal"))
+        ws.set_limits(StudyLimits(min_kv_exclusive=230.))
+        ws.execute("run_ac")
+        self.assertIn("unassessed", ws.execute("violations", kind="low"))
+        ws.execute("run_contingencies", outages=["generator:101:G1"])
+        self.assertIn("unassessed", ws.execute("results"))
+        for kind in ("all", "low", "thermal"):
+            output = ws.execute("violations", kind=kind)
+            self.assertIn("unassessed", output)
+            self.assertNotIn("0 observed violations", output)
+        with patch("GNN.aeg_studies.pp.runpp", side_effect=ArithmeticError("failed test solve")):
+            self.assertIn("failed", ws.execute("run_ac"))
+        self.assertIn("unassessed", ws.execute("violations"))
+        self.assertNotIn("0 observed violations", ws.execute("violations"))
+
     def test_parallel_circuits_and_uncapped_growth(self):
         ws = Workspace(load_demo("activsg2000"))
         ws.execute("focus_branch", equipment_id="branch:1493")

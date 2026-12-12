@@ -26,20 +26,23 @@ class GnnTimeline(ttk.Frame):
         ttk.Label(self, text="Hourly voltage-violation candidates on monitored buses above 100 kV.",
                   wraplength=900).pack(anchor="w")
         ttk.Label(self, textvariable=self.summary, wraplength=900).pack(anchor="w", pady=4)
+        # Let the paged grid shrink before the audit controls and rejection details.
+        footer = ttk.Frame(self)
+        footer.pack(side="bottom", fill="x")
         self.grid_view = DataGrid(self, height=6)
         self.grid_view.pack(fill="both", expand=True)
         self.selection_text = tk.StringVar(self)
-        identifiers = ttk.Frame(self)
+        identifiers = ttk.Frame(footer)
         identifiers.pack(fill="x", pady=3)
         ttk.Label(identifiers, text="Predicted voltage alert bus IDs").pack(side="left")
         ttk.Entry(identifiers, textvariable=self.selection_text, state="readonly").pack(
             side="left", fill="x", expand=True, padx=5)
         self.grid_view.tree.bind("<<TreeviewSelect>>", self.select_state)
-        actions = ttk.Frame(self)
+        actions = ttk.Frame(footer)
         actions.pack(fill="x", pady=3)
         self.open_ac = window.button(actions, "Verify selected state with AC", self.confirm)
         self.save = window.button(actions, "Export GNN screening JSON…", self.export)
-        sampling = ttk.Frame(self)
+        sampling = ttk.Frame(footer)
         sampling.pack(fill="x", pady=3)
         self.sample_hours = tk.StringVar(self)
         self.seed = tk.StringVar(self, value="2026")
@@ -49,7 +52,7 @@ class GnnTimeline(ttk.Frame):
         self.verify_sample = window.button(sampling, "Verify sample with AC", self.audit)
         self.save_sample = window.button(sampling, "Export sample JSON…", self.export_audit)
         self.audit_summary = tk.StringVar(self)
-        ttk.Label(self, textvariable=self.audit_summary, wraplength=900).pack(anchor="w")
+        ttk.Label(footer, textvariable=self.audit_summary, wraplength=900).pack(anchor="w")
         for var in (self.sample_hours, self.seed):
             var.trace_add("write", self._clear_audit)
         self.clear()
@@ -138,13 +141,19 @@ class GnnTimeline(ttk.Frame):
                 scores.append(f"{label} {value}")
             prior = summary["intact_prior"]["violation_f1"]
             baseline_f1 = "undefined" if prior is None else f"{prior:.3f}"
-            self.audit_summary.set(
+            text = (
                 f"Sampled {summary['sampled_hours']:,} of {screen['summary']['hours']:,} hours. "
                 f"AC accepted {summary['accepted_states']:,} of {summary['attempted_states']:,} states "
-                f"and rejected {summary['rejected_states']:,}. Across {summary['assessed_bus_states']:,} "
+                f"and rejected {summary['rejected_states']:,}. All states accepted in "
+                f"{summary['fully_accepted_hours']:,} sampled hours. Across {summary['assessed_bus_states']:,} "
                 f"assessed bus-states, {summary['detected']:,} violations detected, "
                 f"{summary['false_alerts']:,} false alerts, {summary['missed']:,} missed. "
                 f"Sample {' · '.join(scores)}. Intact-prior baseline F1 {baseline_f1}.")
+            rejected = next((row for row in result["rows"] if row["status"] == "rejected"), None)
+            if rejected:
+                text += (f"\nFirst rejection · hour {rejected['hour']} · {rejected['outage'] or 'Intact'} · "
+                         f"{rejected['reason']}")
+            self.audit_summary.set(text)
             self.audit_report = result
             self.save_sample.state(["!disabled"])
 
@@ -182,8 +191,13 @@ class GnnTimeline(ttk.Frame):
         row = dict(hour=hour, outage=outage, requested_mw=float(selected.requested_mw),
                    background_factor=self.window.profile[hour-1]["background_factor"])
         focus = f"bus:{int(selected.highest_score_bus_id)}" if pd.notna(selected.highest_score_bus_id) else None
-        alert_buses = frozenset(self.report["alert_bus_sets"][int(selected.alert_set)])
-        self.window.solve_snapshot(row, focus=focus, alert_buses=alert_buses)
+        meta = self.report["metadata"]
+        candidate = dict(source_profile_hour=hour, selected_outage=outage, profile_hours=len(meta["profile"]),
+                         selected_input=meta["profile"][hour - 1].copy(), dispatch=meta["dispatch"],
+                         schedule_sha256=selected.get("schedule_sha256"),
+                         checkpoint_sha256=meta["checkpoint_sha256"], screen_started_utc=meta["started_utc"],
+                         cutoff=meta["cutoff"], alert_buses=list(self.report["alert_bus_sets"][int(selected.alert_set)]))
+        self.window.solve_snapshot(row, focus=focus, candidate=candidate)
 
     def export(self) -> None:
         """Write a new, separately identified GNN screening report."""

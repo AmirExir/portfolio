@@ -9,6 +9,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
+from GNN.activs_residual_data import FEATURE_NAMES, scheduled_inputs
 from GNN.aeg_case import load_demo
 from GNN.aeg_interconnection import demand_for_project, solve_interconnection_snapshot
 from GNN.aeg_interconnection_tx_thermal import _ProjectHour, _aligned_actual, texas_thermal_comparison
@@ -59,6 +60,44 @@ class TexasThermalProjectTests(unittest.TestCase):
         self.assertEqual(len(expected), 1)
         self.assertEqual(thermal["detected_branch_ids"], expected)
         self.assertEqual((thermal["false_alerts"], thermal["missed"], thermal["violation_f1"]), (0, 0, 1.))
+
+    def test_headroom_schedule_reaches_terminal_features_and_dc_prior(self) -> None:
+        demand = demand_for_project(1001, 25., .95, 1.01)
+        study = _ProjectHour(demand, dispatch="headroom")
+        features, prior, net, schedule, _ = scheduled_inputs(study, 0, 0)
+        base = study.units["base_p"]
+        self.assertAlmostEqual(schedule.sum(), base.sum() * (1.01 + 25. / study.source["source_total_load_mw"]))
+        by_bus = np.zeros(len(net.bus))
+        for table, (positions, rows) in study.units["members"].items():
+            devices = net[table].loc[rows]
+            if table == "ext_grid":
+                np.testing.assert_array_equal(schedule[positions], base[positions])
+            else:
+                np.testing.assert_allclose(devices.p_mw, schedule[positions])
+                np.testing.assert_allclose(study.base[table].loc[rows, "p_mw"], base[positions])
+            np.add.at(by_bus, net.bus.index.get_indexer(devices.bus), schedule[positions])
+        for side, indices in (("from", study.a), ("to", study.b)):
+            np.testing.assert_allclose(features[:, FEATURE_NAMES.index(f"{side}_scheduled_gen_mw")],
+                                       by_bus[indices], rtol=1e-6)
+        np.testing.assert_allclose(features[:, FEATURE_NAMES.index("system_scheduled_gen_mw")], schedule.sum(),
+                                   rtol=1e-6)
+        _, fixed_prior, _, _, _ = scheduled_inputs(_ProjectHour(demand), 0, 0)
+        self.assertFalse(np.allclose(prior, fixed_prior))
+
+    def test_headroom_comparison_requires_matching_ac_schedule(self) -> None:
+        inputs = {**self.inputs, "dispatch": "headroom"}
+        reference = solve_interconnection_snapshot(self.ws, bus_id=1001, requested_mw=25.,
+                                                  power_factor=.95, background_factor=1., dispatch="headroom")
+        result = texas_thermal_comparison(inputs, 1, "cpu", reference)
+        self.assertEqual(result["assessed"], 3206)
+        self.assertEqual(result["scheduled_inputs"]["dispatch"], "headroom")
+        self.assertEqual(result["scheduled_inputs"]["schedule_sha256"], reference["dispatch_summary"]["schedule_sha256"])
+        for mismatch in (self.reference, dict(reference, dispatch_summary={}),
+                         dict(reference, dispatch_summary={"schedule_sha256": "0" * 64})):
+            with self.assertRaisesRegex(ValueError, "dispatch"):
+                texas_thermal_comparison(inputs, 1, "cpu", mismatch)
+        with self.assertRaisesRegex(ValueError, "dispatch"):
+            texas_thermal_comparison(self.inputs, 1, "cpu", reference)
 
     def test_source_identity_rating_and_measured_loading_checked_before_scoring(self) -> None:
         rows = _ProjectHour(demand_for_project(1001, 25., .95, 1.)).branches()

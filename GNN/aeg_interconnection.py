@@ -12,6 +12,7 @@ from math import isfinite
 from numbers import Integral, Real
 from pathlib import Path
 
+from .aeg_dispatch import dispatch_metadata, plan_dispatch
 from .aeg_interconnection_io import validate_profile
 from .aeg_parameters import load_q_from_pf
 from .aeg_studies import DemandOverlay, solve_case
@@ -48,13 +49,14 @@ def _validate_outages(ws: Workspace, outages: Sequence[str]) -> None:
 
 
 def solve_interconnection_snapshot(ws: Workspace, *, bus_id: int, requested_mw: float, power_factor: float,
-                                   background_factor: float, outage: str | None = None) -> dict:
+                                   background_factor: float, outage: str | None = None,
+                                   dispatch: str = "fixed") -> dict:
     """Solve one intact or post-outage hour, returning full original-equipment readings for the diagram."""
     demand = demand_for_project(bus_id, requested_mw, power_factor, background_factor)
     if outage is not None:
         _validate_outages(ws, [outage])
     return solve_case(ws.case, ws.edits, limits=ws.limits, parameters=ws.parameters, outage=outage,
-                      demand=demand, include_injections=True)
+                      demand=demand, include_injections=True, dispatch=dispatch)
 
 
 @dataclass
@@ -73,6 +75,7 @@ class _State:
     loadings: dict[str, float]
     injections: dict
     extrema: dict
+    dispatch_summary: dict | None
 
     def reading(self, uid: str, kind: str) -> float | None:
         if kind in ("High voltage", "Low voltage"):
@@ -130,7 +133,8 @@ def _summarize(report: dict) -> _State:
     return _State(report["status"], assessment, diagnostics, missing, missing_voltage, len(monitored), len(rated),
                   summary["unsupplied_buses"], summary["unsupplied_scheduled_load_mw"], violations,
                   {r["equipment_id"]: r["vm_pu"] for r in monitored},
-                  {r["branch_id"]: r["loading_percent"] for r in rated}, report["generator_injections"], extrema)
+                  {r["branch_id"]: r["loading_percent"] for r in rated}, report["generator_injections"], extrema,
+                  report.get("dispatch_summary"))
 
 
 def _compare(base: _State, project: _State) -> list[dict]:
@@ -163,6 +167,7 @@ def _row(base: _State, project: _State, outage: str | None) -> dict:
     constraints = _compare(base, project)
     comparable = base.status == project.status == "converged"
     return dict(outage=outage, base_status=base.status, project_status=project.status,
+                baseline_dispatch=base.dispatch_summary, project_dispatch=project.dispatch_summary,
                 baseline_assessment=base.assessment, assessment=project.assessment,
                 base_peak_loading_percent=base.extrema["peak_loading_percent"], **project.extrema,
                 base_min_vm_pu=base.extrema["min_vm_pu"], base_max_vm_pu=base.extrema["max_vm_pu"],
@@ -178,7 +183,8 @@ def _row(base: _State, project: _State, outage: str | None) -> dict:
 
 
 def run_interconnection(ws: Workspace, *, bus_id: int, peak_mw: float, power_factor: float,
-                        profile: list[dict], outages: list[str], progress: Progress | None = None) -> dict:
+                        profile: list[dict], outages: list[str], progress: Progress | None = None,
+                        dispatch: str = "fixed") -> dict:
     """Screen paired AC hours and find the largest discrete project demand verified across all selected states."""
     # The base network is immutable. Capture its independently editable overlays before a long study
     # so subsequent UI edits cannot silently alter half the time series.
@@ -191,10 +197,23 @@ def run_interconnection(ws: Workspace, *, bus_id: int, peak_mw: float, power_fac
     if not ws.active(f"bus:{demand.bus_id}"):
         raise ValueError("The project bus must be in service in the working case.")
     _validate_outages(ws, outages)
+    planner = plan_dispatch(ws.case, ws.edits, ws.parameters, dispatch)
+    if planner is not None:
+        # The required MW change is linear in total demand, with a fixed online roster.
+        # Check both extremes before running any hours. Intermediate relief levels lie between them.
+        lowest = min(normalized, key=lambda r: r["background_factor"])
+        highest = max(normalized, key=lambda r: planner.base_load * r["background_factor"]
+                      + demand.p_mw * r["project_fraction"])
+        for item, mw in ((lowest, 0.), (highest, demand.p_mw * highest["project_fraction"])):
+            try:
+                planner.schedule(item["background_factor"], mw)
+            except ValueError as exc:
+                raise ValueError(f"Hour {item['hour']} at {mw:g} MW project load. {exc}") from exc
     states = (None, *outages)
     selected_circuits = set(outages)
     started = datetime.now(timezone.utc).isoformat()
     metadata = dict(case_id=ws.case.case_id, case_name=ws.case.name, source_sha256=ws.case.source_sha256,
+                    **dispatch_metadata(dispatch),
                     bus_id=demand.bus_id, peak_mw=demand.p_mw, power_factor=float(power_factor),
                     profile=normalized, outages=list(outages), edits=dict(ws.edits), names=dict(ws.names),
                     parameters=deepcopy(ws.parameters), limits=asdict(ws.limits), case_notes=list(ws.case.notes),
@@ -203,8 +222,8 @@ def run_interconnection(ws: Workspace, *, bus_id: int, peak_mw: float, power_fac
                     assumptions=[
                         "One-hour stationary AC snapshots. Profile scales edited background P/Q loads together. "
                         "The additive project consumes constant PQ at the specified lagging power factor.",
-                        "Each selected single-circuit outage uses the same working topology, hourly dispatch and "
-                        "applicable post-contingency criteria in both the no-project and project cases.",
+                        "Each single-circuit outage uses the same dispatch rule and post-contingency criteria "
+                        "with and without the project. Each tested demand level uses its own pre-outage schedule.",
                         "Clear requires convergence, full supply, assessed voltages under the selected kV criterion, "
                         "thermal coverage for energized circuits, and no declared source P/Q or monitored limit violation.",
                         "Relief is tested in quarter-steps of that hour's project demand at constant power factor. "
@@ -217,7 +236,7 @@ def run_interconnection(ws: Workspace, *, bus_id: int, peak_mw: float, power_fac
     @lru_cache(maxsize=max(2, min(32, 100_000 // max(1, len(ws.case.buses) + len(ws.case.branches)))))
     def state_at(background: float, mw: float, outage: str | None) -> _State:
         nonlocal solves
-        result = solve_interconnection_snapshot(ws, bus_id=demand.bus_id, requested_mw=mw,
+        result = solve_interconnection_snapshot(ws, bus_id=demand.bus_id, requested_mw=mw, dispatch=dispatch,
                                                 power_factor=power_factor, background_factor=background, outage=outage)
         solves += 1
         if "solver" not in metadata:

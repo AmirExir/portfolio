@@ -51,6 +51,7 @@ class DesktopInterconnectionTests(unittest.TestCase):
 
         window = self.window
         self.assertEqual(window.bus.get(), "330")
+        self.assertNotIn("dispatch", window.study_inputs())
         with TemporaryDirectory() as tmp:
             profile = Path(tmp, "demand.csv")
             profile.write_text("hour,background_factor,project_fraction\n1,1,1\n")
@@ -180,6 +181,7 @@ class DesktopInterconnectionTests(unittest.TestCase):
         self.assertEqual(bus, 2132)
         self.assertEqual(window.mw.get(), "24")
         self.assertEqual(len(window.profile), 1)
+        self.assertEqual(window.study_inputs()["dispatch"], "fixed")
         self.assertEqual(window.study_inputs()["outages"], ["branch:1"])
         window.texas_year()
         self.assertEqual(len(window.profile), 8760)
@@ -241,6 +243,13 @@ class DesktopInterconnectionTests(unittest.TestCase):
             self.assertEqual(snapshot["interconnection_hour"], int(selected.hour))
             self.assertEqual(snapshot["case_id"], "activsg2000")
             self.assertEqual(snapshot["outage"], selected.outage)
+            candidate = snapshot["gnn_candidate"]
+            self.assertEqual(candidate["source_profile_hour"], int(selected.hour))
+            self.assertEqual(candidate["selected_input"], window.profile[int(selected.hour) - 1])
+            self.assertEqual(candidate["alert_buses"], predicted)
+            self.assertEqual(candidate["screen_started_utc"], saved["metadata"]["started_utc"])
+            for key in ("checkpoint_sha256", "cutoff", "dispatch"):
+                self.assertEqual(candidate[key], saved["metadata"][key])
             self.assertEqual(len(snapshot["buses"]), 2000)
         window.map_kind.set("Geographic atlas")
         window.switch_map()
@@ -263,3 +272,73 @@ class DesktopInterconnectionTests(unittest.TestCase):
         self.assertFalse(window.atlas.find_withtag("gnn_alert"))
         self.assertIn("disabled", timeline.save.state())
         self.assertIn("disabled", timeline.verify_sample.state())
+
+    def test_texas_dispatch_follows_candidates_audit_and_hourly_network(self) -> None:
+        from GNN.aeg_case import load_demo
+        from GNN.aeg_dispatch import source_limit_message
+        from GNN.aeg_tk_interconnection import InterconnectionWindow
+        from GNN.aeg_workspace import Workspace
+
+        self.window.destroy()
+        self.app.replace(Workspace(load_demo("activsg2000")))
+        window = InterconnectionWindow(self.app)
+        window.outages.selection_clear(0, "end")
+        window.set_profile([dict(hour=1, background_factor=1.015, project_fraction=1.)], "High demand")
+        timeline = window.gnn_timeline
+        with patch.object(window, "choose_device", side_effect=lambda label, action: action("cpu")), \
+             patch("tkinter.messagebox.showerror") as errors:
+            timeline.start()
+            self.wait_for_study()
+            timeline.audit()
+            self.wait_for_study()
+            timeline.confirm()
+            self.wait_for_study()
+            errors.assert_not_called()
+            fixed = window.drawing_ws.report
+            self.assertEqual((fixed["dispatch"], fixed["status"]), ("fixed", "converged"))
+            violation = fixed["source_limit_violations"][0]
+            warning = source_limit_message(violation)
+            self.assertIn("MW", warning)
+            self.assertIn(warning, window.map_status.get())
+            self.assertIn("Mvar", window.map_status.get())
+            self.assertIn(warning, timeline.audit_summary.get())
+            window.inspect_equipment("bus:2132")
+            self.assertIn(warning, window.map_status.get())
+
+            window.dispatch.set("headroom")
+            self.assertIsNone(timeline.report)
+            self.assertIsNone(timeline.audit_report)
+            self.assertIsNone(window.drawing_ws)
+            self.assertIn("disabled", window.snapshot_export.state())
+            timeline.start()
+            self.wait_for_study()
+            self.assertEqual(timeline.report["metadata"]["dispatch"], "headroom")
+            timeline.audit()
+            self.wait_for_study()
+            self.assertEqual(timeline.audit_report["metadata"]["dispatch"], "headroom")
+            self.assertEqual(timeline.audit_report["summary"]["fully_accepted_hours"], 1)
+            timeline.confirm()
+            self.wait_for_study()
+            candidate = window.drawing_ws.report
+            self.assertEqual(candidate["gnn_candidate"]["dispatch"], "headroom")
+            self.assertEqual(candidate["dispatch"], "headroom")
+            self.assertEqual(candidate["gnn_candidate"]["schedule_sha256"],
+                             candidate["dispatch_summary"]["schedule_sha256"])
+            self.assertIn(f"{candidate['dispatch_summary']['change_mw']:+.3f} MW", window.map_status.get())
+            self.assertNotIn(warning, window.map_status.get())
+
+            window.calculate()
+            self.wait_for_study()
+            self.assertEqual(window.report["metadata"]["dispatch"], "headroom")
+            window.open_snapshot()
+            self.wait_for_study()
+            errors.assert_not_called()
+            snapshot = window.drawing_ws.report
+            self.assertNotIn("gnn_candidate", snapshot)
+            self.assertEqual(snapshot["dispatch"], "headroom")
+            self.assertEqual(snapshot["dispatch_summary"]["schedule_sha256"],
+                             candidate["dispatch_summary"]["schedule_sha256"])
+            window.dispatch.set("fixed")
+            self.assertIsNone(window.report)
+            self.assertIsNone(timeline.report)
+            self.assertIsNone(window.drawing_ws)

@@ -11,6 +11,7 @@ import pandas as pd
 from .activs_geography import DEMO_CASE
 from .activs_model import TARGET, load_model
 from .activs_source import SOURCE_SHA256, load_activs
+from .aeg_dispatch import check_schedule, dispatch_metadata, plan_dispatch, source_limit_message
 from .aeg_interconnection import demand_for_project, solve_interconnection_snapshot
 from .aeg_workspace import Workspace
 from .demo_assets import screen_directory
@@ -44,8 +45,15 @@ def reference_voltage_flags(reference: dict, nominal_kv: pd.Series, min_kv_exclu
     """Classify the accepted AC voltages on the intersection of checkpoint and study bus scopes."""
     if reference["status"] != "converged":
         raise ValueError(f"The Texas voltage comparison requires a fully supplied AC solution ({reference['status']}).")
-    if any(row["pp_table"] == "ext_grid" for row in reference["source_limit_violations"]):
-        raise ValueError("The AC reference source exceeds its declared capability for this operating point.")
+    violations = reference["source_limit_violations"]
+    if violations:
+        raise ValueError("AC source outside declared capability. " + source_limit_message(violations[0]))
+    if reference.get("dispatch") == "headroom":
+        injections = reference["generator_injections"]
+        if len(injections) != reference["dispatch_summary"]["online_units"] or any(
+                row.get(key) is None or not isfinite(row[key])
+                for row in injections.values() for key in ("p_mw", "q_mvar")):
+            raise ValueError("The AC solution lacks finite MW or Mvar readings for every scheduled source.")
     active_sources = [source for source in reference["reference_sources"] if source["in_service"]]
     balance = ("p_mw", "q_mvar", "min_p_mw", "max_p_mw", "min_q_mvar", "max_q_mvar")
     if not active_sources or any(source[key] is None or not isfinite(source[key])
@@ -70,6 +78,13 @@ def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str
     mw = inputs["peak_mw"] * profile["project_fraction"]
     demand = demand_for_project(inputs["bus_id"], mw, inputs["power_factor"], profile["background_factor"])
     demand.apply(net, {row.equipment_id: row for row in ws.case.equipment.itertuples()})
+    dispatch = inputs.get("dispatch", "fixed")
+    planner = plan_dispatch(ws.case, ws.edits, ws.parameters, dispatch)
+    digest = None
+    if planner is not None:
+        schedule = planner.schedule(demand.background_factor, demand.p_mw)
+        planner.apply(net, schedule)
+        digest = planner.digest(schedule)
     if post:
         net.line.at[int(ws._item(outage).pp_index), "in_service"] = False
     # This feature represented total relative real demand during training. Include the project MW.
@@ -78,7 +93,9 @@ def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str
     scores, _, _ = voltage_scores(model.to(backend), base, net, scale, post, backend)
     reference = solve_interconnection_snapshot(ws, bus_id=inputs["bus_id"], requested_mw=mw,
                                               power_factor=inputs["power_factor"],
-                                              background_factor=profile["background_factor"], outage=outage)
+                                              background_factor=profile["background_factor"], outage=outage,
+                                              dispatch=dispatch)
+    check_schedule(dispatch, digest, reference.get("dispatch_summary"))
     truth = reference_voltage_flags(reference, net.bus.vn_kv, limits.min_kv_exclusive)
     predicted = pd.Series(decision(scores, contract["validation_cutoff"]), index=net.bus.index).loc[truth.index]
     counts = compare_alerts(predicted, truth)
@@ -93,6 +110,7 @@ def texas_voltage_comparison(ws: Workspace, inputs: dict, hour: int, device: str
         except (ValueError, FileNotFoundError) as exc:
             unavailable["thermal"] = str(exc)
     return dict(hour=hour, bus_id=inputs["bus_id"], requested_mw=mw, device=device, outage=outage,
+                **dispatch_metadata(dispatch), dispatch_summary=reference.get("dispatch_summary"),
                 runtime=execution_device(next(model.parameters()).device),
                 source_sha256=ws.case.source_sha256, targets=targets, unavailable=unavailable, voltage_band_pu=band,
                 nominal_kv_exclusive_min=max(limits.min_kv_exclusive, TARGET["nominal_kv_exclusive_min"]),

@@ -19,6 +19,7 @@ import pandapower as pp
 from pandapower.topology import unsupplied_buses
 
 from .ac_solver_settings import SOLVER
+from .aeg_dispatch import dispatch_assumption, dispatch_metadata, plan_dispatch
 from .aeg_parameters import apply_parameters
 from .activs_source import SOURCE_SHA256 as ACTIVS_SHA256
 
@@ -301,7 +302,7 @@ def _device_bus_injections(case: AegCase, net: Any, solved: bool, project_load: 
 def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits: StudyLimits | None = None,
                outage: str | None = None, parameters: Mapping[str, Mapping[str, float | None]] | None = None,
                include_injections: bool = False, include_device_readings: bool = False,
-               demand: DemandOverlay | None = None) -> dict:
+               demand: DemandOverlay | None = None, dispatch: str = "fixed") -> dict:
     """Solve one model copy, retaining original IDs, explicit unsupplied buses and applied ratings."""
     limits = limits or StudyLimits()
     edits = {} if edits is None else dict(edits)
@@ -313,6 +314,12 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
         equipment = inventory[uid]
         _set_service(net, equipment.pp_table, equipment.pp_index, bool(active))
     project_load = demand.apply(net, inventory) if demand is not None else None
+    planner = plan_dispatch(case, edits, setpoints, dispatch)
+    if planner is not None:
+        if demand is None or (outage is not None and inventory[outage].pp_table not in _SIDES):
+            raise ValueError("Sharing MW by headroom requires hourly demand and an intact or circuit-outage state.")
+        schedule = planner.schedule(demand.background_factor, demand.p_mw)
+        planner.apply(net, schedule)
     # This controlled runner uses its recorded options, including for imported cases.
     net.user_pf_options = {}
     disconnected = unsupplied_buses(net, respect_switches=True)
@@ -367,8 +374,8 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
                 solver=dict(engine="pandapower", version=pp.__version__, options=_OPTIONS.copy(),
                             runner_sha256=_implementation_hash(), base_mva=float(net.sn_mva), frequency_hz=float(net.f_hz)),
                 limits=asdict(limits), voltage_comparison_tolerance_pu=_VOLTAGE_EPSILON,
-                assumptions=["Balanced positive-sequence AC Newton–Raphson. Source commitment and setpoints follow the edited case.",
-                             "Fixed taps and shunt steps. No automatic redispatch or corrective switching. Reference sources balance demand and losses.",
+                assumptions=["Balanced positive-sequence AC Newton–Raphson. Fixed taps and shunt steps, no corrective switching.",
+                             dispatch_assumption(dispatch),
                              "Generator reactive limits enabled. Declared P/Q bounds checked separately from convergence.",
                              "Current and transformer loading use pandapower current utilization. MVA loading uses the largest energized terminal MVA.",
                              "Unsupplied scheduled load sums nominal P/Q times scaling for active loads on islands without a reference. Loads explicitly removed or on out-of-service buses are excluded.",
@@ -377,6 +384,9 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
                 reference_sources=_references(case, net, solved), source_limit_violations=source_violations,
                 buses=buses, branches=branches)
     if demand is not None:
+        report.update(dispatch_metadata(dispatch))
+        if planner is not None:
+            report["dispatch_summary"] = planner.summary(schedule)
         report["demand_overlay"] = asdict(demand)
         report["assumptions"].append("Background multiplier applies to edited load MW and Mvar via source scaling. "
                                      "The additive project is constant PQ, independently of the background multiplier.")
@@ -384,13 +394,18 @@ def solve_case(case: AegCase, edits: Mapping[str, bool] | None = None, *, limits
         report["device_bus_injections"] = _device_bus_injections(case, net, solved, project_load)
         report["assumptions"].append("Device bus injections are solved MW and Mvar, positive into the device's bus.")
     if include_injections:
-        # EPC saved snapshots contain actual terminal injections for each unit.
-        report["generator_injections"] = {
-            uid: {key: _number(net["res_" + item.pp_table].at[item.pp_index, key])
-                  for key in ("p_mw", "q_mvar")}
-            for uid, item in inventory.items() if item.pp_table in ("ext_grid", "gen", "sgen")
-            and solved and net[item.pp_table].at[item.pp_index, "in_service"]
-        }
+        # pandapower can fill isolated sources with zeros. Only a supplied terminal
+        # can establish a genuine zero injection, including for EPC snapshots.
+        supplied = active_buses - disconnected
+        injections = {}
+        for uid, item in inventory.items():
+            table, index = item.pp_table, item.pp_index
+            if not solved or table not in ("ext_grid", "gen", "sgen") or not net[table].at[index, "in_service"]:
+                continue
+            energized = net[table].at[index, "bus"] in supplied
+            injections[uid] = {key: _number(net["res_" + table].at[index, key]) if energized else None
+                               for key in ("p_mw", "q_mvar")}
+        report["generator_injections"] = injections
     return report
 
 

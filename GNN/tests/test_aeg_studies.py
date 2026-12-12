@@ -87,6 +87,22 @@ class StudyTests(unittest.TestCase):
         self.assertTrue(self.case.net.load.in_service.all())
         json.dumps(reports, allow_nan=False)
 
+    def test_unavailable_generator_injections_are_distinct_from_solved_zero(self) -> None:
+        pp.create_sgen(self.case.net, bus=29, p_mw=0., q_mvar=0., index=13)
+        uid = "sgen:13"
+        self.case.equipment.loc[len(self.case.equipment)] = dict(
+            equipment_id=uid, pp_table="sgen", pp_index=13, in_service=True)
+        base = solve_case(self.case, include_injections=True)
+        self.assertEqual(base["generator_injections"][uid], {"p_mw": 0., "q_mvar": 0.})
+        for outage in ("branch:9", "bus:403"):
+            with self.subTest(outage=outage):
+                result = solve_case(self.case, outage=outage, include_injections=True, include_device_readings=True)
+                self.assertEqual(result["generator_injections"][uid], {"p_mw": None, "q_mvar": None})
+                self.assertNotIn(uid, result["device_bus_injections"])
+                self.assertIsNotNone(result["generator_injections"]["ext_grid:4"]["p_mw"])
+        offline = solve_case(self.case, outage=uid, include_injections=True)
+        self.assertNotIn(uid, offline["generator_injections"])
+
     def test_missing_rating_scope_and_voltage_bands(self) -> None:
         self.case.branches.loc[0, "rating_mva"] = np.nan
         base = solve_case(self.case, limits=StudyLimits(min_kv_exclusive=20.))

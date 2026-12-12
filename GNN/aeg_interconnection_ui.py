@@ -11,6 +11,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from .aeg_dispatch import check_schedule, dispatch_assumption, source_limit_message
 from .aeg_interconnection import run_interconnection
 from .aeg_interconnection_drawing import delivery_chart, inspect_hour, state_details
 from .aeg_interconnection_io import MAX_PROFILE_BYTES, demo_profile, read_profile_csv, report_csv, storage_requirement
@@ -47,6 +48,15 @@ def _inputs(ws: Workspace) -> tuple[dict, dict] | None:
     power_factor = pf.number_input("Lagging power factor", min_value=0.001, max_value=1.0,
                                    value=0.95, format="%.3f", step=0.01,
                                    help="The study derives positive reactive demand from each hour’s project MW.")
+    dispatch = "fixed"
+    if texas:
+        labels = {"fixed": "Fixed generation", "headroom": "Share MW by headroom"}
+        dispatch = st.radio("Generator dispatch", list(labels), format_func=labels.get, horizontal=True,
+                            help="Applies to the GNN screen, AC verification, load relief and rating sensitivity.")
+        st.caption(dispatch_assumption(dispatch))
+        if dispatch == "headroom" and (ws.edits or ws.parameters):
+            st.warning("Sharing MW requires the original Texas case. Select fixed generation to keep your edits.")
+            return None
     modes = ["Texas project hour", "Synthetic Texas year", "Example profile", "Upload CSV"] if texas else ["Example profile", "Upload CSV"]
     mode = st.radio("Hourly profile", modes, horizontal=True)
     profile = demo_profile()
@@ -99,7 +109,8 @@ def _inputs(ws: Workspace) -> tuple[dict, dict] | None:
     outages = st.multiselect("Independent circuit outages", branch_ids, default=initial, format_func=labels.get,
                              key=outage_key,
                              help="The intact network is always included. Each selection removes one circuit from the working network for the entire profile.")
-    return {"bus_id": bus_id, "peak_mw": peak, "power_factor": power_factor, "profile": profile, "outages": outages}, source
+    return dict(bus_id=bus_id, peak_mw=peak, power_factor=power_factor, profile=profile, outages=outages,
+                dispatch=dispatch), source
 
 
 def _signature(ws: Workspace, request: dict, source: dict) -> str:
@@ -272,10 +283,13 @@ def _verify_candidate(ws: Workspace, request: dict, signature: str, screen: dict
         entered = dict(request, profile=[dict(request["profile"][hour - 1], hour=1)], outages=[outage] if outage else [])
         try:
             result = _run_progress(run_interconnection, ws, **entered)
-        except (ValueError, ArithmeticError, RuntimeError) as exc:
+            state_row = next(r for r in result["rows"] if r["outage"] == outage)
+            check_schedule(request["dispatch"], candidate.get("schedule_sha256"), state_row.get("project_dispatch"))
+        except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError) as exc:
             st.error(f"The selected hour could not be verified. {exc}")
             return
         result["metadata"]["gnn_candidate"] = dict(source_profile_hour=hour, selected_outage=outage,
+                                                   dispatch=request["dispatch"], schedule_sha256=candidate.get("schedule_sha256"),
                                                    profile_hours=len(request["profile"]), selected_input=request["profile"][hour-1],
                                                    checkpoint_sha256=screen["metadata"]["checkpoint_sha256"],
                                                    screen_started_utc=screen["metadata"]["started_utc"],
@@ -319,7 +333,8 @@ def _sampled_voltage_check(ws: Workspace, screen: dict, signature: str) -> None:
         st.write(f"Sampled **{summary['sampled_hours']:,} of {hours:,} profile hours**. "
                  f"AC accepted {summary['accepted_states']:,} of {summary['attempted_states']:,} hour / network pairs "
                  f"and rejected {summary['rejected_states']:,}.")
-        st.caption(f"The sample covers {summary['assessed_bus_states']:,} assessed bus observations. "
+        st.caption(f"All selected network states qualified in {summary['fully_accepted_hours']:,} sampled hours. "
+                   f"The sample covers {summary['assessed_bus_states']:,} assessed bus observations. "
                    "Each alert or violation count uses one bus in one accepted hour and network state as its unit.")
         labels = {"outage": "Network state", "attempted_states": "Attempted states", "accepted_states": "Accepted states",
                   "rejected_states": "Rejected states", "detected": "Detected violations", "false_alerts": "False alerts",
@@ -330,18 +345,53 @@ def _sampled_voltage_check(ws: Workspace, screen: dict, signature: str) -> None:
         metrics["prior_f1"] = [row["intact_prior"]["violation_f1"] for row in audit["by_topology"]]
         st.dataframe(metrics[list(labels)].rename(columns=labels), hide_index=True, use_container_width=True)
         st.caption("The intact-prior baseline applies each network state's voltage limits to the intact base-case voltages.")
-        if summary["rejected_states"]:
-            rows = pd.DataFrame(audit["rows"])[["hour", "outage", "status", "reason"]]
-            rows["outage"] = rows["outage"].fillna("Intact network")
-            st.dataframe(rows.rename(columns={"hour": "Hour", "outage": "Network state", "status": "AC status",
-                                              "reason": "Reason"}), hide_index=True, use_container_width=True)
+        _audit_states(audit)
         st.download_button("Download sample verification (JSON)", json.dumps(audit, allow_nan=False),
-                           f"{ws.case.case_id}-voltage-sample.json", "application/json", key="ix_audit_json")
+                           f"{ws.case.case_id}-{audit['metadata']['dispatch']}-voltage-sample.json",
+                           "application/json", key="ix_audit_json")
+
+
+def _audit_states(audit: dict) -> None:
+    """Show solver status separately from eligibility, with reference injections and source IDs."""
+    rejected = audit["summary"]["rejected_states"]
+    if rejected:
+        st.warning(f"{rejected:,} states were excluded from scoring. Check the solver and source limits below.")
+    review = ["All sampled states", "Missed violations", "False alerts"]
+    if rejected:
+        review.insert(0, "Rejected states")
+    selected = st.radio("Review sample", review, horizontal=True)
+    rows = []
+    for item in audit["rows"]:
+        if ((selected == "Rejected states" and item["status"] != "rejected")
+                or (selected == "Missed violations" and not item.get("missed"))
+                or (selected == "False alerts" and not item.get("false_alerts"))):
+            continue
+        ref = next((r for r in item["reference_sources"] if r["in_service"]), {})
+        row = {"Hour": item["hour"], "Network state": item["outage"] or "Intact network",
+               "AC solve": item["ac_status"], "Scoring": item["status"], "Reason": item["reason"],
+               "Reference": ref.get("equipment_id"), "Reference MW": ref.get("p_mw"),
+               "Reference Mvar": ref.get("q_mvar")}
+        if item["source_limit_violations"]:
+            row["Reason"] = " ".join(source_limit_message(v) for v in item["source_limit_violations"])
+        if item["dispatch_summary"]:
+            row["Schedule change (MW)"] = item["dispatch_summary"]["change_mw"]
+        for field, label in (("missed_bus_ids", "Missed bus IDs"), ("false_alert_bus_ids", "False alert bus IDs")):
+            row[label] = ", ".join(map(str, item[field])) if field in item else None
+        rows.append(row)
+    if rows:
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    else:
+        st.caption("No sampled states match this filter.")
+
+
+def _clear_screen() -> None:
+    for name in ("timeline", "audit", "candidate", "candidate_snapshot"):
+        st.session_state.pop(f"aeg_interconnection_{name}", None)
 
 
 def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
     if ws.case.case_id != "activsg2000":
-        st.session_state.pop("aeg_interconnection_audit", None)
+        _clear_screen()
         return
     with st.expander("Screen the hourly profile with the Texas voltage GNN"):
         from .gnn_device import available_devices
@@ -350,8 +400,7 @@ def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
         st.caption("Score the original synthetic Texas network before running AC. A GNN alert identifies a candidate bus for verification.")
         key = (signature, device)
         if st.button("Run GNN voltage screen"):
-            st.session_state.pop("aeg_interconnection_timeline", None)
-            st.session_state.pop("aeg_interconnection_audit", None)
+            _clear_screen()
             try:
                 from .aeg_interconnection_timeline import screen_voltage_timeline
                 screening = _run_progress(screen_voltage_timeline, ws, **request, device=device)
@@ -360,7 +409,7 @@ def _texas_voltage_screen(ws: Workspace, request: dict, signature: str) -> None:
                 st.error(f"Profile screening stopped. {exc}")
         saved = st.session_state.get("aeg_interconnection_timeline")
         if saved is None or saved[0] != key:
-            st.session_state.pop("aeg_interconnection_audit", None)
+            _clear_screen()
             return
         output = saved[1]
         summary = output["summary"]
@@ -388,7 +437,7 @@ def interconnection_view(ws: Workspace) -> None:
     inputs = _inputs(ws)
     if inputs is None:
         st.session_state.pop("aeg_interconnection_result", None)
-        st.session_state.pop("aeg_interconnection_audit", None)
+        _clear_screen()
         return
     request, source = inputs
     signature = _signature(ws, request, source)
@@ -408,7 +457,7 @@ def interconnection_view(ws: Workspace) -> None:
             st.session_state.pop(f"aeg_interconnection_{name}", None)
         try:
             report = _run_progress(run_interconnection, ws, **request)
-        except (ValueError, ArithmeticError, RuntimeError) as exc:
+        except (ValueError, ArithmeticError, OSError, ImportError, RuntimeError) as exc:
             st.error(f"Interconnection study stopped. {exc}")
             return
         report["metadata"]["profile_source"] = source

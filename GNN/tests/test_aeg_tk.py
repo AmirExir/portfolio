@@ -8,7 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 try:
     import tkinter as tk
@@ -21,6 +21,28 @@ DEMO = Path(__file__).resolve().parents[1] / "demo"
 
 @unittest.skipIf(tk is None, "Python's optional Tk binding is unavailable")
 class DesktopCaseTests(unittest.TestCase):
+    def test_one_line_distinguishes_report_outage_and_unsupplied_bus(self) -> None:
+        from GNN.aeg_case import load_demo
+        from GNN.aeg_tk_widgets import OneLine
+        from GNN.aeg_workspace import Workspace
+
+        # Capture drawing commands without starting a Tk event loop.
+        canvas = MagicMock()
+        canvas.winfo_width.return_value = 640
+        canvas.winfo_height.return_value = 480
+        ws = Workspace(load_demo("raw3"))
+        ws.execute("run_contingencies", outages=["generator:205:G2", "bus:205"])
+        OneLine.draw(canvas, ws)
+        colors = {call.kwargs["tags"][0]: call.kwargs["outline"] for call in canvas.create_oval.call_args_list}
+        self.assertNotEqual(colors["uid=generator:205:G2"], colors["uid=generator:101:G1"])
+        self.assertTrue(ws.active("generator:205:G2"))
+        ws.selected_report = "N−1 · bus:205"
+        canvas.reset_mock()
+        OneLine.draw(canvas, ws)
+        labels = [call.kwargs["text"] for call in canvas.create_text.call_args_list]
+        self.assertTrue(any("205" in label and "Out of service" in label for label in labels))
+        self.assertTrue(any("330" in label and "Unsupplied" in label for label in labels))
+
     def test_terminal_launch_commands_show_desktop_help(self) -> None:
         package_dir = DEMO.parent
         env = os.environ.copy()

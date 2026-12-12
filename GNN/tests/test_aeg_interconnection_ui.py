@@ -23,6 +23,35 @@ def open_study(case: str = "raw3") -> AppTest:
 
 
 class BrowserInterconnectionTests(unittest.TestCase):
+    def test_dispatch_follows_candidate_drawing_and_invalidates_sample(self) -> None:
+        app = open_study("activsg2000")
+        self.assertEqual(widget(app.radio, "Generator dispatch").value, "fixed")
+        widget(app.radio, "Generator dispatch").set_value("headroom").run()
+        widget(app.selectbox, "Profile screening device").select("cpu").run()
+        widget(app.button, "Run GNN voltage screen").click().run()
+        widget(app.button, "Verify sampled hours with AC").click().run()
+        self.assertFalse(app.exception or app.error)
+        audit = app.session_state.aeg_interconnection_audit[1]
+        self.assertEqual(audit["metadata"]["dispatch"], "headroom")
+        self.assertEqual(audit["summary"]["fully_accepted_hours"], 1)
+        table = next(df.value for df in app.dataframe if "Schedule change (MW)" in df.value.columns)
+        self.assertEqual(len(table), 2)
+        self.assertGreater(table["Schedule change (MW)"].min(), 24.)
+        widget(app.radio, "Review sample").set_value("Missed violations").run()
+        widget(app.button, "Verify selected hour with AC").click().run()
+        self.assertFalse(app.exception or app.error)
+        candidate = app.session_state.aeg_interconnection_candidate[1]["metadata"]["gnn_candidate"]
+        snapshot = app.session_state.aeg_interconnection_candidate_snapshot[1]
+        self.assertEqual(snapshot["dispatch"], "headroom")
+        self.assertEqual(candidate["schedule_sha256"], snapshot["dispatch_summary"]["schedule_sha256"])
+        units = next(df.value for df in app.dataframe if "Base setpoint (MW)" in df.value.columns)
+        self.assertEqual(units["AC (MW)"].count(), 432)
+        widget(app.radio, "Generator dispatch").set_value("fixed").run()
+        for name in ("timeline", "audit", "candidate", "candidate_snapshot"):
+            self.assertNotIn(f"aeg_interconnection_{name}", app.session_state)
+        self.assertNotIn("Verify selected hour with AC", [button.label for button in app.button])
+        self.assertFalse(app.get("plotly_chart"))
+
     def test_sampled_texas_voltage_check_tracks_screen_and_sampling_inputs(self) -> None:
         app = open_study("activsg2000")
         widget(app.selectbox, "Profile screening device").select("cpu").run()

@@ -13,6 +13,7 @@ import torch
 from pandapower.topology import unsupplied_buses
 
 from .activs_model import TARGET, load_model
+from .aeg_dispatch import dispatch_metadata, plan_dispatch
 from .aeg_interconnection import Progress, demand_for_project
 from .aeg_interconnection_io import validate_profile
 from .aeg_interconnection_texas import checked_texas_base
@@ -28,7 +29,7 @@ _BATCH = 16
 @torch.inference_mode()
 def screen_voltage_timeline(ws: Workspace, *, bus_id: int, peak_mw: float, power_factor: float,
                             profile: list[dict], outages: list[str], device: str,
-                            progress: Progress | None = None) -> dict:
+                            progress: Progress | None = None, dispatch: str = "fixed") -> dict:
     """Score all hours in small disjoint graph batches, without using project AC results as inputs."""
     started = datetime.now(timezone.utc).isoformat()
     start = perf_counter()
@@ -43,6 +44,7 @@ def screen_voltage_timeline(ws: Workspace, *, bus_id: int, peak_mw: float, power
     backend = checked_device(device)
     states = (None, *outages)
     base = checked_texas_base(ws, states)
+    planner = plan_dispatch(ws.case, ws.edits, ws.parameters, dispatch)
     model, contract = load_model(screen_directory("ieee") / "activsg2000-prior-voltage.gmodel")
     model.to(backend).eval()
     bus_row = base.bus.index.get_loc(bus_id)
@@ -76,11 +78,18 @@ def screen_voltage_timeline(ws: Workspace, *, bus_id: int, peak_mw: float, power
             if progress:
                 progress(state_index * len(unique) + offset, total, f"Screening {outage or 'intact network'}")
             features = []
+            digests = []
             for background, fraction in selected:
                 x = template.copy()
                 x[:, [mw_col, q_col]] *= background
                 x[bus_row, mw_col] += project.p_mw * fraction
                 x[bus_row, q_col] += project.q_mvar * fraction
+                if planner is not None:
+                    schedule = planner.schedule(background, project.p_mw * fraction)
+                    x[:, gen_col] = planner.bus_mw(schedule)
+                    digests.append(planner.digest(schedule))
+                else:
+                    digests.append(None)
                 x[:, scale_col] = x[:, mw_col].sum() / total_mw
                 extra = reference_features(base_vm, base_pq, x[:, [mw_col, q_col, gen_col]], post)
                 features.append(np.column_stack((x, extra)))
@@ -89,11 +98,11 @@ def screen_voltage_timeline(ws: Workspace, *, bus_id: int, peak_mw: float, power
             scores = model(tensor, edges).softmax(dim=1)[:, 1].reshape(len(selected), n_buses).cpu().numpy()[:, mask]
             if not np.isfinite(scores).all():
                 raise ValueError("The transmission voltage GNN produced a nonfinite score.")
-            for pair, score in zip(selected, scores, strict=True):
+            for pair, score, digest in zip(selected, scores, digests, strict=True):
                 highest = int(np.argmax(score))
                 flagged = tuple(monitored_ids[score >= contract["validation_cutoff"]].tolist())
                 group = alert_sets.setdefault(flagged, len(alert_sets))
-                per_state[pair] = dict(alert_buses=len(flagged), alert_set=group,
+                per_state[pair] = dict(alert_buses=len(flagged), alert_set=group, schedule_sha256=digest,
                                        highest_score=float(score[highest]), highest_score_bus_id=int(monitored_ids[highest]))
         by_state[outage] = per_state
     if progress:
@@ -105,6 +114,7 @@ def screen_voltage_timeline(ws: Workspace, *, bus_id: int, peak_mw: float, power
                              states_with_alerts=sum(r["alert_buses"] > 0 for r in rows),
                              model_graphs=total, device=device, elapsed_seconds=perf_counter() - start),
                 metadata=dict(case_id=ws.case.case_id, source_sha256=ws.case.source_sha256, bus_id=project.bus_id,
+                              **dispatch_metadata(dispatch),
                               peak_mw=project.p_mw, power_factor=power_factor, profile=normalized, outages=list(outages),
                               limits=asdict(ws.limits), checkpoint_target=TARGET, assessed_buses=int(mask.sum()),
                               checkpoint_sha256=contract["artifact_sha256"], cutoff=contract["validation_cutoff"],

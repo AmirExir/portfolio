@@ -56,6 +56,8 @@ Choose **Study → Interconnection planning** or **Interconnection** on the tool
 
 For GPU screening, open **File → Public library → ACTIVSg2000 synthetic Texas**, then **Interconnection → Synthetic Texas year → Screen voltage with GNN**. Select an available GPU. Choose an hour under **Voltage GNN candidates** and **Verify selected state with AC**. Open **Hourly network** to inspect the results on the geographic atlas.
 
+Choose **Fixed generation** or **Share MW by headroom** before screening. In **Voltage GNN candidates**, set **Sample hours** and **Seed**, then choose **Verify sample with AC**. Save the sample JSON before changing dispatch. The previous results clear when inputs change. [Compare dispatch scenarios on matching hours and outages](AEGLAB_HELP.md#interconnection)
+
 ## Dynamics
 
 The window initially shows the teaching RAW/DYR pair. **Open study files** selects the dynamics network and machine/control models explicitly. **Read IDV or PY event** imports the supported numerical run, apply, clear and recovery sequence from a PSS®E response file or literal Python calls. The reader inspects the statements as data and never executes the selected file. The form displays bus, absolute application and clearing times, run horizon and fault impedance on the network base. Native project scripts or DLLs require their vendor environment. A configured ANDES worker runs the original pair and event and returns bus and machine channels. Working AC edits require a corresponding updated RAW and matching DYR to study the revised initial model. [Dynamic solver setup](AEGLAB.md#stability-and-emt)

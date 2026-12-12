@@ -12,6 +12,7 @@ from random import Random
 import pandas as pd
 
 from .activs_model import TARGET, feature_hashes
+from .aeg_dispatch import check_schedule, dispatch_metadata, plan_dispatch
 from .aeg_interconnection import Progress, solve_interconnection_snapshot
 from .aeg_interconnection_io import validate_profile
 from .aeg_interconnection_texas import checked_texas_base, reference_voltage_flags
@@ -62,7 +63,7 @@ def _selected_predictions(screen: dict, hours: list[int], states: tuple[str | No
         expected_mw = screen["metadata"]["peak_mw"] * profile[row["hour"] - 1]["project_fraction"]
         if row["requested_mw"] != expected_mw:
             raise ValueError("The recorded candidate demand differs from the screened hourly profile.")
-        decisions[key] = ids
+        decisions[key] = ids, row.get("schedule_sha256")
     if decisions.keys() != wanted:
         raise ValueError("The voltage screen is missing a sampled hour or network state.")
     return decisions
@@ -94,6 +95,17 @@ def audit_voltage_timeline(ws: Workspace, screen: dict, *, sample_hours: int, se
         raise ValueError("The recorded voltage screen disagrees with the AC monitoring scope.")
     hours = sorted(Random(seed).sample(range(1, len(profile) + 1), sample_hours))
     decisions = _selected_predictions(screen, hours, states, profile, monitored)
+    dispatch = meta.get("dispatch", "fixed")
+    planner = plan_dispatch(ws.case, ws.edits, ws.parameters, dispatch)
+    # Verify the entire selected sample before incurring the cost of any project power flows.
+    for hour in hours:
+        item = profile[hour - 1]
+        expected = None
+        if planner is not None:
+            schedule = planner.schedule(item["background_factor"], meta["peak_mw"] * item["project_fraction"])
+            expected = planner.summary(schedule)
+        for outage in states:
+            check_schedule(dispatch, decisions[hour, outage][1], expected)
 
     # Use the same fixed intact-voltage persistence baseline as the transmission benchmark.
     prior_vm = base.res_bus.vm_pu.loc[kv.index].to_numpy()
@@ -111,9 +123,11 @@ def audit_voltage_timeline(ws: Workspace, screen: dict, *, sample_hours: int, se
                 progress(len(rows), len(decisions), f"Verifying hour {hour} · {outage or 'intact network'}")
             reference = solve_interconnection_snapshot(
                 ws, bus_id=meta["bus_id"], requested_mw=mw, power_factor=meta["power_factor"],
-                background_factor=item["background_factor"], outage=outage)
-            ids = decisions[hour, outage]
+                background_factor=item["background_factor"], outage=outage, dispatch=dispatch)
+            ids, digest = decisions[hour, outage]
+            check_schedule(dispatch, digest, reference.get("dispatch_summary"))
             row = dict(**item, outage=outage, requested_mw=mw, predicted_bus_ids=list(ids),
+                       dispatch_summary=reference.get("dispatch_summary"),
                        ac_status=reference["status"], diagnostics=reference["diagnostics"],
                        reference_sources=reference["reference_sources"],
                        source_limit_violations=reference["source_limit_violations"])
@@ -133,11 +147,12 @@ def audit_voltage_timeline(ws: Workspace, screen: dict, *, sample_hours: int, se
         progress(len(rows), len(rows), "Sampled AC verification complete")
     metadata = {k: meta[k] for k in ("case_id", "source_sha256", "bus_id", "peak_mw", "power_factor", "limits",
                                     "outages", "checkpoint_sha256", "checkpoint_target", "cutoff", "assessed_buses")}
-    metadata.update(seed=seed, selected_hours=hours, profile_hours=len(profile),
+    metadata.update(**dispatch_metadata(dispatch), seed=seed, selected_hours=hours, profile_hours=len(profile),
                     sampling="Uniform hours without replacement, paired across every screened topology.",
                     assumptions=reference["assumptions"],
-                    reference_acceptance="Fully supplied, converged AC with positive finite bus voltages and "
-                                         "external-grid injections within declared capability.",
+                    reference_acceptance="Fully supplied, converged AC with positive finite bus voltages, "
+                                         "complete reference capability data and no declared source P/Q violations. "
+                                         "Headroom dispatch also requires all scheduled unit readings.",
                     baseline="Unchanged solved intact base voltages classified against each topology's band.",
                     screen_started_utc=meta["started_utc"], screen_runner_sha256=meta["runner_sha256"],
                     screen_device=screen["summary"]["device"], screen_torch_version=meta["torch_version"],
@@ -147,6 +162,9 @@ def audit_voltage_timeline(ws: Workspace, screen: dict, *, sample_hours: int, se
                         Path(__file__).with_name("aeg_interconnection_texas.py").read_bytes()).hexdigest(),
                     reference_pipeline_sha256=feature_hashes(),
                     started_utc=started, completed_utc=datetime.now(timezone.utc).isoformat())
-    return dict(schema_version=1, metadata=metadata, rows=rows, summary=dict(sampled_hours=sample_hours, **_aggregate(rows)),
+    rejected_hours = {r["hour"] for r in rows if r["status"] != "accepted"}
+    summary = dict(sampled_hours=sample_hours, fully_accepted_hours=sample_hours - len(rejected_hours),
+                   **_aggregate(rows))
+    return dict(schema_version=1, metadata=metadata, rows=rows, summary=summary,
                 by_topology=[dict(outage=state, **_aggregate([r for r in rows if r["outage"] == state]))
                              for state in states])
