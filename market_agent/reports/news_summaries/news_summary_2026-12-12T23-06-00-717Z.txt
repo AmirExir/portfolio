@@ -1,0 +1,23 @@
+Market brief — Dec 12, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia (NVDA) remains at the center of governance and export-control scrutiny, with multiple reports tying recent pressure on the stock and talent retention to probes involving CEO Jensen Huang and questions over chips reaching China. Business Insider reported Nvidia is giving some newer hires extra stock grants after a roughly 32% share decline, while the BBC said Huang’s testimony to U.S. lawmakers raised further questions about his handling of national-security matters; these reports describe scrutiny and questions, not proof of wrongdoing.
+Source: Business Insider, Dec 11, 2026, 3:29 PM CST, https://www.businessinsider.com/nvidia-gives-newer-hires-extra-stock-jensen-huang-probe-2026-12
+Source: BBC Business, Dec 11, 2026, 3:49 PM CST, https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo
+
+2. U.S. equities showed a partial rebound Friday after the prior sell-off, with chip stocks and airlines cited as leaders as oil prices fell. Reuters and Investopedia both reported the Nasdaq and S&P 500 ended higher or rose, while Newser said airlines helped steady indexes; the move matters because it suggests a pause in risk-off trading rather than a clear all-clear, especially with energy stocks lagging.
+Source: Google News/Reuters, Dec 11, 2026, 3:01 PM CST, https://consent.google.com/ml?continue=https://news.google.com/rss/articles/CBMirwFBVV95cUxPRzJiWG9BSUExTUhDVHpHZDVkR05DYmk1TEppdVV4X01yb0FFMDVZSkQ0ME9kUGduUzZZX0o3dF80RUZTWmhMUGJOMTlabWJFM1kzQk9NTm9QN1NJb3kwVld4M0RudXd1X3ZnaXRFWnVfRmh0MjlIdGNzSlREWnRJWEl1RjIwUi1MYVlBQ0dOaXlpX3YzbEJpcTBJNzBOX3BCSUNEbUEwY0NuM053UG1R?oc%3D5%26hl%3Den-CA%26gl%3DCA%26ceid%3DCA:en&gl=FR&hl=en-CA&cm=2&pc=n&src=1&escs=AdYY5jBUXwiEyQkWjW70O6Qs27uWYmB28JZ_fs7zBr8Y2CIqZQzZNTQ9oB_haLnVZCQmJgRlzwx27RK52L6kbrSQSuHVyRuISUtA
+Source: Google News/Investopedia, Dec 11, 2026, 3:37 PM CST, https://consent.google.com/ml?continue=https://news.google.com/rss/articles/CBMimgFBVV95cUxNTEV3UUJQM0daSU9MRjlEaUloTmhidDlWelFqb0dTTmdhemVGRlhwbDIzenQ4Q21XOVAycUxIaTBtbG13cElHb3gzRTR4LUxnelBKemRNa1h6QTdqYjRYLTAzRzE5ZVo0WjJrbXF5TkxpZDFhTUJ3V21MdVZsUHQ3VFpDLXhfcjE5bHIyeXNYVzVfUnNqOWtvaUJ3?oc%3D5&gl=FR&hl=en-US&cm=2&pc=n&src=1&escs=AdYY5jBCUw6vnKhEmaVJYSS9NGPtQqggH6IETe_iqi8fmKuIJOedLcOaNcRMTaBI3ONU5ElqlITDq1lRpuZcPl_7-SeL8hxhA4Nt
+Source: Newser, Dec 11, 2026, 3:35 PM CST, https://www.newser.com/story/401545/airlines-help-steady-indexes-after-sell-off.html
+
+3. Merlin Entertainments is reportedly set for a full takeover by Lego owner Kirkbi, according to the BBC. The report says Kirkbi plans to acquire the 52.5% of Merlin it does not already own, a potentially material private-market transaction for the theme-park operator and related leisure assets, though deal terms and final confirmation were not included here.
+Source: BBC Business, Dec 12, 2026, 1:25 AM CST, https://www.bbc.co.uk/news/articles/cmn50nrwykewo?at_medium=RSS&at_campaign=rss
+
+4. Ryanair and Jet2 were hit by a data breach affecting about 575,000 passengers combined, according to the BBC. Ryanair said around 500,000 passengers were affected and Jet2 said 75,000 customers had limited personal data impacted, raising potential regulatory, remediation, and reputational risk for both airlines.
+Source: BBC Business, Dec 12, 2026, 5:14 AM CST, https://www.bbc.co.uk/news/articles/cwgkl47djn35o?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — watch for any formal board, regulatory, or company response on the reported probes and export-control questions; bearish if scrutiny expands into concrete enforcement, mixed if concerns stay reputational.
+- Airlines/Ryanair/Jet2 — watch whether the reported breach triggers regulator action, customer claims, or broader operational fallout; bearish if disclosures widen beyond “limited personal data.”
+- U.S. airlines and broader equities — watch whether lower oil sustains margin relief for carriers and supports the broader rebound; bullish only if the move persists alongside steadier tech leadership.
+- Merlin/Kirkbi — watch for formal transaction terms, valuation, and financing details; mixed until the takeover is confirmed and pricing is known.
