@@ -1,0 +1,29 @@
+1. Most data centers planned in Texas ‘have no end-use customer under contract’ - Utility Dive
+Google News • 2026-12-11
+<ol><li>Most data centers planned in Texas ‘have no end-use customer under contract’ Utility Dive </li><li>Texas Gov. Greg Abbott lost his job over $4 trillion of unbuilt data centers. His new audit exposes a lot more than missing customers Fortune </li><…
+https://consent.google.com/ml?continue=https://news.google.com/rss/articles/CBMiswFBVV95cUxOa1VHREpadEF1U1B2Rnlwby1OMjJmVFRjV3d0UTJ0ZTlyaVJNbXAxS2d1SUI0SmNjRlpuNzQ5SkZGSkViOHBxN1c2RGtjUURpaFhEa0R4ZWhRdlA4bk9BTE9OX0oyTk4wVkVqM0NMQUlGV25mS3pDZ2tmSHZWS3dCOUd4Q3hrRUVsLXNIdV9tOFU5Wmk3XzRITzFhQ2hPTFhPZ3JTdUdjTTdFUVIzajZoak1XUQ?oc%3D5&gl=FR&hl=en-US&cm=2&pc=n&src=1&escs=AdYY5jBTgYJ-bIXyU8vcONHoesoM5_kAjWFHMPpUiC65b9v6IPfepPBKXgvDzvWY_-9NCgO_laM_vMd4-zS8e9aH3Yz2V6NkfeAj
+
+2. Data Centers Threaten To Triple Texas Power Demand by 2032
+Biztoc.com • 2026-12-11
+Proposed data center developments across Texas could lead to a massive surge in electricity demand by 2032 if they go ahead as planned, according to a new report from the state’s power grid operator. Thursday’s report from the Electric Reliability Council of …
+https://biztoc.com/x/0b0c474e36edc117
+
+3. Texas Gov. Greg Abbott lost his job over $4 trillion of unbuilt data centers. His new audit exposes a lot more than missing customers
+Fortune • 2026-12-11
+“Most facilities are seeking interconnection before they have a customer,” the state’s grid operator found: about two-thirds of them.
+https://fortune.com/2026/12/11/texas-greg-abbott-data-center-audit-ercot-no-customers-hinojosa/
+
+4. Two-thirds of proposed Texas data centers have no customers lined up, audit finds
+Business Insider • 2026-12-11
+An audit found that the majority of proposed AI data centers in Texas have no customers on deck to use them.
+https://www.businessinsider.com/texas-ai-data-centers-ercot-audit-ownership-customers-2026-12
+
+5. Most Data Centers Planned for Texas Don’t Yet Have Customers
+Insurance Journal • 2026-12-11
+Two-thirds of the data-center projects seeking to hook up to Texas’ power supplies don’t yet have a customer, according to the state’s grid operator, highlighting the uncertainty over the pace of the AI buildout. Of the 429 facilities seeking a …
+https://www.insurancejournal.com/news/southcentral/2026/12/11/895564.htm
+
+6. 400-megawatt Texas AI data center pauses construction amid uncertainty about electrical grid connection
+Tom's Hardware UK • 2026-12-11
+The Stampede data center in Temple, Texas, is one of the few projects that were reclassified and not give then green light to connect to the grid after ERCOT's audit.
+https://www.tomshardware.com/tech-industry/data-centers/400-megawatt-texas-ai-data-center-pauses-construction-amid-uncertainty-about-electrical-grid-connection-operator-complains-of-unfair-ercot-reclassification-following-governor-abbot-moratorium
