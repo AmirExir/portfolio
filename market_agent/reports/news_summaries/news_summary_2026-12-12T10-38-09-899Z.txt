@@ -1,0 +1,32 @@
+Market brief — Dec 12, 2026, 4:07 AM CST
+
+What matters:
+1. Nvidia (NVDA) remains at the center of the AI-market reset, with new reporting that it is changing how it supplies new chips to curb diversion; MarketWatch says one analyst expects a “modest” fiscal 2028 revenue hit. That matters because tighter supply controls could add friction to already tense AI hardware demand and compliance conditions, though the article snippet does not quantify the broader financial effect.
+Source: MarketWatch — Dec 11, 2026, 4:27 PM CST
+https://www.marketwatch.com/story/nvidia-is-changing-the-way-it-supplies-its-new-chips-heres-what-that-could-mean-for-revenue-08c2ddaa?mod=mw_rss_topstories
+Source: Digitimes — Dec 11, 2026, 3:10 AM CST
+https://www.digitimes.com/news/a20261211PD208/gpu-supply-chain-demand-taiwan-nvidia.html
+
+2. AI financing fears and Fed-rate concerns drove a broad cross-asset selloff across Asia, Europe and U.S. futures in multiple reports published earlier on Dec. 11. Al Jazeera reported Taiwan and South Korea led regional declines, while Yahoo Finance and AP-linked coverage said U.S. stock futures fell and global shares sank after an inflation report; the exact trigger mix varies by outlet, so the relative weight of AI fears versus macro rates remains uncertain.
+Source: Al Jazeera English — Dec 11, 2026, 1:59 AM CST
+https://www.aljazeera.com/economy/2026/12/11/asias-stock-markets-plunge-as-ai-interest-rate-fears-rattle-investors
+Source: Google News — Dec 11, 2026, 4:00 AM CST
+https://consent.google.com/ml?continue=https://news.google.com/rss/articles/CBMirgFBVV95cUxPNzA3MW1qdE1xTnRMUzg1NXFkYmFnaTlfNFpBMG5VSXJWb3dhVnFSMHNiUUMxWC05Qm1Tb2l0SjZuS2Rsb0V2dlpldXEzM2l5X09GR0didE9oc0tlZm56eHFlSTFWeVZJTHNWbzRJNU5VQzZWeXVSQlpBNENpUFNsdkhaclhnbS1nbVhySUZSWFpQUEZNblVVUEs5dEk4NHJxZkkxeS1SWUhZd2J2WGc?oc%3D5&gl=FR&hl=en-US&cm=2&pc=n&src=1&escs=AdYY5jCdBqt6ycbi2eETW1XXZBgvHj8G4pVM2HgzIR0rh0UBdQKJqrP71iFJLHGM1CqMVAQ2m_NsqMA9gTy7gAzXpo7o1cWBON2i
+Source: Google News — Dec 11, 2026, 3:00 AM CST
+https://consent.google.com/ml?continue=https://news.google.com/rss/articles/CBMiowFBVV95cUxQeW5RS2pLR2NvaFBYWFNHTlZmQ0hkQkx2SlQ5VFRfY2dfd3FRM1JWUWcwTnpGaHZUQUdGT1Y1b3BxbmUyVHRnc1lhelc1WEhYLUZ0Ylk0YWF4TWdpTFhPZWw0NmVZVlNCVHU1Y0dJSEJCbmJsTUlyNUF1MUgtWjgwZmltTkllMk52OGxBWWtaT25rSGFNRUtza3IyWVZWOHZ1eXA0?oc%3D5&gl=FR&hl=en-US&cm=2&pc=n&src=1&escs=AdYY5jClmUHT8aEgHrNogaETh94Xe3xMW7Bu9vS1dokHmvG_Fvt56nVV03jzGF6B4fHAQkRxby2L-Rr5FQ_6rkPXuV6a9_8KMwHR
+
+3. Treasury yields and oil both moved lower, signaling a stronger risk-off tone but with different drivers. MarketWatch said the 10-year Treasury yield has fallen sharply in December as investors swing between relief and fear, while BBC reported benchmark oil prices hit their lowest since August on hopes for easing U.S.-Iran war tensions.
+Source: MarketWatch — Dec 11, 2026, 3:41 PM CST
+https://www.marketwatch.com/story/the-10-year-treasury-yield-is-falling-fast-in-december-as-investors-flip-between-relief-and-fear-c25de9fb?mod=mw_rss_topstories
+Source: BBC Business — Dec 11, 2026, 7:53 AM CST
+https://www.bbc.co.uk/news/articles/c3vg2qy2v857o?at_medium=RSS&at_campaign=rss
+
+4. Nvidia CEO Jensen Huang’s testimony to U.S. lawmakers is drawing scrutiny beyond demand and supply questions. BBC reports his remarks raised questions about his approach to national security issues and whether he had security clearance; that is a reported controversy, not proof of misconduct based on the article snippet provided.
+Source: BBC Business — Dec 11, 2026, 3:49 PM CST
+https://www.bbc.co.uk/news/articles/c3qj51gwwv2eo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — mixed; watch for any formal company clarification on supply-policy changes or evidence of customer shipment delays, which would make revenue risk more concrete.
+- Asian chip supply chain/Taiwan-Korea markets — bearish if AI financing concerns turn into canceled projects or reduced capex; that view would ease if companies reaffirm spending plans.
+- U.S. Treasurys/oil — mixed; continued falling yields with weaker risk assets would reinforce growth concerns, while stabilized yields and oil could suggest panic is fading.
+- NVDA/Washington policy risk — bearish if Huang’s testimony leads to regulatory or congressional follow-up; neutral if the issue remains political scrutiny without action.
