@@ -48,3 +48,29 @@ for (const scenario of scenarios) {
   }
   console.log(`PASS: ${scenario.type} deterministic stages, cycle boundaries, labels, manual selection, and invalid inputs.`);
 }
+
+// Exercise the public draw path with a recorder in place of the bitmap painter.
+// The production renderer owns the transition state, including pause and resume.
+const fieldSource = fs.readFileSync(path.join(sourceRoot, 'cinematic-fields.js'), 'utf8');
+const fieldExport = 'window.CinematicFields = Object.freeze(';
+assert.equal(fieldSource.split(fieldExport).length, 2);
+vm.runInContext(fieldSource.replace(fieldExport, `
+  drawField = (ctx, view, time, weights) => { ctx.weights = weights.slice(); };
+  ${fieldExport}`), sandbox);
+const ctx = { save() {}, restore() {}, clearRect() {} };
+function blend(mode, time, options = {}) {
+  sandbox.window.CinematicFields.draw(ctx, { width: 1280, height: 900, mode, time, ...options });
+  return Array.from(ctx.weights, weight => Math.round(weight * 1000) / 1000);
+}
+assert.deepEqual(blend('grid', 2), [1, 0, 0]);
+assert.deepEqual(blend('knowledge', 2), [1, 0, 0]);
+assert.deepEqual(blend('knowledge', 2.3), [0.5, 0.5, 0]);
+assert.deepEqual(blend('learning', 2.3), [0.5, 0.5, 0], 'Rapid changes must start with the displayed blend');
+assert.deepEqual(blend('learning', 2.6), [0.25, 0.25, 0.5]);
+assert.deepEqual(blend('learning', 2.6, { paused: true }), [0, 0, 1]);
+assert.deepEqual(blend('learning', 2.61), [0, 0, 1], 'Play must not resurrect the outgoing image');
+assert.deepEqual(blend('knowledge', 2.62, { reducedMotion: true }), [0, 1, 0]);
+assert.deepEqual(blend('knowledge', 2.63), [0, 1, 0]);
+assert.deepEqual(blend('grid', 3), [0, 1, 0]);
+assert.deepEqual(blend('grid', 3.6), [1, 0, 0]);
+console.log('PASS: hero transitions, rapid changes, pause, resume and reduced motion.');

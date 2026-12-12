@@ -55,9 +55,10 @@ script and selection, catalog identities, exported filenames, slide order,
 file sizes, SHA-256 hashes, and new-image dimensions.
 The website and its tests use only the copied local assets; they do not need
 the sibling application repository. All legacy image URLs remain intact.
-The October 30 overview PDF refresh is separate from this gallery capture:
-see `docs/portfolio.md` and `docs/aelab-overview.json`. Its source-based feature
-pages distinguish current capabilities from the archived screenshot atlas.
+Slides 29 and 30 come from the portfolio's existing chat and dynamic model
+screenshots. They are listed separately from the September captures and
+verified against the original PNGs. The November overview PDF and the
+archived October overview have separate provenance in `docs/portfolio.md`.
 
 To reproduce the selected UI-only captures from the source repository, run
 the existing harness with a new temporary output directory and isolated

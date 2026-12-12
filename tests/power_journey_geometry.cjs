@@ -278,6 +278,21 @@ assert.ok(charge.tail > charge.head, 'Charge light trails must reverse with thei
 assert.equal(routeFrame(8.7).arcs, 0, 'Storage idle must stop its transfer packets');
 assert.ok(routeFrame(8.7, false).arcs > 0, 'Storage idle must not stop ordinary grid-transfer artwork');
 
+// At 38% of a three-segment journey, the head has just passed the first
+// corner and the tail is still on the horizontal segment.
+const bend = recordingContext();
+const bentRoute = {
+  points: [[0, 0, 0], [1, 0, 0], [1, 1, 0], [2, 1, 0]],
+  start: 0, duration: 1, phase: 0, color: '#ffffff',
+};
+internals.drawRoutes(bend.context, { routes: [bentRoute] },
+  { cx: 0, ground: 0, scale: 10, depthX: 0, depthY: 0, mobile: false }, 9.2 * 0.38);
+const [trail] = paintedPaths(bend);
+assert.equal(trail.length, 3, 'Light trails must turn at a bend instead of crossing the gap');
+assert.ok(trail[0][1] > 0 && trail[0][1] < 10 && trail[0][2] === 0);
+assert.deepEqual(trail[1], ['lineTo', 10, 0]);
+assert.ok(trail[2][2] < 0);
+
 function firstTransferPulse(route, from, to) {
   for (let step = 0; step <= Math.round((to - from) / 0.025); step += 1) {
     const time = from + step * 0.025;

@@ -21,6 +21,10 @@ PRESERVED_SLIDES = {
     27: "TARAINTERACTIVE3.jpg",
     28: "TARAINTERACTIVE4.jpg",
 }
+PORTFOLIO_SCREENSHOTS = {
+    29: "AELABCHAT.png",
+    30: "AELABCHAT2PEC.png",
+}
 ARCHIVED_SCREENSHOTS = {
     "05_psse_idv_generator.png",
     "07_psse_apply_batch_changes.png",
@@ -80,7 +84,7 @@ class AELabGalleryTests(unittest.TestCase):
         self.slides = self.page.galleries[0]
 
     def test_gallery_retains_requested_result_slides_at_original_positions(self) -> None:
-        self.assertEqual(len(self.slides), 28)
+        self.assertEqual(len(self.slides), 30)
         for position, expected_src in PRESERVED_SLIDES.items():
             with self.subTest(position=position):
                 self.assertEqual(self.slides[position - 1]["src"], expected_src)
@@ -89,7 +93,7 @@ class AELabGalleryTests(unittest.TestCase):
         replacements = [
             slide
             for position, slide in enumerate(self.slides, start=1)
-            if position not in PRESERVED_SLIDES
+            if position not in PRESERVED_SLIDES and position not in PORTFOLIO_SCREENSHOTS
         ]
         self.assertEqual(len(replacements), 20)
         self.assertEqual(len({slide["src"] for slide in replacements}), 20)
@@ -125,7 +129,7 @@ class AELabGalleryTests(unittest.TestCase):
         )
         self.assertEqual(manifest["source"]["captured_on"], "2026-09-23")
         entries = manifest["slides"]
-        self.assertEqual([entry["position"] for entry in entries], list(range(1, 29)))
+        self.assertEqual([entry["position"] for entry in entries], list(range(1, 31)))
         self.assertEqual(len(entries), len(self.slides))
         for slide, entry in zip(self.slides, entries):
             position = entry["position"]
@@ -141,6 +145,14 @@ class AELabGalleryTests(unittest.TestCase):
                 if position in PRESERVED_SLIDES:
                     self.assertEqual(entry["origin"], "retained")
                     self.assertEqual(entry["source_file"], PRESERVED_SLIDES[position])
+                    continue
+                if position in PORTFOLIO_SCREENSHOTS:
+                    original = PORTFOLIO_SCREENSHOTS[position]
+                    self.assertEqual(entry["origin"], "portfolio-screenshot")
+                    self.assertEqual(entry["source_file"], original)
+                    self.assertEqual(path.as_posix(), f"assets/images/aelab/{original}")
+                    self.assertEqual(payload, (REPOSITORY_ROOT / original).read_bytes())
+                    self.assertNotIn("catalog_entry", entry)
                 else:
                     self.assertEqual(entry["origin"], "app-capture")
                     self.assertEqual(entry["source_file"], path.name)
@@ -150,12 +162,12 @@ class AELabGalleryTests(unittest.TestCase):
                     )
                     self.assertNotIn(path.name, ARCHIVED_SCREENSHOTS)
                     self.assertEqual((entry["width"], entry["height"]), (1600, 900))
-                    self.assertEqual(slide.get("width"), str(entry["width"]))
-                    self.assertEqual(slide.get("height"), str(entry["height"]))
-                    self.assertEqual(
-                        struct.unpack(">II", payload[16:24]),
-                        (entry["width"], entry["height"]),
-                    )
+                self.assertEqual(slide.get("width"), str(entry["width"]))
+                self.assertEqual(slide.get("height"), str(entry["height"]))
+                self.assertEqual(
+                    struct.unpack(">II", payload[16:24]),
+                    (entry["width"], entry["height"]),
+                )
 
     def test_gallery_images_remain_described_and_lazy_loaded(self) -> None:
         for position, slide in enumerate(self.slides, start=1):

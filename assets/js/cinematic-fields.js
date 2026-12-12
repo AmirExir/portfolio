@@ -97,7 +97,7 @@
     ctx.globalAlpha = 1;
   }
 
-  function modeWeights(ctx, mode, time) {
+  function modeWeights(ctx, mode, time, immediate) {
     const target = Math.max(0, MODE_NAMES.indexOf(mode));
     let state = modeStates.get(ctx);
     if (!state) {
@@ -111,8 +111,10 @@
       state.target = target;
       state.start = time;
     }
-    // time=0 is a useful deterministic, immediate mode for reduced motion.
-    const progress = time === 0 ? 1 : smooth(clamp((time - state.start) / 1.4, 0, 1));
+    // Settle a paused transition permanently. Otherwise the next resize or
+    // Play action can bring the outgoing composition back into view.
+    if (immediate || time === 0) state.start = -Infinity;
+    const progress = smooth(clamp((time - state.start) / 0.6, 0, 1));
     for (let i = 0; i < 3; i += 1) state.weights[i] = state.from[i] * (1 - progress) + (i === target ? progress : 0);
     return state.weights;
   }
@@ -314,28 +316,44 @@
     return [1.68 + x * Math.cos(rotate) - y * Math.sin(rotate), 0.12 + x * Math.sin(rotate) + y * Math.cos(rotate), depth];
   }
 
+  function projectTrace(v, t, time, view) {
+    const x = -2.65 + t * 4.02;
+    const y = v * (0.82 * (1 - t) + 0.12) + Math.sin(t * Math.PI) * (0.37 + Math.sin(v * 3 + time * 0.1) * 0.24);
+    const z = Math.sin(v * 2.8 + t * 3.0) * (1 - t) * 0.86;
+    project(x, y, z, view, projectedPoint, 0);
+  }
+
   function drawEvidence(ctx, view, time) {
     drawDust(ctx, view.width, view.height, time);
-    haze(ctx, view.cx + view.scale * 1.68, view.cy, view.scale * 1.95, '207,148,69', 0.11, 0.92);
+    haze(ctx, view.cx - view.scale * 1.8, view.cy, view.scale * 2.2, '67,155,176', 0.16, 0.7);
+    haze(ctx, view.cx + view.scale * 1.68, view.cy, view.scale * 1.95, '207,148,69', 0.19, 0.92);
     ctx.globalCompositeOperation = 'lighter';
     for (let sheet = 0; sheet < 7; sheet += 1) evidenceSheet(ctx, view, time, sheet);
     ctx.strokeStyle = GOLD;
     // Source traces converge on the opening, preserving their separate strands.
     for (let trace = 0; trace < 44; trace += 1) {
       const v = trace / 43 * 2 - 1;
+      const highlighted = trace % 7 === 0;
       ctx.beginPath();
       for (let step = 0; step <= 64; step += 1) {
-        const t = step / 64;
-        const x = -2.65 + t * 4.02;
-        const y = v * (0.82 * (1 - t) + 0.12) + Math.sin(t * Math.PI) * (0.37 + Math.sin(v * 3 + time * 0.1) * 0.24);
-        const z = Math.sin(v * 2.8 + t * 3.0) * (1 - t) * 0.86;
-        project(x, y, z, view, projectedPoint, 0);
+        projectTrace(v, step / 64, time, view);
         if (step === 0) ctx.moveTo(projectedPoint[0], projectedPoint[1]);
         else ctx.lineTo(projectedPoint[0], projectedPoint[1]);
       }
-      ctx.globalAlpha = trace % 7 === 0 ? 0.42 : 0.14;
-      ctx.lineWidth = trace % 7 === 0 ? 0.6 : 0.34;
+      ctx.globalAlpha = highlighted ? 0.64 : 0.14;
+      ctx.lineWidth = highlighted ? 0.9 : 0.34;
       ctx.stroke();
+      if (highlighted) {
+        const progress = (time * 0.24 + trace * 0.067) % 1;
+        projectTrace(v, progress, time, view);
+        const intensity = Math.sin(progress * Math.PI);
+        ctx.fillStyle = GOLD;
+        ctx.globalAlpha = intensity * 0.17;
+        ctx.beginPath(); ctx.arc(projectedPoint[0], projectedPoint[1], 5, 0, TAU); ctx.fill();
+        ctx.fillStyle = WHITE;
+        ctx.globalAlpha = intensity;
+        ctx.beginPath(); ctx.arc(projectedPoint[0], projectedPoint[1], 1.65, 0, TAU); ctx.fill();
+      }
     }
     for (let ring = 0; ring < 10; ring += 1) {
       const radius = 0.46 + ring * 0.058;
@@ -415,8 +433,8 @@
 
   function drawLearning(ctx, view, time) {
     drawDust(ctx, view.width, view.height, time);
-    haze(ctx, view.cx - view.scale * 0.45, view.cy, view.scale * 2.05, '108,177,178', 0.09, 0.77);
-    haze(ctx, view.cx + view.scale * 0.9, view.cy, view.scale * 1.65, '198,128,60', 0.09, 0.7);
+    haze(ctx, view.cx - view.scale * 0.75, view.cy, view.scale * 2.05, '65,164,182', 0.18, 0.77);
+    haze(ctx, view.cx + view.scale * 1.2, view.cy, view.scale * 1.65, '198,128,60', 0.16, 0.7);
     for (let i = 0; i < NODE_COUNT; i += 1) {
       const index = i * 4;
       const phase = graphNodes[index + 3] * TAU;
@@ -445,7 +463,7 @@
       const depth = (graphScreen[a + 2] + graphScreen[b + 2]) * 0.5;
       const pulse = Math.max(0, Math.sin(time * 0.63 - graphNodes[a] * 1.0));
       ctx.strokeStyle = graphNodes[a] > 0.5 ? GOLD : ICE;
-      ctx.globalAlpha = clamp(0.18 - depth * 0.055 + pulse * 0.16, 0.04, 0.43);
+      ctx.globalAlpha = clamp(0.2 - depth * 0.055 + pulse ** 4 * 0.44, 0.04, 0.7);
       ctx.lineWidth = edge % 9 === 0 ? 0.8 : 0.5;
       ctx.beginPath();
       ctx.moveTo(graphScreen[a], graphScreen[a + 1]);
@@ -466,13 +484,13 @@
       const phase = graphNodes[index + 3] * TAU;
       const pulse = Math.pow(Math.max(0, Math.sin(time * 0.63 - graphNodes[index] + phase * 0.15)), 6);
       const near = clamp(1 - (depth + 1) * 0.29, 0.15, 1);
-      const size = (0.7 + graphNodes[index + 3] * 0.85 + pulse * 0.3) * graphScreen[index + 3];
+      const size = (0.8 + graphNodes[index + 3] * 0.85 + pulse * 1.1) * graphScreen[index + 3];
       ctx.fillStyle = graphNodes[index] > 0.5 ? '#edc489' : '#bae0da';
       if (i % 7 === 0) {
-        ctx.globalAlpha = 0.04 + pulse * 0.06;
+        ctx.globalAlpha = 0.04 + pulse * 0.11;
         ctx.beginPath(); ctx.arc(graphScreen[index], graphScreen[index + 1], size * 3.5, 0, TAU); ctx.fill();
       }
-      ctx.globalAlpha = (0.57 + pulse * 0.7) * near;
+      ctx.globalAlpha = Math.min(1, (0.62 + pulse * 0.7) * near);
       ctx.fillRect(graphScreen[index] - size * 0.5, graphScreen[index + 1] - size * 0.5, size, size);
     }
     // Long-range filaments weave through the locally connected cloud.
@@ -526,11 +544,11 @@
     const composition = {
       ...view,
       cx: view.width * (mode === 1 ? 0.52 : 0.5),
-      cy: view.height * 0.72,
+      cy: view.height * (mobile ? 0.64 : 0.65),
       scale: mode === 1
         ? Math.min(view.width * 0.15, view.height * 0.19)
         : Math.min(view.width * 0.18, view.height * 0.22),
-      verticalScale: mobile ? 1 : mode === 1 ? 0.7 : 0.55,
+      verticalScale: mobile ? 1 : mode === 1 ? 0.58 : 0.47,
     };
     if (mode === 1) drawEvidence(ctx, composition, time);
     else drawLearning(ctx, composition, time);
@@ -585,10 +603,10 @@
     const mask = ctx.createLinearGradient(0, 0, 0, view.height);
     const powerWeight = powerJourneyAvailable() ? weights[0] : 0;
     mask.addColorStop(0, 'rgba(0,0,0,0)');
-    mask.addColorStop(0.52 - powerWeight * 0.10, 'rgba(0,0,0,0)');
-    mask.addColorStop(0.605 - powerWeight * 0.095, 'rgba(0,0,0,1)');
-    mask.addColorStop(0.755 + powerWeight * 0.035, 'rgba(0,0,0,1)');
-    mask.addColorStop(0.838 + powerWeight * 0.012, 'rgba(0,0,0,0)');
+    mask.addColorStop(0.48 - powerWeight * 0.06, 'rgba(0,0,0,0)');
+    mask.addColorStop(0.555 - powerWeight * 0.045, 'rgba(0,0,0,1)');
+    mask.addColorStop(0.72 + powerWeight * 0.06, 'rgba(0,0,0,1)');
+    mask.addColorStop(0.79 + powerWeight * 0.035, 'rgba(0,0,0,0)');
     mask.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = mask;
     ctx.fillRect(0, 0, view.width, view.height);
@@ -596,7 +614,7 @@
   }
 
   /** Draw a transparent frame in CSS pixels; time is expressed in seconds. */
-  function draw(ctx, { type = 'field', width, height, time = 0, pointerX = 0, pointerY = 0, mode = 'grid', state = 'auto', eventTime = time, reducedMotion = false, suppressFlash = false }) {
+  function draw(ctx, { type = 'field', width, height, time = 0, pointerX = 0, pointerY = 0, mode = 'grid', state = 'auto', eventTime = time, reducedMotion = false, paused = false, suppressFlash = false }) {
     if (!ctx || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     const t = Number.isFinite(time) ? time : 0;
     const px = Number.isFinite(pointerX) ? clamp(pointerX, -1, 1) : 0;
@@ -610,7 +628,7 @@
     ctx.clearRect(0, 0, width, height);
     if (type === 'evidence') drawEvidence(ctx, view, t);
     else if (type === 'learning') drawLearning(ctx, view, t);
-    else drawField(ctx, view, t, modeWeights(ctx, mode, t));
+    else drawField(ctx, view, t, modeWeights(ctx, mode, t, paused || reducedMotion));
     ctx.restore();
   }
 

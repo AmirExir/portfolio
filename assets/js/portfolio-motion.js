@@ -31,9 +31,9 @@
   const scenes = [];
   const maximumBuffer = 2048;
   const modeDescriptions = {
-    grid: 'A study in connection, energy, and flow.',
-    knowledge: 'Many sources. Connected context. Traceable answers.',
-    learning: 'Patterns emerge where connections meet.',
+    grid: 'Transmission planning and grid automation',
+    knowledge: 'Trace an answer back to the ERCOT documents that support it.',
+    learning: 'Compare predicted overloads with solved AC power flows.',
   };
 
   function updateHeroAnnotation(scene) {
@@ -74,32 +74,40 @@
   function updatePowerEvent(scene) {
     if (scene.type !== 'field' || !powerReplay) return;
     const available = Boolean(powerEventAvailable(scene));
-    powerReplay.hidden = !available;
-    if (powerControls) powerControls.hidden = !available;
-    powerReplay.closest('.hero-bottom')?.classList.toggle('has-power-event', available);
+    if (scene.controlsAvailable !== available) {
+      scene.controlsAvailable = available;
+      powerReplay.hidden = !available;
+      if (powerControls) powerControls.hidden = !available;
+      powerReplay.closest('.hero-bottom')?.classList.toggle('has-power-event', available);
+    }
     if (!available) {
-      delete scene.host.dataset.powerEvent;
+      if (scene.host.dataset.powerEvent) delete scene.host.dataset.powerEvent;
       return;
     }
     const still = paused || media.matches;
     const event = scenePowerEvent(scene, still);
+    const selectedState = scene.host.dataset.sceneState || 'auto';
+    const disabled = !still && selectedState === 'auto' && !event.canReplay;
+    // The replay lockout starts before the strike. It can change while the
+    // label still reads "Both supply paths in service".
+    if (powerReplay.disabled !== disabled) powerReplay.disabled = disabled;
+    if (powerStateSelect && powerStateSelect.value !== selectedState) powerStateSelect.value = selectedState;
+    if (scene.host.dataset.powerEvent === event.stage && scene.still === still) return;
+    scene.still = still;
     const isolated = event.stage === 'isolated' || event.stage === 'substation';
     const action = still ? (isolated ? 'Reset circuit' : 'Open circuit') : 'Replay contingency';
     scene.host.dataset.powerEvent = event.stage;
     if (powerPhase && powerPhase.textContent !== event.label) powerPhase.textContent = event.label;
     if (powerReplayLabel && powerReplayLabel.textContent !== action) powerReplayLabel.textContent = action;
-    powerReplay.disabled = !still && scene.host.dataset.sceneState === 'auto' && !event.canReplay;
     powerReplay.setAttribute('aria-label', still ? `${action} in the illustration` : 'Replay contingency sequence');
     powerReplay.title = action;
-    const selectedState = scene.host.dataset.sceneState || 'auto';
-    if (powerStateSelect && powerStateSelect.value !== selectedState) powerStateSelect.value = selectedState;
   }
 
   function updateStory(scene, time) {
     if (!scene.story) return;
     const ready = !scene.failed && scene.host.classList.contains('is-ready');
     const controls = scene.story.querySelector('.scene-controls');
-    if (controls) controls.hidden = !ready;
+    if (controls && controls.hidden === ready) controls.hidden = !ready;
     const label = scene.story.querySelector('[data-scene-phase]');
     if (!label) return;
     if (!ready) { label.textContent = scene.fallbackLabel; return; }
@@ -110,25 +118,24 @@
     }
   }
 
-  function draw(scene, immediateMode = false) {
+  function draw(scene) {
     if (!scene.width || !scene.height || scene.failed) return;
     try {
       if (scene.strikeSuppressed && scenePowerEvent(scene)?.stage !== 'strike') {
         scene.strikeSuppressed = false;
       }
-      const renderTime = immediateMode && scene.type === 'field' ? 0 : scene.time;
       scene.renderer.draw(scene.context, {
         type: scene.type, width: scene.width, height: scene.height,
-        time: renderTime, pointerX: scene.pointerX, pointerY: scene.pointerY,
+        time: scene.time, pointerX: scene.pointerX, pointerY: scene.pointerY,
         mode: scene.host.dataset.fieldState || 'grid',
         state: scene.host.dataset.sceneState || 'auto',
         eventTime: scene.eventTime,
-        reducedMotion: media.matches,
+        reducedMotion: media.matches, paused,
         suppressFlash: paused || Boolean(scene.strikeSuppressed),
       });
       const firstPaint = !scene.host.classList.contains('is-ready');
-      scene.host.classList.add('is-ready');
-      updateStory(scene, renderTime);
+      if (firstPaint) scene.host.classList.add('is-ready');
+      updateStory(scene, scene.time);
       if (scene.type === 'field' && (firstPaint || scene.powerAvailable !== window.CinematicFields?.powerJourneyAvailable)) {
         scene.powerAvailable = window.CinematicFields?.powerJourneyAvailable;
         updateHeroAnnotation(scene);
@@ -157,6 +164,9 @@
     // composition. Other cinematic and project scenes retain their own bounds.
     const maximumHeight = scene.type === 'field' ? 1000 : scene.cinematic ? 900 : 360;
     if (hostHeight < 80 || hostHeight > maximumHeight) scene.host.style.height = scene.cinematic ? '580px' : '210px';
+    // Defer the first paint of below-the-fold projects until they are visible.
+    // Already initialized canvases must still track their CSS size on resize.
+    if (!scene.visible && !scene.width && scene.type !== 'field') return;
     const width = Math.min(2048, scene.host.clientWidth);
     const height = Math.min(maximumHeight, scene.host.clientHeight);
     if (!width || !height) return;
@@ -211,7 +221,7 @@
       const scene = scenes.find((item) => item.host === entry.target);
       if (scene) {
         scene.visible = entry.isIntersecting;
-        if (scene.visible) { resize(scene); draw(scene); }
+        if (scene.visible) resize(scene);
       }
     });
     if (scenes.some((scene) => scene.visible && !scene.failed)) start();
@@ -288,7 +298,7 @@
       heroScene.host.dataset.fieldState = mode;
       buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       // A deliberate user selection renders a still even if automatic motion is off.
-      draw(heroScene, !motionAllowed());
+      draw(heroScene);
       updateHeroAnnotation(heroScene);
       start();
     }));

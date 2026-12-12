@@ -199,6 +199,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await powerReplay.isVisible(), true);
   assert.equal(await powerReplay.getAttribute('aria-controls'), 'heroField');
   assert.equal(await powerReplay.getAttribute('aria-describedby'), await powerPhase.getAttribute('id'));
+  assert.ok((await powerPhase.boundingBox()).height >= 14, 'The current phase must be readable beside the controls');
   assert.equal(await powerPhase.getAttribute('aria-live'), 'off', 'Automatic event phases must not repeatedly announce themselves');
   assert.equal(await powerStateSelect.isVisible(), true, 'The grid state selector must remain available inside the hero');
   assert.equal(await powerStateSelect.getAttribute('aria-controls'), 'heroField');
@@ -302,6 +303,9 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     assert.equal(await powerReplay.isVisible(), false, 'Power-event controls must be hidden in AI modes');
     assert.equal(await powerStateSelect.isVisible(), false, 'The compact grid state selector must hide in AI modes');
     assert.equal(await page.locator('[data-field-label]').isVisible(), true, 'AI modes should retain their general illustration label');
+    const modeLink = page.locator('[data-field-label] a:visible');
+    assert.equal(await modeLink.count(), 1);
+    assert.equal(await modeLink.getAttribute('href'), mode === 'knowledge' ? '#ai-rag' : 'gnn-study.html');
     assert.notEqual(await fieldDescription.textContent(), powerDescription, 'AI modes must replace the power-load caption with their own description');
     await page.waitForTimeout(150);
     const selectedFrame = await frame(heroScene);
@@ -486,6 +490,23 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   await page.waitForTimeout(5500);
   assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide 1 of ${slideCount}`, 'Galleries must remain manual');
 
+  const galleries = page.locator('[data-screenshot-gallery]');
+  assert.equal(await galleries.count(), 4);
+  for (const gallery of await galleries.all()) {
+    const picker = gallery.locator('.screenshot-picker select');
+    const images = gallery.locator('.carousel-slide img');
+    const lastIndex = await images.count() - 1;
+    assert.equal(await picker.locator('option').count(), lastIndex + 1);
+    await picker.selectOption({ index: lastIndex });
+    assert.equal(await gallery.locator('.carousel-track').evaluate(track => getComputedStyle(track).transitionDuration), '0s');
+    assert.equal(await gallery.locator('.carousel-slide').nth(lastIndex).getAttribute('aria-hidden'), 'false');
+    const original = gallery.locator('.screenshot-picker a');
+    assert.equal(await original.evaluate(link => link.href), await images.last().evaluate(image => image.src));
+    await gallery.locator('[data-next]').click();
+    assert.equal(await picker.evaluate(select => select.selectedIndex), 0);
+    assert.equal(await original.evaluate(link => link.href), await images.first().evaluate(image => image.src));
+  }
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#menuToggle').click();
   assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'), 'true');
@@ -642,7 +663,9 @@ async function assertProjectFallback(page, label, projects = projectStories) {
       const stage = element.querySelector('.hero-stage').getBoundingClientRect();
       const proof = element.nextElementSibling.getBoundingClientRect();
       const controls = element.querySelector('[data-power-controls]').getBoundingClientRect();
+      const consoleBounds = element.querySelector('.field-console').getBoundingClientRect();
       return {
+        consoleBottom: consoleBounds.bottom,
         height: hero.height, stageHeight: stage.height, bottom: hero.bottom,
         proofTop: proof.top, nextIsExpertise: element.nextElementSibling.classList.contains('proof-strip'),
         controlsTop: controls.top, controlsBottom: controls.bottom, heroTop: hero.top,
@@ -650,6 +673,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     });
     assert.equal(heroLayout.height, width <= 640 ? 980 : 900, `${viewportLabel}: the hero must retain its original stage height`);
     assert.equal(heroLayout.height, heroLayout.stageHeight, `${viewportLabel}: no extra control panel may extend the hero`);
+    assert.ok(heroLayout.consoleBottom <= heroLayout.bottom + 1, `${viewportLabel}: hero labels must fit below the controls`);
     assert.equal(heroLayout.nextIsExpertise, true, `${viewportLabel}: expertise must immediately follow the hero`);
     assert.ok(Math.abs(heroLayout.proofTop - heroLayout.bottom) <= 1, `${viewportLabel}: expertise must not be pushed down by a separate control band`);
     assert.ok(heroLayout.controlsTop >= heroLayout.heroTop && heroLayout.controlsBottom <= heroLayout.bottom + 1, `${viewportLabel}: compact state controls must fit inside the existing hero`);

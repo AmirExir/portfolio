@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 from typing import Dict, List, Optional, Set, Tuple
 import unittest
+import zipfile
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
@@ -18,8 +19,8 @@ from scripts.build_aelab_overview import BUILDER, CATALOG, source_path, validate
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PDF_NAME = "AELab25_Modern_UI_Overview.pdf"
-EXPECTED_HREF = PDF_NAME + "?v=25.1-overview-20261030"
-EXPECTED_SHA256 = "682ff8423045dd63fc8b62882a46cb0e949896a796689884e3b3f8ddc767881c"
+EXPECTED_HREF = PDF_NAME + "?v=overview-20261115"
+EXPECTED_SHA256 = "2ffe1919966125c9da2dccea88bb90ba81f84a2acbf0f7f619723f790473997c"
 
 
 class _AELabDownloadParser(HTMLParser):
@@ -68,11 +69,23 @@ def test_aelab_ui_overview_is_current_and_linked_from_hero_and_card() -> None:
     payload = pdf_path.read_bytes()
     assert payload.startswith(b"%PDF-")
     assert payload.rstrip().endswith(b"%%EOF")
-    assert len(payload) > 5_000_000
+    assert len(payload) == 25_322_976
     assert hashlib.sha256(payload).hexdigest() == EXPECTED_SHA256
 
 
-def test_overview_contains_the_complete_reference_atlas_and_source_record() -> None:
+def test_published_overview_page_count_matches_november_deck() -> None:
+    pdf_path = REPOSITORY_ROOT / PDF_NAME
+    pages = len(re.findall(rb"/Type /Page\b", pdf_path.read_bytes()))
+    assert pages == 113
+    with zipfile.ZipFile(pdf_path.with_suffix(".pptx")) as deck:
+        slides = {
+            int(match.group(1)) for name in deck.namelist()
+            if (match := re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name))
+        }
+    assert slides == set(range(1, pages + 1))
+
+
+def test_archived_october_overview_has_a_complete_source_record() -> None:
     content = json.loads(
         (REPOSITORY_ROOT / "docs/aelab-overview.json").read_text(encoding="utf-8")
     )
@@ -91,8 +104,7 @@ def test_overview_contains_the_complete_reference_atlas_and_source_record() -> N
         assert re.fullmatch(r"[0-9a-f]{64}", digest)
     for slide in content["slides"]:
         assert slide["sources"] and set(slide["sources"]).issubset(files)
-    payload = (REPOSITORY_ROOT / PDF_NAME).read_bytes()
-    assert len(re.findall(rb"/Type /Page\b", payload)) == 1 + len(content["slides"]) + 55
+    assert len(content["slides"]) == 17
 
 
 def test_overview_builder_rejects_changed_inputs_and_revision() -> None:

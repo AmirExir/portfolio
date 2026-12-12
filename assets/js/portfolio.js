@@ -41,6 +41,13 @@
       const dots = carousel.querySelector('[data-dots]');
       if (!track || !slides.length) return;
 
+      // Technical screenshots need meaningful destinations, especially for
+      // the 30-slide AELab gallery. Keep photo galleries on their shorter dots.
+      const screenshots = slides.map(slide => slide.querySelector('img'));
+      const usePicker = carousel.hasAttribute('data-screenshot-gallery') && dots
+        && screenshots.every(image => image?.getAttribute('src') && image.alt);
+      const picker = usePicker ? document.createElement('select') : null;
+      const original = usePicker ? document.createElement('a') : null;
       let index = 0;
       carousel.tabIndex = 0;
       carousel.setAttribute('role', 'group');
@@ -64,6 +71,8 @@
         if (destination !== index && slides[index].contains(document.activeElement)) {
           carousel.focus({ preventScroll: true });
         }
+        // A jump from slide 1 to 30 should never flash 28 screenshots in between.
+        track.classList.toggle('is-jump', Math.abs(destination - index) > 1);
         index = destination;
         track.style.transform = `translateX(${-index * 100}%)`;
         slides.forEach((slide, slideIndex) => {
@@ -72,7 +81,11 @@
           slide.setAttribute('aria-hidden', String(inactive));
           if (inactive) slide.querySelectorAll('video, audio').forEach((media) => media.pause());
         });
-        if (dots) {
+        if (picker) {
+          picker.selectedIndex = index;
+          original.href = screenshots[index].src;
+          original.setAttribute('aria-label', `Open image in a new tab — ${screenshots[index].alt}`);
+        } else if (dots) {
           Array.from(dots.children).forEach((dot, dotIndex) => {
             dot.setAttribute('aria-current', String(dotIndex === index));
           });
@@ -80,7 +93,20 @@
         status.textContent = `Slide ${index + 1} of ${slides.length}`;
       };
 
-      if (dots) {
+      if (picker) {
+        picker.setAttribute('aria-label', `Choose a screenshot from ${carousel.getAttribute('aria-label')}`);
+        screenshots.forEach((image, position) => {
+          const option = document.createElement('option');
+          option.textContent = `${position + 1}. ${image.alt}`;
+          picker.appendChild(option);
+        });
+        picker.addEventListener('change', () => update(picker.selectedIndex));
+        original.textContent = 'Open image ↗︎';
+        original.target = '_blank';
+        original.rel = 'noopener noreferrer';
+        dots.classList.add('screenshot-picker');
+        dots.replaceChildren(picker, original);
+      } else if (dots) {
         dots.replaceChildren();
         slides.forEach((slide, dotIndex) => {
           const dot = document.createElement('button');

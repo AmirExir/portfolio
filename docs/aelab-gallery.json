@@ -323,6 +323,28 @@
       "source_file": "TARAINTERACTIVE4.jpg",
       "sha256": "b9029c5522d700257daa9abaf6bd59652201908d4a7fe117800641c136438198",
       "bytes": 265335
+    },
+    {
+      "position": 29,
+      "src": "assets/images/aelab/AELABCHAT.png",
+      "alt": "AELab25 chat workspace",
+      "origin": "portfolio-screenshot",
+      "source_file": "AELABCHAT.png",
+      "sha256": "b59689b7a3bebf649dac32ecaf55c5d7e9eba5991cdef4d8a204be8e53b34e1f",
+      "bytes": 515413,
+      "width": 2547,
+      "height": 1367
+    },
+    {
+      "position": 30,
+      "src": "assets/images/aelab/AELABCHAT2PEC.png",
+      "alt": "AELab25 dynamic models workspace",
+      "origin": "portfolio-screenshot",
+      "source_file": "AELABCHAT2PEC.png",
+      "sha256": "1983bff3d9e957069bf1cdf6791de2b2e0ec9c8665f2d6b80a00cc7769685325",
+      "bytes": 570475,
+      "width": 2550,
+      "height": 1363
     }
   ]
 }

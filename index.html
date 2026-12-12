@@ -52,18 +52,18 @@
 
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preload" href="assets/fonts/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="assets/css/portfolio.css?v=contact-email-1" />
-  <link rel="stylesheet" href="assets/css/portfolio-motion.css?v=power-journey-4" />
-  <link rel="stylesheet" href="assets/css/portfolio-cinematic.css?v=header-portrait-1" />
+  <link rel="stylesheet" href="assets/css/portfolio.css?v=grid-focus-1" />
+  <link rel="stylesheet" href="assets/css/portfolio-motion.css?v=grid-focus-1" />
+  <link rel="stylesheet" href="assets/css/portfolio-cinematic.css?v=grid-focus-1" />
   <link rel="stylesheet" href="assets/css/project-stories.css?v=single-grid-1" />
-  <script src="assets/js/portfolio.js?v=interview-shortcut-1" defer></script>
+  <script src="assets/js/portfolio.js?v=grid-focus-1" defer></script>
   <script src="assets/js/engineering-scenes.js?v=power-journey-4" defer></script>
-  <script src="assets/js/power-journey.js?v=load-skyline-1" defer></script>
-  <script src="assets/js/cinematic-fields.js?v=single-grid-1" defer></script>
+  <script src="assets/js/power-journey.js?v=grid-focus-1" defer></script>
+  <script src="assets/js/cinematic-fields.js?v=grid-focus-1" defer></script>
   <script src="assets/js/project-scene-kit.js?v=project-stories-1" defer></script>
   <script src="assets/js/fault-scene.js?v=project-stories-1" defer></script>
   <script src="assets/js/forecast-scene.js?v=project-stories-1" defer></script>
-  <script src="assets/js/portfolio-motion.js?v=inline-grid-1" defer></script>
+  <script src="assets/js/portfolio-motion.js?v=grid-focus-1" defer></script>
 </head>
 
 <body>
@@ -83,6 +83,7 @@
           <li><a href="#experience">Experience</a></li>
           <li><a href="#education">Education</a></li>
           <li><a href="#credentials">Credentials</a></li>
+          <li><a class="nav-assistant" href="https://portfolio-nvngbm55k5prquuhngg7el.streamlit.app/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✳</span> Ask Amir AI<span class="sr-only"> (opens in a new tab)</span></a></li>
           <li><a class="nav-contact" href="#contact">Let’s connect <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></li>
         </ul>
       </div>
@@ -93,21 +94,20 @@
     <section class="hero" id="top" aria-labelledby="heroTitle">
       <div class="hero-stage">
       <div class="motion-scene cinematic-scene hero-field" id="heroField" data-scene="field" data-field-state="grid" data-scene-state="auto" aria-hidden="true"><canvas width="1440" height="850"></canvas><div class="field-static" aria-hidden="true"></div></div>
-      <div class="hero-coordinate" aria-hidden="true"><span>01 / THE INTERSECTION</span><span>POWER SYSTEMS × MACHINE INTELLIGENCE</span></div>
       <div class="hero-inner">
         <div class="hero-content">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> AMIR EXIR, P.E. <span class="eyebrow-divider">/</span> POWER SYSTEMS &amp; AI</p>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> AMIR EXIR, P.E. <span class="eyebrow-divider">/</span> AUSTIN, TEXAS</p>
           <h1 id="heroTitle">Power meets<br><em>intelligence.</em></h1>
-          <p class="hero-lede">From the networks that power our world<br class="desktop-break"> to the intelligence that helps us understand them.</p>
+          <p class="hero-lede">I plan transmission systems and build AI tools<br class="desktop-break"> to forecast demand and flag grid overloads.</p>
           <div class="hero-actions">
-            <a class="btn" href="#projects">Explore the work <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>
-            <a class="btn secondary" href="#field-notes">Meet the engineer <span aria-hidden="true">↓</span></a>
+            <a class="btn" href="#projects">View projects <span aria-hidden="true">↓</span></a>
+            <a class="btn secondary" href="#field-notes">About me <span aria-hidden="true">↓</span></a>
             <details class="hero-downloads">
               <summary>Résumés &amp; downloads <span aria-hidden="true">↓</span></summary>
               <div class="download-links">
                 <a href="Amir_EE_CV.pdf" download>Electrical engineering résumé <span>PDF &#x2197;&#xFE0E;</span></a>
                 <a href="Amir_EE_AI.pdf" download>AI engineering résumé <span>PDF &#x2197;&#xFE0E;</span></a>
-                <a href="AELab25_Modern_UI_Overview.pdf?v=25.1-overview-20261030" download="AELab25_Modern_UI_Overview.pdf">AELab UI overview <span>PDF &#x2197;&#xFE0E;</span></a>
+                <a href="AELab25_Modern_UI_Overview.pdf?v=overview-20261115" download="AELab25_Modern_UI_Overview.pdf">AELab UI overview <span>PDF · 25.3 MB</span></a>
                 <a href="AmirExir_Final.pdf" download>Power systems ML white paper <span>PDF &#x2197;&#xFE0E;</span></a>
               </div>
             </details>
@@ -115,6 +115,34 @@
         </div>
       </div>
       <div class="field-console">
+        <div class="field-modes" role="group" aria-label="Choose the signal field illustration" hidden>
+          <button type="button" data-field-mode="grid" aria-controls="heroField" aria-pressed="true"><span>01</span> Power systems</button>
+          <button type="button" data-field-mode="knowledge" aria-controls="heroField" aria-pressed="false"><span>02</span> Knowledge systems</button>
+          <button type="button" data-field-mode="learning" aria-controls="heroField" aria-pressed="false"><span>03</span> Machine learning</button>
+        </div>
+        <div class="hero-bottom">
+          <div class="field-console-label" data-field-label>
+            <a href="#engineering-suite">Explore AELab ↓</a>
+            <a href="#ai-rag">Explore the ERCOT assistants ↓</a>
+            <a href="gnn-study.html">View the Power Grid GNN study →</a>
+          </div>
+          <div class="power-event-controls" data-power-controls hidden>
+            <span class="power-phase" id="powerEventStatus" data-power-phase aria-live="off">Normal flow</span>
+            <select data-power-state-select aria-controls="heroField" aria-label="Choose a grid operating state">
+              <option value="auto">Sequence</option>
+              <option value="base">Base case</option>
+              <option value="open">Circuit A open</option>
+              <option value="redistributed">Alternate flow</option>
+              <option value="substation">Receiving A out</option>
+            </select>
+            <button class="power-event-button" type="button" data-power-replay aria-controls="heroField" aria-describedby="powerEventStatus" aria-label="Replay contingency sequence" title="Replay contingency" hidden>
+              <span class="power-event-icon" aria-hidden="true">↻</span>
+              <span data-power-replay-label>Replay contingency</span>
+            </button>
+          </div>
+          <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> <span data-motion-label>Pause animations</span></button>
+          <span class="sr-only" data-power-announcement role="status"></span>
+        </div>
         <div class="power-legend" data-power-legend hidden>
           <div class="power-sources" data-power-sources role="group" aria-label="Generation and storage technologies">
             <span>Nuclear</span><span>Gas</span><span>Hydro</span><span>Wind</span><span>Solar</span><span>Battery storage</span>
@@ -124,33 +152,7 @@
             <li>Step-down substation</li><li>Distribution</li><li>Loads</li>
           </ol>
         </div>
-        <p class="field-console-label" data-field-label>EXPLORE THE INTERSECTION <span aria-hidden="true">↘</span></p>
-        <div class="field-modes" role="group" aria-label="Choose the signal field illustration" hidden>
-          <button type="button" data-field-mode="grid" aria-controls="heroField" aria-pressed="true"><span>01</span> Power systems</button>
-          <button type="button" data-field-mode="knowledge" aria-controls="heroField" aria-pressed="false"><span>02</span> Knowledge systems</button>
-          <button type="button" data-field-mode="learning" aria-controls="heroField" aria-pressed="false"><span>03</span> Machine learning</button>
-        </div>
-        <p class="field-description" data-field-description aria-live="polite">A study in connection, energy, and flow.</p>
-      </div>
-      <div class="hero-bottom">
-        <span>AUSTIN, TEXAS <span aria-hidden="true">/</span> ENGINEERING WITH PURPOSE</span>
-        <div class="power-event-controls" data-power-controls hidden>
-          <select data-power-state-select aria-controls="heroField" aria-label="Choose a grid operating state">
-            <option value="auto">Sequence</option>
-            <option value="base">Base case</option>
-            <option value="open">Circuit A open</option>
-            <option value="redistributed">Alternate flow</option>
-            <option value="substation">Receiving A out</option>
-          </select>
-          <button class="power-event-button" type="button" data-power-replay aria-controls="heroField" aria-describedby="powerEventStatus" aria-label="Replay contingency sequence" title="Replay contingency" hidden>
-            <span class="power-event-icon" aria-hidden="true">↻</span>
-            <span class="sr-only" data-power-replay-label>Replay contingency</span>
-          </button>
-          <span class="sr-only" id="powerEventStatus" data-power-phase aria-live="off">Normal flow</span>
-        </div>
-        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> <span data-motion-label>Pause animations</span></button>
-        <a href="#field-notes">ENTER THE PORTFOLIO <span aria-hidden="true">↓</span></a>
-        <span class="sr-only" data-power-announcement role="status"></span>
+        <p class="field-description" data-field-description aria-live="polite">Transmission planning and grid automation</p>
       </div>
       </div>
 
@@ -168,10 +170,10 @@
 
     <section class="field-notes section-band" id="field-notes" aria-labelledby="fieldTitle">
       <div class="section-inner">
-        <div class="section-heading field-heading"><div><p class="section-kicker">THE ENGINEER BEHIND THE WORK</p><h2 id="fieldTitle">Grounded in the field.<br><em>Driven by possibility.</em></h2></div><p>I’m Amir Exir, P.E. I connect transmission planning and grid-operations experience with software engineering and graduate AI training.</p></div>
+        <div class="section-heading field-heading"><div><p class="section-kicker">THE ENGINEER BEHIND THE WORK</p><h2 id="fieldTitle">Grounded in the field.<br><em>Driven by possibility.</em></h2></div><p>At ERCOT, I worked on resource integration and trained grid operators. At LCRA and PEC, I’ve planned transmission upgrades and built software for the engineers who study them.</p></div>
         <div class="field-story">
           <img class="field-landscape" src="assets/images/grid-horizon-concept.jpg" width="1942" height="809" alt="" loading="lazy" decoding="async" />
-          <div class="field-story-copy"><span class="section-kicker">PHYSICAL SYSTEMS. INTELLIGENT SOFTWARE.</span><h3>Two disciplines.<br><em>One perspective.</em></h3><p>Engineering judgment shapes the question.<br>Software and AI expand what we can build.</p><a class="text-link" href="#summary">My background <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
+          <div class="field-story-copy"><span class="section-kicker">PHYSICAL SYSTEMS. INTELLIGENT SOFTWARE.</span><h3>Two disciplines.<br><em>One perspective.</em></h3><p>I use Python to automate recurring studies and test machine learning predictions against power flow results.</p><a class="text-link" href="#summary">My background <span aria-hidden="true">&#x2197;&#xFE0E;</span></a></div>
           <figure class="hero-visual field-portrait">
             <picture class="hero-picture"><source type="image/webp" srcset="assets/images/amir-substation-720.webp 720w, assets/images/amir-substation-1152.webp 1152w" sizes="(max-width: 640px) 240px, 300px" /><img class="hero-photo" src="AmirinSubstation.jpeg" alt="Amir Exir in protective equipment at an electrical substation" width="1152" height="1536" loading="lazy" /></picture>
             <figcaption><span>IN THE FIELD</span><strong>Amir Exir, P.E.</strong><span>Original photograph · Electrical substation</span></figcaption>
@@ -185,8 +187,8 @@
     <section class="section-band selected-work light-evidence" id="projects" aria-labelledby="projectsTitle">
       <div class="section-inner">
         <div class="section-heading work-heading">
-          <div><p class="section-kicker">SELECTED WORK / THE BUILD LOG</p><h2 id="projectsTitle">Ideas, made<br><em>into instruments.</em></h2></div>
-          <p>Explore engineering tools, AI knowledge agents, predictive models, and interactive dashboards—from power system studies to document research and market analytics.</p>
+          <div><p class="section-kicker">SELECTED WORK</p><h2 id="projectsTitle">Engineering tools<br><em>and AI projects.</em></h2></div>
+          <p>See how I automate contingency studies, map transmission lines, and compare neural network predictions with AC power flow results.</p>
         </div>
         <div class="project-toolbar" data-project-tools hidden>
           <div class="project-filters" role="group" aria-label="Filter selected projects">
@@ -502,11 +504,9 @@
         </div>
 
         <div class="feature-layout">
-          <div class="media-carousel" data-carousel aria-label="AELab screenshots">
+          <div class="media-carousel" data-carousel data-screenshot-gallery aria-label="AELab screenshots">
             <button class="carousel-control prev" type="button" data-prev aria-label="Previous AELab screenshot">&lsaquo;</button>
             <div class="carousel-track">
-              <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT.png" alt="AELab25 Chat" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT2PEC.png" alt="AELab25 Dyanmic Models" loading="lazy" decoding="async" width="1600" height="900" /></div>
               <div class="carousel-slide"><img src="assets/images/aelab/01_psse_steady_state_analysis.png" alt="AELab25 steady-state analysis workspace with ACCC inputs and reporting controls" loading="lazy" decoding="async" width="1600" height="900" /></div>
               <div class="carousel-slide"><img src="MAP.png" alt="AELab network map" loading="lazy" decoding="async" /></div>
               <div class="carousel-slide"><img src="assets/images/aelab/06_psse_result_visualization_comparison.png" alt="AELab25 PSS/E result visualization and comparison workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
@@ -535,6 +535,8 @@
               <div class="carousel-slide"><img src="TARA_ALT_Comparison.png" alt="TARA interactive TRLIM visualization detail2" loading="lazy" decoding="async" /></div>
               <div class="carousel-slide"><img src="TARAINTERACTIVE3.jpg" alt="TARA interactive TRLIM visualization results" loading="lazy" decoding="async" /></div>
               <div class="carousel-slide"><img src="TARAINTERACTIVE4.jpg" alt="TARA TRLIM visualization" loading="lazy" decoding="async" /></div>
+              <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT.png" alt="AELab25 chat workspace" loading="lazy" decoding="async" width="2547" height="1367" /></div>
+              <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT2PEC.png" alt="AELab25 dynamic models workspace" loading="lazy" decoding="async" width="2550" height="1363" /></div>
             </div>
             <button class="carousel-control next" type="button" data-next aria-label="Next AELab screenshot">&rsaquo;</button>
             <div class="carousel-dots" data-dots aria-label="AELab gallery pagination"></div>
@@ -557,7 +559,7 @@
               <span class="tag">Planning studies</span>
             </div>
             <div class="card-actions">
-              <a class="btn" href="AELab25_Modern_UI_Overview.pdf?v=25.1-overview-20261030" download="AELab25_Modern_UI_Overview.pdf">Download AELab25 UI Overview</a>
+              <a class="btn" href="AELab25_Modern_UI_Overview.pdf?v=overview-20261115" download="AELab25_Modern_UI_Overview.pdf">Download AELab UI overview (PDF, 25.3 MB)</a>
             </div>
           </div>
         </div>
@@ -763,7 +765,7 @@
           </article>
 
           <article class="project-card featured">
-            <div class="media-carousel" data-carousel aria-label="ERCOT Grid Intelligence Dashboard screenshots">
+            <div class="media-carousel" data-carousel data-screenshot-gallery aria-label="ERCOT Grid Intelligence Dashboard screenshots">
               <button class="carousel-control prev" type="button" data-prev aria-label="Previous ERCOT dashboard screenshot">&lsaquo;</button>
               <div class="carousel-track">
                 <div class="carousel-slide"><img src="ERCOT_Dashboard.png" alt="ERCOT grid intelligence dashboard" loading="lazy" decoding="async" /></div>
@@ -815,7 +817,7 @@
           </section>
 
           <article class="project-card">
-            <div class="media-carousel" data-carousel aria-label="GNN benchmark, AEGLab network atlas and graph visualizer screenshots">
+            <div class="media-carousel" data-carousel data-screenshot-gallery aria-label="GNN benchmark, AEGLab network atlas and graph visualizer screenshots">
               <button class="carousel-control prev" type="button" data-prev aria-label="Previous GNN screenshot">&lsaquo;</button>
               <div class="carousel-track">
                 <div class="carousel-slide"><img src="assets/images/aeglab-network-desk.webp" alt="Oberrhein bus spreadsheet beside a solved one-line comparing AC and GNN voltages" width="1500" height="950" loading="lazy" decoding="async" /></div>
@@ -913,7 +915,7 @@
         </div>
 
         <div class="feature-layout">
-          <div class="media-carousel" data-carousel aria-label="Market agent screenshots">
+          <div class="media-carousel" data-carousel data-screenshot-gallery aria-label="Market agent screenshots">
             <button class="carousel-control prev" type="button" data-prev aria-label="Previous market agent screenshot">&lsaquo;</button>
             <div class="carousel-track">
               <div class="carousel-slide"><img src="Market_Intelligence_Agent.jpg" alt="Market Intelligence Agent" loading="lazy" decoding="async" /></div>
@@ -1021,7 +1023,6 @@
       </span>
       <span><a href="#top">Back to top</a></span>
     </div>
-    <a class="assistant-launch" href="https://portfolio-nvngbm55k5prquuhngg7el.streamlit.app/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">✳</span> Ask Amir AI <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>
   </footer>
 
 

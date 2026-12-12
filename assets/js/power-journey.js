@@ -8,7 +8,7 @@
   'use strict';
 
   const TAU = Math.PI * 2;
-  const COLORS = { ivory: '#e5e1d0', gold: '#d9b47b', ice: '#8abfc5', muted: '#657f85', white: '#fff2d5' };
+  const COLORS = { ivory: '#e5e1d0', gold: '#f4bf75', ice: '#77dadb', muted: '#657f85', white: '#fff2d5' };
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
   const lerp = (a, b, t) => a + (b - a) * t;
   const point = (x, y, z) => [x, y, z];
@@ -899,6 +899,42 @@
     return zone === 'downstream' || zone === 'distribution-primary' || zone === 'distribution-alternate' ? event.downstreamPower : 1;
   }
 
+  // Follow every bend between the tail and the head. In particular, a trail
+  // must never cut across a service drop or extend past an open terminal.
+  function drawTrail(ctx, route, view, scaled, direction, fade, head) {
+    const points = route.points;
+    const last = points.length - 1;
+    const previous = clamp(scaled - direction * last * 0.19, 0, last);
+    const index = Math.min(last - 1, Math.floor(previous));
+    const a = points[index], b = points[index + 1], part = previous - index;
+    projection(point(lerp(a[0], b[0], part), lerp(a[1], b[1], part), lerp(a[2], b[2], part)), view, temp2);
+    const length = Math.hypot(head[0] - temp2[0], head[1] - temp2[1]);
+    const longSpan = length > 5;
+    if (longSpan) {
+      const trail = ctx.createLinearGradient(temp2[0], temp2[1], head[0], head[1]);
+      trail.addColorStop(0, 'transparent');
+      trail.addColorStop(0.7, route.color);
+      trail.addColorStop(1, COLORS.white);
+      ctx.strokeStyle = trail;
+    } else ctx.strokeStyle = route.color;
+    ctx.beginPath();
+    ctx.moveTo(temp2[0], temp2[1]);
+    const first = direction > 0 ? Math.floor(previous) + 1 : Math.ceil(previous) - 1;
+    for (let i = first; (scaled - i) * direction > 0; i += direction) {
+      projection(points[i], view, temp2);
+      ctx.lineTo(temp2[0], temp2[1]);
+    }
+    ctx.lineTo(head[0], head[1]);
+    if (longSpan) {
+      ctx.globalAlpha = fade * 0.15;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = fade * 0.86;
+    ctx.lineWidth = longSpan ? 1.45 : 1;
+    ctx.stroke();
+  }
+
   function drawRoutes(ctx, geometry, view, time, event = getEventState()) {
     ctx.globalCompositeOperation = 'lighter';
     const battery = storageState(time);
@@ -909,29 +945,24 @@
       if (direction === 0) continue;
       const extraFlow = ['alternate', 'sending-alternate', 'station-alternate', 'distribution-alternate'].includes(route.zone) ? event.redistributionGain : 0;
       for (let train = 0; train < (extraFlow > 0 ? 6 : 3); train += 1) {
-      // Mirror the entire storage interval, not only each path. Charging must
-      // enter along the dedicated AC tie before continuing through converter to DC.
-      const start = direction === -1 ? -0.195 - (route.start + route.duration) : route.start;
-      const offset = train < 3 ? train / 3 : (train - 3) / 3 + 1 / 6;
-      const clock = ((time / 9.2 - start - route.phase * 0.018 + offset) % 1 + 1) % 1;
-      if (clock > route.duration) continue;
-      const progress = clock / route.duration;
-      const scaled = (direction === 1 ? progress : 1 - progress) * (route.points.length - 1);
-      const index = Math.min(route.points.length - 2, Math.floor(scaled));
-      const part = scaled - index;
-      const a = route.points[index], b = route.points[index + 1];
-      const position = point(lerp(a[0], b[0], part), lerp(a[1], b[1], part), lerp(a[2], b[2], part));
-      projection(position, view, temp);
-      const fade = Math.min(1, Math.sin(progress * Math.PI) * 3.0) * power * (train < 3 ? 1 : extraFlow);
-      glow(ctx, temp[0], temp[1], view.mobile ? 1.5 : 1.9, route.color, fade * 0.92);
-      // A short luminous trailing section makes direction legible at a glance.
-      const tailLength = Math.min(1.4, (route.points.length - 1) * 0.05);
-      const previous = clamp(scaled - direction * tailLength, 0, route.points.length - 1);
-      const pi = Math.min(route.points.length - 2, Math.floor(previous));
-      const pa = route.points[pi], pb = route.points[pi + 1], pf = previous - pi;
-      projection(point(lerp(pa[0], pb[0], pf), lerp(pa[1], pb[1], pf), lerp(pa[2], pb[2], pf)), view, temp2);
-      ctx.strokeStyle = COLORS.white; ctx.globalAlpha = fade * 0.6; ctx.lineWidth = 1.0;
-      ctx.beginPath();ctx.moveTo(temp2[0], temp2[1]);ctx.lineTo(temp[0], temp[1]);ctx.stroke();
+        // Mirror the entire storage interval, not only each path. Charging must
+        // enter along the dedicated AC tie before continuing through converter to DC.
+        const start = direction === -1 ? -0.195 - (route.start + route.duration) : route.start;
+        const offset = train < 3 ? train / 3 : (train - 3) / 3 + 1 / 6;
+        const clock = ((time / 9.2 - start - route.phase * 0.018 + offset) % 1 + 1) % 1;
+        if (clock > route.duration) continue;
+        const progress = clock / route.duration;
+        const scaled = (direction === 1 ? progress : 1 - progress) * (route.points.length - 1);
+        const index = Math.min(route.points.length - 2, Math.floor(scaled));
+        const part = scaled - index;
+        const a = route.points[index], b = route.points[index + 1];
+        const position = point(lerp(a[0], b[0], part), lerp(a[1], b[1], part), lerp(a[2], b[2], part));
+        projection(position, view, temp);
+        const fade = Math.min(1, Math.sin(progress * Math.PI) * 3.0) * power * (train < 3 ? 1 : extraFlow);
+        const transmission = route.zone === 'line' || route.zone === 'alternate';
+        const radius = transmission ? (view.mobile ? 2 : 3) : (view.mobile ? 1.4 : 1.9);
+        glow(ctx, temp[0], temp[1], radius, route.color, fade);
+        drawTrail(ctx, route, view, scaled, direction, fade, temp);
       }
     }
     ctx.globalCompositeOperation = 'source-over';
@@ -1002,7 +1033,8 @@
   function drawAnnotations(ctx, geometry, view, event) {
     ctx.save();
     try {
-      ctx.font = `${view.mobile ? 10 : 11}px system-ui, sans-serif`;
+      const compact = view.mobile || view.scale < 30;
+      ctx.font = `${compact ? 10 : 12}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       for (const annotation of geometry.annotations) {
         projection(annotation.point, view, temp);
@@ -1014,20 +1046,32 @@
           const status = activeBreakers.every(breaker => breakerOpening(breaker, event) > 0.99)
             ? 'open' : event.stage === 'reclosing' ? 'closing' : 'opening';
           const equipment = annotation.zone === 'sending-primary'
-            ? (view.mobile ? 'A send' : 'Sending A') : event.primaryFeederOpen > 0.01 ? 'A HV/MV' : 'A HV';
+            ? (compact ? 'A send' : 'Sending A') : event.primaryFeederOpen > 0.01 ? 'A HV/MV' : 'A HV';
           label = `${equipment} · ${status}`;
         } else if (annotation.zone === 'line') {
           if (event.stage === 'strike') label = 'A · fault';
           else if (event.stage === 'tripping' && event.lineFlow === 0) label = 'A · opening';
           else if (event.sendingOpen > 0.99 && event.receivingOpen > 0.99) label = 'A · line isolated';
           else if (event.stage === 'reclosing') label = event.linePower ? 'A · energized' : 'A · isolated';
-        } else if (annotation.zone === 'alternate' && event.redistributionGain > 0.01) {
-          label = view.mobile || view.scale < 28 ? 'B · supply' : 'B · supplying loads';
+        } else if (annotation.zone === 'alternate') {
+          if (event.redistributionGain > 0.01) label = compact ? 'B · supply' : 'B · supplying loads';
+          else if (compact) label = 'B · alternate';
         }
-        const w = ctx.measureText(label).width + 14;
-        const labelX = temp[0] + (annotation.offsetX || 0);
+        // Preserve label positions across operating states. On small projections
+        // separate the two sending yards and stagger the closely spaced feeders.
+        const sending = annotation.zone.startsWith('sending-');
+        const feeder = annotation.zone.startsWith('distribution-');
+        const w = ctx.measureText(label).width + (compact ? 10 : 14);
+        let labelX = temp[0] + (annotation.offsetX || 0);
         const labelY = temp[1];
-        const offset = annotation.below ? 29 : -12;
+        let offset = annotation.below ? 29 : -12;
+        if (compact && sending) labelX -= view.mobile ? 12 : 18;
+        if (view.mobile) {
+          if (annotation.zone === 'sending-primary') offset -= 5;
+          if (feeder) offset += 7;
+        } else if (compact && annotation.zone.endsWith('-primary')) {
+          offset -= 9;
+        }
         // Leaders connect the state label to the actual opening equipment.
         for (const breaker of activeBreakers) {
           projection(breaker.group.p(breaker.x, breaker.y, breaker.z), view, temp2);
@@ -1166,7 +1210,7 @@
       if (power <= 0) continue;
       const pulse = eventPulse(time, light.phase, 0.11);
       path(ctx, light.points, view, lightBuffer);
-      ctx.closePath();ctx.fillStyle = light.color;ctx.globalAlpha = (0.16 + pulse * light.strength) * power;ctx.fill();
+      ctx.closePath();ctx.fillStyle = light.color;ctx.globalAlpha = Math.min(1, 0.25 + pulse * light.strength) * power;ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -1224,8 +1268,15 @@
         projection(p, view, temp);
         if (index === 0) ctx.moveTo(temp[0], temp[1]); else ctx.lineTo(temp[0], temp[1]);
       });
-      ctx.strokeStyle = route.color;ctx.lineWidth = 4.8;ctx.globalAlpha = 0.028 * power;ctx.stroke();
-      ctx.lineWidth = 2.2;ctx.globalAlpha = 0.045 * power;ctx.stroke();
+      const emphasis = route.zone === 'alternate' ? event.redistributionGain : 0;
+      const transmission = route.zone === 'line' || route.zone === 'alternate';
+      ctx.strokeStyle = route.color;
+      ctx.lineWidth = 5 + emphasis * 3;
+      ctx.globalAlpha = (transmission ? 0.065 + emphasis * 0.055 : 0.028) * power;
+      ctx.stroke();
+      ctx.lineWidth = transmission ? 1.3 : 2.2;
+      ctx.globalAlpha = (transmission ? 0.32 + emphasis * 0.32 : 0.045) * power;
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;ctx.globalCompositeOperation = 'source-over';
   }
@@ -1234,11 +1285,11 @@
     ctx.save();
     try {
       ctx.translate(width * 0.51, view.ground - view.scale * 0.7);
-      ctx.scale(1, 0.24);
+      ctx.scale(1, view.mobile ? 0.86 : 0.32);
       const radius = width * 0.53;
       const light = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-      light.addColorStop(0, 'rgba(151,148,111,.13)');
-      light.addColorStop(0.5, 'rgba(82,126,142,.065)');
+      light.addColorStop(0, 'rgba(55,122,139,.24)');
+      light.addColorStop(0.5, 'rgba(47,96,114,.14)');
       light.addColorStop(1, 'rgba(82,126,142,0)');
       ctx.fillStyle = light;ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     } finally {
