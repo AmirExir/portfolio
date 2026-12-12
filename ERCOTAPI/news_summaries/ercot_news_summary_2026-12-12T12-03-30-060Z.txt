@@ -1,0 +1,39 @@
+1. Brutal global selloff in stocks over doubts about AI financing as Texas reports a majority of proposed data centers don’t have actual customers
+Fortune • 2026-12-11
+Everything you need to know before you reach the office this morning.
+https://fortune.com/2026/12/11/stocks-ai-financing-data-centers-texas-dont-have-customers/
+
+2. Data Center Boom Could Triple Texas Electricity Demand by 2032
+OilPrice.com • 2026-12-11
+Demand for electricity in Texas could grow threefold in the period to 2032, the Electric Reliability Council of Texas has warned, citing the proliferation of data centers in the state. The warning comes following a review of data center development and its im…
+https://oilprice.com/Latest-Energy-News/World-News/Data-Center-Boom-Could-Triple-Texas-Electricity-Demand-by-2032.html
+
+3. 資料中心持續發展 德州2032年電力需求估增2倍
+Yahoo Entertainment • 2026-12-11
+（中央社德州10日綜合外電報導）美國德州電力可靠度委員會（ERCOT）今天表示，隨著資料中心持續發展，德州電力需求到2032年可能增加2倍。德州是美國最大的能源生產州，也是資料中心成長最快的地區之一。
+https://consent.yahoo.com/v2/collectConsent?sessionId=1_cc-session_c98fa111-e6b8-4a64-954e-19a1213a77d2
+
+4. ERCOT Batch Zero: 2.2 GW of IREN, Cipher and CleanSpark Projects Most Exposed
+ValueWalk • 2026-12-11
+Roughly 2.2 GW of IREN, Cipher Mining and CleanSpark capacity is most exposed to ERCOT's Batch Zero downgrade, per VanEck's Matthew Sigel. The post ERCOT Batch Zero: 2.2 GW of IREN, Cipher and CleanSpark Projects Most Exposed appeared first on ValueWalk.
+https://www.valuewalk.com/ercot-batch-zero-2gw-iren-cipher-cleanspark/
+
+5. Texas power demand could triple over next 8 years on data center boom, grid operator says - Reuters
+Google News • 2026-12-11
+<ol><li>Texas power demand could triple over next 8 years on data center boom, grid operator says Reuters </li><li>Texas Grid Postpones 18 AI Projects in Abbott-Mandated Audit Bloomberg.com </li><li>ERCOT releases audit results of hundreds of data center …
+https://consent.google.com/ml?continue=https://news.google.com/rss/articles/CBMirAFBVV95cUxPaUsza3l1QUpEY0VCYnpDSXcyTzVGOTg1UmNsem5SXzhPUFdRenpGZUZiUlBQMGxUbGxVdDFWVEFmN3I4M0dDZ2pjNjk5T01idzlQaDVxcGw4MlNUREJsbURTTldGNlp6eWp5cUM0TEhNbjN0dUVYSUVUeUdJRTNCVUladGpZWTV0dFRyNVBKWkhtaUpOOTFJU3hsZmk2UWlPT2s2U2hxaGFXRkh6?oc%3D5&gl=FR&hl=en-US&cm=2&pc=n&src=1&escs=AdYY5jCjvtiRA5Rr6VC_iBs9Oc5Zif5oLWEy44HG4lutML5qCO4JvrWZGV7eRH46kYLITyjanuP21VKlIohrxFFeUfaToTk9u5qi
+
+6. ERCOT review of Texas data centers disqualifies 18 projects
+CNA • 2026-12-11
+Dec 10 : The Electric Reliability Council of Texas (ERCOT) said on Thursday it had disqualified 18 data center projects seeking to connect to the state's power grid after a review.The move comes amid growing political backlash against large server warehouses,…
+https://www.channelnewsasia.com/business/texas-grid-operator-disqualifies-18-data-center-projects-after-review-6709136
+
+7. The Great Texas Data Center Audit Is In: 344 Pass, 18 Fail, And 180 GW Of "Verified" Demand Is Twice The Grid's Record Peak
+Biztoc.com • 2026-12-11
+The Great Texas Data Center Audit Is In: 344 Pass, 18 Fail, And 180 GW Of "Verified" Demand Is Twice The Grid's Record Peak For four months, the single biggest swing factor in the AI buildout has been a spreadsheet in Taylor, Texas. On August 3, Governor Gr…
+https://biztoc.com/x/cf53101780b8d8c0
+
+8. 美国德州电网运营商推迟18个人工智能相关开发项目
+36kr.com • 2026-12-11
+在美国德克萨斯州州长Greg Abbott下令对数十亿美元的项目进行审查后，德州电力可靠性委员会（Ercot）推迟了18个人工智能相关开发项目。这家电网运营商周四作出的决定涉及约1100万千瓦的预期电力需求。100万千瓦相当于一座传统核反应堆的发电容量。德州公用事业委员会定于12月17日审议Ercot的决定。Jefferies分析师在报告中表示，项目延期可能迫使部分数据中心开发商投资建设专用电源，这些电源不会立即接入公共电网。（财联社）
+https://36kr.com/newsflashes/4107094916335360?f=rss
