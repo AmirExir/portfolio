@@ -32,6 +32,78 @@
     });
   }
 
+  function initializeSlideshow(carousel, footer, advance) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'carousel-playback';
+    footer.appendChild(toggle);
+
+    let timer;
+    let inView = false;
+    let paused = false;
+    let hovering = false;
+    let keyboardFocus = false;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      toggle.hidden = document.documentElement.dataset.motion !== 'running';
+      if (toggle.hidden || paused || hovering || keyboardFocus || document.hidden || !inView) return;
+      timer = window.setTimeout(() => {
+        // A native menu can stay open after the pointer leaves the gallery.
+        if (CSS.supports('selector(select:open)') && carousel.querySelector('select:open')) schedule();
+        else advance();
+      }, 5200);
+    };
+
+    const setPaused = (value) => {
+      paused = value;
+      toggle.textContent = paused ? '▷ Play' : 'Ⅱ Pause';
+      toggle.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      schedule();
+    };
+    toggle.addEventListener('click', () => {
+      // An explicit Play works even while the button has focus.
+      keyboardFocus = false;
+      hovering = false;
+      setPaused(!paused);
+    });
+    carousel.addEventListener('pointerenter', event => {
+      hovering = event.pointerType === 'mouse';
+      schedule();
+    });
+    carousel.addEventListener('pointerleave', () => {
+      hovering = false;
+      schedule();
+    });
+    carousel.addEventListener('focusin', event => {
+      keyboardFocus = event.target.matches(':focus-visible');
+      schedule();
+    });
+    carousel.addEventListener('keydown', () => {
+      keyboardFocus = true;
+      schedule();
+    });
+    carousel.addEventListener('pointerdown', () => {
+      keyboardFocus = false;
+      schedule();
+    });
+    carousel.addEventListener('focusout', () => {
+      keyboardFocus = false;
+      schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    document.addEventListener('portfolio-motion-change', schedule);
+    new IntersectionObserver(entries => {
+      inView = entries[entries.length - 1].intersectionRatio >= 0.25;
+      schedule();
+    }, { threshold: 0.25 }).observe(carousel);
+    setPaused(false);
+    return () => {
+      // A click starts a full interval even if the mouse stays on the arrow.
+      hovering = false;
+      schedule();
+    };
+  }
+
   function initializeCarousels() {
     document.querySelectorAll('[data-carousel]').forEach((carousel) => {
       const track = carousel.querySelector('.carousel-track');
@@ -56,9 +128,11 @@
       const status = document.createElement('p');
       status.className = 'carousel-status';
       status.setAttribute('role', 'status');
-      status.setAttribute('aria-live', 'polite');
       status.setAttribute('aria-atomic', 'true');
-      carousel.appendChild(status);
+      const footer = document.createElement('div');
+      footer.className = 'carousel-footer';
+      footer.appendChild(status);
+      carousel.appendChild(footer);
 
       slides.forEach((slide, slideIndex) => {
         slide.setAttribute('role', 'group');
@@ -66,7 +140,7 @@
         slide.setAttribute('aria-label', `${slideIndex + 1} of ${slides.length}`);
       });
 
-      const update = (nextIndex) => {
+      const update = (nextIndex, automatic = false) => {
         const destination = (nextIndex + slides.length) % slides.length;
         if (destination !== index && slides[index].contains(document.activeElement)) {
           carousel.focus({ preventScroll: true });
@@ -90,8 +164,14 @@
             dot.setAttribute('aria-current', String(dotIndex === index));
           });
         }
+        status.setAttribute('aria-live', automatic ? 'off' : 'polite');
         status.textContent = `Slide ${index + 1} of ${slides.length}`;
+        restartSlideshow?.();
       };
+
+      const restartSlideshow = slides.length > 1 && 'IntersectionObserver' in window
+        ? initializeSlideshow(carousel, footer, () => update(index + 1, true))
+        : null;
 
       if (picker) {
         picker.setAttribute('aria-label', `Choose a screenshot from ${carousel.getAttribute('aria-label')}`);

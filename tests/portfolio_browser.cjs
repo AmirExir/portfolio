@@ -238,6 +238,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await page.locator('[data-power-announcement]').textContent(), replayAnnouncement, 'Automatic event phases must not rewrite the manual-action announcement');
   await motionToggle.click();
   assert.equal(await motionToggle.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.carousel-playback:visible').count(), 0, 'Global pause disables gallery playback');
   assert.match(await motionToggle.textContent(), /Play animations/i);
   assert.equal(await page.locator('html').getAttribute('data-motion'), 'paused');
   await waitForPaint(heroScene);
@@ -474,6 +475,10 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(scrollPositions[0], scrollPositions[1], 'Searching should not force page scrolling');
 
   const carousel = page.locator('[data-carousel]').first();
+  const playback = carousel.locator('.carousel-playback');
+  assert.equal(await page.getByRole('button', { name: 'Pause slideshow' }).count(), 6);
+  const playbackBox = await playback.boundingBox();
+  assert.ok(playbackBox.width >= 44 && playbackBox.height >= 44);
   const slides = carousel.locator('.carousel-slide');
   const slideCount = await slides.count();
   assert.equal(await slides.evaluateAll((elements) => elements.filter((element) => !element.inert).length), 1);
@@ -486,9 +491,16 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide 1 of ${slideCount}`);
   await carousel.locator('[data-prev]').click();
   assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide ${slideCount} of ${slideCount}`);
+  await playback.click();
+  assert.equal(await playback.getAttribute('aria-label'), 'Play slideshow');
   await carousel.locator('.carousel-dot').nth(0).click();
+  await page.mouse.move(0, 0);
   await page.waitForTimeout(5500);
-  assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide 1 of ${slideCount}`, 'Galleries must remain manual');
+  assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide 1 of ${slideCount}`, 'Manual navigation must preserve an explicit pause');
+  await playback.click();
+  await carousel.locator('.carousel-dot:nth-child(2)[aria-current="true"]').waitFor({ timeout: 8000 });
+  assert.equal(await carousel.locator('.carousel-status').getAttribute('aria-live'), 'off', 'Automatic changes should be silent');
+  assert.equal(await slides.nth(1).evaluate(slide => slide.inert), false);
 
   const galleries = page.locator('[data-screenshot-gallery]');
   assert.equal(await galleries.count(), 4);
@@ -506,6 +518,15 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     assert.equal(await picker.evaluate(select => select.selectedIndex), 0);
     assert.equal(await original.evaluate(link => link.href), await images.first().evaluate(image => image.src));
   }
+  const lastGallery = galleries.last();
+  const lastPicker = lastGallery.locator('select');
+  const lastImages = lastGallery.locator('.carousel-slide img');
+  await lastPicker.selectOption({ index: await lastImages.count() - 1 });
+  assert.equal(await lastGallery.locator('.carousel-status').getAttribute('aria-live'), 'polite');
+  await lastGallery.locator('.carousel-slide:first-child[aria-hidden="false"]').waitFor({ timeout: 8000 });
+  assert.equal(await lastPicker.evaluate(select => select.selectedIndex), 0, 'Autoplay should wrap from the chosen screenshot');
+  assert.equal(await lastGallery.locator('.screenshot-picker a').evaluate(link => link.href), await lastImages.first().evaluate(image => image.src));
+  assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide 2 of ${slideCount}`, 'Offscreen galleries must stay on their current slide');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#menuToggle').click();
@@ -593,6 +614,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     if (width === 1440 && height === 900) {
       await waitForPaint(heroScene);
       assert.equal(await page.locator('html').getAttribute('data-motion'), 'reduced');
+      assert.equal(await page.locator('.carousel-playback:visible').count(), 0, 'Reduced motion keeps galleries manual');
       assert.equal(await motionToggle.isDisabled(), true, 'The system reduced-motion preference must take priority');
       const staticFrame = await frame(heroScene);
       reducedPowerJourneyFrame = staticFrame;
@@ -1085,7 +1107,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await noJsContext.close();
   assert.equal(errors.length, 0, errors.join('\n'));
-  console.log('PASS: project search/category/reset/no-scroll; carousel controls, keyboard, inert slides and no autoplay; navigation; clipboard fallback; feed date/status/shape/error/URL safety.');
+  console.log('PASS: project search/category/reset/no-scroll; gallery autoplay, pause, picker sync, keyboard and inert slides; navigation; clipboard fallback; feed date/status/shape/error/URL safety.');
   console.log('PASS: responsive layouts 320–1920px; grid annotations clear hero actions in all manual states; featured/filtered grids; 44px gallery targets; mobile navigation/search; keyboard focus; reduced motion; no-JavaScript fallback.');
   console.log('PASS: eight distinct scene types; exactly one power-grid animation; keyboard hero and project-stage controls; global pause/resume and reduced motion across all renderers; offscreen/visibility pause; bounded 1x/2x canvas layout, including missing component CSS; context failure and screenshot fallbacks.');
   console.log('PASS: combined power-grid, fault and forecast manual states redraw while paused; Auto and phase labels; 44px responsive project controls; missing renderers/shared dependencies preserve content without legacy forecast substitution.');

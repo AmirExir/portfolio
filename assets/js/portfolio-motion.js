@@ -342,6 +342,7 @@
   function updatePreference() {
     stop();
     root.dataset.motion = media.matches ? 'reduced' : paused ? 'paused' : 'running';
+    document.dispatchEvent(new Event('portfolio-motion-change'));
     if (toggle) {
       toggle.hidden = scenes.length === 0;
       toggle.disabled = media.matches;

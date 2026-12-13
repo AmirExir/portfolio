@@ -214,7 +214,11 @@ h1 em { display: block; margin-top: 9px; color: var(--brand); font: italic 400 .
 .carousel-dot { display: grid; place-items: center; width: 44px; height: 44px; background: transparent; border: 0; padding: 0; }
 .carousel-dot::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #a3afa0; }
 .carousel-dot[aria-current="true"]::before { background: var(--brand); width: 7px; height: 7px; }
-.carousel-status { grid-column: 1; grid-row: 3; margin: 0; padding: 3px 12px 9px; text-align: center; color: var(--muted); background: var(--paper); font-size: .73rem; }
+.carousel-footer { grid-column: 1; grid-row: 3; display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 44px; padding-bottom: 4px; background: var(--paper); font-size: .75rem; }
+.carousel-status { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.carousel-playback { min-height: 44px; min-width: 80px; border: 0; border-radius: 8px; color: var(--brand); background: transparent; font-weight: 600; }
+.carousel-playback:hover { background: var(--brand-soft); }
+.carousel-playback:focus-visible { outline-offset: -3px; }
 html:not(.js) .carousel-track { overflow-x: auto; scroll-snap-type: x mandatory; }
 html:not(.js) .carousel-slide { scroll-snap-align: start; }
 .summary-proof-carousel .carousel-slide { aspect-ratio: 3 / 4; }
@@ -463,7 +467,7 @@ html:not(.js) .carousel-slide { scroll-snap-align: start; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 @media print {
-  .site-header, .hero-visual, .hero-bottom, .project-toolbar, .project-results, .assistant-launch, .carousel-control, .carousel-dots, .carousel-status, .music-frame, .atlas-frame-shell { display: none !important; }
+  .site-header, .hero-visual, .hero-bottom, .project-toolbar, .project-results, .assistant-launch, .carousel-control, .carousel-dots, .carousel-footer, .music-frame, .atlas-frame-shell { display: none !important; }
   body, .section-band, .section-band.alt, #contact, .site-footer { background: white; color: black; }
   .hero-inner, .section-inner, .proof-grid, .footer-inner { width: 100%; }
   .hero-inner, .section-heading, .summary-layout, .contact-grid, .feature-layout, .atlas-embed-layout { display: block; }
