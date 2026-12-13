@@ -37,13 +37,14 @@
   }
 
   class Studio {
-    constructor(ctx, width, height, time, pointerX, pointerY) {
+    constructor(ctx, width, height, time, pointerX, pointerY, detailCamera = null) {
       this.ctx = ctx;
       this.mobile = width <= 640;
       this.width = width;
       this.height = height;
       this.items = [];
-      this.camera = kit.view(width, height, {
+      this.detail = Boolean(detailCamera);
+      this.camera = detailCamera || kit.view(width, height, {
         extent: this.mobile ? 8.3 : 16.2, heightExtent: this.mobile ? 7.5 : 4.7,
         centerY: this.mobile ? 0.56 : 0.53, pointerX, pointerY, depthX: 0.13, depthY: 0.27,
       });
@@ -82,6 +83,7 @@
     }
 
     text(label, point, color = MUTED, align = 'left', fontSize = 10) {
+      if (this.detail) return;
       const screen = this.project(point);
       this.items.push({ kind: 'text', point: screen, label, color, align, fontSize, depth: 100 });
     }
@@ -108,11 +110,13 @@
           ctx.beginPath();ctx.arc(item.point[0],item.point[1],item.radius*0.6,0,TAU);ctx.fill();
           continue;
         }
-        ctx.globalAlpha = item.alpha;
+        // In the lens, keep outlines readable even before the signal reaches
+        // that stage. Leave faces, moving pulses and stage timing unchanged.
+        ctx.globalAlpha = this.detail && item.kind === 'line' ? Math.sqrt(item.alpha) : item.alpha;
         ctx.beginPath();ctx.moveTo(item.points[0][0],item.points[0][1]);
         for(let i=1;i<item.points.length;i+=1)ctx.lineTo(item.points[i][0],item.points[i][1]);
         if(item.kind==='face'){ctx.closePath();ctx.fillStyle=item.color;ctx.fill();}
-        else{ctx.strokeStyle=item.color;ctx.lineWidth=item.width;ctx.stroke();}
+        else{ctx.strokeStyle=item.color;ctx.lineWidth=item.width*(this.detail?1.35:1);ctx.stroke();}
       }
       ctx.globalAlpha=1;
     }
@@ -150,6 +154,8 @@
     const scan = 0.52 + Math.sin(time * 0.39) * 0.12;
     const scanX = mix(left, right, scan);
     const bottom = top - spacing * 5;
+    scene.regions?.push({ label: 'Signal window', center: p((left+right)/2,(top+bottom)/2,0),
+      rx: (right-left)*.6, ry: (top-bottom)*.74, span: mobile ? 1.15 : 1.08 });
     const z = -0.28;
     scene.face([p(left-0.08,bottom-0.29,z),p(right+0.1,bottom-0.29,z),p(right+0.1,top+0.28,z),p(left-0.08,top+0.28,z)],'#12252b',0.37,-1);
     for(let guide=0;guide<=12;guide+=1){const x=mix(left,right,guide/12);scene.line([p(x,bottom-0.24,z),p(x,top+0.24,z)],MUTED,0.09,0.5);}
@@ -187,6 +193,7 @@
     const floor=mobile?-1.58:-1.15;
     const z=mobile?0.12:0;
     const amplitude=0.15+extraction*0.85;
+    scene.regions?.push({ label: 'Signal features', center: p(center,floor+.6,z), rx: 1.17, ry: 1.06, span: 1 });
     scene.line([p(center-0.89,floor,z+0.48),p(center+0.91,floor,z+0.48),p(center+0.91,floor,z-0.53),p(center-0.89,floor,z-0.53),p(center-0.89,floor,z+0.48)],ICE,0.34,0.65);
     const tips=[];
     for(let channel=0;channel<6;channel+=1){
@@ -218,6 +225,7 @@
     const x=mobile?0.68:3.07;
     const y=mobile?-0.91:-0.12;
     const radius=mobile?0.66:0.87;
+    scene.regions?.push({ label: 'Classifier', center: p(x,y,0), rx: radius*1.22, ry: radius*1.22, span: radius*1.18 });
     const depth=0.32;
     const outline=(z)=>[
       p(x-radius*0.63,y-radius,z),p(x+radius*0.63,y-radius,z),p(x+radius,y-radius*0.62,z),p(x+radius,y+radius*0.62,z),
@@ -241,6 +249,7 @@
       route(scene,path,channel<3?GOLD:ICE,0.1+classification*0.57,((time*.17+channel*.09)%1+1)%1,1.3);
     }
     const outputX=mobile?2.61:5.65;
+    scene.regions?.push({ label: 'Output classes', center: p(outputX,y,.05), rx: .58, ry: mobile ? 1 : 1.29, span: mobile ? .95 : 1.16 });
     for(let category=0;category<3;category+=1){
       const yy=y+(category-1)*(mobile?0.68:0.86);
       const tip=p(outputX,yy,0.05);
@@ -263,7 +272,7 @@
   }
 
   /** Draw one decorative frame in CSS pixels; never starts a timer or touches DOM. */
-  function draw(ctx,{width,height,time=0,pointerX=0,pointerY=0,state='auto'}={}) {
+  function draw(ctx,{width,height,time=0,pointerX=0,pointerY=0,state='auto',inspection=null}={}) {
     if(!ctx||!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)return;
     const t=Number.isFinite(time)?Math.max(0,time):0;
     const cycle=t%12;
@@ -272,14 +281,20 @@
     const extraction=selected?(stage==='signals'?.12:1):smooth((cycle-3.35)/1.4)*(1-smooth((cycle-11.3)/.7));
     const classification=selected?(stage==='classified'?1:.07):smooth((cycle-7.35)/1.4)*(1-smooth((cycle-11.3)/.7));
     const scene=new Studio(ctx,width,height,t,Number.isFinite(pointerX)?clamp(pointerX,-1,1):0,Number.isFinite(pointerY)?clamp(pointerY,-1,1):0);
+    function paint(target) {
+      const endpoints=signals(target,t,extraction);
+      const feature=features(target,endpoints,extraction,t);
+      classifier(target,feature,classification,t);
+      target.render();
+    }
     ctx.save();
     try{
       ctx.clearRect(0,0,width,height);
       atmosphere(ctx,width,height,scene);
-      const endpoints=signals(scene,t,extraction);
-      const feature=features(scene,endpoints,extraction,t);
-      classifier(scene,feature,classification,t);
-      scene.render();
+      if (inspection) scene.regions = [];
+      paint(scene);
+      if (inspection) kit.inspect(ctx, inspection, scene.camera, 'fault', t, scene.regions,
+        camera => paint(new Studio(ctx, width, height, t, 0, 0, camera)));
     }finally{ctx.restore();}
   }
 

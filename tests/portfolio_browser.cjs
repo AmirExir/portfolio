@@ -38,6 +38,22 @@ async function waitForPaint(scene) {
 
 const frame = scene => scene.locator('canvas').evaluate(canvas => canvas.toDataURL());
 
+async function checkStillDetail(scene, overview, label) {
+  await scene.focus();
+  await scene.press('ArrowRight');
+  assert.equal(await scene.getAttribute('data-scene-focus'), label);
+  const detail = await frame(scene);
+  assert.ok(detail !== overview, `${label} must paint a close-up`);
+  await scene.press('Shift+ArrowRight');
+  const rotated = await frame(scene);
+  assert.ok(rotated !== detail, `${label} must rotate on demand`);
+  await scene.page().waitForTimeout(80);
+  assert.ok(await frame(scene) === rotated, `${label} must respect pause`);
+  await scene.press('Escape');
+  assert.equal(await scene.getAttribute('data-scene-focus'), null);
+  assert.ok(await frame(scene) === overview, `${label} must restore the overview`);
+}
+
 async function sceneBounds(page) {
   return page.locator('.motion-scene').evaluateAll(scenes => scenes.map(scene => {
     const box = scene.getBoundingClientRect();
@@ -189,6 +205,19 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     sceneFrames.push(await frame(scene));
   }
   assert.equal(new Set(sceneFrames).size, sceneTypes.length, 'Project areas should use distinct rendered scenes');
+  // The hidden fallback screenshot must not intercept drags on the canvas.
+  const retrieval = page.locator('[data-scene="rag"]');
+  await waitForPaint(retrieval);
+  const ragBox = await retrieval.boundingBox();
+  const cubeX = ragBox.x + ragBox.width * .5, cubeY = ragBox.y + ragBox.height * .6;
+  await page.mouse.move(cubeX, cubeY);
+  assert.equal(await retrieval.getAttribute('data-scene-focus'), 'Embeddings');
+  await page.mouse.down();
+  await page.mouse.move(cubeX + 40, cubeY, { steps: 4 });
+  assert.equal(await retrieval.getAttribute('data-grid-dragging'), '');
+  await page.mouse.up();
+  await page.mouse.move(1, 1);
+  assert.equal(await retrieval.getAttribute('data-scene-focus'), null);
   await waitForPaint(heroScene);
   assert.equal(await powerLegend.isVisible(), true, 'The power journey should identify its conceptual stages');
   const journeyStages = powerLegend.locator('ol > li');
@@ -222,6 +251,18 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   const plant = { x: 128, y: 560 };
   await heroScene.hover({ position: plant });
   await page.locator('#heroField[data-grid-focus*="Nuclear" i]').waitFor({ timeout: 3000 });
+  // Follow the leader into the enlarged copy, passing over other equipment.
+  await page.waitForFunction(() => document.querySelector('#heroField canvas').portfolioTestLabels
+    .some(label => label.text === 'Nuclear plant' && label.left > 265));
+  const gridBox = await heroScene.boundingBox();
+  await page.mouse.move(gridBox.x + 340, gridBox.y + 567, { steps: 12 });
+  assert.equal(await heroScene.getAttribute('data-grid-focus'), 'Nuclear plant');
+  await page.mouse.down();
+  await page.mouse.move(gridBox.x + 430, gridBox.y + 567, { steps: 5 });
+  assert.equal(await heroScene.getAttribute('data-grid-dragging'), '');
+  await page.mouse.up();
+  assert.equal(await heroScene.getAttribute('data-grid-dragging'), null);
+  assert.equal(await heroScene.getAttribute('data-grid-focus'), 'Nuclear plant');
   await heroScene.hover({ position: { x: 578, y: 580 } });
   await page.locator('#heroField[data-grid-focus*="tower" i]').waitFor({ timeout: 3000 });
   await heroScene.hover({ position: { x: 20, y: 460 } });
@@ -320,10 +361,11 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     await page.waitForTimeout(150);
     const selectedFrame = await frame(heroScene);
     assert.notEqual(selectedFrame, modeFrames.at(-1), 'Selecting a mode should redraw even while automatic motion is paused');
-    await heroScene.click({ position: plant });
+    await heroScene.click({ position: { x: 12, y: 465 } });
     assert.equal(await heroScene.getAttribute('data-grid-focus'), null, 'AI illustrations must not expose grid equipment');
     await page.waitForTimeout(150);
     assert.equal(await frame(heroScene), selectedFrame, 'Mode selection must not resume paused animation');
+    await checkStillDetail(heroScene, selectedFrame, mode === 'knowledge' ? 'Source passages' : 'Input features');
     modeFrames.push(selectedFrame);
   }
   assert.equal(new Set(modeFrames).size, 3, 'Grid, knowledge, and learning must produce distinct hero views');
@@ -334,12 +376,17 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await powerReplay.isVisible(), true);
   assert.equal(await powerStateSelect.isVisible(), true);
   assert.equal(await fieldDescription.textContent(), powerDescription, 'Returning to power mode should restore all load labels');
+  const firstDetails = {
+    atlas: 'Atlas site 1', evidence: 'Source passages', rag: 'Source documents', learning: 'Input features',
+    forecast: 'Historical patterns', fault: 'Signal window', workflow: 'Market data',
+  };
   for (const type of sceneTypes) {
     const scene = page.locator(`.motion-scene[data-scene="${type}"]`).first();
     await waitForPaint(scene);
     const pausedFrame = await frame(scene);
     await page.waitForTimeout(150);
     assert.equal(await frame(scene), pausedFrame, `Global pause must apply to the ${type} renderer`);
+    if (type !== 'field') await checkStillDetail(scene, pausedFrame, firstDetails[type]);
   }
   for (const project of projectStories) {
     const story = page.locator(`#${project.id}`);
@@ -493,7 +540,22 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   const slides = carousel.locator('.carousel-slide');
   const slideCount = await slides.count();
   assert.equal(await slides.evaluateAll((elements) => elements.filter((element) => !element.inert).length), 1);
+  assert.equal(await page.locator('[data-carousel] .image-zoom').count(), 6);
+  const zoom = carousel.locator('.image-zoom');
+  await zoom.scrollIntoViewIfNeeded();
+  await zoom.click();
+  assert.equal(await zoom.getAttribute('aria-pressed'), 'true');
+  const target = carousel.locator('.image-target');
+  const beforePan = await target.boundingBox();
+  await zoom.press('ArrowRight');
+  assert.ok((await target.boundingBox()).x > beforePan.x, 'Arrow keys pan the magnified view');
+  assert.equal(await slides.first().getAttribute('aria-hidden'), 'false', 'Panning should leave the slide unchanged');
+  await zoom.press('Escape');
+  assert.equal(await carousel.locator('.image-lens').count(), 0);
+  await zoom.click();
   await carousel.locator('[data-next]').click();
+  assert.equal(await zoom.getAttribute('aria-pressed'), 'false');
+  assert.equal(await carousel.locator('.image-lens').count(), 0);
   assert.equal(await carousel.locator('.carousel-status').textContent(), `Slide 2 of ${slideCount}`);
   assert.equal(await slides.nth(0).getAttribute('aria-hidden'), 'true');
   assert.equal(await slides.nth(1).getAttribute('aria-hidden'), 'false');
@@ -636,7 +698,14 @@ async function assertProjectFallback(page, label, projects = projectStories) {
       );
       await heroScene.click({ position: { x: 143, y: 549 } });
       assert.match(await heroScene.getAttribute('data-grid-focus'), /nuclear/i);
-      assert.ok(await frame(heroScene) !== staticFrame, 'A deliberate click should paint a close-up even with reduced motion');
+      const stillPlant = await frame(heroScene);
+      assert.ok(stillPlant !== staticFrame, 'A deliberate click should paint a close-up even with reduced motion');
+      await page.keyboard.press('Shift+ArrowRight');
+      assert.equal(await heroScene.getAttribute('data-grid-focus'), 'Nuclear plant');
+      const rotatedPlant = await frame(heroScene);
+      assert.ok(rotatedPlant !== stillPlant, 'Keyboard rotation should change the view of the same equipment');
+      await page.waitForTimeout(150);
+      assert.ok(await frame(heroScene) === rotatedPlant, 'Manual rotation must respect reduced motion');
       await page.keyboard.press('Escape');
       assert.equal(await heroScene.getAttribute('data-grid-focus'), null);
       assert.ok(await frame(heroScene) === staticFrame, 'Escape must restore the exact still grid');
@@ -843,8 +912,36 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   const dam = { x: 285, y: 530 };
   await touchField.tap({ position: dam });
   await touchPage.locator('#heroField[data-grid-focus*="Hydro" i]').waitFor({ timeout: 3000 });
+  const touchBox = await touchField.boundingBox();
+  const touchSession = await touchContext.newCDPSession(touchPage);
+  const swipe = (type, dx) => touchSession.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{ x: touchBox.x + dam.x + dx, y: touchBox.y + dam.y }],
+  });
+  await swipe('touchStart', 0);
+  await swipe('touchMove', -45);
+  await touchPage.locator('#heroField[data-grid-dragging]').waitFor({ timeout: 3000 });
+  await swipe('touchEnd');
+  await touchSession.detach();
+  assert.equal(await touchField.getAttribute('data-grid-dragging'), null);
+  assert.equal(await touchField.getAttribute('data-grid-focus'), 'Hydroelectric dam', 'Releasing a drag must not dismiss the inspected object');
+  assert.match(await touchField.evaluate(el => getComputedStyle(el).touchAction), /pan-y/);
   await touchField.tap({ position: dam });
   await touchPage.locator('#heroField[data-grid-focus]').waitFor({ state: 'hidden', timeout: 3000 });
+  await touchPage.emulateMedia({ reducedMotion: 'reduce' });
+  await touchPage.locator('[data-field-mode="knowledge"]').tap();
+  const contextPoint = { position: { x: 204, y: 609 } };
+  await touchField.tap(contextPoint);
+  assert.equal(await touchField.getAttribute('data-scene-focus'), 'Context traces');
+  await touchField.tap(contextPoint);
+  assert.equal(await touchField.getAttribute('data-scene-focus'), null);
+  const touchGallery = touchPage.locator('[data-carousel]').first();
+  const touchImage = touchGallery.locator('.carousel-slide[aria-hidden="false"] img');
+  await touchImage.scrollIntoViewIfNeeded();
+  await touchImage.evaluate(image => image.decode());
+  await touchImage.tap();
+  assert.equal(await touchGallery.locator('.image-lens').count(), 1);
+  await touchImage.tap();
+  assert.equal(await touchGallery.locator('.image-lens').count(), 0);
   await touchContext.close();
 
   // Each project illustration is optional. In particular, a missing new
@@ -1154,6 +1251,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   console.log('PASS: restored education content, degree status, native anchors and responsive/no-JavaScript access; power-stage legend, six source types and five load labels; missing/late-failing optional renderer fallback with AI modes preserved and one failure warning.');
   console.log('PASS: contingency replay, static circuit isolation/reset while paused or reduced, hidden unavailable event controls, same-strike Pause/Play flash suppression, and immediate reduced-motion flash removal while offscreen.');
   console.log('PASS: one combined grid; base, line outage, redistribution and substation outage controls; distinct canvas outage views; native selector keyboard type-ahead; original hero height, immediate expertise section and unavailable-renderer fallback.');
-  console.log('PASS: grid equipment hover, touch selection and dismissal, static close-ups with reduced motion, Escape and inactive modes.');
+  console.log('PASS: grid equipment hover, lens selection, mouse and touch drag, keyboard rotation, still close-ups with reduced motion, Escape and inactive modes.');
+  console.log('PASS: AI and project scene close-ups, keyboard rotation and restoration, phone taps, and gallery magnification without changing slides.');
   await browser.close();
 })().catch((error) => { console.error(error); process.exit(1); });

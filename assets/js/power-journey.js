@@ -1000,6 +1000,29 @@
       : breaker.role === 'feeder' ? event.primaryFeederOpen : event.receivingOpen;
   }
 
+  // Use the same state as the drawing. An energized span or transformer
+  // can be open-ended or backfed without carrying through-transfer.
+  function inspectionStatus(part, time, event) {
+    if (part.storage.length) {
+      const mode = storageState(time).mode;
+      return mode === 'charge' ? 'Charging' : mode === 'discharge' ? 'Discharging' : 'Idle';
+    }
+    if (part.breakers.length) {
+      // All three poles of each illustrated breaker move together.
+      const gap = breakerOpening(part.breakers[0], event);
+      if (gap === 0) return 'Contacts closed';
+      if (gap === 1) return 'Contacts open';
+      return event.stage === 'reclosing' ? 'Contacts closing' : 'Contacts opening';
+    }
+    if (part.zone === 'station-primary' || part.zone === 'station-alternate') {
+      return zonePower(part.zone, event) ? 'Energized' : 'Isolated';
+    }
+    const span = part.wire && part.routes[0]?.zone;
+    if (span === 'line') return event.linePower ? 'Energized' : 'Isolated';
+    if (span === 'alternate') return event.alternatePower ? 'Energized' : 'Isolated';
+    return '';
+  }
+
   function drawBreakerContacts(ctx, breaker, view, open) {
     const { group: g, x, y, z } = breaker;
     const segments = [
@@ -1392,7 +1415,9 @@
       drawLightning(ctx, geometry, view, event);
       drawBreakerCues(ctx, geometry, view, event);
       drawAnnotations(ctx, geometry, view, event);
-      inspection?.render(ctx, geometry, { ...view, width, height, time: t }, projection,
+      inspection?.render(ctx, geometry, {
+        ...view, width, height, time: t, getStatus: part => inspectionStatus(part, t, event),
+      }, projection,
         (part, closeUp) => drawEquipment(ctx, part, closeUp, t, event));
     } finally {
       ctx.restore();

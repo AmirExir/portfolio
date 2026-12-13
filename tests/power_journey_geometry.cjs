@@ -48,7 +48,7 @@ const instrumentation = `
     return result;
   };
   ${['distributionPole', 'serviceTransformer', 'tower', 'transformer', 'distributionCabinet', 'feederBreaker', 'sendingBus'].map(name => `${name} = recordNetworkBuild('${name}', ${name});`).join('\n  ')}
-  window.powerJourneyTestInternals = { sourceBuildRecords, networkBuildRecords, storageState, drawRoutes, routePower, zonePower, drawDetails, drawBreakers, drawBreakerCues, drawAnnotations, projection, drawLightning, models };
+  window.powerJourneyTestInternals = { sourceBuildRecords, networkBuildRecords, storageState, inspectionStatus, drawRoutes, routePower, zonePower, drawDetails, drawBreakers, drawBreakerCues, drawAnnotations, projection, drawLightning, models };
 `;
 vm.runInContext(source.replace(exportMarker, `${instrumentation}\n${exportMarker}`), sandbox, { filename: 'power-journey.js' });
 const renderer = sandbox.window.PowerJourney;
@@ -727,6 +727,28 @@ for (const layout of ['desktop', 'mobile', 'phone']) {
   assert.ok(annotationLabels(sendingClosedEvent).includes('A · energized'));
 }
 
+// Captions follow the ambient storage clock and the separate contact/event clock.
+const statusFor = (label, event, time = 0) => {
+  const part = internals.models.get('desktop').parts.find(item => item.label === label);
+  assert.ok(part, label);
+  return internals.inspectionStatus(part, time, event);
+};
+assert.equal(statusFor('Battery storage', isolatedEvent, 2), 'Discharging');
+assert.equal(statusFor('Battery storage', isolatedEvent, 9), 'Idle');
+assert.equal(statusFor('Battery storage', isolatedEvent, 12), 'Charging');
+assert.equal(statusFor('Sending breaker A', renderer.getEventState({ time: 8.6 })), 'Contacts opening');
+assert.equal(statusFor('Sending breaker A', renderer.getEventState({ time: 14 })), 'Contacts closing');
+assert.equal(statusFor('Sending breaker A', sendingClosedEvent), 'Contacts closed');
+assert.equal(statusFor('Receiving yard A', sendingClosedEvent), 'Contacts open');
+assert.equal(statusFor('Transmission line A', sendingClosedEvent), 'Energized');
+assert.equal(statusFor('Transmission line A', isolatedEvent), 'Isolated');
+assert.equal(statusFor('Transmission line B', isolatedEvent), 'Energized');
+assert.equal(statusFor('Step-down transformer A', isolatedEvent), 'Energized');
+assert.equal(statusFor('Step-down transformer A', substationEvent), 'Isolated');
+assert.equal(statusFor('Feeder breaker A', substationEvent), 'Contacts open');
+assert.equal(statusFor('Feeder breaker B', substationEvent), 'Contacts closed');
+assert.equal(statusFor('Nuclear plant', normalEvent), '');
+
 // Sample the projected apparatus and conductors, including the short leads
 // between overlapping devices. An enlarged copy must never change hit testing.
 const inspection = {
@@ -734,6 +756,8 @@ const inspection = {
     const { pick, closeUp } = sandbox.window.inspectionTest;
     const equipment = model.parts.filter(part => !part.wire);
     assert.equal(equipment.length, view.mobile ? 40 : 41);
+    assert.equal(view.getStatus(equipment.find(part => part.zone === 'station-primary')), 'Isolated');
+    assert.equal(view.getStatus(model.parts.find(part => part.label === 'Transmission line A')), 'Energized');
     assert.equal(pick(model, view, project, 5, 5, false), null);
     for (const part of model.parts) {
       const vertices = part.items.flatMap(item => Array.from(item.screen));

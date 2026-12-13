@@ -224,13 +224,43 @@ footer a {
 }
 #monthly-chart {
   width: 100%;
-  height: 153px;
+  min-height: calc(153px + 3.65rem);
   margin: 5px 0 12px;
+}
+#monthly-chart:focus-visible {
+  outline: 2px solid #efc784;
+  outline-offset: 3px;
 }
 #monthly-chart canvas {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 153px;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+#monthly-chart .monthly-reading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  align-content: center;
+  column-gap: 0.6rem;
+  min-height: 3.25rem;
+  margin-top: 0.4rem;
+  padding: 0 0.4rem;
+  background: #0c322b;
+  border-radius: 6px;
+  text-align: center;
+  text-wrap: balance;
+  color: #d9e8dd;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+#monthly-chart .voltage {
+  color: #a5e2ac;
+}
+#monthly-chart .thermal {
+  margin-left: 1rem;
+  color: #efc784;
 }
 .results {
   background: #edf1e8;
@@ -522,6 +552,7 @@ footer {
   border-top: 2px dashed #ebb36b;
 }
 #one-line {
+  -webkit-tap-highlight-color: transparent;
   width: 100%;
   height: 235px;
   display: block;

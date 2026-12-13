@@ -1,0 +1,41 @@
+/* The magnifier never intercepts a carousel arrow or changes image layout. */
+.image-inspector { position: relative; }
+.image-inspector .carousel-slide img, .image-inspector > img { cursor: zoom-in; touch-action: pan-y pinch-zoom; }
+.image-inspector:has(.image-zoom[aria-pressed="true"]) img { cursor: crosshair; touch-action: pinch-zoom; }
+.image-zoom {
+  display: inline-grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; background: transparent; border-radius: 50%;
+  color: var(--brand); cursor: zoom-in;
+}
+.image-zoom::before {
+  content: ''; width: 13px; height: 13px; border: 1.8px solid currentColor; border-radius: 50%;
+  transform: translate(-2px,-2px);
+}
+.image-zoom::after {
+  content: ''; width: 8px; height: 2px; border-radius: 1px; background: currentColor;
+  transform: translate(6px,6px) rotate(45deg);
+}
+.image-zoom::before, .image-zoom::after { grid-area: 1 / 1; box-sizing: content-box; }
+.image-inspector > .image-zoom {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  background: #101d22ed; color: #f4dbb3; border: 1px solid #cfbd994f;
+}
+.image-zoom:is(:hover, [aria-pressed="true"]) { background: #193537; color: #9ae1dc; }
+.image-zoom[aria-pressed="true"] { cursor: zoom-out; }
+.image-zoom:focus-visible { outline: 2px solid #cd995d; outline-offset: -3px; }
+.image-zoom:disabled { opacity: .45; cursor: default; }
+.image-target, .image-lens { position: absolute; z-index: 2; pointer-events: none; }
+.image-target {
+  transform: translate(-50%,-50%); border: 2px solid #f7c57e; border-radius: 4px;
+  box-shadow: 0 0 0 1px #111e21b8, inset 0 0 0 1px #111e2199;
+}
+.image-lens {
+  display: block; border: 3px solid transparent;
+  background: linear-gradient(white, white) padding-box, linear-gradient(145deg,#ffda9d,#173538 48%,#88ece3) border-box;
+  border-radius: 50%; box-shadow: 0 0 0 1px #0b2024, 0 8px 22px #06111361;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"], [data-motion="reduced"]) .image-lens { animation: lens-arrive .22s ease-out; }
+  @keyframes lens-arrive { from { opacity: .45; transform: scale(.8) rotate(-6deg); } }
+}
+@media print { .image-zoom, .image-lens, .image-target { display: none !important; } }

@@ -25,8 +25,8 @@
     );
     if (new Set([...centers, ...neighbors.flat()]).size !== buses.length)
       throw new Error('Unexpected neighborhood');
-    const ids = buses.map((b) => b.id);
-    selector.replaceChildren(...ids.map((id) => new Option(String(id), String(id))));
+    const byId = new Map(buses.map((bus) => [bus.id, bus]));
+    selector.replaceChildren(...buses.map(({ id }) => new Option(String(id), String(id))));
     selector.value = String(centers[0]);
     selector.disabled = false;
 
@@ -36,17 +36,44 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(b);
     }
-    let positions = new Map();
+    let positions = new Map(), spans = [], openLabel, preview = null;
+    function drawDetail(ctx, width, height, vertical) {
+      const isBus = preview.id != null;
+      const lines = isBus
+        ? ['Bus ' + preview.id, preview.nominal_kv + ' kV', 'AC ' + preview.verified_voltage_pu.toFixed(5) + ' pu']
+        : ['Row ' + preview.row, preview.in_service ? 'In service' : 'Open', preview.rating_mva + ' MVA cont.'];
+      // Use the empty side of the open span on phones, below it on wider screens.
+      const w = vertical ? Math.min(140, width / 2 - 26) : 150;
+      if (w < 80) return;
+      const x = vertical ? width / 2 + 21 : (width - w) / 2;
+      const y = vertical ? height / 2 - 30 : height - 66;
+      ctx.fillStyle = '#092720';
+      ctx.strokeStyle = '#77c9b7';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, 60, 9);
+      else ctx.rect(x, y, w, 60);
+      ctx.fill();
+      ctx.stroke();
+      lines.forEach((line, i) => {
+        ctx.font = i === 0 ? '600 13px system-ui, sans-serif' : '12px system-ui, sans-serif';
+        ctx.fillStyle = i === 0 ? '#ffda96' : '#d8f7ec';
+        ctx.fillText(line, x + w / 2, y + 17 + 17 * i, w - 10);
+      });
+    }
+
     function draw() {
       const width = canvas.clientWidth,
         height = canvas.clientHeight;
       const dpi = Math.min(window.devicePixelRatio || 1, 3);
-      canvas.width = Math.round(width * dpi);
-      canvas.height = Math.round(height * dpi);
+      if (canvas.width !== Math.round(width * dpi)) canvas.width = Math.round(width * dpi);
+      if (canvas.height !== Math.round(height * dpi)) canvas.height = Math.round(height * dpi);
       const ctx = canvas.getContext('2d');
       if (!ctx || !width) return;
       const vertical = width < 520;
       ctx.setTransform(dpi, 0, 0, dpi, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      spans = [];
       ctx.textAlign = 'center';
       const layout = (x, y) =>
         vertical ? { x: y * width, y: x * height } : { x: x * width, y: y * height };
@@ -76,8 +103,13 @@
           const offset = (i - (parallel.length - 1) / 2) * 14;
           const mx = (p1.x + p2.x) / 2 - (offset * dy) / length,
             my = (p1.y + p2.y) / 2 + (offset * dx) / length;
+          spans.push({ branch, p1, dx, dy, length, offset });
           ctx.lineWidth = branch.in_service ? 2 : 2.5;
           ctx.strokeStyle = branch.in_service ? '#58967e' : '#ebb36b';
+          if (branch === preview) {
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = branch.in_service ? '#89eed9' : '#ffda96';
+          }
           ctx.setLineDash(branch.in_service ? [] : [7, 6]);
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
@@ -103,8 +135,16 @@
       ctx.setLineDash([]);
       for (const [id, p] of positions) {
         const active = id === selected;
+        const highlighted = preview?.id === id;
+        if (highlighted) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 18, 0, 2 * Math.PI);
+          ctx.strokeStyle = '#89eed9';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
         ctx.strokeStyle = active ? '#fff1ab' : '#deeadc';
-        ctx.lineWidth = active ? 7 : 5;
+        ctx.lineWidth = highlighted ? 9 : active ? 7 : 5;
         ctx.beginPath();
         if (vertical) {
           ctx.moveTo(p.x - 13, p.y);
@@ -116,9 +156,10 @@
         ctx.stroke();
         ctx.font = '600 13px system-ui, sans-serif';
         ctx.fillStyle = active ? '#fff1ab' : '#f0f6ec';
-        const labelX = vertical && centers.includes(id) ? p.x + 35 : p.x;
-        const labelY = vertical && centers.includes(id) ? p.y + 4 : Math.max(16, p.y - 20);
-        ctx.fillText(String(id), labelX, labelY);
+        // Keep the ID clear of the focus ring, including the top row on phones.
+        p.labelX = vertical ? p.x + (p.x > width / 2 ? -39 : 39) : p.x;
+        p.labelY = vertical ? p.y + 4 : p.y - 22;
+        ctx.fillText(String(id), p.labelX, p.labelY);
       }
       ctx.font = '12px system-ui, sans-serif';
       ctx.fillStyle = '#ffcf93';
@@ -126,11 +167,13 @@
         q = positions.get(centers[1]);
       const cx = (p.x + q.x) / 2,
         cy = (p.y + q.y) / 2;
-      ctx.fillText('Open · #' + opened.row, vertical ? cx - 53 : cx, vertical ? cy + 3 : cy - 16);
+      openLabel = { x: vertical ? cx - 53 : cx, y: vertical ? cy + 3 : cy - 16 };
+      ctx.fillText('Open · #' + opened.row, openLabel.x, openLabel.y);
+      if (preview) drawDetail(ctx, width, height, vertical);
     }
     function inspect() {
       const id = Number(selector.value),
-        bus = buses.find((item) => item.id === id);
+        bus = byId.get(id);
       const outcome = bus.verified_violation
         ? 'outside the study voltage band'
         : 'inside the study voltage band';
@@ -151,18 +194,59 @@
         '.';
       draw();
     }
-    selector.addEventListener('change', inspect);
-    canvas.addEventListener('click', (event) => {
+    function hit(event) {
       const bounds = canvas.getBoundingClientRect();
-      const x = event.clientX - bounds.left,
-        y = event.clientY - bounds.top;
+      const x = (event.clientX - bounds.left) * canvas.clientWidth / bounds.width;
+      const y = (event.clientY - bounds.top) * canvas.clientHeight / bounds.height;
       for (const [id, p] of positions) {
-        if (Math.hypot(x - p.x, y - p.y) < 29) {
-          selector.value = String(id);
-          inspect();
-          break;
+        if (Math.hypot(x - p.x, y - p.y) < 29 ||
+            (Math.abs(x - p.labelX) < 20 && Math.abs(y - p.labelY + 4) < 11)) return byId.get(id);
+      }
+      if (openLabel && Math.abs(x - openLabel.x) < 43 && Math.abs(y - openLabel.y + 4) < 11) return opened;
+      let nearest = null, distance = 10;
+      for (const { branch, p1, dx, dy, length, offset } of spans) {
+        // The quadratic control lies halfway along the span, so its normal
+        // displacement is 2t(1-t) times the offset. Distinguish parallel rows.
+        const t = ((x - p1.x) * dx + (y - p1.y) * dy) / (length * length);
+        if (t < 0 || t > 1) continue;
+        const normal = ((y - p1.y) * dx - (x - p1.x) * dy) / length;
+        const gap = Math.abs(normal - 2 * t * (1 - t) * offset);
+        if (gap < distance) {
+          nearest = branch;
+          distance = gap;
         }
       }
+      return nearest;
+    }
+    function highlight(item) {
+      if (preview === item) return;
+      preview = item;
+      canvas.style.cursor = item ? 'pointer' : '';
+      draw();
+    }
+    selector.addEventListener('change', () => {
+      preview = null;
+      inspect();
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'touch') highlight(hit(event));
+    });
+    canvas.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'touch') highlight(null);
+    });
+    canvas.addEventListener('click', (event) => {
+      const item = hit(event);
+      highlight(item);
+      if (item?.id != null) {
+        selector.value = String(item.id);
+        inspect();
+      }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (event.target !== canvas) highlight(null);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') highlight(null);
     });
     const table = document.createElement('table');
     table.setAttribute('aria-label', 'MATPOWER source rows and normal MVA ratings');

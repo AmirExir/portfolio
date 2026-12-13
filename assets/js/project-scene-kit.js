@@ -97,5 +97,24 @@
     finally { ctx.restore(); }
   }
 
-  window.ProjectSceneKit = Object.freeze({ colors, clamp, lerp, smooth, view, project, line, face, box, glow, floor, backdrop, label });
+  // Map the same world coordinates to pointer targets and to a second camera.
+  // The renderer retains the overview's time, phase, and mobile geometry.
+  function inspect(ctx, inspection, camera, type, time, regions, paint) {
+    const { width, height, scale } = camera;
+    const parts = regions.map(region => {
+      const [x, y] = project(region.center, camera);
+      return { ...region, x, y, rx: region.rx * scale, ry: region.ry * scale };
+    });
+    inspection.illustrate(ctx, { type, time, width, height }, parts, (part, { x, y, radius, angle }) => {
+      const yaw = Math.atan2(camera.sin, camera.cos) + angle;
+      const detail = { ...camera, cx: 0, cy: 0, scale: radius / part.span,
+        cos: Math.cos(yaw), sin: Math.sin(yaw) };
+      const [px, py] = project(part.center, detail);
+      detail.cx = x - px;
+      detail.cy = y - py;
+      paint(detail);
+    });
+  }
+
+  window.ProjectSceneKit = Object.freeze({ colors, clamp, lerp, smooth, view, project, line, face, box, glow, floor, backdrop, label, inspect });
 })();

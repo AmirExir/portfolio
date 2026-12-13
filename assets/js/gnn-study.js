@@ -107,43 +107,100 @@ function showMonthly(study) {
   const series = ['Voltage', 'Thermal'].map((target) =>
     months.map((month) => study.monthly.find((row) => row.month === month && row.target === target)),
   );
+  const values = months.map((month, i) => [
+    month,
+    series[0][i].hours,
+    formatRate(series[0][i].recall),
+    formatRate(series[1][i].recall),
+  ]);
   document.querySelector('#monthly-table').append(
     makeTable(
       ['Month (UTC)', 'Hours', 'Voltage recall', 'Thermal recall'],
-      months.map((month, i) => [
-        month,
-        series[0][i].hours,
-        formatRate(series[0][i].recall),
-        formatRate(series[1][i].recall),
-      ]),
+      values,
       '2019 monthly recall and accepted hours',
     ),
   );
   const chart = document.querySelector('#monthly-chart');
   const surface = element('canvas');
   surface.setAttribute('aria-hidden', 'true');
-  chart.append(surface);
+  const reading = element('div', null, 'monthly-reading');
+  reading.setAttribute('aria-hidden', 'true');
   const ctx = surface.getContext('2d');
-  if (!ctx) return;
+  const rates = series.flat().map((row) => row.recall).filter(Number.isFinite);
+  if (!ctx || !rates.length) return;
+  const floor = Math.min(0.9, Math.floor(Math.min(...rates) * 20) / 20);
+  const left = 42, rightPadding = 12, last = months.length - 1;
+  let current, inspecting;
+  chart.append(surface, reading);
+  chart.setAttribute('role', 'slider');
+  chart.setAttribute('aria-valuemin', '1');
+  chart.setAttribute('aria-valuemax', months.length);
+  chart.tabIndex = 0;
+
+  function inspect(index, show = true) {
+    const next = Math.max(0, Math.min(last, index));
+    if (next === current && inspecting === show) return;
+    current = next;
+    inspecting = show;
+    const [month, hours, voltage, thermal] = values[current];
+    const period = month + ' UTC · ' + hours + ' accepted hours';
+    chart.setAttribute('aria-valuenow', current + 1);
+    chart.setAttribute('aria-valuetext', period + ', voltage recall ' + voltage + ', thermal recall ' + thermal);
+    if (show) {
+      const recalls = element('span');
+      recalls.append(
+        element('strong', 'Voltage ' + voltage, 'voltage'),
+        element('strong', 'Thermal ' + thermal, 'thermal'),
+      );
+      reading.replaceChildren(element('span', period), recalls);
+    } else {
+      reading.textContent = 'Hover, tap or use arrow keys to inspect a month.';
+    }
+    draw();
+  }
+  function inspectPointer(event) {
+    const rect = surface.getBoundingClientRect();
+    const index = Math.round(((event.clientX - rect.left - left) * last) / (rect.width - left - rightPadding));
+    inspect(index);
+  }
+  function clear() {
+    if (inspecting) inspect(current, false);
+  }
+  surface.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'touch') inspectPointer(event);
+  });
+  surface.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'touch') clear();
+  });
+  surface.addEventListener('click', inspectPointer);
+  chart.addEventListener('focus', () => inspect(current));
+  chart.addEventListener('blur', clear);
+  chart.addEventListener('keydown', (event) => {
+    const keys = {
+      ArrowLeft: current - 1, ArrowDown: current - 1,
+      ArrowRight: current + 1, ArrowUp: current + 1,
+      Home: 0, End: last,
+    };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    inspect(keys[event.key]);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') clear();
+  });
+
   function draw() {
-    const w = chart.clientWidth,
-      h = chart.clientHeight;
+    const w = surface.clientWidth,
+      h = surface.clientHeight;
     if (!w || !h) return;
     const dpi = Math.min(window.devicePixelRatio || 1, 3);
     surface.width = Math.round(w * dpi);
     surface.height = Math.round(h * dpi);
     ctx.setTransform(dpi, 0, 0, dpi, 0, 0);
-    const left = 42,
-      right = w - 12,
+    const right = w - rightPadding,
       top = 11,
       bottom = h - 23;
-    const rates = series
-      .flat()
-      .map((row) => row.recall)
-      .filter(Number.isFinite);
-    if (!rates.length) return;
-    const floor = Math.min(0.9, Math.floor(Math.min(...rates) * 20) / 20);
-    const x = (i) => left + (i * (right - left)) / (months.length - 1);
+    const x = (i) => left + (i * (right - left)) / last;
     const y = (v) => bottom - ((v - floor) * (bottom - top)) / (1 - floor);
     ctx.font = '11px system-ui, sans-serif';
     ctx.fillStyle = '#d9e8dd';
@@ -160,6 +217,12 @@ function showMonthly(study) {
     labels.forEach((label, i) => {
       if (i % (w < 420 ? 3 : 2) === 0 || i === labels.length - 1) ctx.fillText(label, x(i), h - 4);
     });
+    if (inspecting) {
+      ctx.fillStyle = 'rgba(216, 240, 222, 0.14)';
+      ctx.fillRect(x(current) - 7, top - 7, 14, bottom - top + 11);
+      ctx.fillStyle = '#b3cbbf';
+      ctx.fillRect(x(current) - 0.5, top, 1, bottom - top);
+    }
     series.forEach((rows, index) => {
       ctx.strokeStyle = ctx.fillStyle = index ? '#efc784' : '#a5e2ac';
       ctx.lineWidth = 2;
@@ -179,13 +242,18 @@ function showMonthly(study) {
       ctx.setLineDash([]);
       rows.forEach((r, i) => {
         if (r.recall == null) return;
+        const active = inspecting && current === i;
         ctx.beginPath();
-        ctx.arc(x(i), y(r.recall), 2.5, 0, Math.PI * 2);
+        ctx.arc(x(i), y(r.recall), active ? 4 : 2.5, 0, Math.PI * 2);
         ctx.fill();
+        if (active) {
+          ctx.strokeStyle = '#092b23';
+          ctx.stroke();
+        }
       });
     });
   }
-  draw();
+  inspect(0, false);
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(chart);
   else window.addEventListener('resize', draw);
 }

@@ -16,7 +16,9 @@ The public portfolio is a static site served from the repository root. It presen
 | `assets/js/engineering-scenes.js` | Deterministic canvas renderers for the grid, Atlas, retrieval, neural, forecast, and workflow illustrations |
 | `assets/js/cinematic-fields.js` | Larger signal-field, evidence-flow, and learning illustrations |
 | `assets/js/power-journey.js` | Single generation-to-load grid, paired sending/receiving substations and distribution feeders, and switching states |
-| `assets/js/grid-inspection.js` | Equipment selection, close-up projection, and pointer, touch and keyboard interaction |
+| `assets/js/grid-inspection.js` | Shared close-up lens, selection, and pointer, touch and keyboard controls for all eight scenes |
+| `assets/js/image-inspection.js`, `assets/css/image-inspection.css` | Source-image magnifier for project galleries, the fault matrix and linked GNN screenshots |
+| `assets/js/gnn-oneline.js`, `assets/js/gnn-study.js` | Local case, circuit and monthly recall readouts on the GNN study page |
 | `assets/js/project-scene-kit.js` | Shared projection, geometry, line, glow, and label drawing helpers for project stories |
 | `assets/js/fault-scene.js` | Synthetic signal, feature-extraction, and classification artwork |
 | `assets/js/forecast-scene.js` | Illustrative demand landscape, forecast-origin plane, and future contours |
@@ -109,12 +111,17 @@ threshold and the comparison method against the [engineering evaluation](../GNN/
 The three local GNN Streamlit launchers share one implementation. See the
 [deployment mapping](app-deployments.md) for the existing app address and entry points.
 
+On the GNN study page, hover over a bus to preview nominal kV and verified AC voltage in pu. Clicking or tapping a bus also sets the bus menu and AEGLab link. Point to a circuit for its source row, service state and continuous MVA rating. These values come from the same case as the bus menu and circuit table. Previewing a circuit never changes topology or runs a power flow.
+
+Hover, tap or use the arrow keys on the monthly recall chart to highlight the voltage and thermal series together. Its readout shares the monthly table’s UTC month, accepted hours and formatted recall values. The table remains available for comparing months.
+
 - Edit the six selected-work cards in `index.html` under `#projects`. Each card has `data-project-card` and a space-separated `data-category` using `engineering`, `ai`, or `data`. Search matches the text in these cards. Additional searchable terms can be supplied in `data-search`.
 - Search and category filters apply to selected work. The complete project descriptions remain below and are linked through the “Go deeper” navigation. To feature another existing project, add a selected-work card linking to its section or heading ID.
 - Maintain the selected card’s image link, title link, and text link together when changing its destination. Internal anchors must match an existing unique `id`.
 - Keep paths relative to the repository root in HTML, and encode spaces as `%20`. CSS `url(...)` paths are relative to `assets/css/`; JavaScript feed paths resolve relative to the HTML document. The feed address is configured with `data-feed-url` on `#ercotUpdatesList`.
 - Add gallery images inside `.carousel-track` using `.carousel-slide`. Include descriptive alt text. For technical galleries, `data-screenshot-gallery` uses that text to build a native image selector. The “Open image” link follows the active slide. Adjacent slides animate, and longer jumps skip the intervening images. Photo and certificate galleries use dots. All galleries support the arrow keys.
 - Galleries advance every 5.2 seconds while at least a quarter of the gallery is visible in the active tab. Choosing a picture restarts the interval from that picture. Hovering or browsing with the keyboard temporarily holds playback. Pause keeps the current gallery manual until you select Play, even if you choose another picture. The site’s Pause animations control and system reduced-motion preference take priority.
+- Hover over a screenshot to magnify its original pixels. Use **Magnify image** to keep the lens open and drag or use the arrow keys to pan. Escape, scrolling or changing slides closes it. Inspection holds autoplay and preserves a manual pause. Linked GNN screenshots open normally unless the magnifier is pinned. The same tool works on the fault confusion matrix.
 - The AELab gallery opens with the same steady-state workspace as its project card. The first 28 slides include the 20 app captures and original visualizations at positions 2, 4, 10, 23 and 25–28. Two additional portfolio images follow at positions 29 and 30. `docs/aelab-gallery.json` and `tests/test_aelab_gallery.py` track the order, source images and checksums. See `docs/visual-assets.md` for capture provenance and limitations.
 - The résumé/download disclosure and course certificate disclosure use native HTML `details` elements. They also work without JavaScript. Keep both AELab overview download links synchronized; advance their version query and the PDF checksum regression when replacing the document, while preserving its download filename.
 - External links that open another tab use `rel="noopener noreferrer"`. Keep alternative contact methods available if the browser denies clipboard access.
@@ -137,7 +144,15 @@ The site combines self-hosted Instrument Serif with system fonts, existing proje
 
 ## Engineering motion
 
-In **Power systems**, hover over a plant, tower, wire, building or grid label to bring the corresponding equipment forward. Click for an extra turn. Move away or press Escape to return to the overview. On a touchscreen, tap to inspect and tap the same target again or tap outside to dismiss. With keyboard focus on the grid, use the arrow keys to move between parts and Enter to turn the selected part. When animations are paused or reduced motion is enabled, clicks, taps and keyboard selection show still close-ups.
+In **Power systems**, hover over a plant, tower, wire, building or grid label to open a magnified view. Where space permits, gold brackets and a dashed guide connect the selected object to the lens. Drag horizontally on the object or lens to turn it, or click for a brief extra turn. Move away or press Escape to return to the overview. On a touchscreen, tap to inspect and tap the same object, the lens or empty space to dismiss. Vertical swipes still scroll the page.
+
+With keyboard focus on the grid, use the arrow keys to move between parts, Shift with Left or Right to change the viewing angle, and Enter for an extra turn. After a drag or angle adjustment the camera holds briefly, then eases back into its automatic sweep. With animations paused or reduced motion enabled, the camera holds the chosen angle until the next interaction.
+
+The same controls work on both AI hero modes, the knowledge and learning chapters, the Atlas, retrieval and workflow illustrations, and the forecasting and fault stories. In a paused scene, click, tap or use the keyboard for a still close-up. The full interactive map keeps its own pan and zoom controls.
+
+Each illustration registers projected regions in a stable order and redraws the selected detail from a second camera using the same geometry, time and stage. This keeps the overview and close-up synchronized during a drag. A scene is keyboard accessible only when a renderer has supplied selectable geometry. Changing modes, resizing or pausing clears the lens. A missing inspection script leaves the overview and project controls usable.
+
+When the animation supplies a state, the second line of the caption shows the battery mode, breaker contact position, or energization of the inspected transmission span or receiving transformer. These captions describe only the illustration. An energized component can have no through-flow, including when a transformer is backfed. The selection brackets, dashed guide, and lens markings have no electrical meaning.
 
 The close-up reprojects the selected part around its own vertical axis and uses the overview’s current contacts, flows and lights. The camera sweeps across the modeled faces because the cutaway geometry has open backs. The orbiting lights mark selection only. Inspection leaves the operating state and contingency clock unchanged. The original projected paths remain available for hit testing while the enlarged copy is drawn. Where conductors and structures overlap, the arrow keys provide access to individual parts.
 
@@ -179,7 +194,7 @@ Each project renderer exposes `draw(ctx, options)`, `getStage({time, state})`, a
 
 Scene hosts have bounded CSS heights and absolutely positioned canvases. `.hero-stage` and the enclosing `.hero` retain the 900px desktop / 980px mobile artwork bounds. The compact scenario menu and replay button fit inside the existing footer; the expertise strip immediately follows the hero, without an intervening control/detail section or additional height, including at 320px width. The hero's runtime height limit is 1000px, accommodating the 980px mobile composition for its generation/storage district; other cinematic scenes retain a 900px limit and compact insets a 360px limit. CSS dimensions determine the backing bitmap, never the reverse. The runtime also applies defensive canvas positioning and host bounds if component stylesheets are missing or stale. Pixel density is capped at 1.5x for cinematic scenes wider than 820px and 2x elsewhere, with each bitmap dimension limited to 2048 pixels. This limits rendering work and prevents the previous Retina resize feedback bug, where an enlarged canvas bitmap increased its parent size and triggered another enlargement. Preserve this separation whenever changing scene markup or styles.
 
-To add a placement, reuse an existing scene type and the page's `.motion-scene` markup with its canvas and accessible surrounding text. Keep scene meaning in visible labels and project descriptions; decorative canvases are hidden from assistive technology. Do not add a separate animation loop for each placement. Update the scene asset version query strings together when publishing changed markup, styles, or rendering code so cached assets remain compatible.
+To add a placement, reuse an existing scene type and the page's `.motion-scene` markup with its canvas and accessible surrounding text. Keep scene meaning in visible labels and project descriptions. The controller exposes interactive scenes as labeled groups and announces keyboard selections. Keep fallback artwork hidden from assistive technology. Use the shared animation loop and update asset version query strings together when publishing changes.
 
 ## Presentation refinements
 
@@ -197,6 +212,9 @@ Run the local address checks without extra Python dependencies:
 python3 -m unittest discover -s tests -p test_portfolio_site.py -v
 python3 -m unittest discover -s tests -p test_aelab_gallery.py -v
 node --check assets/js/portfolio.js
+node --check assets/js/image-inspection.js
+node --check assets/js/gnn-study.js
+node --check assets/js/gnn-oneline.js
 node --check assets/js/engineering-scenes.js
 node --check assets/js/cinematic-fields.js
 node --check assets/js/power-journey.js
@@ -226,6 +244,8 @@ PORTFOLIO_PLAYWRIGHT_MODULE=/tmp/portfolio-browser-check/node_modules/playwright
 ```
 
 `PORTFOLIO_PLAYWRIGHT_MODULE` can point to another installed Playwright module. Set `PORTFOLIO_BROWSER_EXECUTABLE` to use an existing Chrome/Chromium executable instead of Playwright’s downloaded browser.
+
+The portfolio suite checks rotation and restoration of every illustration while paused, drag input over a hidden fallback image, and screenshot magnification with touch and keyboard controls. For the separate GNN page, point `GNN_STUDY_PREVIEW` at a locally served copy of `gnn-study.html` and run `node tests/gnn_study_browser.cjs` with the same Playwright environment. It checks all 12 monthly readouts against the table, bus and circuit inspection, link behavior and missing-data fallbacks.
 
 The geometry test samples the drawn paths of every selectable part at 320, 390, 640 and 1440 pixels. It checks that each part is reachable and that inspection preserves the overview coordinates. The browser test also exercises mouse hover, touch dismissal, keyboard navigation and restoration of the original still frame under reduced motion.
 

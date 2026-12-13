@@ -22,7 +22,7 @@
 
   /** Small painter's-algorithm renderer for gently moving isometric assemblies. */
   class Scene {
-    constructor(ctx, width, height, time, pointerX, pointerY, type) {
+    constructor(ctx, width, height, time, pointerX, pointerY, type, detailAngle) {
       this.ctx = ctx;
       this.width = width;
       this.height = height;
@@ -35,6 +35,9 @@
       this.pitch = 0.52 + pointerY * 0.065;
       if (type === 'rag') this.yaw = -0.26 + pointerX * 0.2 + Math.sin(time * 0.18) * 0.06;
       if (type === 'forecast') this.yaw = -0.27 + pointerX * 0.2 + Math.sin(time * 0.18) * 0.06;
+      // The boxes show only their front, left and top faces.
+      this.isDetail = detailAngle !== undefined;
+      if (this.isDetail) this.yaw = clamp(-0.46 + detailAngle * 0.84, -1.15, -0.04);
       this.cosYaw = Math.cos(this.yaw);
       this.sinYaw = Math.sin(this.yaw);
       this.cosPitch = Math.cos(this.pitch);
@@ -49,6 +52,15 @@
         y: this.cy + (z * this.sinPitch - p.y * this.cosPitch) * this.scale,
         depth: z * this.cosPitch + p.y * this.sinPitch,
       };
+    }
+
+    // Project exactly the same geometry for picking as for the overview.
+    part(label, build) {
+      const start = this.items.length;
+      build(this);
+      if (!this.parts) return;
+      const { x, y, rx, ry } = projectedBounds(this.items, start);
+      this.parts.push({ label, build, x, y, rx: Math.max(10, rx), ry: Math.max(10, ry) });
     }
 
     polygon(points, fill, stroke = null, lineWidth = 0.8, order = 0) {
@@ -136,9 +148,11 @@
       this.line([point(-width / 2, 0, depth / 2), point(width / 2, 0, depth / 2), point(width / 2, 0, -depth / 2)], LIME, 1, 0.28, -24);
     }
 
-    render() {
+    render(alpha = 1) {
       const ctx = this.ctx;
-      this.items.sort((a, b) => a.depth - b.depth);
+      // Isolated details are built base first, then markings. Sorting individual
+      // faces by mean depth can hide the writing behind its own sheet.
+      if (!this.isDetail) this.items.sort((a, b) => a.depth - b.depth);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       for (const item of this.items) {
@@ -180,14 +194,29 @@
             ctx.stroke();
           }
         } else {
-          ctx.globalAlpha = item.opacity;
+          ctx.globalAlpha = item.opacity * alpha;
           ctx.strokeStyle = item.color;
           ctx.lineWidth = item.width;
           ctx.stroke();
-          ctx.globalAlpha = 1;
+          ctx.globalAlpha = alpha;
         }
       }
     }
+  }
+
+  function projectedBounds(items, start = 0) {
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    for (let i = start; i < items.length; i += 1) {
+      const item = items[i];
+      const r = item.radius || 0;
+      for (const p of item.points || [item.p]) {
+        left = Math.min(left, p.x - r);
+        right = Math.max(right, p.x + r);
+        top = Math.min(top, p.y - r);
+        bottom = Math.max(bottom, p.y + r);
+      }
+    }
+    return { x: (left + right) / 2, y: (top + bottom) / 2, rx: (right - left) / 2, ry: (bottom - top) / 2 };
   }
 
   function insulator(scene, x, y, z, height = 0.25) {
@@ -309,20 +338,23 @@
       scene.trace(route, i * 0.17, i === 3 ? GOLD : LIME, 0.14, 1.2);
     });
     ATLAS_SITES.forEach((site, i) => {
-      const floating = Math.sin(scene.time * 0.65 + i) * 0.035;
-      scene.ring(site.x, 0.355, site.z, 0.18, LIME, 0.45, 24);
-      scene.box(site.x, 0.35, site.z, 0.32, 0.17, 0.28, 'ivory');
-      scene.line([point(site.x, 0.53, site.z), point(site.x, site.height + 0.63 + floating, site.z)], IVORY, 0.85, 0.65);
-      scene.sphere(point(site.x, site.height + 0.65 + floating, site.z), i === 2 ? 0.14 : 0.095, i === 2 ? GOLD : LIME, 0.16);
-      scene.ring(site.x, site.height + 0.64 + floating, site.z, 0.2, i === 2 ? GOLD : SAGE, 0.35, 24);
+      scene.part(`Atlas site ${i + 1}`, detail => {
+        const floating = Math.sin(detail.time * 0.65 + i) * 0.035;
+        detail.ring(site.x, 0.355, site.z, 0.18, LIME, 0.45, 24);
+        detail.box(site.x, 0.35, site.z, 0.32, 0.17, 0.28, 'ivory');
+        detail.line([point(site.x, 0.53, site.z), point(site.x, site.height + 0.63 + floating, site.z)], IVORY, 0.85, 0.65);
+        detail.sphere(point(site.x, site.height + 0.65 + floating, site.z), i === 2 ? 0.14 : 0.095, i === 2 ? GOLD : LIME, 0.16);
+        detail.ring(site.x, site.height + 0.64 + floating, site.z, 0.2, i === 2 ? GOLD : SAGE, 0.35, 24);
+      });
     });
     // Elevated locator card is intentionally abstract: no real geography or data.
-    scene.box(-1.72, 1.0, 1.15, 1.12, 0.045, 0.52, 'ivory');
-    for (let line = 0; line < 3; line += 1) scene.line([point(-2.16, 1.054, 1.0 + line * 0.13), point(-1.42 + line * 0.07, 1.054, 1.0 + line * 0.13)], '#365b4e', 1.3, 0.7, 0.1);
+    scene.part('Location card', detail => {
+      detail.box(-1.72, 1.0, 1.15, 1.12, 0.045, 0.52, 'ivory');
+      for (let line = 0; line < 3; line += 1) detail.line([point(-2.16, 1.054, 1.0 + line * 0.13), point(-1.42 + line * 0.07, 1.054, 1.0 + line * 0.13)], '#365b4e', 1.3, 0.7, 0.1);
+    });
   }
 
-  function drawRag(scene) {
-    scene.platform(6.7, 2.6);
+  function drawSources(scene) {
     for (let sheet = 0; sheet < 4; sheet += 1) {
       const y = 0.17 + sheet * 0.19 + Math.sin(scene.time * 0.6 + sheet * 0.2) * 0.085;
       const x = -2.32 + sheet * 0.07;
@@ -334,15 +366,22 @@
       }
       scene.box(x + 0.42, y + 0.052, z - 0.57, 0.12, 0.018, 0.12, 'gold');
     }
+  }
+
+  function drawEmbeddings(scene) {
     scene.box(-0.02, 0.04, -0.05, 1.45, 0.1, 1.48, 'dark');
     for (let row = 0; row < 3; row += 1) {
-      for (let col = 0; col < 3; col += 1) {
+      // With the close-up camera on the left, the rightmost cubes are farthest away.
+      for (let column = 0; column < 3; column += 1) {
+        const col = scene.isDetail ? 2 - column : column;
         const height = 0.28 + 0.12 * Math.sin(scene.time * 0.7 + col * 0.8 + row * 0.6);
         scene.box(-0.49 + col * 0.48, 0.16, -0.52 + row * 0.48, 0.34, height, 0.34, (row + col) % 3 === 0 ? 'gold' : 'sage');
         scene.box(-0.49 + col * 0.48, height + 0.16, -0.52 + row * 0.48, 0.13, 0.014, 0.13, 'lime');
       }
     }
-    const fy = Math.sin(scene.time * 0.7) * 0.085;
+  }
+
+  function drawAnswer(scene, fy) {
     // An upright source-linked answer sheet with graphic lines, not generated text.
     scene.box(2.3, 0.33 + fy, 0.02, 1.58, 1.73, 0.105, 'ivory');
     scene.polygon([point(1.57, 1.91 + fy, 0.08), point(3.03, 1.91 + fy, 0.08), point(3.03, 1.54 + fy, 0.08), point(1.57, 1.54 + fy, 0.08)], '#2b6352', null, 1, 0.05);
@@ -352,6 +391,14 @@
       const x = 1.78 + i * 0.32;
       scene.polygon([point(x, 0.59 + fy, 0.09), point(x + 0.23, 0.59 + fy, 0.09), point(x + 0.23, 0.43 + fy, 0.09), point(x, 0.43 + fy, 0.09)], i === 0 ? '#ad925b' : '#668f72', null, 1, 0.09);
     }
+  }
+
+  function drawRag(scene) {
+    scene.platform(6.7, 2.6);
+    const fy = Math.sin(scene.time * 0.7) * 0.085;
+    scene.part('Source documents', drawSources);
+    scene.part('Embeddings', drawEmbeddings);
+    scene.part('Cited answer', detail => drawAnswer(detail, fy));
     scene.trace([point(-1.42, 0.16, 0.32), point(-1.04, 0.16, 0.32), point(-1.04, 0.16, -0.12), point(-0.68, 0.16, -0.12)], 0.0, LIME, 0.2);
     scene.trace([point(0.7, 0.15, -0.06), point(1.09, 0.15, -0.06), point(1.09, 0.76 + fy, 0.12), point(1.52, 0.76 + fy, 0.12)], 0.4, LIME, 0.2);
     const provenance = [point(2.55, 0.1, 0.18), point(2.55, 0.1, 1.05), point(-2.37, 0.1, 1.05), point(-2.37, 0.21, 0.88)];
@@ -454,20 +501,22 @@
   function drawWorkflow(scene) {
     scene.platform(6.6, 2.95);
     const modules = [
-      { x: -2.44, z: -0.2, y: 0.35, icon: 'database' },
-      { x: -0.87, z: -0.47, y: 0.69, icon: 'network' },
-      { x: 0.86, z: 0.28, y: 0.51, icon: 'check' },
-      { x: 2.44, z: -0.22, y: 0.83, icon: 'delivery' },
+      { x: -2.44, z: -0.2, y: 0.35, icon: 'database', label: 'Market data' },
+      { x: -0.87, z: -0.47, y: 0.69, icon: 'network', label: 'Model evaluation' },
+      { x: 0.86, z: 0.28, y: 0.51, icon: 'check', label: 'Checks' },
+      { x: 2.44, z: -0.22, y: 0.83, icon: 'delivery', label: 'Delivery' },
     ];
     modules.forEach((module, i) => {
-      const lift = Math.sin(scene.time * 0.7 + i * 0.8) * 0.07;
-      scene.box(module.x, 0.02, module.z, 1.03, 0.09, 1.03, 'sage');
-      scene.box(module.x, 0.12, module.z, 0.84, 0.16, 0.84, 'dark');
-      scene.box(module.x, module.y + lift, module.z, 1.0, 0.24, 1.0, i === 2 ? 'gold' : 'ivory');
-      scene.box(module.x, module.y + lift + 0.24, module.z, 0.72, 0.025, 0.72, 'dark');
-      for (const offset of [-0.36, 0.36]) scene.line([point(module.x + offset, 0.29, module.z + 0.36), point(module.x + offset, module.y + lift, module.z + 0.36)], IVORY, 0.8, 0.25);
-      moduleIcon(scene, module.x, module.y + lift + 0.28, module.z, module.icon);
-      scene.sphere(point(module.x + 0.32, module.y + lift + 0.27, module.z + 0.35), 0.034, LIME, 0.35);
+      scene.part(module.label, detail => {
+        const lift = Math.sin(detail.time * 0.7 + i * 0.8) * 0.07;
+        detail.box(module.x, 0.02, module.z, 1.03, 0.09, 1.03, 'sage');
+        detail.box(module.x, 0.12, module.z, 0.84, 0.16, 0.84, 'dark');
+        detail.box(module.x, module.y + lift, module.z, 1.0, 0.24, 1.0, i === 2 ? 'gold' : 'ivory');
+        detail.box(module.x, module.y + lift + 0.24, module.z, 0.72, 0.025, 0.72, 'dark');
+        for (const offset of [-0.36, 0.36]) detail.line([point(module.x + offset, 0.29, module.z + 0.36), point(module.x + offset, module.y + lift, module.z + 0.36)], IVORY, 0.8, 0.25);
+        moduleIcon(detail, module.x, module.y + lift + 0.28, module.z, module.icon);
+        detail.sphere(point(module.x + 0.32, module.y + lift + 0.27, module.z + 0.35), 0.034, LIME, 0.35);
+      });
       if (i < modules.length - 1) {
         const next = modules[i + 1];
         scene.trace([point(module.x + 0.55, 0.14, module.z), point((module.x + next.x) / 2, 0.14, module.z), point((module.x + next.x) / 2, 0.14, next.z), point(next.x - 0.55, 0.14, next.z)], i * 0.21, LIME, 0.19);
@@ -488,7 +537,7 @@
   });
 
   /** Draw one complete frame. The caller owns the DPR transform and animation. */
-  function draw(ctx, { type = 'grid', width, height, time = 0, pointerX = 0, pointerY = 0 }) {
+  function draw(ctx, { type = 'grid', width, height, time = 0, pointerX = 0, pointerY = 0, inspection }) {
     if (!ctx || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     const render = DRAWERS[type] || DRAWERS.grid;
     const t = Number.isFinite(time) ? time : 0;
@@ -503,9 +552,25 @@
     ctx.fillStyle = light;
     ctx.fillRect(0, 0, width, height);
     const scene = new Scene(ctx, width, height, t, px, py, type);
+    if (typeof inspection?.illustrate === 'function') scene.parts = [];
     render(scene);
     scene.render();
     ctx.restore();
+
+    if (scene.parts?.length) {
+      inspection.illustrate(ctx, { width, height, time: t, type }, scene.parts, (part, { x, y, radius, angle }) => {
+        // Only the selected object incurs a second projection and depth sort.
+        const detail = new Scene(ctx, width, height, t, 0, 0, type, angle);
+        part.build(detail);
+        const box = projectedBounds(detail.items);
+        // Leave tall pins clear of the caption at the bottom of the lens.
+        const fit = radius / Math.max(Math.hypot(box.rx, box.ry), box.ry / 0.82);
+        ctx.translate(x, y);
+        ctx.scale(fit, fit);
+        ctx.translate(-box.x, -box.y);
+        detail.render(ctx.globalAlpha);
+      });
+    }
   }
 
   window.EngineeringScenes = Object.freeze({ draw, types: Object.freeze(Object.keys(DRAWERS)) });

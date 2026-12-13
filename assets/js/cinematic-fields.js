@@ -324,9 +324,11 @@
   }
 
   function drawEvidence(ctx, view, time) {
-    drawDust(ctx, view.width, view.height, time);
-    haze(ctx, view.cx - view.scale * 1.8, view.cy, view.scale * 2.2, '67,155,176', 0.16, 0.7);
-    haze(ctx, view.cx + view.scale * 1.68, view.cy, view.scale * 1.95, '207,148,69', 0.19, 0.92);
+    if (!view.detail) {
+      drawDust(ctx, view.width, view.height, time);
+      haze(ctx, view.cx - view.scale * 1.8, view.cy, view.scale * 2.2, '67,155,176', 0.16, 0.7);
+      haze(ctx, view.cx + view.scale * 1.68, view.cy, view.scale * 1.95, '207,148,69', 0.19, 0.92);
+    }
     ctx.globalCompositeOperation = 'lighter';
     for (let sheet = 0; sheet < 7; sheet += 1) evidenceSheet(ctx, view, time, sheet);
     ctx.strokeStyle = GOLD;
@@ -432,9 +434,11 @@
   }
 
   function drawLearning(ctx, view, time) {
-    drawDust(ctx, view.width, view.height, time);
-    haze(ctx, view.cx - view.scale * 0.75, view.cy, view.scale * 2.05, '65,164,182', 0.18, 0.77);
-    haze(ctx, view.cx + view.scale * 1.2, view.cy, view.scale * 1.65, '198,128,60', 0.16, 0.7);
+    if (!view.detail) {
+      drawDust(ctx, view.width, view.height, time);
+      haze(ctx, view.cx - view.scale * 0.75, view.cy, view.scale * 2.05, '65,164,182', 0.18, 0.77);
+      haze(ctx, view.cx + view.scale * 1.2, view.cy, view.scale * 1.65, '198,128,60', 0.16, 0.7);
+    }
     for (let i = 0; i < NODE_COUNT; i += 1) {
       const index = i * 4;
       const phase = graphNodes[index + 3] * TAU;
@@ -445,7 +449,7 @@
     }
     ctx.globalCompositeOperation = 'lighter';
     // Fine suspended material gives the sparse graph a luminous spatial body.
-    for (let i = 0; i < LEARNING_DUST_COUNT; i += 1) {
+    for (let i = 0; !view.detail && i < LEARNING_DUST_COUNT; i += 1) {
       const index = i * 4;
       const x = learningDust[index];
       const angle = time * 0.07 + x * 0.23;
@@ -464,7 +468,7 @@
       const pulse = Math.max(0, Math.sin(time * 0.63 - graphNodes[a] * 1.0));
       ctx.strokeStyle = graphNodes[a] > 0.5 ? GOLD : ICE;
       ctx.globalAlpha = clamp(0.2 - depth * 0.055 + pulse ** 4 * 0.44, 0.04, 0.7);
-      ctx.lineWidth = edge % 9 === 0 ? 0.8 : 0.5;
+      ctx.lineWidth = view.detail ? 1.1 : edge % 9 === 0 ? 0.8 : 0.5;
       ctx.beginPath();
       ctx.moveTo(graphScreen[a], graphScreen[a + 1]);
       ctx.lineTo(graphScreen[b], graphScreen[b + 1]);
@@ -484,7 +488,7 @@
       const phase = graphNodes[index + 3] * TAU;
       const pulse = Math.pow(Math.max(0, Math.sin(time * 0.63 - graphNodes[index] + phase * 0.15)), 6);
       const near = clamp(1 - (depth + 1) * 0.29, 0.15, 1);
-      const size = (0.8 + graphNodes[index + 3] * 0.85 + pulse * 1.1) * graphScreen[index + 3];
+      const size = (0.8 + graphNodes[index + 3] * 0.85 + pulse * 1.1) * graphScreen[index + 3] * (view.detail ? 2 : 1);
       ctx.fillStyle = graphNodes[index] > 0.5 ? '#edc489' : '#bae0da';
       if (i % 7 === 0) {
         ctx.globalAlpha = 0.04 + pulse * 0.11;
@@ -495,7 +499,7 @@
     }
     // Long-range filaments weave through the locally connected cloud.
     ctx.strokeStyle = WHITE;
-    for (let line = 0; line < 46; line += 1) {
+    for (let line = 0; !view.detail && line < 46; line += 1) {
       const phase = line / 46 * TAU;
       ctx.beginPath();
       for (let step = 0; step <= 104; step += 1) {
@@ -514,6 +518,42 @@
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // World-space regions match the three stages in each chapter's legend.
+  // Reproject the original points at the same instant so dragging really
+  // changes the viewing angle, even with the animation clock stopped.
+  const fieldRegions = {
+    evidence: [
+      { label: 'Source passages', center: [-1.75, 0.15, 0], rx: 1.35, ry: 1.45, span: 0.76 },
+      { label: 'Context traces', center: [0.04, 0.34, 0], rx: 0.86, ry: 0.58, span: 0.62 },
+      { label: 'Citation aperture', center: [1.68, 0.12, 0], rx: 1.12, ry: 1.12, span: 0.8 },
+    ],
+    learning: ['Input features', 'Message passing', 'Predictions'].map((label, i) => ({
+      label, center: [(i - 1) * 1.35, Math.sin(i * 2.8) * 0.21, 0], rx: 1.53, ry: 1.16, span: 0.64,
+    })),
+  };
+  function inspectField(ctx, view, time, type) {
+    if (!view.inspection) return;
+    const parts = fieldRegions[type].map(region => {
+      project(...region.center, view, projectedPoint, 0);
+      const scale = view.scale * projectedPoint[3];
+      return { ...region, x: projectedPoint[0], y: projectedPoint[1],
+        rx: region.rx * scale, ry: region.ry * scale * view.verticalScale };
+    });
+    view.inspection.illustrate(ctx, { ...view, time, type }, parts, (part, { x, y, radius, angle }) => {
+      const yaw = Math.atan2(view.sinYaw, view.cosYaw) + angle;
+      // The panorama is much wider than the circular lens. Crop into it on
+      // large screens so the detail is still larger than the source geometry.
+      const scale = Math.max(radius / part.span, view.scale * 1.25);
+      const detail = { ...view, detail: true, cx: 0, cy: 0, scale,
+        verticalScale: 1, sinYaw: Math.sin(yaw), cosYaw: Math.cos(yaw) };
+      project(...part.center, detail, projectedPoint, 0);
+      detail.cx = x - projectedPoint[0];
+      detail.cy = y - projectedPoint[1];
+      if (type === 'evidence') drawEvidence(ctx, detail, time);
+      else drawLearning(ctx, detail, time);
+    });
   }
 
   function drawHeroMode(ctx, view, time, mode) {
@@ -553,6 +593,7 @@
     };
     if (mode === 1) drawEvidence(ctx, composition, time);
     else drawLearning(ctx, composition, time);
+    return composition;
   }
 
   function transitionLayer(ctx, width, height) {
@@ -581,6 +622,7 @@
     view.suppressFlash = view.suppressFlash || weights[0] < 0.998;
     const active = [];
     for (let i = 0; i < weights.length; i += 1) if (weights[i] > 0.002) active.push(i);
+    let composition;
     const layer = active.length > 1 ? transitionLayer(ctx, view.width, view.height) : null;
     if (layer) {
       // Only a mode transition uses a reusable intermediate bitmap. Steady-state
@@ -595,7 +637,7 @@
     } else {
       let strongest = 0;
       for (let i = 1; i < weights.length; i += 1) if (weights[i] > weights[strongest]) strongest = i;
-      drawHeroMode(ctx, view, time, strongest);
+      composition = drawHeroMode(ctx, view, time, strongest);
     }
     // Keep title/copy clear and let the sculpture disappear before the mode
     // controls, rather than placing bright strands behind their hit targets.
@@ -612,6 +654,8 @@
     ctx.fillStyle = mask;
     ctx.fillRect(0, 0, view.width, view.height);
     ctx.restore();
+    // Keep the detail caption legible outside the artwork's feathered edges.
+    if (composition) inspectField(ctx, composition, time, active[0] === 1 ? 'evidence' : 'learning');
   }
 
   /** Draw a transparent frame in CSS pixels; time is expressed in seconds. */
@@ -625,12 +669,19 @@
     view.state = state;
     view.reducedMotion = reducedMotion;
     view.suppressFlash = suppressFlash || mode !== 'grid';
-    view.inspection = mode === 'grid' ? inspection : null;
+    view.inspection = inspection;
+    view.hero = type === 'field';
     ctx.save();
     ctx.clearRect(0, 0, width, height);
     if (type === 'evidence') drawEvidence(ctx, view, t);
     else if (type === 'learning') drawLearning(ctx, view, t);
-    else drawField(ctx, view, t, modeWeights(ctx, mode, t, paused || reducedMotion));
+    else {
+      const weights = modeWeights(ctx, mode, t, paused || reducedMotion);
+      // Only the requested, settled composition may expose pointer targets.
+      if (weights[MODE_NAMES.indexOf(mode)] < 0.998) view.inspection = null;
+      drawField(ctx, view, t, weights);
+    }
+    if (!view.hero) inspectField(ctx, view, t, type);
     ctx.restore();
   }
 

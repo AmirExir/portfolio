@@ -46,7 +46,8 @@
     const schedule = () => {
       window.clearTimeout(timer);
       toggle.hidden = document.documentElement.dataset.motion !== 'running';
-      if (toggle.hidden || paused || hovering || keyboardFocus || document.hidden || !inView) return;
+      if (toggle.hidden || paused || hovering || keyboardFocus || document.hidden || !inView
+          || carousel.hasAttribute('data-inspecting-image')) return;
       timer = window.setTimeout(() => {
         // A native menu can stay open after the pointer leaves the gallery.
         if (CSS.supports('selector(select:open)') && carousel.querySelector('select:open')) schedule();
@@ -92,6 +93,7 @@
     });
     document.addEventListener('visibilitychange', schedule);
     document.addEventListener('portfolio-motion-change', schedule);
+    carousel.addEventListener('image-inspection', schedule);
     new IntersectionObserver(entries => {
       inView = entries[entries.length - 1].intersectionRatio >= 0.25;
       schedule();
@@ -166,6 +168,7 @@
         }
         status.setAttribute('aria-live', automatic ? 'off' : 'polite');
         status.textContent = `Slide ${index + 1} of ${slides.length}`;
+        carousel.dispatchEvent(new Event('carouselchange'));
         restartSlideshow?.();
       };
 
