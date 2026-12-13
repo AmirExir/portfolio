@@ -1,0 +1,26 @@
+Market brief — Dec 13, 2026, 5:05 PM CST
+
+What matters:
+1) Micron Technology (MU) heads into a key earnings week with MarketWatch reporting it could overtake Nvidia (NVDA) as the S&P 500’s top profit grower this year, against a backdrop of an ongoing memory-chip supply crunch. That matters for AI and semiconductor supply-chain expectations, but this report previews results rather than confirming them.
+Source: MarketWatch — Dec 13, 2026, 9:00 AM CST
+https://www.marketwatch.com/story/micron-could-bump-nvidia-as-the-s-p-500s-top-profit-grower-this-year-its-next-big-test-is-this-week-314611cc?mod=mw_rss_topstories
+
+2) IBM (IBM) told Wall Street analysts it is targeting $30 billion in annual quantum-computing revenue within a decade, according to SiliconANGLE. The projection is strategically significant because it frames a large new growth ambition, but it is a long-range company target rather than near-term revenue guidance.
+Source: SiliconANGLE News — Dec 12, 2026, 2:25 PM CST
+https://siliconangle.com/2026/12/12/from-mips-to-qubits-can-quantum-become-a-30b-business-for-ibm/
+
+3) Ledger said users of older versions of its Bitcoin app who use Taproot addresses should move funds after the wallet maker confirmed a flaw, The Verge reported. That is a concrete crypto-security issue with possible trust implications for hardware-wallet providers, though the report does not quantify losses.
+Source: The Verge — Dec 12, 2026, 11:20 AM CST
+https://www.theverge.com/tech/1055404/ledger-tells-taproot-users-to-move-funds
+
+4) Inflation and rates remained a central macro theme, with MarketWatch reporting the Fed has turned more aggressive because of inflation “spillover effects,” while Fortune said Bank of America views stock-market weakness as a transmission channel that could help cool demand. The market implication is continued sensitivity to rate expectations, but these are interpretations of policy and strategy rather than a new Fed decision.
+Source: MarketWatch — Dec 13, 2026, 9:56 AM CST
+https://www.marketwatch.com/story/what-made-the-fed-change-its-tune-on-inflation-and-start-talking-tough-about-raising-rates-7e07870b?mod=mw_rss_topstories
+Source: Fortune — Dec 12, 2026, 3:35 PM CST
+https://fortune.com/2026/12/12/fed-rate-hikes-stock-market-selloff-ai-consumer-spending-inflation-target-cuts/
+
+What to watch:
+- MU — watch Thursday’s results and management commentary; bullish if supply tightness supports margins and outlook, mixed if demand is strong but supply constraints cap shipments.
+- NVDA — watch whether Micron’s results change AI supply-chain assumptions; bullish if memory availability improves AI deployment, mixed if constraints persist.
+- IBM — watch for customer milestones, backlog, or spending commitments that support the $30 billion quantum target; without that, the implication stays speculative.
+- Crypto wallets/Bitcoin infrastructure — watch whether Ledger discloses incident scope or remediation uptake; bearish for trust if affected-user impact broadens, mixed if the fix is rapid and contained.
