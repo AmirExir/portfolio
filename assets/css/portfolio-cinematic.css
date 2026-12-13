@@ -34,7 +34,9 @@ h2 em { font-size: 1.17em; line-height: 1.04; color: var(--brand); letter-spacin
 .nav-links { gap: 27px; }
 .nav-links a { font-size: .77rem; font-weight: 400; color: #ccd0cb; }
 .nav-links a:hover, .nav-links a[aria-current] { color: #f1d4a9; }
-.nav-links .nav-assistant { gap: 7px; color: #a6dbd7; }
+.assistant-launch { background: #172126ed; border-color: #c9b79355; color: #e7d6b8; backdrop-filter: blur(15px); box-shadow: 0 8px 30px #0003; }
+.assistant-launch:hover { color: #ffeccc; background: #263239; }
+.assistant-launch > span:first-child { color: #e5c38b; }
 .nav-links .nav-contact { border-color: #e6d8c33d; border-radius: 99px; padding: 8px 20px; color: #efdfc8; background: #ffffff05; }
 .menu-toggle { border-radius: 99px; color: #e8e8e1; border-color: #c0c8c133; }
 html:not(.js) .site-header { position: relative; top: 0; height: auto; padding-top: 12px; }

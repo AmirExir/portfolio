@@ -291,6 +291,15 @@ html:not(.js) .carousel-slide { scroll-snap-align: start; }
 .footer-shortcut { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .footer-shortcut a, .footer-shortcut button { display: inline-flex; align-items: center; min-height: 44px; }
 .footer-shortcut button { padding: 0 6px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.assistant-launch {
+  position: fixed; z-index: 40;
+  right: max(24px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 8px 15px; border: 1px solid #719087; border-radius: 99px;
+  background: var(--brand); color: var(--white); font-size: .75rem; font-weight: 600;
+}
+.assistant-launch:hover { background: var(--brand-strong); text-decoration: none; }
+.assistant-launch > span:first-child { font-size: 1.1rem; line-height: 1; }
 
 /* Responsive layout. Every collection remains accessible without JavaScript. */
 @media (min-width: 1101px) {
@@ -436,7 +445,12 @@ html:not(.js) .carousel-slide { scroll-snap-align: start; }
   .carousel-slide { aspect-ratio: 4 / 3; }
   .contact-links { grid-template-columns: 1fr; }
   .contact-actions .btn { min-height: 44px; }
-  .footer-inner { padding-right: 0; }
+  .footer-inner { padding-right: 72px; }
+  .assistant-launch {
+    right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 6px; padding-inline: 12px;
+  }
+  .assistant-launch .assistant-name, .assistant-launch > span:last-child { display: none; }
 }
 @media (max-width: 380px) {
   .nav-shell { gap: 12px; }
@@ -449,7 +463,7 @@ html:not(.js) .carousel-slide { scroll-snap-align: start; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 @media print {
-  .site-header, .hero-visual, .hero-bottom, .project-toolbar, .project-results, .carousel-control, .carousel-dots, .carousel-status, .music-frame, .atlas-frame-shell { display: none !important; }
+  .site-header, .hero-visual, .hero-bottom, .project-toolbar, .project-results, .assistant-launch, .carousel-control, .carousel-dots, .carousel-status, .music-frame, .atlas-frame-shell { display: none !important; }
   body, .section-band, .section-band.alt, #contact, .site-footer { background: white; color: black; }
   .hero-inner, .section-inner, .proof-grid, .footer-inner { width: 100%; }
   .hero-inner, .section-heading, .summary-layout, .contact-grid, .feature-layout, .atlas-embed-layout { display: block; }

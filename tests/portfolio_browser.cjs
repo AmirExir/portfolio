@@ -571,6 +571,18 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     await page.reload();
     await page.waitForFunction(() => document.documentElement.classList.contains('js'));
     assert.equal(await visibleCards(), 6);
+    const assistant = page.getByRole('link', { name: 'Ask Amir AI (opens in a new tab)' });
+    assert.equal(await assistant.count(), 1);
+    const contactAssistant = page.getByRole('link', { name: "Ask Amir's AI Assistant" });
+    assert.equal(await assistant.getAttribute('href'), await contactAssistant.getAttribute('href'));
+    assert.equal(await assistant.getAttribute('target'), '_blank');
+    assert.ok(await assistant.evaluate(link => {
+      const rect = link.getBoundingClientRect();
+      return getComputedStyle(link).position === 'fixed' && rect.width >= 44 && rect.height >= 44
+        && innerWidth - rect.right >= 0 && innerWidth - rect.right <= 32
+        && innerHeight - rect.bottom >= 0 && innerHeight - rect.bottom <= 32
+        && link.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }), `${viewportLabel}: Ask Amir AI must be clickable in the bottom-right corner`);
     const emailAddress = 'contact@amirexirpe.com';
     const contactEmail = page.locator('#contact a').first();
     assert.equal(await contactEmail.innerText(), emailAddress);
