@@ -1,5 +1,7 @@
 /* Styles scoped to the engineering song page. */
 .song-page { --ink:#e8eeeb; --muted:#adbab4; --brand:#badfbd; --brand-strong:#d0ebd2; --brand-soft:#17261d; --paper:#0b100e; --white:#0b100e; --line:#2b3830; background:var(--paper); color:var(--ink); }
+.song-page .skip-link { color:var(--paper); }
+.song-page ::selection { background:var(--brand); color:var(--paper); }
 .song-shell { width:min(1120px,calc(100% - 40px)); margin-inline:auto; }
 .song-header { border-bottom:1px solid var(--line); }
 .song-header .song-shell { min-height:84px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; padding-block:14px; }
