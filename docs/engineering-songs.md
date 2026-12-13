@@ -23,13 +23,13 @@ For a new episode, use only the factual public project summary and the final lyr
 
 ## Publication and audio
 
-This change is prepared as a draft for review. Song links can be shared under Suno's applicable terms. Rehosting downloaded audio or using it commercially requires the rights applicable to that output and a download obtained through Suno's approved channel. Check the current terms at https://suno.com/terms before adding audio files or promotional video.
+The page presents the selected songs as a personal creative experiment. Song links can be shared under Suno's applicable terms. Rehosting downloaded audio or using it commercially requires the rights applicable to that output and a download obtained through Suno's approved channel. Check the current terms at https://suno.com/terms before adding audio files or promotional video.
 
 The December 2026 Suno help pages describe commercial rights for songs downloaded while subscribed: https://help.suno.com/en/articles/9601665. Older help articles describe a different generation-time rule, so use the current terms and account entitlements.
 
 ## Validation
 
-The authoring checks verify the new page's ID uniqueness, local fragment targets, song URLs, external-link attributes, stylesheet references, and the scoped homepage insertion. No engineering code or data is changed.
+The authoring checks verify the new page's ID uniqueness, local fragment targets, song URLs, external-link attributes, stylesheet references, and the scoped homepage insertion. A separate content/accessibility review was completed; keyboard skip-link and selection colors were corrected to a computed contrast of 13.13:1. No engineering code or data is changed.
 
 Run the repository's static checks when a checkout is available:
 
