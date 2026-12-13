@@ -4,11 +4,13 @@ A small, static creative-storytelling section in the existing portfolio.
 
 ## Files
 
-- `engineering-songs.html`: the public song page, factual AELab context, official Suno song links, and complete lyrics.
+- `engineering-songs.html`: the public song page, embedded Suno players, factual AELab context, fallback song links, and complete lyrics.
 - `assets/css/engineering-songs.css`: responsive styles scoped to `.song-page`.
+- `assets/css/song-player.css`: shared responsive styles for the embedded players and the AELab listening panel.
+- `index.html#aelab-song`: a click-to-play player directly inside the AELab project section, reachable from the selected-work card.
 - `index.html#engineering-songs`: a short introduction before the Personal section.
 
-The page reuses the existing portfolio stylesheet, buttons, colors, and screen-reader utilities. It requires no JavaScript, new framework, build step, or account integration. The song links open Suno in a new tab; the website does not download or rehost the audio.
+The page reuses the existing portfolio stylesheet, buttons, colors, and screen-reader utilities. It requires no JavaScript, new framework, build step, or account integration. The official `https://suno.com/embed/{clip-id}` players play within the page after the visitor presses Play. The AELab section shows Take 1; the song page shows Take 1 and offers Take 2 in a native disclosure. The fallback song links open Suno in a new tab. The website does not download or rehost the audio.
 
 ## Content
 
@@ -38,4 +40,4 @@ python3 -m unittest discover -s tests -p 'test_portfolio_site.py'
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Then open `engineering-songs.html` at narrow and wide viewport sizes, expand the lyric disclosure, and follow both Suno links. Browser rendering and the repository Python suite were not run in the hosted-connector-only authoring session.
+Then open `index.html#aelab-song` and `engineering-songs.html`. Verify that the project-card song link reaches the player; Play/Pause works inside the iframe without leaving the portfolio; playback starts only after interaction; and Take 2, lyrics, and both fallback links remain available. Check the player at narrow and wide viewport sizes. The external player depends on Suno and the visitor’s network; offline static checks cannot establish remote playback.
