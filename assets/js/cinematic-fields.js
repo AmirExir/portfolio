@@ -526,6 +526,7 @@
             pointerX: view.pointerX, pointerY: view.pointerY,
             eventTime: view.eventTime, reducedMotion: view.reducedMotion,
             state: view.state, suppressFlash: view.suppressFlash,
+            inspection: view.inspection,
           });
           return;
         } catch (error) {
@@ -614,7 +615,7 @@
   }
 
   /** Draw a transparent frame in CSS pixels; time is expressed in seconds. */
-  function draw(ctx, { type = 'field', width, height, time = 0, pointerX = 0, pointerY = 0, mode = 'grid', state = 'auto', eventTime = time, reducedMotion = false, paused = false, suppressFlash = false }) {
+  function draw(ctx, { type = 'field', width, height, time = 0, pointerX = 0, pointerY = 0, mode = 'grid', state = 'auto', eventTime = time, reducedMotion = false, paused = false, suppressFlash = false, inspection = null }) {
     if (!ctx || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     const t = Number.isFinite(time) ? time : 0;
     const px = Number.isFinite(pointerX) ? clamp(pointerX, -1, 1) : 0;
@@ -624,6 +625,7 @@
     view.state = state;
     view.reducedMotion = reducedMotion;
     view.suppressFlash = suppressFlash || mode !== 'grid';
+    view.inspection = mode === 'grid' ? inspection : null;
     ctx.save();
     ctx.clearRect(0, 0, width, height);
     if (type === 'evidence') drawEvidence(ctx, view, t);

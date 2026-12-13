@@ -86,6 +86,7 @@
       this.storage = [];
       this.breakers = [];
       this.strike = null;
+      this.parts = [];
     }
 
     add(kind, points, color, alpha = 1, width = 0.65, order = 0) {
@@ -121,7 +122,25 @@
       this.routes.push({ points, phase, start, duration, color, zone, ...options });
     }
 
-    finish() { this.items.sort((a, b) => a.depth - b.depth); return this; }
+    // Parts retain their own geometry for the close-up. The overview uses the
+    // same primitives and route objects, sorted together as a single scene.
+    part(label, wire = false, zone = null) {
+      const part = new Geometry();
+      Object.assign(part, { label, wire, zone });
+      this.parts.push(part);
+      return part;
+    }
+
+    finish() {
+      for (const part of this.parts) {
+        for (const key of ['items', 'routes', 'rotors', 'lights', 'flux', 'wind', 'water', 'storage', 'breakers']) {
+          this[key].push(...part[key]);
+        }
+        part.items.sort((a, b) => a.depth - b.depth);
+      }
+      this.items.sort((a, b) => a.depth - b.depth);
+      return this;
+    }
   }
 
   class Group {
@@ -647,7 +666,11 @@
   }
 
   function connectThree(geometry, from, to, start, duration, amount = 0.13, color = COLORS.gold, options = {}) {
-    for (let phase = 0; phase < 3; phase += 1) geometry.route(sag(from[phase], to[phase], amount), phase, start, duration, color, 0.65, options);
+    const zone = options.zone || 'source';
+    const label = zone === 'line' ? 'Transmission line A' : zone === 'alternate' ? 'Transmission line B'
+      : zone.startsWith('distribution') ? 'Distribution feeder' : 'Substation leads';
+    const span = geometry.part(label, true);
+    for (let phase = 0; phase < 3; phase += 1) span.route(sag(from[phase], to[phase], amount), phase, start, duration, color, 0.65, options);
   }
 
   function distributionPole(g) {
@@ -716,54 +739,55 @@
         layout[source][1] -= 2.8;
       }
     }
-    const make = values => new Group(geometry, ...values);
+    const make = (values, label, zone) => new Group(label ? geometry.part(label, false, zone) : geometry, ...values);
     const sources = [
-      { id: 'nuclear', circuit: 'primary', bay: 0, outputs: nuclearPlant(make(layout.nuclear)) },
-      { id: 'gas', circuit: 'alternate', bay: 0, outputs: gasPlant(make(layout.gas)) },
-      { id: 'hydro', circuit: 'primary', bay: 1, outputs: hydroDam(make(layout.hydro)) },
-      { id: 'wind', circuit: 'primary', bay: 2, outputs: windFarm(make(layout.wind)) },
-      { id: 'solar', circuit: 'alternate', bay: 1, outputs: solarFarm(make(layout.solar)) },
-      { id: 'battery', circuit: 'alternate', bay: 2, outputs: batteryStorage(make(layout.battery)), storage: true },
+      { id: 'nuclear', circuit: 'primary', bay: 0, outputs: nuclearPlant(make(layout.nuclear, 'Nuclear plant')) },
+      { id: 'gas', circuit: 'alternate', bay: 0, outputs: gasPlant(make(layout.gas, 'Gas plant')) },
+      { id: 'hydro', circuit: 'primary', bay: 1, outputs: hydroDam(make(layout.hydro, 'Hydroelectric dam')) },
+      { id: 'wind', circuit: 'primary', bay: 2, outputs: windFarm(make(layout.wind, 'Wind farm')) },
+      { id: 'solar', circuit: 'alternate', bay: 1, outputs: solarFarm(make(layout.solar, 'Solar farm')) },
+      { id: 'battery', circuit: 'alternate', bay: 2, outputs: batteryStorage(make(layout.battery, 'Battery storage')), storage: true },
     ];
     const sourceBuses = {
-      primary: sendingBus(make(layout.sourceBus), 'primary'),
-      alternate: sendingBus(make(layout.alternateSourceBus), 'alternate'),
+      primary: sendingBus(make(layout.sourceBus, 'Sending bus A'), 'primary'),
+      alternate: sendingBus(make(layout.alternateSourceBus, 'Sending bus B'), 'alternate'),
     };
-    const stepUp = transformer(make(layout.stepUp), false, 'primary');
-    const alternateStepUp = transformer(make(layout.alternateStepUp), false, 'alternate');
-    const sending = sendingBreaker(make(layout.sending));
-    const towers = layout.towers.map((position, index) => tower(make(position), index === 1 ? 3.68 : 3.52));
-    const yard = receivingYard(make(layout.yard));
-    const alternateSending = sendingBreaker(make(layout.alternateSending), 'alternate');
-    const alternateTowers = layout.alternateTowers.map(position => tower(make(position), 3.1));
-    const alternateYard = receivingYard(make(layout.alternateYard), 'alternate');
-    const receiving = transformer(make(layout.receiving), true);
-    const distribution = distributionCabinet(make(layout.distribution));
-    const feeder = feederBreaker(make(layout.feeder), 'primary');
-    const alternateReceiving = transformer(make(layout.alternateReceiving), true, 'alternate');
-    const alternateDistribution = distributionCabinet(make(layout.alternateDistribution), 'alternate');
-    const alternateFeeder = feederBreaker(make(layout.alternateFeeder), 'alternate');
-    const poles = layout.poles.map(position => distributionPole(make(position)));
-    const alternatePoles = layout.alternatePoles.map(position => distributionPole(make(position)));
-    const services = serviceTransformer(make(layout.service));
+    const stepUp = transformer(make(layout.stepUp, 'Step-up transformer A', 'sending-primary'), false, 'primary');
+    const alternateStepUp = transformer(make(layout.alternateStepUp, 'Step-up transformer B', 'sending-alternate'), false, 'alternate');
+    const sending = sendingBreaker(make(layout.sending, 'Sending breaker A'));
+    const towers = layout.towers.map((position, index) => tower(make(position, 'Transmission tower A', index === 1 ? 'line' : null), index === 1 ? 3.68 : 3.52));
+    const yard = receivingYard(make(layout.yard, 'Receiving yard A'));
+    const alternateSending = sendingBreaker(make(layout.alternateSending, 'Sending breaker B'), 'alternate');
+    const alternateTowers = layout.alternateTowers.map(position => tower(make(position, 'Transmission tower B', 'alternate'), 3.1));
+    const alternateYard = receivingYard(make(layout.alternateYard, 'Receiving yard B'), 'alternate');
+    const receiving = transformer(make(layout.receiving, 'Step-down transformer A', 'station-primary'), true);
+    const distribution = distributionCabinet(make(layout.distribution, 'Switchgear A'));
+    const feeder = feederBreaker(make(layout.feeder, 'Feeder breaker A'), 'primary');
+    const alternateReceiving = transformer(make(layout.alternateReceiving, 'Step-down transformer B', 'station-alternate'), true, 'alternate');
+    const alternateDistribution = distributionCabinet(make(layout.alternateDistribution, 'Switchgear B'), 'alternate');
+    const alternateFeeder = feederBreaker(make(layout.alternateFeeder, 'Feeder breaker B'), 'alternate');
+    const poles = layout.poles.map((position, i) => distributionPole(make(position, 'Distribution pole A', i === 1 ? 'distribution-primary' : null)));
+    const alternatePoles = layout.alternatePoles.map((position, i) => distributionPole(make(position, 'Distribution pole B', i === 1 ? 'distribution-alternate' : null)));
+    const services = serviceTransformer(make(layout.service, 'Service transformer'));
     const campus = [
-      { terminal: dataCenter(make(layout.data)), color: COLORS.ice },
-      { terminal: cryptoContainer(make(layout.crypto)), color: COLORS.ice },
-      { terminal: industrialWorkshop(make(layout.industrial)), color: COLORS.gold },
-      { terminal: commercialBuilding(make(layout.commercial)), color: COLORS.ivory },
+      { terminal: dataCenter(make(layout.data, 'Data center')), color: COLORS.ice },
+      { terminal: cryptoContainer(make(layout.crypto, 'Crypto mining')), color: COLORS.ice },
+      { terminal: industrialWorkshop(make(layout.industrial, 'Industrial load')), color: COLORS.gold },
+      { terminal: commercialBuilding(make(layout.commercial, 'Commercial load')), color: COLORS.ivory },
       ...layout.highRises.map((position, index) => ({
-        terminal: highRise(make(position), index === 0 ? 11 : 8, COLORS.ice), color: COLORS.ice,
+        terminal: highRise(make(position, 'High-rise building'), index === 0 ? 11 : 8, COLORS.ice), color: COLORS.ice,
       })),
     ];
-    const homes = layout.houses.map((position, index) => house(make(position), 0.94 + index * 0.038));
+    const homes = layout.houses.map((position, index) => house(make(position, 'Home'), 0.94 + index * 0.038));
 
     // Each plant has a dedicated three-phase tie to its own station bay.
     // The A/B allocation is a layout assumption, not a real dispatch or model.
     // DC panels and cells connect through their converters before these ties.
     for (const source of sources) {
+      const tie = geometry.part(source.storage ? 'Battery connection' : 'Generation tie', true);
       for (let phase = 0; phase < 3; phase += 1) {
         const start = source.outputs[phase], end = sourceBuses[source.circuit].bays[source.bay][phase];
-        geometry.route(sag(start, end, mobile ? 0.035 : 0.09), phase, -0.125, 0.14,
+        tie.route(sag(start, end, mobile ? 0.035 : 0.09), phase, -0.125, 0.14,
           source.circuit === 'primary' ? COLORS.gold : COLORS.ice, 0.9,
           { sourceId: source.id, bayIndex: source.bay, circuit: source.circuit,
             zone: `sending-${source.circuit}`, energizedZone: 'source', storage: Boolean(source.storage) });
@@ -824,16 +848,17 @@
       connectThree(geometry, feederPoles[1], feederPoles[2], 0.885, 0.025, 0.12, color, feederOptions);
       connectThree(geometry, feederPoles[2], services.primary, 0.91, 0.025, 0.08, color, feederOptions);
     }
+    const serviceLines = campus.map(() => geometry.part('Service connection', true));
     for (let phase = 0; phase < 3; phase += 1) {
       const phaseFork = services.secondary[phase];
-      campus.forEach((load) => {
+      campus.forEach((load, index) => {
         const end = point(load.terminal[0], load.terminal[1] + phase * 0.034, load.terminal[2] + phase * 0.075);
-        geometry.route([phaseFork, point(phaseFork[0] + direction * 0.18, 0.16 + phase * 0.035, end[2]), end], phase, 0.94, 0.05, load.color, 0.7, { zone: 'downstream' });
+        serviceLines[index].route([phaseFork, point(phaseFork[0] + direction * 0.18, 0.16 + phase * 0.035, end[2]), end], phase, 0.94, 0.05, load.color, 0.7, { zone: 'downstream' });
       });
     }
     homes.forEach((home, index) => {
       const start = services.secondary[index % 3];
-      geometry.route([start, point(start[0] + direction * 0.16, 0.24, home[2]), point(home[0] - direction * 0.1, 0.24, home[2]), home], index, 0.94, 0.05, COLORS.gold, 0.85, { zone: 'downstream' });
+      geometry.part('Home service', true).route([start, point(start[0] + direction * 0.16, 0.24, home[2]), point(home[0] - direction * 0.1, 0.24, home[2]), home], index, 0.94, 0.05, COLORS.gold, 0.85, { zone: 'downstream' });
     });
 
     // A faint site survey plane grounds the equipment without a boxed diorama.
@@ -849,6 +874,7 @@
   const lightBuffer = new Float32Array(8);
 
   function projection(p, view, output, index = 0) {
+    if (view.project) return view.project(p, output, index);
     const depth = p[2];
     const perspective = 28 / (28 - depth * 0.3 - p[1] * 0.1);
     output[index] = view.cx + (p[0] + depth * view.depthX) * view.scale * perspective;
@@ -1084,6 +1110,7 @@
           ctx.beginPath(); ctx.moveTo(temp[0], temp[1] + 3); ctx.lineTo(temp[0], temp[1] + offset - 13); ctx.stroke();
         }
         ctx.fillStyle = '#091115'; ctx.globalAlpha = 0.9;
+        annotation.bounds = { x: labelX - w / 2, y: temp[1] + offset - 13, width: w, height: 18 };
         ctx.fillRect(labelX - w / 2, temp[1] + offset - 13, w, 18);
         ctx.fillStyle = annotation.zone === 'line' || annotation.zone.endsWith('-primary') ? COLORS.gold : COLORS.ice;
         ctx.globalAlpha = 1;
@@ -1307,8 +1334,34 @@
     ctx.globalAlpha = 1;
   }
 
+  function drawEquipment(ctx, geometry, view, time, event) {
+    for (const item of geometry.items) {
+      path(ctx, item.points, view, view.buffer || item.screen);
+      ctx.globalAlpha = item.alpha;
+      if (item.emission) ctx.globalAlpha *= zonePower(item.emission, event);
+      if (item.circuitZone) ctx.globalAlpha *= 0.16 + 0.84 * zonePower(item.circuitZone, event);
+      if (item.kind === 'face') {
+        ctx.closePath(); ctx.fillStyle = item.color; ctx.fill();
+      } else {
+        ctx.strokeStyle = item.color;
+        ctx.lineWidth = item.width;
+        if (geometry.wire) {
+          // In a close-up keep an isolated conductor legible as unlit steel.
+          ctx.lineWidth = 1.6;
+          ctx.globalAlpha = 0.85;
+          if (!zonePower(item.circuitZone, event)) ctx.strokeStyle = COLORS.muted;
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    drawDetails(ctx, geometry, view, time, event);
+    drawBreakers(ctx, geometry, view, event);
+    drawRoutes(ctx, geometry, view, time, event);
+  }
+
   /** Paint one transparent, resolution-independent frame of the power journey. */
-  function draw(ctx, { width, height, time = 0, eventTime = time, state = 'auto', reducedMotion = false, suppressFlash = false, pointerX = 0, pointerY = 0 }) {
+  function draw(ctx, { width, height, time = 0, eventTime = time, state = 'auto', reducedMotion = false, suppressFlash = false, pointerX = 0, pointerY = 0, inspection = null }) {
     if (!ctx || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     const mobile = width <= 640;
     const t = reducedMotion ? 0 : (Number.isFinite(time) ? time : 0);
@@ -1335,21 +1388,12 @@
       atmosphere(ctx, width, height, view);
       drawTerrain(ctx, view, t, width);
       conductorBloom(ctx, geometry, view, event);
-      for (const item of geometry.items) {
-        path(ctx, item.points, view, item.screen);
-        ctx.globalAlpha = item.alpha;
-        if (item.emission) ctx.globalAlpha *= zonePower(item.emission, event);
-        if (item.circuitZone) ctx.globalAlpha *= 0.16 + 0.84 * zonePower(item.circuitZone, event);
-        if (item.kind === 'face') { ctx.closePath();ctx.fillStyle = item.color;ctx.fill(); }
-        else { ctx.strokeStyle = item.color;ctx.lineWidth = item.width;ctx.stroke(); }
-      }
-      ctx.globalAlpha = 1;
-      drawDetails(ctx, geometry, view, t, event);
-      drawBreakers(ctx, geometry, view, event);
-      drawRoutes(ctx, geometry, view, t, event);
+      drawEquipment(ctx, geometry, view, t, event);
       drawLightning(ctx, geometry, view, event);
       drawBreakerCues(ctx, geometry, view, event);
       drawAnnotations(ctx, geometry, view, event);
+      inspection?.render(ctx, geometry, { ...view, width, height, time: t }, projection,
+        (part, closeUp) => drawEquipment(ctx, part, closeUp, t, event));
     } finally {
       ctx.restore();
     }

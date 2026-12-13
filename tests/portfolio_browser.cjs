@@ -218,6 +218,15 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     'The hero scene should animate when motion is allowed',
   );
   assert.equal(await page.locator('html').getAttribute('data-motion'), 'running');
+  // CSS pixels relative to the 1280px scene, independent of its scroll offset.
+  const plant = { x: 128, y: 560 };
+  await heroScene.hover({ position: plant });
+  await page.locator('#heroField[data-grid-focus*="Nuclear" i]').waitFor({ timeout: 3000 });
+  await heroScene.hover({ position: { x: 578, y: 580 } });
+  await page.locator('#heroField[data-grid-focus*="tower" i]').waitFor({ timeout: 3000 });
+  await heroScene.hover({ position: { x: 20, y: 460 } });
+  await page.locator('#heroField[data-grid-focus]').waitFor({ state: 'hidden', timeout: 3000 });
+  assert.equal(await powerStateSelect.inputValue(), 'auto', 'Inspecting equipment must leave the sequence selected');
   await page.evaluate(() => {
     const actual = window.PowerJourney;
     window.portfolioTestEventTimes = [];
@@ -311,6 +320,8 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     await page.waitForTimeout(150);
     const selectedFrame = await frame(heroScene);
     assert.notEqual(selectedFrame, modeFrames.at(-1), 'Selecting a mode should redraw even while automatic motion is paused');
+    await heroScene.click({ position: plant });
+    assert.equal(await heroScene.getAttribute('data-grid-focus'), null, 'AI illustrations must not expose grid equipment');
     await page.waitForTimeout(150);
     assert.equal(await frame(heroScene), selectedFrame, 'Mode selection must not resume paused animation');
     modeFrames.push(selectedFrame);
@@ -623,6 +634,19 @@ async function assertProjectFallback(page, label, projects = projectStories) {
         await frame(heroScene), staticFrame,
         'Reduced motion should retain a static painted scene',
       );
+      await heroScene.click({ position: { x: 143, y: 549 } });
+      assert.match(await heroScene.getAttribute('data-grid-focus'), /nuclear/i);
+      assert.ok(await frame(heroScene) !== staticFrame, 'A deliberate click should paint a close-up even with reduced motion');
+      await page.keyboard.press('Escape');
+      assert.equal(await heroScene.getAttribute('data-grid-focus'), null);
+      assert.ok(await frame(heroScene) === staticFrame, 'Escape must restore the exact still grid');
+      await heroScene.focus();
+      await page.keyboard.press('ArrowRight');
+      assert.match(await heroScene.getAttribute('data-grid-focus'), /nuclear/i);
+      await page.keyboard.press('ArrowRight');
+      assert.match(await heroScene.getAttribute('data-grid-focus'), /gas/i);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('html').getAttribute('data-motion'), 'reduced');
       assert.equal(await powerReplay.isDisabled(), false, 'Reduced motion should still allow static circuit-isolation inspection');
       await powerReplay.click();
       assert.equal((await powerPhase.textContent()).trim(), isolatedLabel);
@@ -809,6 +833,20 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   }
   await retinaContext.close();
 
+  const touchContext = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  await serveLocalFiles(touchContext);
+  const touchPage = await touchContext.newPage();
+  touchPage.on('pageerror', error => errors.push(error.message));
+  await touchPage.goto('http://portfolio.test/');
+  const touchField = touchPage.locator('#heroField');
+  await waitForPaint(touchField);
+  const dam = { x: 285, y: 530 };
+  await touchField.tap({ position: dam });
+  await touchPage.locator('#heroField[data-grid-focus*="Hydro" i]').waitFor({ timeout: 3000 });
+  await touchField.tap({ position: dam });
+  await touchPage.locator('#heroField[data-grid-focus]').waitFor({ state: 'hidden', timeout: 3000 });
+  await touchContext.close();
+
   // Each project illustration is optional. In particular, a missing new
   // ForecastScene must not silently resolve to the older compact forecast art.
   for (const { omitModules, fallbackProjects } of [
@@ -916,6 +954,8 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   await waitForPaint(fallbackField);
   assert.equal(await noJourneyPage.evaluate(() => typeof window.PowerJourney), 'undefined');
   const fallbackFieldFrame = await frame(fallbackField);
+  await fallbackField.click({ position: { x: 143, y: 549 } });
+  assert.equal(await fallbackField.getAttribute('data-grid-focus'), null, 'Missing artwork must disable equipment inspection');
   assert.ok(reducedPowerJourneyFrame, 'The normal power journey must be captured before testing its fallback');
   assert.notEqual(fallbackFieldFrame, reducedPowerJourneyFrame, 'The loaded power renderer should replace the original abstract grid field');
   assert.equal(await noJourneyPage.locator('[data-power-legend]').isVisible(), false, 'A fallback field must not advertise absent power-stage objects');
@@ -1114,5 +1154,6 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   console.log('PASS: restored education content, degree status, native anchors and responsive/no-JavaScript access; power-stage legend, six source types and five load labels; missing/late-failing optional renderer fallback with AI modes preserved and one failure warning.');
   console.log('PASS: contingency replay, static circuit isolation/reset while paused or reduced, hidden unavailable event controls, same-strike Pause/Play flash suppression, and immediate reduced-motion flash removal while offscreen.');
   console.log('PASS: one combined grid; base, line outage, redistribution and substation outage controls; distinct canvas outage views; native selector keyboard type-ahead; original hero height, immediate expertise section and unavailable-renderer fallback.');
+  console.log('PASS: grid equipment hover, touch selection and dismissal, static close-ups with reduced motion, Escape and inactive modes.');
   await browser.close();
 })().catch((error) => { console.error(error); process.exit(1); });

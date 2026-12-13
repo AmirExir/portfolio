@@ -16,6 +16,7 @@ The public portfolio is a static site served from the repository root. It presen
 | `assets/js/engineering-scenes.js` | Deterministic canvas renderers for the grid, Atlas, retrieval, neural, forecast, and workflow illustrations |
 | `assets/js/cinematic-fields.js` | Larger signal-field, evidence-flow, and learning illustrations |
 | `assets/js/power-journey.js` | Single generation-to-load grid, paired sending/receiving substations and distribution feeders, and switching states |
+| `assets/js/grid-inspection.js` | Equipment selection, close-up projection, and pointer, touch and keyboard interaction |
 | `assets/js/project-scene-kit.js` | Shared projection, geometry, line, glow, and label drawing helpers for project stories |
 | `assets/js/fault-scene.js` | Synthetic signal, feature-extraction, and classification artwork |
 | `assets/js/forecast-scene.js` | Illustrative demand landscape, forecast-origin plane, and future contours |
@@ -136,6 +137,10 @@ The site combines self-hosted Instrument Serif with system fonts, existing proje
 
 ## Engineering motion
 
+In **Power systems**, hover over a plant, tower, wire, building or grid label to bring the corresponding equipment forward. Click for an extra turn. Move away or press Escape to return to the overview. On a touchscreen, tap to inspect and tap the same target again or tap outside to dismiss. With keyboard focus on the grid, use the arrow keys to move between parts and Enter to turn the selected part. When animations are paused or reduced motion is enabled, clicks, taps and keyboard selection show still close-ups.
+
+The close-up reprojects the selected part around its own vertical axis and uses the overview’s current contacts, flows and lights. The camera sweeps across the modeled faces because the cutaway geometry has open backs. The orbiting lights mark selection only. Inspection leaves the operating state and contingency clock unchanged. The original projected paths remain available for hit testing while the enlarged copy is drawn. Where conductors and structures overlap, the arrow keys provide access to individual parts.
+
 The page uses eight scene types selected by `.motion-scene[data-scene]`: `field`, `atlas`, `evidence`, `rag`, `learning`, `forecast`, `fault`, and `workflow`. The large `field`, `evidence`, and `learning` scenes belong to `cinematic-fields.js`, which delegates the hero's power-systems mode to `power-journey.js`. Generation-to-load flow and contingency exploration are combined in this single hero grid. The former AELab grid canvas and its adapter were removed; AELab retains its actual application screenshots and study-capability content. The fault and forecast project renderers share the drawing helpers in `project-scene-kit.js`; the remaining compact technical insets use `engineering-scenes.js`. The controller reserves the `fault` and `forecast` types for their project renderers. It must not silently use the older compact forecast illustration if the new forecast module is unavailable. All geometry, motion, and traces are illustrative. They do not represent a study case, measured forecast performance, actual document retrieval, live grid telemetry, or an engineering conclusion.
 
 The renderers draw projected 3D geometry with the browser's 2D canvas API. This keeps the site independent of WebGL, remote rendering libraries, model downloads, and a build pipeline. The tradeoff is that these are purpose-built illustrations rather than a general 3D viewer. Keep analysis tools and real datasets in their existing applications; never make the decorative renderers a source of engineering values.
@@ -195,6 +200,7 @@ node --check assets/js/portfolio.js
 node --check assets/js/engineering-scenes.js
 node --check assets/js/cinematic-fields.js
 node --check assets/js/power-journey.js
+node --check assets/js/grid-inspection.js
 node --check assets/js/project-scene-kit.js
 node --check assets/js/fault-scene.js
 node --check assets/js/forecast-scene.js
@@ -220,6 +226,8 @@ PORTFOLIO_PLAYWRIGHT_MODULE=/tmp/portfolio-browser-check/node_modules/playwright
 ```
 
 `PORTFOLIO_PLAYWRIGHT_MODULE` can point to another installed Playwright module. Set `PORTFOLIO_BROWSER_EXECUTABLE` to use an existing Chrome/Chromium executable instead of Playwright’s downloaded browser.
+
+The geometry test samples the drawn paths of every selectable part at 320, 390, 640 and 1440 pixels. It checks that each part is reachable and that inspection preserves the overview coordinates. The browser test also exercises mouse hover, touch dismissal, keyboard navigation and restoration of the original still frame under reduced motion.
 
 The browser test serves local files through intercepted requests and blocks external network requests. It checks all eight placed scene types and the absence of a second grid canvas, keyboard hero-mode and project-stage selection, distinct manual-stage frames, automatic animation and global pause/resume across all renderers, offscreen and document-visibility suspension, static reduced-motion rendering, and original portrait/project-image fallbacks. Manual project selection and Auto must not resume a globally paused scene. Project phase labels must match the selected stage, and controls must retain 44px targets on smaller screens. The browser checks also exercise each screenshot picker, including wrapping back to the first slide and updating the original image link. The separate Node state test covers hero transitions, pause and reduced motion. It locks each project's cycle boundaries, manual states, readable phase labels, default state, and invalid-input behavior without starting a browser or loading datasets. These are UI state tests, not engineering validation.
 

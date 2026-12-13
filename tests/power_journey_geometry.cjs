@@ -53,6 +53,10 @@ const instrumentation = `
 vm.runInContext(source.replace(exportMarker, `${instrumentation}\n${exportMarker}`), sandbox, { filename: 'power-journey.js' });
 const renderer = sandbox.window.PowerJourney;
 assert.equal(typeof renderer?.draw, 'function');
+const inspectionSource = fs.readFileSync(path.resolve(__dirname, '../assets/js/grid-inspection.js'), 'utf8');
+vm.runInContext(inspectionSource.replace('window.GridInspection =', `
+  window.inspectionTest = { pick, closeUp };
+  window.GridInspection =`), sandbox, { filename: 'grid-inspection.js' });
 
 function recordingContext({ throwOn } = {}) {
   const operations = [];
@@ -721,6 +725,32 @@ for (const layout of ['desktop', 'mobile', 'phone']) {
   assert.ok(annotationLabels(renderer.getEventState({ time: 14 })).includes(`${sendingLabel} · closing`));
   assert.ok(annotationLabels(renderer.getEventState({ time: 14 })).includes('A · isolated'));
   assert.ok(annotationLabels(sendingClosedEvent).includes('A · energized'));
+}
+
+// Sample the projected apparatus and conductors, including the short leads
+// between overlapping devices. An enlarged copy must never change hit testing.
+const inspection = {
+  render(ctx, model, view, project, paint) {
+    const { pick, closeUp } = sandbox.window.inspectionTest;
+    const equipment = model.parts.filter(part => !part.wire);
+    assert.equal(equipment.length, view.mobile ? 40 : 41);
+    assert.equal(pick(model, view, project, 5, 5, false), null);
+    for (const part of model.parts) {
+      const vertices = part.items.flatMap(item => Array.from(item.screen));
+      const stride = 2 * Math.max(1, Math.floor(vertices.length / 120));
+      let hit = false;
+      for (let i = 0; i < vertices.length && !hit; i += stride) {
+        hit = pick(model, view, project, vertices[i], vertices[i + 1], false) === part;
+      }
+      assert.ok(hit, `${view.width}px: ${part.label} needs a selectable point on its projected paths`);
+      closeUp(ctx, part, view, project, paint, 1, 0.75, 0);
+      assert.deepEqual(part.items.flatMap(item => Array.from(item.screen)), vertices);
+    }
+  },
+};
+for (const width of [1440, 640, 390, 320]) {
+  const result = trace({ width, height: width > 640 ? 900 : 980, state: 'substation', inspection });
+  assert.ok(result.operations.some(([op, text]) => op === 'fillText' && text === 'Nuclear plant'));
 }
 
 // Exercise the actual base-face paint loop with only emissive items retained.

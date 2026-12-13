@@ -51,6 +51,8 @@ html:not(.js) .site-header { position: relative; top: 0; height: auto; padding-t
 .cinematic-scene::before { display: none; }
 .cinematic-scene canvas { transition: opacity .8s; }
 .hero-field { height: 100%; max-height: 900px; }
+.hero-field[data-grid-focus] { cursor: zoom-in; }
+.hero-field:focus-visible { outline-offset: -4px; }
 .field-static { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 70% 70%, #8c64261f, transparent 42%), radial-gradient(ellipse at 20% 65%, #329b9e24, transparent 45%); }
 .field-static::before, .field-static::after { content: ''; position: absolute; left: -15%; top: 50%; width: 130%; height: 27%; border-radius: 50%; border-top: 1px solid #c9ac7945; box-shadow: 0 -4px 20px #dcbd7c18, inset 0 10px 40px #ecbd5920; transform: rotate(-9deg); }
 .field-static::after { transform: rotate(11deg); top: 58%; border-color: #a8cbcc4f; }

@@ -76,6 +76,7 @@
     const available = Boolean(powerEventAvailable(scene));
     if (scene.controlsAvailable !== available) {
       scene.controlsAvailable = available;
+      scene.inspection?.setAvailable(available);
       powerReplay.hidden = !available;
       if (powerControls) powerControls.hidden = !available;
       powerReplay.closest('.hero-bottom')?.classList.toggle('has-power-event', available);
@@ -127,6 +128,7 @@
       scene.renderer.draw(scene.context, {
         type: scene.type, width: scene.width, height: scene.height,
         time: scene.time, pointerX: scene.pointerX, pointerY: scene.pointerY,
+        inspection: scene.inspection,
         mode: scene.host.dataset.fieldState || 'grid',
         state: scene.host.dataset.sceneState || 'auto',
         eventTime: scene.eventTime,
@@ -174,6 +176,7 @@
     const bufferWidth = Math.max(1, Math.round(width * density));
     const bufferHeight = Math.max(1, Math.round(height * density));
     if (scene.canvas.width === bufferWidth && scene.canvas.height === bufferHeight && scene.width === width && scene.height === height) return;
+    scene.inspection?.reset();
     scene.width = width;
     scene.height = height;
     scene.canvas.width = bufferWidth;
@@ -257,6 +260,9 @@
       story: host.closest('.project-story'),
     };
     scene.fallbackLabel = scene.story?.querySelector('[data-scene-phase]')?.textContent || '';
+    if (scene.type === 'field') {
+      scene.inspection = window.GridInspection?.create(host, motionAllowed, () => draw(scene));
+    }
     if (scene.story) scene.time = 0;
     scenes.push(scene);
     resize(scene);
@@ -295,6 +301,7 @@
     buttons.forEach((button) => button.addEventListener('click', () => {
       const mode = button.dataset.fieldMode;
       if (!Object.hasOwn(modeDescriptions, mode)) return;
+      heroScene.inspection?.reset();
       heroScene.host.dataset.fieldState = mode;
       buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
       // A deliberate user selection renders a still even if automatic motion is off.
@@ -354,6 +361,7 @@
     // while a grid scene is offscreen. Stopping RAF alone would freeze the flash.
     scenes.forEach(scene => {
       if (scene.type !== 'field') return;
+      scene.inspection?.reset();
       // Once interrupted, consume this bolt's remaining flash. Rapid toggling
       // of Pause/Play must not repeatedly reveal the same frozen bright frame.
       if ((paused || media.matches) && scenePowerEvent(scene)?.stage === 'strike') {
