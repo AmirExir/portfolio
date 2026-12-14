@@ -2,6 +2,286 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "17c37de2f77066737bae559f65be04cc291f70bddb1b690be7d1a2cd26682348",
+      "title": "1336NPRR-12 PUCT Report 110526",
+      "document_number": "NPRR1336",
+      "source": "NPRR",
+      "published_date": "Nov 9, 2026",
+      "downloaded_at": "2026-12-13T21:00:49Z",
+      "observed_at": "2026-12-13T21:00:49Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/files/docs/2026/11/09/1336NPRR-12-PUCT-Report-110526.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1336",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
+      "issue_title": "Language Clean-up for NPRR1188 Implementation",
+      "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "f7eee168b8c506ed19c8281689fe92fe30e6462703d55bf798e42eff3a3f1785",
+      "title": "1335NPRR-18 PUCT Report 110526",
+      "document_number": "NPRR1335",
+      "source": "NPRR",
+      "published_date": "Nov 9, 2026",
+      "downloaded_at": "2026-12-13T21:00:49Z",
+      "observed_at": "2026-12-13T21:00:49Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/files/docs/2026/11/09/1335NPRR-18-PUCT-Report-110526.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1335",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
+      "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
+      "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "64c24b369d72b593dbde77a5b0e56b1e6964c5687d31b6cdc6425bc39a15183b",
+      "title": "1337NPRR-24 PUCT Report 110526",
+      "document_number": "NPRR1337",
+      "source": "NPRR",
+      "published_date": "Nov 9, 2026",
+      "downloaded_at": "2026-12-13T21:00:48Z",
+      "observed_at": "2026-12-13T21:00:48Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/files/docs/2026/11/09/1337NPRR-24-PUCT-Report-110526.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1337",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
+      "issue_title": "ERS Enhancements",
+      "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "61a1d25f748fcae96717745099477c7e42edef824001b0198473fad22a00ee20",
+      "title": "1335NPRR-17 Board Report 091526",
+      "document_number": "NPRR1335",
+      "source": "NPRR",
+      "published_date": "Sep 15, 2026",
+      "downloaded_at": "2026-12-13T21:00:48Z",
+      "observed_at": "2026-12-13T21:00:48Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/files/docs/2026/09/15/1335NPRR-17-Board-Report-091526.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1335",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
+      "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
+      "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "234535c8779d0ebc9d0aae3c6d1d6315324e1f117109e4fea2da03232ceb77ec",
+      "title": "1336NPRR-11 Board Report 091526",
+      "document_number": "NPRR1336",
+      "source": "NPRR",
+      "published_date": "Sep 17, 2026",
+      "downloaded_at": "2026-12-13T21:00:47Z",
+      "observed_at": "2026-12-13T21:00:47Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/files/docs/2026/09/17/1336NPRR-11-Board-Report-091526.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1336",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
+      "issue_title": "Language Clean-up for NPRR1188 Implementation",
+      "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "42d8c2c4d786c863478a9bb47a766de1cc45201b9a0488de6a8b048160f2e8c2",
+      "title": "NPRR1337",
+      "document_number": "NPRR1337",
+      "source": "NPRR",
+      "published_date": "May 26, 2026",
+      "downloaded_at": "2026-12-13T21:00:46Z",
+      "observed_at": "2026-12-13T21:00:46Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1337",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1337",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
+      "issue_title": "ERS Enhancements",
+      "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "979b33b3a775be1eece02c1747570ce1316961b537ff847cee70bb6921d04348",
+      "title": "NPRR1336",
+      "document_number": "NPRR1336",
+      "source": "NPRR",
+      "published_date": "May 26, 2026",
+      "downloaded_at": "2026-12-13T21:00:46Z",
+      "observed_at": "2026-12-13T21:00:46Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1336",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1336",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
+      "issue_title": "Language Clean-up for NPRR1188 Implementation",
+      "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "c9b3097849a70a2e9605e7b3fbb4e5554d0acb123546d736246f027f829b30ff",
+      "title": "NPRR1335",
+      "document_number": "NPRR1335",
+      "source": "NPRR",
+      "published_date": "May 26, 2026",
+      "downloaded_at": "2026-12-13T21:00:46Z",
+      "observed_at": "2026-12-13T21:00:46Z",
+      "status": "Approved",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1335",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1335",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
+      "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
+      "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
+    },
+    {
+      "content_sha256": "288ec878b9bd6d00263c999b799b723de4232cd694bbdb006a7272bdfdb6084c",
+      "title": "1345NPRR-10 Board Report 120726",
+      "document_number": "NPRR1345",
+      "source": "NPRR",
+      "published_date": "Dec 10, 2026",
+      "downloaded_at": "2026-12-13T12:00:50Z",
+      "observed_at": "2026-12-13T12:00:50Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/10/1345NPRR-10-Board-Report-120726.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1345",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) extends the sunset date established by NPRR1279, Reinstate Enhancements to the Exceptional Fuel Cost Process, from April 1, 2027 to April 1, 2030. The extension preserves the existing review and validation framework for Exceptional Fuel Cost submissions, including supporting documentation and fuel supply contracts submitted under the Exceptional Fuel Cost process, and provides additional time for ERCOT and stakeholders to evaluate long-term enhancements to the treatment of contractual fuel costs while maintaining an existing and operational process that has been actively used since implementation of NPRR1279.",
+      "issue_title": "Extend NPRR1279 Sunset Date for Exceptional Fuel Cost Process",
+      "affected_sections": "2.1 and 4.4.9.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "03f53340bdda70194f882fa58c6d59f4a5659f872df3bd404635899e9d1d879a",
+      "title": "1343NPRR-20 PRS Report 111126",
+      "document_number": "NPRR1343",
+      "source": "NPRR",
+      "published_date": "Nov 13, 2026",
+      "downloaded_at": "2026-12-13T12:00:49Z",
+      "observed_at": "2026-12-13T12:00:49Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/11/13/1343NPRR-20-PRS-Report-111126.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1343",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) proposes the introduction of a bid fee for each inefficient hourly Point-to-Point (PTP) Obligation bid in the Day-Ahead Market (DAM). The fee will be assessed per inefficient PTP hourly bid and will be modifiable. Changes to the fee will be recommended by WMS, approved by TAC, and communicated to Market Participants in advance of the DAM run in which the change will take effect.",
+      "issue_title": "Introduction of PTP Obligation Bid Fee in DAM",
+      "affected_sections": "4.6.3., 7.9.3.1, 9.2.3, and 16.11.4.3.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "ec1bf07197aef8a43026d950aa08429edd1328f55601e08e22ef36e8c1a1c151",
+      "title": "NPRR1343",
+      "document_number": "NPRR1343",
+      "source": "NPRR",
+      "published_date": "Jun 30, 2026",
+      "downloaded_at": "2026-12-13T12:00:48Z",
+      "observed_at": "2026-12-13T12:00:48Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1343",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1343",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) proposes the introduction of a bid fee for each inefficient hourly Point-to-Point (PTP) Obligation bid in the Day-Ahead Market (DAM). The fee will be assessed per inefficient PTP hourly bid and will be modifiable. Changes to the fee will be recommended by WMS, approved by TAC, and communicated to Market Participants in advance of the DAM run in which the change will take effect.",
+      "issue_title": "Introduction of PTP Obligation Bid Fee in DAM",
+      "affected_sections": "4.6.3., 7.9.3.1, 9.2.3, and 16.11.4.3.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "9d4db72ac3a1728ba757f0cc24ee7b277be733138f8122b3cc4c151ec96778a4",
+      "title": "NPRR1346",
+      "document_number": "NPRR1346",
+      "source": "NPRR",
+      "published_date": "Aug 17, 2026",
+      "downloaded_at": "2026-12-13T12:00:47Z",
+      "observed_at": "2026-12-13T12:00:47Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1346",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1346",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) revises the transportation-cost allowance incorporated into the Fuel Oil Price (FOP) by increasing the adder from $0.05 per gallon to $0.10 per gallon. The NPRR updates the FOP definition in Section 2.1, Definitions. The revision maintains the existing fuel oil index methodology and conversion factor while updating a transportation-cost assumption that has remained substantially unchanged since implementation of the Nodal market more than 15 years ago. The proposed change improves the accuracy of fuel oil pricing assumptions used for reliability services and cost recovery calculations by better reflecting current transportation costs associated with the delivery and replenishment of fuel oil inventories.",
+      "issue_title": "Updates to the Fuel Oil Price (FOP)",
+      "affected_sections": "2.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "d68447a67ce175e5d0412bd88f621898e471ee11f132f0150547a091cf76fa5d",
+      "title": "NPRR1345",
+      "document_number": "NPRR1345",
+      "source": "NPRR",
+      "published_date": "Aug 10, 2026",
+      "downloaded_at": "2026-12-13T12:00:47Z",
+      "observed_at": "2026-12-13T12:00:47Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1345",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1345",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) extends the sunset date established by NPRR1279, Reinstate Enhancements to the Exceptional Fuel Cost Process, from April 1, 2027 to April 1, 2030. The extension preserves the existing review and validation framework for Exceptional Fuel Cost submissions, including supporting documentation and fuel supply contracts submitted under the Exceptional Fuel Cost process, and provides additional time for ERCOT and stakeholders to evaluate long-term enhancements to the treatment of contractual fuel costs while maintaining an existing and operational process that has been actively used since implementation of NPRR1279.",
+      "issue_title": "Extend NPRR1279 Sunset Date for Exceptional Fuel Cost Process",
+      "affected_sections": "2.1 and 4.4.9.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "56df8249cbb6f539f51ef12398c70355cbb48c9632bbfa96680666037f186f72",
+      "title": "NPRR1350",
+      "document_number": "NPRR1350",
+      "source": "NPRR",
+      "published_date": "Sep 29, 2026",
+      "downloaded_at": "2026-12-13T12:00:45Z",
+      "observed_at": "2026-12-13T12:00:45Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1350",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1350",
+      "revision_family": "NPRR",
+      "explanation": "This Nodal Protocol Revision Request (NPRR) continues the automation of outdated email-based form submissions by Market Participants to ERCOT, facilitating streamlined digital processing of these submissions via the Market Participant Service Portal (MPSP). These previously emailed forms will now be entered by MPs directly into the new portal. The forms themselves will remain in the Protocols so that stakeholders can see a visual of the information they will be prompted to enter into the portal and make revisions to the forms as needed. This NPRR also adds a yes/no checkbox and response line to Form 22E, Notification of Suspension of Operations, and Form 22H, Notification of Change of Resource Designation, to indicate a change in Pre-Assigned Congestion Revenue Rights (PCRR) eligibility.",
+      "issue_title": "Revisions to Section 22 Attachments A through N for the Market Participant Service Portal (MPSP)",
+      "affected_sections": "22A, 22B, 22C, 22D, 22E, 22G, 22H, 22I, 22J, 22K, 22L, 22M, and 22N",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
       "content_sha256": "30440b0cae2686766c245985842d48b0e9710d4dba2b205deff4644dd512d727",
       "title": "1355NPRR-04 PRS Report 120926",
       "document_number": "NPRR1355",
@@ -1292,26 +1572,6 @@
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
-      "content_sha256": "8c825a809e784b4916c4f51aa74cadec48e0b8047204b0755ee65a27e850e6cb",
-      "title": "NPRR1343",
-      "document_number": "NPRR1343",
-      "source": "NPRR",
-      "published_date": "Jun 30, 2026",
-      "downloaded_at": "2026-11-21T21:00:45Z",
-      "observed_at": "2026-11-21T21:00:45Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1343",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1343",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) proposes the introduction of a bid fee for each inefficient hourly Point-to-Point (PTP) Obligation bid in the Day-Ahead Market (DAM). The fee will be assessed per inefficient PTP hourly bid and will be modifiable. Changes to the fee will be recommended by WMS, approved by TAC, and communicated to Market Participants in advance of the DAM run in which the change will take effect.",
-      "issue_title": "Introduction of PTP Obligation Bid Fee in DAM",
-      "affected_sections": "4.6.3., 7.9.3.1, 9.2.3, and 16.11.4.3.1",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
       "content_sha256": "7a31237e7f1e35223beef59c43b0fa95bbe039e3b77ff6613266a5198756e238",
       "title": "NPRR1348",
       "document_number": "NPRR1348",
@@ -1361,26 +1621,6 @@
       "observed_at": "2026-11-19T21:00:43Z",
       "status": "Pending",
       "url": "https://www.ercot.com/files/docs/2026/11/18/1350NPRR-08-TAC-Report-111826.docx",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1350",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) continues the automation of outdated email-based form submissions by Market Participants to ERCOT, facilitating streamlined digital processing of these submissions via the Market Participant Service Portal (MPSP). These previously emailed forms will now be entered by MPs directly into the new portal. The forms themselves will remain in the Protocols so that stakeholders can see a visual of the information they will be prompted to enter into the portal and make revisions to the forms as needed. This NPRR also adds a yes/no checkbox and response line to Form 22E, Notification of Suspension of Operations, and Form 22H, Notification of Change of Resource Designation, to indicate a change in Pre-Assigned Congestion Revenue Rights (PCRR) eligibility.",
-      "issue_title": "Revisions to Section 22 Attachments A through N for the Market Participant Service Portal (MPSP)",
-      "affected_sections": "22A, 22B, 22C, 22D, 22E, 22G, 22H, 22I, 22J, 22K, 22L, 22M, and 22N",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "cdab7cb5a15db3be8dae355c8a49a224eb4028e622527f5d21e6fcc188d741bf",
-      "title": "NPRR1350",
-      "document_number": "NPRR1350",
-      "source": "NPRR",
-      "published_date": "Sep 29, 2026",
-      "downloaded_at": "2026-11-19T12:00:42Z",
-      "observed_at": "2026-11-19T12:00:42Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1350",
       "sources": [
         "NPRR"
       ],
@@ -2451,46 +2691,6 @@
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
-      "content_sha256": "d3a0f8f9573d721b1c1dae9f85c131b497b4d29e4438500f82920fc2799cb02f",
-      "title": "NPRR1346",
-      "document_number": "NPRR1346",
-      "source": "NPRR",
-      "published_date": "Aug 17, 2026",
-      "downloaded_at": "2026-11-07T12:00:43Z",
-      "observed_at": "2026-11-07T12:00:43Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1346",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1346",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) revises the transportation-cost allowance incorporated into the Fuel Oil Price (FOP) by increasing the adder from $0.05 per gallon to $0.10 per gallon. The NPRR updates the FOP definition in Section 2.1, Definitions. The revision maintains the existing fuel oil index methodology and conversion factor while updating a transportation-cost assumption that has remained substantially unchanged since implementation of the Nodal market more than 15 years ago. The proposed change improves the accuracy of fuel oil pricing assumptions used for reliability services and cost recovery calculations by better reflecting current transportation costs associated with the delivery and replenishment of fuel oil inventories.",
-      "issue_title": "Updates to the Fuel Oil Price (FOP)",
-      "affected_sections": "2.1",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "b8ddbc69aa54082b3717a4f6454957b3688e55c300f5342d5dc94460c0a15b9a",
-      "title": "NPRR1345",
-      "document_number": "NPRR1345",
-      "source": "NPRR",
-      "published_date": "Aug 10, 2026",
-      "downloaded_at": "2026-11-07T12:00:43Z",
-      "observed_at": "2026-11-07T12:00:43Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1345",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1345",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) extends the sunset date established by NPRR1279, Reinstate Enhancements to the Exceptional Fuel Cost Process, from April 1, 2027 to April 1, 2030. The extension preserves the existing review and validation framework for Exceptional Fuel Cost submissions, including supporting documentation and fuel supply contracts submitted under the Exceptional Fuel Cost process, and provides additional time for ERCOT and stakeholders to evaluate long-term enhancements to the treatment of contractual fuel costs while maintaining an existing and operational process that has been actively used since implementation of NPRR1279.",
-      "issue_title": "Extend NPRR1279 Sunset Date for Exceptional Fuel Cost Process",
-      "affected_sections": "2.1 and 4.4.9.4.1",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
       "content_sha256": "a4e04c733cc14885d3163062c73051aa113831075c80a4da90d48810be25ee40",
       "title": "1351NPRR-05 ERCOT Comments 110426",
       "document_number": "NPRR1351",
@@ -2965,7 +3165,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "334a8b903643b2a33efb0cb2b559f20ee031cf665916b3c9199d5054b12f727f",
@@ -3045,7 +3245,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "f5250a99e44036cf4eec5d9b6de1120a472395b4f0199beb172b04517cb20296",
@@ -3814,8 +4014,8 @@
       "source": "NPRR",
       "published_date": "Sep 18, 2026",
       "downloaded_at": "2026-10-09T20:00:53Z",
-      "observed_at": "2026-10-09T20:00:53Z",
-      "status": "Pending",
+      "observed_at": "2026-12-13T21:00:47Z",
+      "status": "Approved",
       "url": "https://www.ercot.com/files/docs/2026/09/18/1337NPRR-23-Board-Report-091526.docx",
       "sources": [
         "NPRR"
@@ -3825,7 +4025,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "0c9cc3d5e1396779f94ed30aa684668b3e201898eeb6ec52d70be1a1ffbcd0e6",
@@ -3865,26 +4065,6 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) restructures the Long-Term Auction Sequence auctions, currently structured as three time-of-use optimizations, to six single-month optimizations.",
       "issue_title": "Restructure Long-Term Auction Sequence Auctions to Six Monthly Optimizations",
       "affected_sections": "7.5.2.1 and 7.5.2.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "46adc7dff561ffc0fa96eb8106eddc09d97b8ccd80f254256b452bcdc2e8af73",
-      "title": "NPRR1337",
-      "document_number": "NPRR1337",
-      "source": "NPRR",
-      "published_date": "May 26, 2026",
-      "downloaded_at": "2026-10-09T20:00:50Z",
-      "observed_at": "2026-10-09T20:00:50Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1337",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1337",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
-      "issue_title": "ERS Enhancements",
-      "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
       "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
@@ -4185,7 +4365,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "935bb329ffd439a19baa020f92dfc5807bc08e53d199bbf3306f48b47e1a7a49",
@@ -4265,7 +4445,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "19d46d3ab09f6d30a569b0544d4ba27ab0b6411388292e4b575d91c376e77cb7",
@@ -4505,7 +4685,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "178fd4d7e0702651054abc2713195c4a45e463d2f7336f59cc68afa277ac24e7",
@@ -4525,27 +4705,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "c095ce159105d56b6441360d2918026597735cab513295843f1ef6a9da074cfa",
-      "title": "1335NPRR-17 Board Report 091526",
-      "document_number": "NPRR1335",
-      "source": "NPRR",
-      "published_date": "Sep 15, 2026",
-      "downloaded_at": "2026-09-24T11:00:46Z",
-      "observed_at": "2026-09-24T11:00:46Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/files/docs/2026/09/15/1335NPRR-17-Board-Report-091526.docx",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1335",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
-      "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
-      "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "83f7ff8e53439c577bd6d0bef253d105d6b12a95fc79cc678e4501b024c40048",
@@ -4585,7 +4745,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "5c0be3787ee8ca8c1a979e2027afab59ed2204cf7187787daf17051746e2b52e",
@@ -4605,7 +4765,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "c1c8e2bd41a8452aa0e563a0a582899950270ac69cd1b1addbb6e40db1ff3372",
@@ -4686,46 +4846,6 @@
       "issue_title": "Protocol Clean Up and Alignment with RTC+B Implementation",
       "affected_sections": "2.1, 3.9, 3.17.4, 4.4.7.3, 6.3.2, 6.5.7.6.2.3, 8.1.1.2.1.1, 8.1.1.2.1.2, and 8.1.1.3",
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
-    },
-    {
-      "content_sha256": "ee029629f578aeccfa34267ac70549f47c8426ba7ac4f33e59c1a547e6f550d8",
-      "title": "NPRR1336",
-      "document_number": "NPRR1336",
-      "source": "NPRR",
-      "published_date": "May 26, 2026",
-      "downloaded_at": "2026-09-24T11:00:43Z",
-      "observed_at": "2026-09-24T11:00:43Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1336",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1336",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
-      "issue_title": "Language Clean-up for NPRR1188 Implementation",
-      "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "62e41cca1a60e4508936141faa420e5b399cdc410681ccf17a116ef5aeb19474",
-      "title": "NPRR1335",
-      "document_number": "NPRR1335",
-      "source": "NPRR",
-      "published_date": "May 26, 2026",
-      "downloaded_at": "2026-09-24T11:00:43Z",
-      "observed_at": "2026-09-24T11:00:43Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1335",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1335",
-      "revision_family": "NPRR",
-      "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
-      "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
-      "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
     },
     {
       "content_sha256": "6ca398452ff8b84c76ecdae481f66d59e967d64ec5948a40c3378d9bb34c0276",
@@ -5119,7 +5239,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "71e4b18abcee0f7ea777f7d4d64fa388927336ce2eed4941e655694e83248920",
@@ -5199,7 +5319,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "6799fb3931e1213159372c29445abe06579eea0dd73e363c4494a44ac3bf7807",
@@ -5219,7 +5339,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "042d4514b9a91b05cf5b973614d7c402016d281facd0295884e0a6b8f5805194",
@@ -5239,7 +5359,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "0f23d1f50730b5d790880b715440cbf9525d5f2dac73d5d64997d30d8859fc05",
@@ -5259,7 +5379,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "25e1229d0c9c1d99b5cadefcb7d59d98240aded48f192b74b98bcc43e6c9101b",
@@ -5636,7 +5756,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "a0c0d28917e8570922cc4d5bf81fd178aa0e5d37023f92105da7d8941e56879c",
@@ -5656,7 +5776,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "a88fdce69d5e274fb74433a10f4dcf54c37ba78d7cae8850b57ac3660225cce0",
@@ -5676,7 +5796,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "97988053e893fab85ee029756c8a52c79c1bbd952bb0752270d2e5c91998230b",
@@ -5696,7 +5816,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "fcc8632aee02ae34e93408d77b7765741a4474e4edeff279f30c8fa382811bfd",
@@ -5736,7 +5856,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "9a1eb29b5d215a75f7361051557f161ef7f990d6760ba382afa5335cc9db34b9",
@@ -6267,7 +6387,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "0fd66fd34df2cf6ff5baad5dc730541b29a31b2b70fc10e6aeb97b2a59d46b1d",
@@ -6287,7 +6407,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "6da01b9085e5ee0ce0e5e64dc7b8dea32172e9522dd84b9b197cda3996d72391",
@@ -6327,7 +6447,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "8f61c8b0970820d8da524b042e8cd8a2b92884eb14578d6d2297d8dd4956448d",
@@ -6347,7 +6467,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "df017ea313f8dd71800dc4fe5a898a539dbc05afefb65fe3c98dac2b36d8fe35",
@@ -6627,7 +6747,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "de46a5793a4826e0edda60664d5589de154310d6107f4e0abf0425a3f0901e86",
@@ -6707,7 +6827,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "e4829638df49440ddbc2de2008bd0cb3107351200f937c45d3b0358cc2ee5760",
@@ -6727,7 +6847,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "7a8e1eb12dda99b705cbb313110b90997d0e9cd44e55d40260b327792561af19",
@@ -7764,7 +7884,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "6d00cfe223a520bbfbbb3674b066dfbe782df6926a269b8c6eca54d4b67cc818",
@@ -7784,7 +7904,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "21deaa8456f59d8c3358bc6090d7adf826c44d78ccba1bb8ebc495218541a483",
@@ -7884,7 +8004,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "53d6aa644eed1622caf1f445cf00bf4296391f2934e74a911eba172fee20765b",
@@ -7904,7 +8024,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "20f1cb45c1df76f4bd4cf66bf0817cdaaba500038524885f32092c6298982366",
@@ -9284,7 +9404,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "7c54aa00f52e232f7fda35458bf89c62605ab0862981a097b9f55e62270c294c",
@@ -9304,7 +9424,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "6196f2ab230abf14086ce620714573c04ff708494ab18a9b00f3ceab363fdc50",
@@ -9564,7 +9684,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "9df21ab462cb3c7dfbe4a90908d755ed6197cf4f1991899429597a506fe4ab61",
@@ -11106,7 +11226,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "9dfd33197f40e702554647e7472208e84cebce89ad3fe7caf5ec5d28d29f3767",
@@ -11126,7 +11246,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "067784a4dc136776091e31af6d161d4b80e9e533857fd6f3e03d3d6bc74e412d",
@@ -11166,7 +11286,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "b13fe9c12fee2b99416456b41eaef3dc5705698fa50eec28105c454f97882fe0",
@@ -11186,7 +11306,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "73d88298e7f3ee1d5b7c9ddfdc52d57e03af1207a6d42a0b78427bb43c6cb5f6",
@@ -11206,7 +11326,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "3673753bb78cda75411655ae530988999e45206d1684b6b6c560fb5e743136ed",
@@ -14485,7 +14605,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "90677aee37ecca135112ee9c97791ad918ce50326547202250991e8acca49f74",
@@ -14505,7 +14625,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "e082b9b3316693b1649ec8ee0c671e4ad1c3a528b423cb218e41d540fc13ad20",
@@ -14525,7 +14645,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "236928d636cf61d20534f34aab27ea06cc8865c20b826629b4ec83b4e9d16e33",
@@ -14565,7 +14685,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
       "issue_title": "ERS Enhancements",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "0584f32ae620599ddf04f37979a5274a5265aaccd031fd766ab929123e634ff5",
@@ -14585,7 +14705,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "b82487419c57dcabe848f04b45c487bc452491cebc1579051d76599281f882dc",
@@ -14605,7 +14725,7 @@
       "explanation": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     },
     {
       "content_sha256": "9424fc82ce3174cf1a3ded4c6bbe7fec40786a6b21da6f517c2e720d72b0cbbc",
@@ -18107,8 +18227,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 922,
-  "generated_at": "2026-12-11T21:01:37.063810+00:00",
+  "count": 928,
+  "generated_at": "2026-12-13T21:01:47.990725+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -20025,78 +20145,69 @@
       "revision_family": "NPRR",
       "issue_title": "Implementation of PUCT Changes to Firm Fuel Supply Service for Phase 3",
       "official_description": "This Nodal Protocol Revision Request (NPRR) aligns the Protocols with the Public Utility Commission of Texas’ (PUCT's) recent adoption of a rule to govern Firm Fuel Supply Service (FFSS): 16 Texas Administrative Code (TAC) § 25.520.",
-      "status": "Pending",
+      "status": "Approved",
       "date_posted": "May 26, 2026",
       "sponsor": "ERCOT",
       "urgent": "Yes",
       "affected_sections": "1.3.1.2, 2.1, 3.14, 3.14.5, 6.6.14.1, 6.6.14.2, 8.1.1.2.1.6, and 22F (new)",
       "reason": "Regulatory requirements",
       "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1335",
-      "effective_state": "pending_proposal",
-      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "effective_state": "approved_not_independently_governing",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "PUCT",
-      "next_step": "PUCT for consideration",
       "latest_action": {
-        "date": "09/15/2026",
-        "governing_body": "BOARD",
-        "action": "Recommended for Approval",
-        "next_step": "PUCT for consideration"
+        "date": "11/05/2026",
+        "governing_body": "PUCT",
+        "action": "Approved"
       },
-      "source_downloaded_at": "2026-09-24T11:00:43Z",
-      "source_observed_at": "2026-09-24T11:00:43Z"
+      "source_downloaded_at": "2026-12-13T21:00:46Z",
+      "source_observed_at": "2026-12-13T21:00:46Z"
     },
     "NPRR1336": {
       "revision_id": "NPRR1336",
       "revision_family": "NPRR",
       "issue_title": "Language Clean-up for NPRR1188 Implementation",
       "official_description": "This Nodal Protocol Revision Request (NPRR) corrects language related to the implementation of NPRR1188, Implement Nodal Dispatch and Energy Settlement for Controllable Load Resources. Specific changes include: aligning language with Real-Time Co-optimization plus Batteries (RTC+B) implementation, replacing Updated Desired Base Points with Updated Desired Set Points (UDSPs), in Section 6.5.7.4; correcting a Controllable Load Resource (CLR) meter price formula in Section 6.6.3.1; clarifying the consideration of Unaccounted For Energy (UFE) in bill determinants in Section 6.6.3.1; aligning MEBR variable definitions across Section 6.6.7.1; clarifying the Settlement of calculated auxiliary Load for an Energy Storage Resource (ESR) that is not separately measured in paragraph (5) of Section 11.1.6; and other updates.",
-      "status": "Pending",
+      "status": "Approved",
       "date_posted": "May 26, 2026",
       "sponsor": "ERCOT",
       "urgent": "Yes",
       "affected_sections": "6.5.7.4, 6.6.3.1, 6.6.7.1, 11.1.6",
       "reason": "General system and/or process improvement(s)",
       "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1336",
-      "effective_state": "pending_proposal",
-      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "effective_state": "approved_not_independently_governing",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "PUCT",
-      "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "09/15/2026",
-        "governing_body": "BOARD",
-        "action": "Recommended for Approval",
-        "next_step": "Revision Request Consideration"
+        "date": "11/05/2026",
+        "governing_body": "PUCT",
+        "action": "Approved"
       },
-      "source_downloaded_at": "2026-09-24T11:00:43Z",
-      "source_observed_at": "2026-09-24T11:00:43Z"
+      "source_downloaded_at": "2026-12-13T21:00:46Z",
+      "source_observed_at": "2026-12-13T21:00:46Z"
     },
     "NPRR1337": {
       "revision_id": "NPRR1337",
       "revision_family": "NPRR",
       "issue_title": "ERS Enhancements",
       "official_description": "This Nodal Protocol Revision Request (NPRR) implements an Alternate Baseline Test to determine if an Emergency Response Service (ERS) Resource can qualify to have its performance based on the alternate baseline and changes the availability performance metric from a Qualified Scheduling Entity (QSE) Portfolio Factor combining all ERS Time Periods to having an individual QSE Portfolio Factor for each ERS Time Period.",
-      "status": "Pending",
+      "status": "Approved",
       "date_posted": "May 26, 2026",
       "sponsor": "ERCOT",
       "urgent": "Yes",
       "affected_sections": "2.1, 6.6.11.1, 8.1.3.1.1, 8.1.3.1.3, 8.1.3.1.3.1, 8.1.3.1.3.3, 8.1.3.1.4, 8.1.3.2, 8.1.3.3.1, and 8.1.3.3.3",
       "reason": "Strategic Plan Objective 1",
       "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1337",
-      "effective_state": "pending_proposal",
-      "effectiveness_note": "Pending proposal; it is not current governing text.",
+      "effective_state": "approved_not_independently_governing",
+      "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "PUCT",
-      "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "09/15/2026",
-        "governing_body": "BOARD",
-        "action": "Recommended for Approval",
-        "next_step": "Revision Request Consideration"
+        "date": "11/05/2026",
+        "governing_body": "PUCT",
+        "action": "Approved"
       },
-      "source_downloaded_at": "2026-10-16T20:02:05Z",
-      "source_observed_at": "2026-10-16T20:02:05Z"
+      "source_downloaded_at": "2026-12-13T21:00:46Z",
+      "source_observed_at": "2026-12-13T21:00:46Z"
     },
     "NPRR1338": {
       "revision_id": "NPRR1338",
@@ -20234,16 +20345,16 @@
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
+      "next_group": "PUCT",
       "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "11/18/2026",
-        "governing_body": "TAC",
+        "date": "12/08/2026",
+        "governing_body": "BOARD",
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-12-05T21:00:44Z",
-      "source_observed_at": "2026-12-05T21:00:44Z"
+      "source_downloaded_at": "2026-12-13T12:00:48Z",
+      "source_observed_at": "2026-12-13T12:00:48Z"
     },
     "NPRR1344": {
       "revision_id": "NPRR1344",
@@ -20283,16 +20394,16 @@
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
+      "next_group": "PUCT",
       "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "10/28/2026",
-        "governing_body": "TAC",
+        "date": "12/07/2026",
+        "governing_body": "BOARD",
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-11-07T12:00:43Z",
-      "source_observed_at": "2026-11-07T12:00:43Z"
+      "source_downloaded_at": "2026-12-13T12:00:47Z",
+      "source_observed_at": "2026-12-13T12:00:47Z"
     },
     "NPRR1346": {
       "revision_id": "NPRR1346",
@@ -20309,16 +20420,16 @@
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
+      "next_group": "PUCT",
       "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "10/28/2026",
-        "governing_body": "TAC",
+        "date": "12/08/2026",
+        "governing_body": "BOARD",
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-11-21T21:00:45Z",
-      "source_observed_at": "2026-11-21T21:00:45Z"
+      "source_downloaded_at": "2026-12-13T12:00:47Z",
+      "source_observed_at": "2026-12-13T12:00:47Z"
     },
     "NPRR1347": {
       "revision_id": "NPRR1347",
@@ -20408,16 +20519,16 @@
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "BOARD",
+      "next_group": "PUCT",
       "next_step": "Revision Request Consideration",
       "latest_action": {
-        "date": "11/18/2026",
-        "governing_body": "TAC",
+        "date": "12/07/2026",
+        "governing_body": "BOARD",
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-11-19T21:00:43Z",
-      "source_observed_at": "2026-11-19T21:00:43Z"
+      "source_downloaded_at": "2026-12-13T12:00:45Z",
+      "source_observed_at": "2026-12-13T12:00:45Z"
     },
     "NPRR1351": {
       "revision_id": "NPRR1351",
