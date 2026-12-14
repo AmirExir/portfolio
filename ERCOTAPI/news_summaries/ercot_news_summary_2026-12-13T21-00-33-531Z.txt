@@ -1,0 +1,14 @@
+1. Two-thirds of planned Texas data centers don’t have customers yet as 'phantom' AI projects increase
+Tom's Hardware UK • 2026-12-12
+The ERCOT audit revealed that only 143 out of the 429 large load applicants have an actual customer lined up to use their facilities.
+https://www.tomshardware.com/tech-industry/data-centers/two-thirds-of-planned-texas-data-centers-dont-have-customers-yet-as-phantom-ai-projects-increase-power-requests-risk-driving-homeowners-utility-prices-much-higher
+
+2. Texas Passed Billions in Data Center Incentives. Corporations May Not Even Care.
+The Texas Tribune • 2026-12-12
+A new study found that fewer than 1 in 6 developers see the massive tax incentives as a reason to come to the state.
+https://www.texastribune.org/2026/12/11/texas-data-centers-tax-breaks-incentives-abatements/
+
+3. ‘Other Customers Should Not Bear Those Costs’: Texas Puts Meta Data Center On The Hook For Its Power Plant
+The Daily Caller • 2026-12-12
+Texas regulators approved a new gas plant to power Meta’s El Paso campus and barred the utility from billing other customers for it.
+https://dailycaller.com/2026/12/12/texas-puc-meta-el-paso-data-center-gas-plant-ratepayers-el-paso-electric/
