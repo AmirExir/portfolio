@@ -21,6 +21,12 @@
   const powerAnnouncement = document.querySelector('[data-power-announcement]');
   const powerControls = document.querySelector('[data-power-controls]');
   const powerStateSelect = document.querySelector('[data-power-state-select]');
+  const powerViews = document.querySelector('[data-power-views]');
+  const viewButtons = Array.from(powerViews?.querySelectorAll('[data-power-view]') || []);
+  const viewNotes = {
+    substation: 'Receiving A · The example POI is at the A-frame. Select the CT, CCVT or PT to see what each measures.',
+    corridor: 'The shaded right-of-way (ROW) carries both circuits. Select the shed to inspect a possible encroachment across the dashed easement boundary.',
+  };
   const powerStates = ['auto', 'base', 'open', 'redistributed', 'substation'];
   const storageKey = 'portfolio-motion-paused';
   let paused = false;
@@ -43,13 +49,24 @@
     const legend = document.querySelector('[data-power-legend]');
     const label = document.querySelector('[data-field-label]');
     const description = document.querySelector('[data-field-description]');
-    if (legend) legend.hidden = !powerActive;
+    const currentView = scene.host.dataset.gridView || 'overview';
+    const note = powerActive && (scene.note || viewNotes[currentView]);
+    if (powerViews) {
+      const views = window.PowerJourney?.views || [];
+      powerViews.hidden = !powerActive || views.length < 2;
+      for (const button of viewButtons) {
+        button.hidden = !views.includes(button.dataset.powerView);
+        button.setAttribute('aria-pressed', String(button.dataset.powerView === currentView));
+      }
+    }
+    if (legend) legend.hidden = !powerActive || Boolean(note);
     if (label) label.hidden = powerActive;
     if (description) {
-      description.textContent = powerActive
+      description.textContent = note || (powerActive
         ? 'Homes · Data centers · Crypto mining · Industrial · Commercial'
-        : modeDescriptions[mode] || modeDescriptions.grid;
-      description.classList.toggle('field-description--loads', Boolean(powerActive));
+        : modeDescriptions[mode] || modeDescriptions.grid);
+      description.classList.toggle('field-description--loads', Boolean(powerActive && !note));
+      description.classList.toggle('power-view-note', Boolean(note));
     }
   }
 
@@ -129,6 +146,7 @@
         time: scene.time, pointerX: scene.pointerX, pointerY: scene.pointerY,
         inspection: scene.inspection,
         mode: scene.host.dataset.fieldState || 'grid',
+        powerView: scene.host.dataset.gridView || 'overview',
         state: scene.host.dataset.sceneState || 'auto',
         eventTime: scene.eventTime,
         reducedMotion: media.matches, paused,
@@ -261,7 +279,10 @@
       story: host.closest('.project-story'),
     };
     scene.fallbackLabel = scene.story?.querySelector('[data-scene-phase]')?.textContent || '';
-    scene.inspection = window.GridInspection?.create(host, motionAllowed, () => draw(scene));
+    scene.inspection = window.GridInspection?.create(host, motionAllowed, () => draw(scene), note => {
+      scene.note = note;
+      if (scene.type === 'field') updateHeroAnnotation(scene);
+    });
     if (scene.story) scene.time = 0;
     scenes.push(scene);
     resize(scene);
@@ -309,6 +330,15 @@
       start();
     }));
   }
+
+  viewButtons.forEach(button => button.addEventListener('click', () => {
+    const view = button.dataset.powerView;
+    if (!heroScene || !powerEventAvailable(heroScene) || !window.PowerJourney.views?.includes(view)) return;
+    heroScene.inspection?.reset();
+    heroScene.host.dataset.gridView = view;
+    draw(heroScene);
+    updateHeroAnnotation(heroScene);
+  }));
 
   powerStateSelect?.addEventListener('change', () => {
     if (!heroScene || !powerEventAvailable(heroScene)) return;

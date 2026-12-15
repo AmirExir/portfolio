@@ -7,6 +7,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const sandbox = vm.createContext({ window: {} });
+for (const filename of ['power-substation.js', 'power-corridor.js']) {
+  vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../assets/js', filename), 'utf8'), sandbox, { filename });
+}
 const source = fs.readFileSync(path.resolve(__dirname, '../assets/js/power-journey.js'), 'utf8');
 const sourceBuilders = ['nuclearPlant', 'gasPlant', 'hydroDam', 'windFarm', 'solarFarm', 'batteryStorage'];
 const sourceConnections = {
@@ -53,6 +56,10 @@ const instrumentation = `
 vm.runInContext(source.replace(exportMarker, `${instrumentation}\n${exportMarker}`), sandbox, { filename: 'power-journey.js' });
 const renderer = sandbox.window.PowerJourney;
 assert.equal(typeof renderer?.draw, 'function');
+assert.deepEqual(Array.from(renderer.views), ['overview', 'substation', 'corridor']);
+const overviewOnly = { window: {} };
+vm.runInNewContext(source, overviewOnly, { filename: 'power-journey.js' });
+assert.deepEqual(Array.from(overviewOnly.window.PowerJourney.views), ['overview'], 'Missing detail scripts leave only the overview');
 const inspectionSource = fs.readFileSync(path.resolve(__dirname, '../assets/js/grid-inspection.js'), 'utf8');
 vm.runInContext(inspectionSource.replace('window.GridInspection =', `
   window.inspectionTest = { pick, closeUp };
@@ -817,6 +824,81 @@ try {
 } finally { internals.models.set('phone', phoneModel); }
 assert.equal(trace({ ...eventOptions, reducedMotion: true }).digest(), trace({ ...eventOptions, time: 24, reducedMotion: true }).digest(), 'Reduced motion must freeze ambient effects as well as suppress lightning');
 
+// Exercise the same detail models that are painted and supplied to the lens.
+function detailFrame(powerView, width) {
+  const options = { powerView, width, height: width <= 640 ? 980 : 900, reducedMotion: true, state: 'open' };
+  let detail;
+  const inspection = {
+    render(ctx, model, view, project) {
+      detail = model;
+      for (const { zone, bounds } of model.annotations) {
+        const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
+        const hit = sandbox.window.inspectionTest.pick(model, view, project, x, y, true);
+        assert.equal(hit?.zone, zone, `${powerView}/${width}px: ${zone} callout must select its own geometry`);
+      }
+    },
+  };
+  const first = trace({ ...options, inspection });
+  assert.equal(trace({ ...options, time: 19 }).digest(), first.digest(), `${powerView}: reduced motion holds the frame`);
+  assert.notEqual(trace({ ...options, state: 'substation' }).digest(), first.digest(), `${powerView}: line and station isolation must differ`);
+  const moving = { ...options, state: 'base', reducedMotion: false };
+  assert.notEqual(trace({ ...moving, time: 2 }).digest(), trace({ ...moving, time: 2.2 }).digest(), `${powerView}: playback must advance`);
+  return detail;
+}
+
+for (const width of [1440, 320]) {
+  const bay = detailFrame('substation', width);
+  const part = zone => bay.parts.find(item => item.zone === zone);
+  const bars = part('ct').routes;
+  assert.deepEqual(Array.from(bars, route => route.phase).sort(), [0, 1, 2]);
+  const poi = bay.annotations.find(a => a.zone === 'poi').point;
+  assert.ok(bay.routes.some(route => route.zone === 'line' && terminalKey(route.points.at(-1)) === terminalKey(poi)),
+    'The POI marker must identify a real incoming conductor termination');
+  assert.equal(part('hv').breakers.length, 3);
+  assert.equal(part('mv').breakers.length, 3);
+  for (const event of [normalEvent, isolatedEvent, substationEvent]) {
+    assert.ok(bay.routes.every(route => internals.routePower(route, event) === event.primaryStationFlow),
+      'An energized but open-ended A bay must have no through-transfer packets');
+    assert.equal(internals.inspectionStatus(part('hv'), 0, event), event.receivingOpen ? 'Contacts open' : 'Contacts closed');
+    assert.equal(internals.inspectionStatus(part('mv'), 0, event), event.primaryFeederOpen ? 'Contacts open' : 'Contacts closed');
+    assert.match(internals.inspectionStatus(part('ccvt'), 0, event), event.linePower ? /energized/i : /isolated/i);
+    assert.match(internals.inspectionStatus(part('pt'), 0, event), event.primaryStationPower ? /energized/i : /isolated/i);
+  }
+  const points = new Set(bay.routes.flatMap(route => route.points.map(terminalKey)));
+  for (const [zone, circuit] of [['ccvt', 'line'], ['pt', 'station-primary']]) {
+    const taps = part(zone).items.filter(item => item.circuitZone);
+    assert.equal(taps.length, 3);
+    assert.equal(part(zone).routes.length, 0, 'Voltage instrument taps cannot carry transfer pulses');
+    const phases = new Set();
+    for (const { points: lead, circuitZone } of taps) {
+      assert.equal(circuitZone, circuit);
+      const source = bay.routes.find(route => route.zone === circuit && route.points.some(p => terminalKey(p) === terminalKey(lead[0])));
+      assert.ok(source, `${zone}: tap must attach to its own side of the HV breaker`);
+      phases.add(source.phase);
+      assert.ok(!points.has(terminalKey(lead.at(-1))), 'The instrument end cannot bridge back into a through path');
+    }
+    assert.equal(phases.size, 3);
+  }
+  for (const bar of bars) {
+    const pole = part('hv').breakers.find(b => b.phase === bar.phase);
+    const input = terminalKey(pole.inputLead[0]), output = terminalKey(pole.outputLead.at(-1));
+    const reach = (model, event) => reachableTerminals(model, [], [bar.points[0]], event);
+    assert.ok(reach(bay, normalEvent).has(output), 'The CT must feed the corresponding closed HV pole');
+    assert.ok(!reach({ routes: bay.routes.filter(route => route !== bar) }, normalEvent).has(input), 'A phase must not bypass its CT primary');
+    assert.ok(!reach(bay, isolatedEvent).has(output), 'An open HV contact must separate the CT from the station');
+  }
+
+  const corridor = detailFrame('corridor', width);
+  const depths = zone => corridor.parts.find(p => p.zone === zone).items.flatMap(item => item.points.map(p => p[2]));
+  const edge = corridor.annotations.find(a => a.zone === 'easement').point[2];
+  const shed = depths('encroachment');
+  assert.equal(Math.max(...depths('row')), edge, 'The easement limit coincides with the near ROW edge in this example');
+  assert.ok(Math.min(...shed) < edge && Math.max(...shed) > edge, 'The shed must straddle the marked limit');
+  assert.ok(corridor.routes.some(route => route.zone === 'line' && route.points.includes(corridor.strike)),
+    'The corridor strike must land on an actual A phase conductor');
+  assert.ok(corridor.routes.some(route => route.zone === 'alternate' && internals.routePower(route, isolatedEvent) === 1));
+}
+
 for (const options of [{ width: 0, height: 900 }, { width: 390, height: -1 }, { width: NaN, height: 900 }, { width: 1440, height: Infinity }]) {
   const invalid = recordingContext();
   renderer.draw(invalid.context, options);
@@ -832,3 +914,4 @@ console.log('PASS: power journey paints deterministic finite geometry at desktop
 console.log('PASS: manual/automatic event states; line and substation isolation use distinct HV/MV contact gaps, preserve alternate supply, and gate station energization separately from transfer packets.');
 console.log('PASS: four main transformers, separate HV paths and six distribution poles; feeders join only at the load bus; either complete path independently reaches every load; no winding bypass; distinct manual frames through 320px.');
 console.log('PASS: six dedicated three-phase plant ties connect distinct bays on separate sending buses, preserve phase separation, and supply independent paths from actual plant terminals.');
+console.log('PASS: station CT paths, voltage taps, contact isolation, corridor strike, shed overlap and selectable detail labels at desktop and phone sizes.');

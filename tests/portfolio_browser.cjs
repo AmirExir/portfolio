@@ -87,10 +87,11 @@ async function assertBoundedScenes(page, label) {
   }
 }
 
-async function assertHeroLabelsClearActions(page, label) {
+async function assertHeroLabelsClearActions(page, label, expected = 8) {
   const result = await page.locator('#heroField canvas').evaluate(canvas => {
     const drawing = canvas.getBoundingClientRect();
-    const actions = document.querySelector('.hero-actions').getBoundingClientRect();
+    const controls = ['.hero-actions', '[data-power-views]', '.field-modes'].map(selector =>
+      document.querySelector(selector).getBoundingClientRect());
     const labels = (canvas.portfolioTestLabels || []).map(annotation => ({
       text: annotation.text,
       left: drawing.left + annotation.left * drawing.width / canvas.width,
@@ -100,12 +101,13 @@ async function assertHeroLabelsClearActions(page, label) {
     }));
     return {
       count: labels.length,
-      overlapping: labels.filter(box => box.left < actions.right && box.right > actions.left
-        && box.top < actions.bottom && box.bottom > actions.top).map(box => box.text),
+      overlapping: labels.filter((box, index) => box.left < drawing.left || box.right > drawing.right ||
+        [...controls, ...labels.slice(0, index)].some(other => box.left < other.right && box.right > other.left
+          && box.top < other.bottom && box.bottom > other.top)).map(box => box.text),
     };
   });
-  assert.ok(result.count >= 8, `${label}: inspect the actual painted grid annotations`);
-  assert.deepEqual(result.overlapping, [], `${label}: grid labels must not overlap the hero actions`);
+  assert.equal(result.count, expected, `${label}: inspect the actual painted grid annotations`);
+  assert.deepEqual(result.overlapping, [], `${label}: keep labels clear of controls, edges and each other`);
 }
 
 async function serveLocalFiles(context, { omitMotionStyles = false, omitPowerJourney = false, omitModules = [] } = {}) {
@@ -187,6 +189,8 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   const motionToggle = page.locator('[data-motion-toggle]').first();
   const fieldModes = page.locator('[data-field-mode]');
   const powerLegend = page.locator('[data-power-legend]');
+  const gridViews = page.locator('[data-power-views]');
+  const gridView = view => gridViews.locator(`[data-power-view="${view}"]`);
   const powerSources = page.locator('[data-power-sources]');
   const powerReplay = page.locator('[data-power-replay]');
   const powerPhase = page.locator('[data-power-phase]');
@@ -333,6 +337,26 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     assert.equal(await page.locator('html').getAttribute('data-motion'), 'paused');
   }
   assert.equal(new Set(inspectionFrames).size, inspectionFrames.length, 'Base, line opening, redistribution and substation isolation must change the grid artwork itself');
+  const heldTime = await page.evaluate(() => window.portfolioTestEventTime);
+  for (const [view, firstPart, note] of [['substation', 'A-frame', /braced steel/i], ['corridor', 'Right-of-way (ROW)', /teal arrow/i]]) {
+    await gridView(view).press('Enter');
+    assert.equal(await gridView(view).getAttribute('aria-pressed'), 'true');
+    assert.equal(await gridViews.locator('[aria-pressed="true"]').count(), 1);
+    assert.equal(await powerLegend.isVisible(), false);
+    assert.equal(await powerStateSelect.inputValue(), 'substation');
+    const before = await frame(heroScene);
+    assert.ok(before !== inspectionFrames.at(-1), 'A change of view must redraw the equipment');
+    await heroScene.press('ArrowRight');
+    assert.equal(await heroScene.getAttribute('data-grid-focus'), firstPart);
+    assert.match(await fieldDescription.textContent(), note);
+    assert.ok(before !== await frame(heroScene));
+    await heroScene.press('Escape');
+    assert.ok(before === await frame(heroScene), 'Dismissal must restore the paused detail view');
+    assert.equal(await page.evaluate(() => window.portfolioTestEventTime), heldTime);
+  }
+  await gridView('overview').click();
+  assert.equal(await fieldDescription.textContent(), powerDescription);
+  assert.ok(await frame(heroScene) === inspectionFrames.at(-1), 'Returning to the overview must preserve the outage and camera');
   await powerStateSelect.focus();
   assert.equal(await powerStateSelect.evaluate(element => element === document.activeElement && element.tagName === 'SELECT'), true);
   // Native type-ahead avoids platform-specific popup navigation in headless Chrome.
@@ -350,6 +374,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     assert.equal(await page.locator('[data-field-mode][aria-pressed="true"]').count(), 1, 'Exactly one hero mode should be selected');
     assert.equal(await heroScene.getAttribute('data-field-state'), mode);
     assert.equal(await powerLegend.isVisible(), false, 'Power-stage labels must be hidden in AI modes');
+    assert.equal(await gridViews.isVisible(), false);
     assert.equal(await powerSources.isVisible(), false, 'Generation/storage labels must be hidden in AI modes');
     assert.equal(await powerReplay.isVisible(), false, 'Power-event controls must be hidden in AI modes');
     assert.equal(await powerStateSelect.isVisible(), false, 'The compact grid state selector must hide in AI modes');
@@ -764,6 +789,12 @@ async function assertProjectFallback(page, label, projects = projectStories) {
       await powerStateSelect.selectOption(state);
       await assertHeroLabelsClearActions(page, `${viewportLabel}/${state}`);
     }
+    for (const [view, count] of [['substation', 8], ['corridor', 5], ['overview', 8]]) {
+      const box = await gridView(view).boundingBox();
+      assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= width + 1);
+      await gridView(view).click();
+      await assertHeroLabelsClearActions(page, `${viewportLabel}/${view}`, count);
+    }
     await powerStateSelect.selectOption('auto');
     const educationBounds = await educationCards.evaluateAll(cards => cards.map(card => {
       const { left, right, height } = card.getBoundingClientRect();
@@ -928,6 +959,15 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   await touchField.tap({ position: dam });
   await touchPage.locator('#heroField[data-grid-focus]').waitFor({ state: 'hidden', timeout: 3000 });
   await touchPage.emulateMedia({ reducedMotion: 'reduce' });
+  await touchPage.locator('[data-power-view="substation"]').tap();
+  await touchField.tap({ position: { x: 129, y: 500 } });
+  assert.equal(await touchField.getAttribute('data-grid-focus'), 'Current transformer');
+  assert.match(await touchPage.locator('[data-field-description]').textContent(), /each phase/i);
+  await touchPage.locator('[data-power-view="corridor"]').tap();
+  assert.equal(await touchField.getAttribute('data-grid-focus'), null);
+  await touchField.tap({ position: { x: 267, y: 725 } });
+  assert.equal(await touchField.getAttribute('data-grid-focus'), 'Possible encroachment');
+  assert.match(await touchPage.locator('[data-field-description]').textContent(), /shed/i);
   await touchPage.locator('[data-field-mode="knowledge"]').tap();
   const contextPoint = { position: { x: 204, y: 609 } };
   await touchField.tap(contextPoint);
@@ -1056,6 +1096,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.ok(reducedPowerJourneyFrame, 'The normal power journey must be captured before testing its fallback');
   assert.notEqual(fallbackFieldFrame, reducedPowerJourneyFrame, 'The loaded power renderer should replace the original abstract grid field');
   assert.equal(await noJourneyPage.locator('[data-power-legend]').isVisible(), false, 'A fallback field must not advertise absent power-stage objects');
+  assert.equal(await noJourneyPage.locator('[data-power-views]').isVisible(), false);
   assert.equal(await noJourneyPage.locator('[data-power-sources]').isVisible(), false, 'A fallback field must not advertise missing generation or storage artwork');
   assert.equal(await noJourneyPage.locator('[data-power-replay]').isVisible(), false, 'A fallback field must not offer an unavailable event');
   assert.equal(await noJourneyPage.locator('[data-power-state-select]').isVisible(), false, 'Missing grid artwork must hide its compact state selector');
@@ -1252,6 +1293,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   console.log('PASS: contingency replay, static circuit isolation/reset while paused or reduced, hidden unavailable event controls, same-strike Pause/Play flash suppression, and immediate reduced-motion flash removal while offscreen.');
   console.log('PASS: one combined grid; base, line outage, redistribution and substation outage controls; distinct canvas outage views; native selector keyboard type-ahead; original hero height, immediate expertise section and unavailable-renderer fallback.');
   console.log('PASS: grid equipment hover, lens selection, mouse and touch drag, keyboard rotation, still close-ups with reduced motion, Escape and inactive modes.');
+  console.log('PASS: overview, substation and corridor view changes preserve the paused outage, keep callouts clear and explain equipment and encroachment on touch and keyboard selection.');
   console.log('PASS: AI and project scene close-ups, keyboard rotation and restoration, phone taps, and gallery magnification without changing slides.');
   await browser.close();
 })().catch((error) => { console.error(error); process.exit(1); });

@@ -147,7 +147,9 @@
     ctx.textBaseline = 'alphabetic';
     ctx.font = '600 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    const w = Math.max(126, ctx.measureText(label).width + 30);
+    const titleWidth = ctx.measureText(label).width + 30;
+    ctx.font = '500 10.5px system-ui, sans-serif';
+    const w = Math.max(126, titleWidth, status ? ctx.measureText(status).width + 20 : 0);
     ctx.globalAlpha = strength;
     ctx.fillStyle = '#0b181df7';
     ctx.strokeStyle = '#526d70';
@@ -156,6 +158,7 @@
     else ctx.rect(x - w / 2, y + radius - 19, w, 40);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#f4dbb3';
+    ctx.font = '600 12px system-ui, sans-serif';
     ctx.fillText(label, x, y + radius - 3);
     ctx.font = '500 10.5px system-ui, sans-serif';
     ctx.fillStyle = status ? '#8ee3de' : '#aec4c5';
@@ -171,12 +174,13 @@
     const box = footprint(part, view, project);
     const source = [0, 0];
     project(center, view, source);
-    const radius = Math.min(view.height * 0.123, view.width * 0.28);
+    // Reserve space above for the view selector and below for the caption.
+    const radius = Math.min(view.height * 0.112, view.width * 0.28);
     // Choose the side before pointer parallax so a central tower cannot flip the view.
     const right = view.cx + (center[0] + center[2] * 0.43) * view.scale < view.width / 2;
     const offset = radius + 52;
     const targetX = clamp(right ? box.right + offset : box.left - offset, radius + 12, view.width - radius - 12);
-    const targetY = view.height * (view.mobile ? 0.612 : 0.63);
+    const targetY = view.height * (view.mobile ? 0.618 : 0.651);
     const x = mix(source[0], targetX, strength), y = mix(source[1], targetY, strength);
     // Orbit around the local vertical axis. The cutaway models have open backs,
     // so the camera sweeps across the detailed front and side, then returns.
@@ -270,7 +274,7 @@
   };
 
   /** Bind one illustration to the site's existing frame clock and motion preference. */
-  function create(host, running, redraw) {
+  function create(host, running, redraw, onNote) {
     const regions = { parts: [] };
     let presented = false, failed = false;
     let model, view, project;
@@ -302,6 +306,7 @@
       if (part === target && !activate) return;
       manual = null;
       clicked = activate ? view.time : -Infinity;
+      if (target?.note !== part?.note) onNote?.(part?.note);
       target = part;
       const attribute = model === regions ? 'sceneFocus' : 'gridFocus';
       if (part) host.dataset[attribute] = part.label;
@@ -322,6 +327,7 @@
     };
     const reset = () => {
       release();
+      if (target?.note) onNote?.();
       target = current = null;
       lens = anchor = manual = null;
       progress = 0;

@@ -16,6 +16,7 @@ The public portfolio is a static site served from the repository root. It presen
 | `assets/js/engineering-scenes.js` | Deterministic canvas renderers for the grid, Atlas, retrieval, neural, forecast, and workflow illustrations |
 | `assets/js/cinematic-fields.js` | Larger signal-field, evidence-flow, and learning illustrations |
 | `assets/js/power-journey.js` | Single generation-to-load grid, paired sending/receiving substations and distribution feeders, and switching states |
+| `assets/js/power-substation.js`, `assets/js/power-corridor.js` | Expanded receiving bay A and transmission right-of-way in the same grid canvas |
 | `assets/js/grid-inspection.js` | Shared close-up lens, selection, and pointer, touch and keyboard controls for all eight scenes |
 | `assets/js/image-inspection.js`, `assets/css/image-inspection.css` | Source-image magnifier for project galleries, the fault matrix and linked GNN screenshots |
 | `assets/js/gnn-oneline.js`, `assets/js/gnn-study.js` | Local case, circuit and monthly recall readouts on the GNN study page |
@@ -144,7 +145,23 @@ The site combines self-hosted Instrument Serif with system fonts, existing proje
 
 ## Engineering motion
 
-In **Power systems**, hover over a plant, tower, wire, building or grid label to open a magnified view. Where space permits, gold brackets and a dashed guide connect the selected object to the lens. Drag horizontally on the object or lens to turn it, or click for a brief extra turn. Move away or press Escape to return to the overview. On a touchscreen, tap to inspect and tap the same object, the lens or empty space to dismiss. Vertical swipes still scroll the page.
+In **Power systems**, select **Overview**, **Substation** or **Right-of-way** above the artwork. Switching views preserves the operating state, event clock and motion preference. The overview runs left to right on desktop. On phones, generation sits above two parallel circuits, and distribution folds back toward the loads below.
+
+Hover over equipment or a label to open a magnified view. Where space permits, gold brackets and a dashed guide connect the selected object to the lens. Drag horizontally on the object or lens to turn it, or click for a brief extra turn. Move away or press Escape to dismiss the lens within the current view. On a touchscreen, tap to inspect and tap the same object, the lens or empty space to dismiss. Vertical swipes still scroll the page.
+
+**Substation** expands the receiving end of circuit A. The three gold rings mark one illustrative point of interconnection (POI) at the incoming A-frame. Its location is a drawing assumption. An actual POI depends on the applicable agreement. The [FERC interconnection explainer](https://www.ferc.gov/explainer-interconnection-notice-proposed-rulemaking) describes the terminology. The example makes no ownership or metering determination.
+
+| Device | Illustrated connection | What to check with circuit A open |
+| --- | --- | --- |
+| CT, current transformer | Each phase passes through a separate primary bar before the HV breaker | Through-transfer stops |
+| CCVT, coupling capacitor voltage transformer | Voltage tap on the incoming line | The line is isolated once both line terminals open |
+| PT, inductive potential transformer | Voltage tap between the HV breaker and step-down transformer | The connected MV side can keep this side energized through B |
+
+Select **Receiving A out** to see the opposite voltage states. The incoming line stays energized while the receiving HV and MV breakers isolate the transformer. Both voltage taps terminate at their respective instruments. The drawing omits secondary wiring and grounding and reports no measured current or voltage. See [Hitachi Energy’s instrument transformer overview](https://www.hitachienergy.com/in/en/products-and-solutions/instrument-transformers) and [GE Vernova’s CCV illustration, page 1](https://www.gevernova.com/grid-solutions/products/brochures/155921_169870_-grid-ais-l3-ccv_ansi-0028-202404.pdf#page=1) for equipment context.
+
+**Right-of-way** shades the physical corridor shared by both circuits. The gold dashes show the assumed easement limits, which coincide with the corridor edges in this example. The hatched portion of the shed footprint illustrates a possible encroachment. The artwork supplies no parcel data, surveyed dimensions, clearance criteria or legal finding. See [Oncor’s discussion of transmission rights-of-way and easements](https://www.oncor.com/content/oncorwww/us/en/home/about-us/transmission-systems/vegetation-management-for-transmission.html) for the distinction between the corridor and the rights to use it.
+
+Both details use the overview's drawing primitives and switching logic. Each has a separate cached layout so the equipment and labels fit at a useful scale. A detail shows only part of the system. The station view omits the remote fault location, and the corridor view omits the terminal breakers. Load the optional builders before `power-journey.js`. A missing builder hides its view button. With both builders absent the original overview remains available.
 
 With keyboard focus on the grid, use the arrow keys to move between parts, Shift with Left or Right to change the viewing angle, and Enter for an extra turn. After a drag or angle adjustment the camera holds briefly, then eases back into its automatic sweep. With animations paused or reduced motion enabled, the camera holds the chosen angle until the next interaction.
 
@@ -218,6 +235,8 @@ node --check assets/js/gnn-oneline.js
 node --check assets/js/engineering-scenes.js
 node --check assets/js/cinematic-fields.js
 node --check assets/js/power-journey.js
+node --check assets/js/power-substation.js
+node --check assets/js/power-corridor.js
 node --check assets/js/grid-inspection.js
 node --check assets/js/project-scene-kit.js
 node --check assets/js/fault-scene.js
@@ -247,7 +266,7 @@ PORTFOLIO_PLAYWRIGHT_MODULE=/tmp/portfolio-browser-check/node_modules/playwright
 
 The portfolio suite checks rotation and restoration of every illustration while paused, drag input over a hidden fallback image, and screenshot magnification with touch and keyboard controls. For the separate GNN page, point `GNN_STUDY_PREVIEW` at a locally served copy of `gnn-study.html` and run `node tests/gnn_study_browser.cjs` with the same Playwright environment. It checks all 12 monthly readouts against the table, bus and circuit inspection, link behavior and missing-data fallbacks.
 
-The geometry test samples the drawn paths of every selectable part at 320, 390, 640 and 1440 pixels. It checks that each part is reachable and that inspection preserves the overview coordinates. The browser test also exercises mouse hover, touch dismissal, keyboard navigation and restoration of the original still frame under reduced motion.
+The geometry test samples the drawn paths of each selectable overview part at 320, 390, 640 and 1440 pixels. It also checks detail callouts, CT continuity, voltage tap placement, backfeed, the corridor strike and the shed overlap. The browser test exercises view changes during pause, label spacing, mouse hover, touch dismissal, keyboard navigation and restoration of the original still frame under reduced motion.
 
 The browser test serves local files through intercepted requests and blocks external network requests. It checks all eight placed scene types and the absence of a second grid canvas, keyboard hero-mode and project-stage selection, distinct manual-stage frames, automatic animation and global pause/resume across all renderers, offscreen and document-visibility suspension, static reduced-motion rendering, and original portrait/project-image fallbacks. Manual project selection and Auto must not resume a globally paused scene. Project phase labels must match the selected stage, and controls must retain 44px targets on smaller screens. The browser checks also exercise each screenshot picker, including wrapping back to the first slide and updating the original image link. The separate Node state test covers hero transitions, pause and reduced motion. It locks each project's cycle boundaries, manual states, readable phase labels, default state, and invalid-input behavior without starting a browser or loading datasets. These are UI state tests, not engineering validation.
 

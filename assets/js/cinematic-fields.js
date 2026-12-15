@@ -565,7 +565,7 @@
             width: view.width, height: view.height, time,
             pointerX: view.pointerX, pointerY: view.pointerY,
             eventTime: view.eventTime, reducedMotion: view.reducedMotion,
-            state: view.state, suppressFlash: view.suppressFlash,
+            state: view.state, powerView: view.powerView, suppressFlash: view.suppressFlash,
             inspection: view.inspection,
           });
           return;
@@ -659,13 +659,14 @@
   }
 
   /** Draw a transparent frame in CSS pixels; time is expressed in seconds. */
-  function draw(ctx, { type = 'field', width, height, time = 0, pointerX = 0, pointerY = 0, mode = 'grid', state = 'auto', eventTime = time, reducedMotion = false, paused = false, suppressFlash = false, inspection = null }) {
+  function draw(ctx, { type = 'field', width, height, time = 0, pointerX = 0, pointerY = 0, mode = 'grid', powerView = 'overview', state = 'auto', eventTime = time, reducedMotion = false, paused = false, suppressFlash = false, inspection = null }) {
     if (!ctx || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     const t = Number.isFinite(time) ? time : 0;
     const px = Number.isFinite(pointerX) ? clamp(pointerX, -1, 1) : 0;
     const py = Number.isFinite(pointerY) ? clamp(pointerY, -1, 1) : 0;
     const view = viewFor(width, height, t, px, py, type);
     view.eventTime = eventTime;
+    view.powerView = powerView;
     view.state = state;
     view.reducedMotion = reducedMotion;
     view.suppressFlash = suppressFlash || mode !== 'grid';

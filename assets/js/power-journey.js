@@ -468,23 +468,36 @@
     return { inputs, outputs };
   }
 
-  function receivingYard(g, circuit = 'primary') {
-    // Three parallel bays, each on insulating columns. The steel gantry is
-    // structural; the phase conductors hang below it on separate insulators.
-    for (const z of [-1.2, 1.2]) {
-      g.line([point(-1.25, 0.03, z), point(-1.25, 2.5, z)], COLORS.ivory, 0.56, 1.2);
-      g.line([point(-1.44, 0.03, z), point(-1.25, 0.65, z), point(-1.44, 1.25, z), point(-1.25, 1.88, z), point(-1.44, 2.5, z)], COLORS.ice, 0.33, 0.55);
+  // The braced steel carries the crossbeam. Only the three lower ends of
+  // the insulator strings are conductor attachment points.
+  function aFrame(g, x = 0, strings = g) {
+    for (const z of [-1.23, 1.23]) {
+      for (const sign of [-1, 1]) {
+        g.box(x + sign * 0.46, 0, z, 0.26, 0.1, 0.26, 'steel');
+        g.line([point(x + sign * 0.46, 0.1, z), point(x, 2.66, z)], COLORS.ivory, 0.86, 1.5);
+      }
+      for (const height of [0.82, 1.53]) {
+        const extent = 0.46 * (2.66 - height) / 2.56;
+        g.line([point(x - extent, height, z), point(x + extent, height, z)], COLORS.ice, 0.74, 1);
+      }
     }
-    g.line([point(-1.25, 2.5, -1.23), point(-1.25, 2.5, 1.23)], COLORS.ivory, 0.62, 1.0);
-    const inputs = [], outputs = [];
+    for (const height of [2.5, 2.68]) {
+      g.line([point(x, height, -1.34), point(x, height, 1.34)], COLORS.ivory, 0.85, 1.2);
+    }
+    g.line(Array.from({ length: 17 }, (_, i) => point(x, 2.5 + i % 2 * 0.18, -1.24 + i * 0.155)), COLORS.ice, 0.68, 0.9);
+    return [-0.79, 0, 0.79].map(z => {
+      strings.insulator(x, 2.09, z, 0.41, 0.075);
+      return strings.p(x, 2.09, z);
+    });
+  }
+
+  function receivingYard(g, circuit = 'primary') {
+    const inputs = aFrame(g, -1.25), outputs = [];
     for (let phase = 0; phase < 3; phase += 1) {
       const z = -0.79 + phase * 0.79;
-      g.insulator(-1.25, 2.09, z, 0.4, 0.075);
-      const input = g.p(-1.25, 2.09, z);
-      inputs.push(input);
       const pole = breakerPole(g, -0.26, z, 'receiving', phase, circuit);
       outputs.push(pole.output);
-      g.g.route(sag(input, pole.input, 0.035, 12), phase, 0.575, 0.022, COLORS.gold, 0.6, { zone: circuit === 'alternate' ? 'alternate' : 'line' });
+      g.g.route(sag(inputs[phase], pole.input, 0.035, 12), phase, 0.575, 0.022, circuit === 'alternate' ? COLORS.ice : COLORS.gold, 0.6, { zone: circuit === 'alternate' ? 'alternate' : 'line' });
       g.g.route(pole.path, phase, 0.597, 0.018, COLORS.gold, 0.6, { zone: circuit === 'alternate' ? 'alternate' : 'downstream', breakerRole: 'receiving', circuit, static: false });
     }
     for (let i = 0; i < 9; i += 1) g.line([point(-1.6 + i * 0.24, 0.02, 1.4), point(-1.6 + i * 0.24, 0.35, 1.4)], COLORS.muted, 0.22, 0.45);
@@ -671,6 +684,7 @@
       : zone.startsWith('distribution') ? 'Distribution feeder' : 'Substation leads';
     const span = geometry.part(label, true);
     for (let phase = 0; phase < 3; phase += 1) span.route(sag(from[phase], to[phase], amount), phase, start, duration, color, 0.65, options);
+    return span;
   }
 
   function distributionPole(g) {
@@ -695,50 +709,54 @@
     return { primary, secondary };
   }
 
+  function foldedLayout(narrowPhone) {
+    // Lay out successive rows in projected horizontal coordinates. Undo the
+    // neutral camera's shear so the two bays line up despite their depth.
+    const at = (x, z, size) => [x * (1 - z * 0.3 / 28) - z * 0.43, z, size];
+    const sources = narrowPhone ? -9.65 : -9.1;
+    const a = -1.14, b = 3.05;
+    return {
+      nuclear: at(-6, sources, 0.68), gas: at(-3.59, sources, 0.68),
+      wind: at(-1.31, sources, 0.68), solar: at(0.86, sources, 0.72),
+      hydro: at(3.51, sources, 0.79), battery: at(5.94, sources, 0.74),
+      sourceBus: at(-6.09, a, 0.49), alternateSourceBus: at(-6.09, b, 0.49),
+      stepUp: at(-4.65, a, 0.64), alternateStepUp: at(-4.65, b, 0.64),
+      sending: at(-3.55, a, 0.54), alternateSending: at(-3.55, b, 0.54),
+      towers: [-2.52, -0.4, 1.78].map(x => at(x, a, 0.55)),
+      alternateTowers: [-1.92, 1.08].map(x => at(x, b, 0.55)),
+      yard: at(3.54, a, 0.56), alternateYard: at(3.54, b, 0.56),
+      receiving: at(4.56, a, 0.65), alternateReceiving: at(4.56, b, 0.65),
+      distribution: at(5.58, a, 0.52), alternateDistribution: at(5.58, b, 0.52),
+      feeder: at(6.38, a, 0.5), alternateFeeder: at(6.38, b, 0.5),
+      poles: [4.25, 2.96, 1.64].map(x => at(x, 8, 0.52)),
+      alternatePoles: [4.25, 2.96, 1.64].map(x => at(x, 10.25, 0.52)),
+      service: at(0.8, 9.43, 0.7),
+      data: at(-3.66, 8.24, 0.61), crypto: at(-1.84, 8.24, 0.54),
+      industrial: at(-3.78, 10.48, 0.57), commercial: at(-0.48, 8.37, 0.6),
+      highRises: [at(-6.38, 10.12, 0.49), at(-5.36, 10.23, 0.48)],
+      houses: [at(-2.01, 10.49, 0.73), at(-0.69, 10.49, 0.71)],
+    };
+  }
+
   function build(mobile, narrowPhone = false) {
     const geometry = new Geometry();
-    const layout = mobile ? {
-      nuclear: [-1.38, -7.6, 0.82], wind: [2.85, -7.3, 0.83], hydro: [6.88, -7.4, 0.88],
-      gas: [-2.82, -4.15, 0.73], solar: [1.2, -4.2, 0.81], battery: [5.18, -4.1, 0.81],
-      sourceBus: [-4.8, -1.65, 0.5], alternateSourceBus: [-5.0, 0.9, 0.5],
-      stepUp: [-3.44, -0.8, 0.66], alternateStepUp: [-3.8, 1.7, 0.66],
-      sending: [-2.37, -0.8, 0.49],
-      towers: [[-1.48, -1.1, 0.63], [0.6, -1.02, 0.63], [2.66, -0.8, 0.63]],
-      alternateSending: [-2.37, 1.7, 0.59], alternateTowers: [[-0.98, 1.3, 0.63], [1.48, 1.6, 0.63]],
-      alternateYard: [4.4, 4.6, 0.5],
-      yard: [4.4, 0.9, 0.5], receiving: [2.85, 0.8, 0.62], distribution: [2.1, 1.8, 0.55], feeder: [1.25, 2.1, 0.45],
-      alternateReceiving: [2.85, 4.5, 0.62], alternateDistribution: [2.1, 5.5, 0.55], alternateFeeder: [1.25, 5.8, 0.45],
-      poles: [[0.2, 3.1, 0.72], [-2.3, 3.1, 0.72], [-4.25, 3.1, 0.72]],
-      alternatePoles: [[0.2, 6.1, 0.72], [-2.3, 6.1, 0.72], [-4.25, 6.1, 0.72]], service: [-2.65, 5.7, 0.75],
-      data: [-4.9, 6.9, 0.76], crypto: [-2.5, 7.8, 0.73], industrial: [-0.6, 6.8, 0.66], commercial: [1.3, 6.3, 0.62],
-      highRises: [[0.65, 9.3, 0.53], [2.1, 8.4, 0.51]],
-      houses: [[-1.3, 8.9, 0.7], [0.0, 8.8, 0.66]],
-    } : {
-      nuclear: [-11.28, -5.9, 0.9], wind: [-7.85, -4.5, 0.98], hydro: [-12.7, 0.2, 0.9],
-      gas: [-8.68, -0.55, 0.91], solar: [-11.74, 1.73, 0.89], battery: [-7.85, 2.0, 0.92],
-      sourceBus: [-6.95, -0.35, 0.65], alternateSourceBus: [-6.95, 2.55, 0.65],
-      stepUp: [-5.45, 0.01, 0.95], alternateStepUp: [-5.45, 2.7, 0.95],
-      sending: [-4.14, 0.01, 0.72],
-      towers: [[-3.15, -0.22, 1], [-0.32, -0.36, 1.08], [2.4, -0.2, 1]],
-      alternateSending: [-4.14, 2.7, 0.85], alternateTowers: [[-2.5, 2.9, 0.92], [1.7, 2.9, 0.92]],
-      alternateYard: [4.95, 3.0, 0.93],
-      yard: [4.95, 0.0, 0.83], receiving: [6.52, 0.1, 0.83], distribution: [7.98, 0.22, 0.72], feeder: [8.8, 0.3, 0.6],
-      alternateReceiving: [6.52, 3.1, 0.83], alternateDistribution: [7.98, 3.22, 0.72], alternateFeeder: [8.8, 3.3, 0.6],
-      poles: [[9.5, 0.1, 0.91], [11, 0.1, 0.91], [12.4, 0.1, 0.91]],
-      alternatePoles: [[9.5, 3.5, 0.91], [11, 3.5, 0.91], [12.4, 3.5, 0.91]], service: [11.3, 2.5, 0.98],
-      data: [13.65, -1.69, 1.02], crypto: [11.7, -3.02, 0.92], industrial: [16.13, -2.58, 0.91], commercial: [15.88, -0.1, 0.83],
-      highRises: [[15.9, -4.8, 0.9], [18.0, -4.6, 0.84]],
-      houses: [[12.3, 2.49, 0.91], [13.86, 2.98, 0.88], [15.42, 2.42, 0.94]],
+    const layout = mobile ? foldedLayout(narrowPhone) : {
+      nuclear: [-11.84, -4, 0.92], wind: [-8.7, -3.2, 0.79], hydro: [-13.65, 0.1, 0.85],
+      gas: [-10.43, 0.66, 0.76], solar: [-14.35, 3.1, 0.84], battery: [-11.3, 3.12, 0.83],
+      sourceBus: [-7.48, -1.28, 0.63], alternateSourceBus: [-8.18, 2.62, 0.63],
+      stepUp: [-5.85, -1.05, 0.87], alternateStepUp: [-6.56, 2.65, 0.86],
+      sending: [-4.5, -1.05, 0.75],
+      towers: [[-3.12, -0.9, 0.88], [-0.14, -0.9, 0.92], [2.5, -0.9, 0.88]],
+      alternateSending: [-5.22, 2.65, 0.75], alternateTowers: [[-3.4, 2.65, 0.84], [0.82, 2.65, 0.84]],
+      alternateYard: [4.1, 2.65, 0.83],
+      yard: [5.08, -1.05, 0.83], receiving: [6.55, -1.05, 0.82], distribution: [7.91, -1.05, 0.72], feeder: [8.78, -1.05, 0.6],
+      alternateReceiving: [5.52, 2.65, 0.82], alternateDistribution: [6.91, 2.65, 0.72], alternateFeeder: [7.78, 2.65, 0.6],
+      poles: [[9.54, -1.22, 0.83], [10.95, -1.22, 0.83], [12.35, -1.22, 0.83]],
+      alternatePoles: [[8.66, 2.75, 0.81], [9.95, 2.75, 0.81], [11.23, 2.75, 0.81]], service: [11.95, 1.34, 0.9],
+      data: [13.88, -0.48, 0.84], crypto: [13.63, -3.47, 0.8], industrial: [16.5, -1.55, 0.84], commercial: [15.37, 0.87, 0.7],
+      highRises: [[16.16, -4.04, 0.78], [18.07, -3.83, 0.75]],
+      houses: [[12.49, 2.92, 0.91], [14.03, 2.92, 0.88], [15.57, 2.92, 0.94]],
     };
-    // Narrow phones have additional space above the source district. Recede
-    // only that district into the landscape, keeping the PV faces clear of
-    // transmission conductors. Wider mobile layouts retain their copy clearance.
-    if (narrowPhone) {
-      for (const source of ['nuclear', 'gas', 'hydro', 'wind', 'solar', 'battery']) {
-        layout[source][0] += 2.8 * 0.43;
-        layout[source][1] -= 2.8;
-      }
-    }
     const make = (values, label, zone) => new Group(label ? geometry.part(label, false, zone) : geometry, ...values);
     const sources = [
       { id: 'nuclear', circuit: 'primary', bay: 0, outputs: nuclearPlant(make(layout.nuclear, 'Nuclear plant')) },
@@ -787,8 +805,14 @@
       const tie = geometry.part(source.storage ? 'Battery connection' : 'Generation tie', true);
       for (let phase = 0; phase < 3; phase += 1) {
         const start = source.outputs[phase], end = sourceBuses[source.circuit].bays[source.bay][phase];
-        tie.route(sag(start, end, mobile ? 0.035 : 0.09), phase, -0.125, 0.14,
-          source.circuit === 'primary' ? COLORS.gold : COLORS.ice, 0.9,
+        // Fold the incoming ties along the left margin on phones, leaving the
+        // two transmission corridors clear. The bend belongs to this tie only.
+        const bend = point(-6.4 - start[2] * 0.43 - source.bay * 0.15, 0.44 + phase * 0.09,
+          start[2] + (source.circuit === 'primary' ? 1.2 : 2.38));
+        const lead = mobile ? [...sag(start, bend, 0.05, 14), ...sag(bend, end, 0.035, 16).slice(1)]
+          : sag(start, end, 0.09);
+        tie.route(lead, phase, -0.125, 0.14,
+          source.circuit === 'primary' ? COLORS.gold : COLORS.ice, mobile ? 0.59 : 0.9,
           { sourceId: source.id, bayIndex: source.bay, circuit: source.circuit,
             zone: `sending-${source.circuit}`, energizedZone: 'source', storage: Boolean(source.storage) });
       }
@@ -814,14 +838,14 @@
       0.244 + index * 0.11, 0.11, mobile ? 0.12 : 0.3, COLORS.ice, { zone: 'alternate' }));
     connectThree(geometry, alternateYard.outputs, alternateReceiving.high, 0.62, 0.085, 0.055, COLORS.ice, { zone: 'station-alternate' });
     geometry.annotations = [
-      { point: make(layout.stepUp).p(0, 2.0, 0), text: 'Sending A', zone: 'sending-primary', breakerRoles: ['sending'] },
-      { point: make(layout.alternateStepUp).p(0, 2.0, 0), text: 'Sending B', zone: 'sending-alternate', offsetX: mobile ? -20 : 0 },
-      { point: towers[1][1], text: 'A · transmission', zone: 'line' },
-      { point: alternateTowers[0][1], text: mobile ? 'B · alternate' : 'B · alternate path', zone: 'alternate' },
-      { point: make(layout.receiving).p(0, 2.0, 0), text: 'Receiving A', zone: 'station-primary', offsetX: mobile ? 12 : 0, breakerRoles: ['receiving', 'feeder'] },
-      { point: make(layout.alternateReceiving).p(0, 2.0, 0), text: 'Receiving B', zone: 'station-alternate', below: mobile },
-      { point: poles[1][1], text: mobile ? 'Feeder A' : 'Distribution A', zone: 'distribution-primary' },
-      { point: alternatePoles[1][1], text: mobile ? 'Feeder B' : 'Distribution B', zone: 'distribution-alternate' },
+      { point: stepUp.high[1], text: 'Sending A', zone: 'sending-primary', breakerRoles: ['sending'], side: 'top', slot: 0 },
+      { point: towers[1][1], text: 'A · transmission', zone: 'line', side: 'top', slot: 1 },
+      { point: receiving.high[1], text: 'Receiving A', zone: 'station-primary', breakerRoles: ['receiving', 'feeder'], side: 'top', slot: 2 },
+      { point: poles[1][1], text: mobile ? 'Feeder A' : 'Distribution A', zone: 'distribution-primary', side: 'top', slot: 3 },
+      { point: make(layout.alternateStepUp).p(0, 0.15, 0.85), text: 'Sending B', zone: 'sending-alternate', side: 'bottom', slot: 0 },
+      { point: make(layout.alternateTowers[0]).p(0, 0.1, 0.42), text: mobile ? 'B · alternate' : 'B · alternate path', zone: 'alternate', side: 'bottom', slot: 1 },
+      { point: make(layout.alternateReceiving).p(0, 0.15, 0.85), text: 'Receiving B', zone: 'station-alternate', side: 'bottom', slot: 2 },
+      { point: make(layout.alternatePoles[1]).p(0, 0, 0), text: mobile ? 'Feeder B' : 'Distribution B', zone: 'distribution-alternate', side: 'bottom', slot: 3 },
     ];
     // The strike lands on one phase conductor, not on a shared three-phase
     // junction. The circuit's three poles nevertheless trip together.
@@ -863,12 +887,23 @@
 
     // A faint site survey plane grounds the equipment without a boxed diorama.
     const halfWidth = mobile ? 5.9 : 13.4;
+    if (!mobile) {
+      const strip = [[-3.78, 0, -2.15], [3.14, 0, -2.15], [3.14, 0, 3.82], [-3.78, 0, 3.82]];
+      geometry.face(strip, '#49bbb0', 0.105, -20);
+      for (const z of [-2.15, 3.82]) {
+        for (let x = -3.78; x < 3.08; x += 0.4) {
+          geometry.line([point(x, 0, z), point(x + 0.23, 0, z)], COLORS.gold, 0.6, 0.96, -10);
+        }
+      }
+    }
     for (let z = -3.1; z < 3.5; z += 0.65) geometry.line([point(-halfWidth, -0.065, z), point(halfWidth, -0.065, z)], COLORS.muted, 0.07, 0.45, -30);
     for (let x = -halfWidth; x < halfWidth; x += mobile ? 0.7 : 1.15) geometry.line([point(x, -0.068, -3.1), point(x, -0.068, 3.5)], COLORS.muted, 0.07, 0.45, -30);
     return geometry.finish();
   }
 
   const models = new Map();
+  const detailBuilders = { substation: window.PowerSubstation?.build, corridor: window.PowerCorridor?.build };
+  const views = Object.freeze(['overview', ...Object.keys(detailBuilders).filter(key => typeof detailBuilders[key] === 'function')]);
   const temp = new Float32Array(2);
   const temp2 = new Float32Array(2);
   const lightBuffer = new Float32Array(8);
@@ -878,7 +913,7 @@
     const depth = p[2];
     const perspective = 28 / (28 - depth * 0.3 - p[1] * 0.1);
     output[index] = view.cx + (p[0] + depth * view.depthX) * view.scale * perspective;
-    output[index + 1] = view.ground + (depth * view.depthY - p[1] * 0.95) * view.scale * perspective;
+    output[index + 1] = view.ground + (depth * view.depthY - p[1] * (view.vertical || 0.95)) * view.scale * perspective;
   }
 
   function path(ctx, points, view, buffer) {
@@ -1003,6 +1038,10 @@
   // Use the same state as the drawing. An energized span or transformer
   // can be open-ended or backfed without carrying through-transfer.
   function inspectionStatus(part, time, event) {
+    if (part.caption) return part.caption;
+    if (part.zone === 'ccvt') return event.linePower ? 'CCVT · line energized' : 'CCVT · line isolated';
+    if (part.zone === 'pt') return event.primaryStationPower ? 'PT · energized' : 'PT · isolated';
+    if (part.zone === 'ct') return event.lineFlow ? 'CT · through-flow' : 'CT · no through-flow';
     if (part.storage.length) {
       const mode = storageState(time).mode;
       return mode === 'charge' ? 'Charging' : mode === 'discharge' ? 'Discharging' : 'Idle';
@@ -1079,14 +1118,63 @@
     } finally { ctx.restore(); }
   }
 
+  function camera(width, height, mobile, mode, px, py) {
+    const frame = { width, height, mode, mobile, cx: width * 0.5 };
+    if (mode === 'corridor') return {
+      ...frame, ground: height * (mobile ? 0.64 : 0.67),
+      scale: Math.min(width / (mobile ? 11.55 : 22), height / (mobile ? 29 : 28)),
+      depthX: 0.32 + px * 0.04, depthY: 0.47 + py * 0.02,
+    };
+    if (mode === 'substation') return {
+      ...frame, ground: height * (mobile ? 0.66 : 0.717),
+      scale: Math.min(width / (mobile ? 11.65 : 22.9), height / (mobile ? 23 : 20)),
+      depthX: 0.36 + px * 0.06, depthY: (mobile ? 0.52 : 0.37) + py * 0.02,
+    };
+    const scale = mobile ? Math.min(width / 15, 32) : Math.min(width / 35.5, height / 23.4);
+    return {
+      ...frame, cx: width * (mobile ? 0.5 : 0.465),
+      ground: height * (mobile ? 0.628 : 0.698), scale,
+      depthX: 0.43 + px * (mobile ? 0.016 : 0.045),
+      depthY: (mobile ? 9.86 / scale : Math.max(0.35, 10.5 / scale)) + py * (mobile ? 0.008 : 0.02),
+      vertical: mobile ? 23 / scale : Math.max(0.84, 21 / scale),
+    };
+  }
+
+  // Horizontal callout positions in the neutral camera's drawing units.
+  // Separate rows keep labels fixed even as outage captions change length.
+  const calloutRows = {
+    overview: { top: [-6.87, -0.58, 5.68, 11.35], bottom: [-5.71, -1.12, 6.32, 11.7] },
+    substation: { top: [-6.2, -2.1, 1.44, 4.4], bottom: [-6.85, -3.8, -0.18, 6.94] },
+    corridor: { top: [-5.9, 0, 4.65], bottom: [-4, 4.2] },
+  };
+  const mobileRows = {
+    substation: { top: [-4.24, -1.95, 0.55, 3.68], bottom: [-4.96, -2.68, -0.05, 3.74] },
+    corridor: { top: [-3.9, 0, 3.6], bottom: [-3.38, 2.18] },
+  };
+
+  function annotationPosition({ side, slot }, view) {
+    const { cx, ground, mobile, mode = 'overview', scale } = view;
+    const above = side === 'top';
+    if (mobile && mode === 'overview') {
+      // The two feeders fold back towards the loads below the main circuits.
+      if (slot === 3) return [cx + 5.75 * scale, ground + (above ? 74 : 106)];
+      return [cx + (slot - 1) * 4.91 * scale, ground + (above ? -63 : 48)];
+    }
+    const rows = mobile ? mobileRows : calloutRows;
+    const x = cx + rows[mode][side][slot] * scale;
+    const y = mode === 'overview' ? ground + (above ? -128 : 67)
+      : view.height * (mobile ? (above ? 0.51 : 0.74) : (above ? 0.556 : 0.773));
+    return [x, y];
+  }
+
   function drawAnnotations(ctx, geometry, view, event) {
     ctx.save();
     try {
       const compact = view.mobile || view.scale < 30;
-      ctx.font = `${compact ? 10 : 12}px system-ui, sans-serif`;
+      ctx.font = `500 ${compact ? 10 : 12}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       for (const annotation of geometry.annotations) {
-        projection(annotation.point, view, temp);
+        const { zone, side } = annotation;
         const activeBreakers = annotation.breakerRoles ? geometry.breakers.filter(breaker =>
           breaker.circuit === 'primary' && breaker.phase === 1 &&
           annotation.breakerRoles.includes(breaker.role) && breakerOpening(breaker, event) > 0.01) : [];
@@ -1094,50 +1182,46 @@
         if (activeBreakers.length) {
           const status = activeBreakers.every(breaker => breakerOpening(breaker, event) > 0.99)
             ? 'open' : event.stage === 'reclosing' ? 'closing' : 'opening';
-          const equipment = annotation.zone === 'sending-primary'
+          const equipment = zone === 'sending-primary'
             ? (compact ? 'A send' : 'Sending A') : event.primaryFeederOpen > 0.01 ? 'A HV/MV' : 'A HV';
           label = `${equipment} · ${status}`;
-        } else if (annotation.zone === 'line') {
+        } else if (zone === 'hv' || zone === 'mv') {
+          const gap = zone === 'hv' ? event.receivingOpen : event.primaryFeederOpen;
+          if (gap > 0) {
+            const status = gap === 1 ? 'open' : event.stage === 'reclosing' ? 'closing' : 'opening';
+            label = `${zone.toUpperCase()} · ${status}`;
+          }
+        } else if (zone === 'line') {
           if (event.stage === 'strike') label = 'A · fault';
           else if (event.stage === 'tripping' && event.lineFlow === 0) label = 'A · opening';
           else if (event.sendingOpen > 0.99 && event.receivingOpen > 0.99) label = 'A · line isolated';
           else if (event.stage === 'reclosing') label = event.linePower ? 'A · energized' : 'A · isolated';
-        } else if (annotation.zone === 'alternate') {
+        } else if (zone === 'alternate') {
           if (event.redistributionGain > 0.01) label = compact ? 'B · supply' : 'B · supplying loads';
-          else if (compact) label = 'B · alternate';
+          else if (compact && view.mode !== 'corridor') label = 'B · alternate';
         }
-        // Preserve label positions across operating states. On small projections
-        // separate the two sending yards and stagger the closely spaced feeders.
-        const sending = annotation.zone.startsWith('sending-');
-        const feeder = annotation.zone.startsWith('distribution-');
+        const color = zone === 'encroachment' ? '#ffae93'
+          : zone === 'alternate' || zone.endsWith('-alternate') || ['row', 'pt', 'mv'].includes(zone) ? COLORS.ice : COLORS.gold;
+        const [x, y] = annotationPosition(annotation, view);
         const w = ctx.measureText(label).width + (compact ? 10 : 14);
-        let labelX = temp[0] + (annotation.offsetX || 0);
-        const labelY = temp[1];
-        let offset = annotation.below ? 29 : -12;
-        if (compact && sending) labelX -= view.mobile ? 12 : 18;
-        if (view.mobile) {
-          if (annotation.zone === 'sending-primary') offset -= 5;
-          if (feeder) offset += 7;
-        } else if (compact && annotation.zone.endsWith('-primary')) {
-          offset -= 9;
+        const targets = activeBreakers.length ? activeBreakers.map(b => b.group.p(b.x, b.y, b.z)) : [annotation.point];
+        for (const target of targets) {
+          projection(target, view, temp);
+          const endY = temp[1] - (activeBreakers.length ? 2 : 0);
+          ctx.strokeStyle = color; ctx.globalAlpha = 0.72; ctx.lineWidth = 0.85;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(x, y + (side === 'top' ? 8 : -8));
+          ctx.lineTo(temp[0], endY); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(temp[0], endY, 1.75, 0, TAU); ctx.fill();
         }
-        // Leaders connect the state label to the actual opening equipment.
-        for (const breaker of activeBreakers) {
-          projection(breaker.group.p(breaker.x, breaker.y, breaker.z), view, temp2);
-          ctx.strokeStyle = '#d9a274'; ctx.globalAlpha = 0.65; ctx.lineWidth = 0.75;
-          ctx.beginPath(); ctx.moveTo(labelX, labelY + offset + 5);
-          ctx.lineTo(temp2[0], temp2[1] - 2); ctx.stroke();
-        }
-        if (annotation.below) {
-          ctx.strokeStyle = COLORS.ice; ctx.lineWidth = 0.6; ctx.globalAlpha = 0.7;
-          ctx.beginPath(); ctx.moveTo(temp[0], temp[1] + 3); ctx.lineTo(temp[0], temp[1] + offset - 13); ctx.stroke();
-        }
-        ctx.fillStyle = '#091115'; ctx.globalAlpha = 0.9;
-        annotation.bounds = { x: labelX - w / 2, y: temp[1] + offset - 13, width: w, height: 18 };
-        ctx.fillRect(labelX - w / 2, temp[1] + offset - 13, w, 18);
-        ctx.fillStyle = annotation.zone === 'line' || annotation.zone.endsWith('-primary') ? COLORS.gold : COLORS.ice;
+        ctx.fillStyle = '#091115'; ctx.globalAlpha = 0.94;
+        annotation.bounds = { x: x - w / 2, y: y - 10, width: w, height: 20 };
+        ctx.fillRect(x - w / 2, y - 10, w, 20);
+        ctx.fillStyle = color;
         ctx.globalAlpha = 1;
-        ctx.fillText(label, labelX, temp[1] + offset);
+        ctx.fillText(label, x, y + 4);
       }
     } finally { ctx.restore(); }
   }
@@ -1384,25 +1468,23 @@
   }
 
   /** Paint one transparent, resolution-independent frame of the power journey. */
-  function draw(ctx, { width, height, time = 0, eventTime = time, state = 'auto', reducedMotion = false, suppressFlash = false, pointerX = 0, pointerY = 0, inspection = null }) {
+  function draw(ctx, { width, height, time = 0, eventTime = time, state = 'auto', powerView = 'overview', reducedMotion = false, suppressFlash = false, pointerX = 0, pointerY = 0, inspection = null }) {
     if (!ctx || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return;
     const mobile = width <= 640;
     const t = reducedMotion ? 0 : (Number.isFinite(time) ? time : 0);
     const event = getEventState({ time: eventTime, state, reducedMotion: reducedMotion || suppressFlash });
     const px = Number.isFinite(pointerX) ? clamp(pointerX, -1, 1) : 0;
     const py = Number.isFinite(pointerY) ? clamp(pointerY, -1, 1) : 0;
-    const view = {
-      mobile, cx: width * (mobile ? 0.5 : 0.465),
-      ground: height * (mobile ? 0.655 : 0.72) - (mobile ? clamp((640 - width) / 16, 0, 20) : 0),
-      // Wider phones have larger title typography but the same fixed hero
-      // height. Reserve its copy/legend bands rather than scale art by width.
-      scale: mobile ? Math.min(width / 15, lerp(27, 24, clamp((width - 390) / 250, 0, 1)))
-        : Math.min(width / 35.5, height * 0.41 / 8),
-      depthX: 0.43 + px * 0.055,
-      depthY: (mobile ? 0.36 : 0.29) + py * 0.025,
-    };
-    const modelKey = mobile ? (width <= 480 ? 'phone' : 'mobile') : 'desktop';
-    if (!models.has(modelKey)) models.set(modelKey, build(mobile, modelKey === 'phone'));
+    const mode = views.includes(powerView) ? powerView : 'overview';
+    const view = camera(width, height, mobile, mode, px, py);
+    const layout = mobile ? (width <= 480 ? 'phone' : 'mobile') : 'desktop';
+    const modelKey = mode === 'overview' ? layout : mode + (mobile ? '-mobile' : '-desktop');
+    if (!models.has(modelKey)) {
+      const model = mode === 'overview' ? build(mobile, layout === 'phone')
+        : detailBuilders[mode]({ geometry: new Geometry(), Group, point, COLORS, mobile,
+          aFrame, breakerPole, feederBreaker, transformer, tower, distributionCabinet, distributionPole, connectThree, sag });
+      models.set(modelKey, model);
+    }
     const geometry = models.get(modelKey);
     ctx.save();
     try {
@@ -1424,5 +1506,5 @@
     }
   }
 
-  window.PowerJourney = Object.freeze({ draw, getEventState, labels, eventCues, cycleDuration: 26 });
+  window.PowerJourney = Object.freeze({ draw, getEventState, labels, eventCues, views, cycleDuration: 26 });
 })();
