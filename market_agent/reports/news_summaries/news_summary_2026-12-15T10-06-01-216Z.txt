@@ -1,0 +1,30 @@
+Market brief — Dec 15, 2026, 4:05 AM CST
+
+What matters:
+1) Oracle (ORCL) is in focus after a reported second-quarter earnings beat, with MarketWatch saying the results suggest Oracle is executing quickly on bringing data centers online. That matters for ORCL directly and for broader AI infrastructure names because the report frames the print as potentially supportive for the AI trade, though the article snippet does not provide the full financial details.
+Source: MarketWatch — Dec 15, 2026, 3:34 AM CST
+https://www.marketwatch.com/story/why-oracles-earnings-beat-could-bring-good-news-for-the-ai-trade-43988288?mod=mw_rss_topstories
+
+2) Nvidia (NVDA) remains a key market risk after BBC Business reported on whether a scandal involving the CEO could help rival chipmakers gain share. The article, as described, points to a leadership controversy with possible competitive implications for AI semis, but the snippet does not establish wrongdoing or include a company response.
+Source: BBC Business — Dec 14, 2026, 6:03 PM CST
+https://www.bbc.co.uk/news/articles/cr8682j969d2o?at_medium=RSS&at_campaign=rss
+
+3) The U.S. signed trade deals with Vietnam and India at the G20, according to BBC Business, with President Trump saying the agreements would lower tariffs on U.S. exports and support agriculture, defense, and aerospace. If implemented as described, that could matter for cross-border manufacturers and exporters, though deal scope and enforcement details are not included in the snippet.
+Source: BBC Business — Dec 14, 2026, 10:05 PM CST
+https://www.bbc.co.uk/news/articles/cm62pex2d7q0o?at_medium=RSS&at_campaign=rss
+
+4) UK policy and consumer-finance developments are shifting: BBC Business reports the UK government will cut electric-vehicle sales targets, and separately says drivers may face delays in car-finance compensation after a central scheme was abandoned in favor of lender-by-lender claims. Together, that points to policy uncertainty for UK autos and a potentially slower, more fragmented process for affected lenders and consumers.
+Source: BBC Business — Dec 15, 2026, 3:31 AM CST
+https://www.bbc.co.uk/news/articles/ckn90ww23xg9o?at_medium=RSS&at_campaign=rss
+Source: BBC Business — Dec 15, 2026, 3:37 AM CST
+https://www.bbc.co.uk/news/articles/crq5vn2nw4jyo?at_medium=RSS&at_campaign=rss
+
+5) UK macro data softened: BBC Business reports regular pay growth slowed to 3.4% in the three months to October and, after inflation, was flat for the first time in more than three years. That could weigh on UK consumer-demand expectations and rate-cut debates by signaling weaker real income momentum.
+Source: BBC Business — Dec 15, 2026, 2:44 AM CST
+https://www.bbc.co.uk/news/articles/c65y150d1n3go?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- ORCL / AI infrastructure — bullish if management’s data-center execution is backed by sustained capacity additions and demand visibility; mixed if the beat proves narrow or one-off.
+- NVDA — bearish risk if the reported scandal draws board, regulatory, or customer fallout; mixed if the company issues a credible response and business disruption is not confirmed.
+- U.S. exporters / defense / aerospace — bullish if the Vietnam and India trade deals produce concrete tariff reductions and implementation timelines; mixed until terms are clearer.
+- UK autos / lenders — mixed to bearish if EV-target changes weaken electrification investment signals or if car-finance compensation claims become protracted; that view would change with firm policy detail or an organized redress process.
