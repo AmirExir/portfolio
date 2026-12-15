@@ -1,0 +1,21 @@
+Market brief — Dec 15, 2026, 5:05 PM CST
+
+What matters:
+1) Nvidia (NVDA) remains under heavy pressure as governance concerns compound an already sharp drawdown. BBC reports a scandal involving Nvidia’s CEO is raising questions about whether rivals could gain share, while MarketWatch says Nvidia stock has now shed 50% in less than 50 trading days and cites analysts expecting conditions to stay difficult; the articles do not establish wrongdoing, and the specific allegations remain reported claims rather than proof.
+Source: BBC Business, Dec 14, 2026, 6:03 PM CST, https://www.bbc.co.uk/news/articles/cr8682j969d2o?at_medium=RSS&at_campaign=rss
+Source: MarketWatch, Dec 15, 2026, 4:20 PM CST, https://www.marketwatch.com/story/nvidias-stock-has-officially-shed-50-in-less-than-50-trading-days-we-think-it-will-be-hard-for-a-while-781ee437?mod=mw_rss_topstories
+
+2) Pfizer (PFE) is signaling a weaker 2027 sales outlook than investors expected, according to MarketWatch. That matters because Pfizer has spent heavily to rebuild growth after its pandemic windfall, and softer guidance suggests the search for the next blockbuster may take longer; MarketWatch also says the stock was sliding.
+Source: MarketWatch, Dec 15, 2026, 3:08 PM CST, https://www.marketwatch.com/story/pfizer-spent-80-billion-to-find-its-next-blockbuster-its-outlook-for-2027-shows-why-8451bb71?mod=mw_rss_topstories
+
+3) Micron (MU) heads into earnings with a fresh debate over memory demand and cycle risk. MarketWatch says Morgan Stanley remains upbeat, but broader Wall Street sentiment has weakened as downturn fears creep in, making the report important for read-throughs across semiconductors and AI infrastructure spending.
+Source: MarketWatch, Dec 15, 2026, 2:37 PM CST, https://www.marketwatch.com/story/microns-earnings-will-put-a-new-memory-chip-debate-on-display-as-downturn-fears-creep-in-eae747ff?mod=mw_rss_topstories
+
+4) Principal Financial (PFG) says its 401(k) plans are back online after a cybersecurity outage locked thousands of customers out of accounts, according to MarketWatch. The immediate operational disruption appears to be easing, but the incident still matters for reputational risk, remediation costs, and any later disclosure on cause or data impact.
+Source: MarketWatch, Dec 15, 2026, 4:30 PM CST, https://www.marketwatch.com/story/principal-financials-401-k-plans-are-back-online-following-cybersecurity-outage-e7fa4735?mod=mw_rss_topstories
+
+What to watch:
+- NVDA / AMD / INTC / broader chip group — mixed; watch for board, regulator, or company disclosures that clarify the Nvidia CEO scandal allegations. Confirmed operational fallout or customer shifts would be more bearish for Nvidia and more supportive for rivals.
+- PFE — bearish unless management backs the 2027 outlook with clearer product-growth drivers. Evidence that new launches or pipeline assets can offset weaker sales would improve the setup.
+- MU — mixed into earnings; watch guidance on memory pricing, inventories, and AI-related demand. A resilient outlook would support the bull case, while signs of a broader downturn would add pressure across memory and adjacent chip names.
+- PFG — mixed; service restoration helps near-term operations, but any disclosure of customer-data exposure or prolonged fallout would worsen the risk profile.
