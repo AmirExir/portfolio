@@ -1,0 +1,94 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 15, 2026 at 5:44 AM CST (UTC-06:00)
+As of: Dec 14, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 14, 2026).
+SPY benchmark (Dec 14, 2026) -1.11% in one session, closing at 697.43. Watch for a close below its latest 20-session closing low of 689.81. Its closing high over that window is 739.95.
+  SPY · 30-session model estimate +4.56% by Jan 28, 2027 (qualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 28 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+NFLX (Dec 14, 2026) closed at 59.41 (-4.01%). Loss reached the 3.71% alert threshold. Watch for a close below 56.73. Recheck for a breakout on a close above 61.89.
+  NFLX · 30-session model estimate +4.28% by Jan 28, 2027 (unqualified) · estimated error 16.2 percentage points.
+JPM (Dec 14, 2026) closed at 294.09 (-2.91%). Already below 302.90. Recovery needs a close back above that level.
+  JPM · 30-session model estimate +6.74% by Jan 28, 2027 (unqualified) · estimated error 8.1 percentage points.
+BAC (Dec 14, 2026) closed at 44.26 (-2.36%). Already below 45.32. Recovery needs a close back above that level.
+  BAC · 30-session model estimate +2.31% by Jan 28, 2027 (unqualified) · estimated error 11.4 percentage points.
+WFC (Dec 14, 2026) closed at 73.94 (-2.21%). Already below 75.61. Recovery needs a close back above that level.
+  WFC · 30-session model estimate +4.04% by Jan 28, 2027 (unqualified) · estimated error 10.5 percentage points.
+ZEC-USD (Dec 14, 2026) closed at 632.80 (-12.37%). Already below 682.26. Recovery needs a close back above that level.
+  ZEC-USD · 30-session model estimate -4.39% by Jan 13, 2027 (unqualified) · estimated error 33.1 percentage points.
+
+Entry watch (3)
+TLT (Dec 14, 2026) closed at 82.34. Already above the prior 20-session closing high of 82.24. Watch the next close for follow-through. A close back below 82.24 invalidates the breakout.
+  TLT · 30-session model estimate -1.34% by Jan 28, 2027 (unqualified) · estimated error 4.5 percentage points.
+SPCX (Dec 14, 2026) closed at 146.95. Already above the prior 20-session closing high of 144.76. Watch the next close for follow-through. A close back below 144.76 invalidates the breakout.
+  SPCX · 30-session model estimate +7.72% by Jan 28, 2027 (unqualified) · estimated error 17.9 percentage points.
+AVGO (Dec 14, 2026) closed at 348.12. Watch for an entry on a close above 354.05, the latest 20-session closing high. A close below 300.86 invalidates the setup.
+  AVGO · 30-session model estimate +0.87% by Jan 28, 2027 (unqualified) · estimated error 13.6 percentage points.
+
+TECHNICAL READINGS
+RSI(14) across 83 symbols | 31 oversold (below 35) | 0 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 34.7 (oversold)
+  Support 689.81 | Resistance 722.29
+NFLX (Dec 14, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 54.9 (neutral) | Rebound From 60-Day Low
+  Support 57.98 | Resistance 61.58
+JPM (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 24.2 (oversold)
+  Support unconfirmed below | Resistance 325.10
+BAC (Dec 14, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 13.1 (oversold)
+  Support unconfirmed below | Resistance 48.74
+WFC (Dec 14, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 24.9 (oversold)
+  Support unconfirmed below | Resistance 81.86
+ZEC-USD (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 34.6 (oversold)
+  Support unconfirmed below | Resistance 795.45
+TLT (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 54.7 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 81.11 | Resistance unconfirmed above
+SPCX (Dec 14, 2026) | Mixed trend (SMA 20/50) | RSI(14) 62.9 (neutral)
+  Support 146.03 | Resistance 148.58
+AVGO (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 62.7 (neutral)
+  Support 343.64 | Resistance 351.81
+MSFT (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 25.9 (oversold)
+  Support unconfirmed below | Resistance 476.88
+  MSFT · 30-session model estimate +12.50% by Jan 28, 2027 (qualified) · estimated error 9.3 percentage points.
+SLB (Dec 14, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 37.5 (neutral)
+  Support unconfirmed below | Resistance 48.60
+  SLB · 30-session model estimate +7.16% by Jan 28, 2027 (qualified) · estimated error 11.3 percentage points.
+USO (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 45.0 (neutral)
+  Support unconfirmed below | Resistance 137.22
+  USO · 30-session model estimate +10.71% by Jan 28, 2027 (qualified) · estimated error 10.7 percentage points.
+XLY (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 44.3 (neutral)
+  Support 114.36 | Resistance 115.53
+  XLY · 30-session model estimate +3.54% by Jan 28, 2027 (qualified) · estimated error 6.6 percentage points.
+KO (Dec 14, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 38.9 (neutral) | Confirmed Double Top (closed below neckline 93.98)
+  Support 92.68 | Resistance 93.90
+  KO · 30-session model estimate +1.92% by Jan 28, 2027 (unqualified) · estimated error 5.5 percentage points.
+SHIB-USD (Dec 14, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+  SHIB-USD · 30-session model estimate +4.42% by Jan 13, 2027 (unqualified) · estimated error 23.1 percentage points.
+
+No downside forecast qualified for the 30-session horizon.
+
+UPSIDE WATCHLIST
+
+1. XLY: forecast +3.54% by Jan 28, 2027
+  Reliability: moderate; model-estimated chance of a rise: 70%; estimated error: 6.6 percentage points.
+
+2. MSFT: forecast +12.50% by Jan 28, 2027
+  Reliability: high; model-estimated chance of a rise: 86%; estimated error: 9.3 percentage points.
+
+3. USO: forecast +10.71% by Jan 28, 2027
+  Reliability: high; model-estimated chance of a rise: 83%; estimated error: 10.7 percentage points.
+
+4. SPY: forecast +4.56% by Jan 28, 2027
+  Reliability: high; model-estimated chance of a rise: 83%; estimated error: 4.6 percentage points.
+
+5. SLB: forecast +7.16% by Jan 28, 2027
+  Reliability: moderate; model-estimated chance of a rise: 74%; estimated error: 11.3 percentage points.
+
+Returns are estimates for the target date; prices may move against the forecast before then.
+
+Model forecasts, not trade instructions. Not financial advice.
