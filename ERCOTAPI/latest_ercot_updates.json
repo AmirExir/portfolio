@@ -2,6 +2,66 @@
   "minimum_year": 2026,
   "items": [
     {
+      "content_sha256": "99e731eb7fe2ab56533be58c1f7de87f5cf2e5d323ea5d844187515568db98c8",
+      "title": "1357NPRR-04 PRS Report 120926",
+      "document_number": "NPRR1357",
+      "source": "NPRR",
+      "published_date": "Dec 14, 2026",
+      "downloaded_at": "2026-12-15T12:00:45Z",
+      "observed_at": "2026-12-15T12:00:45Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/14/1357NPRR-04-PRS-Report-120926.docx",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1357",
+      "revision_family": "NPRR",
+      "explanation": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
+      "issue_title": "As-Built GREDP Language for IRRs",
+      "affected_sections": "8.1.1.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "b4891ecf7583d75d2be5ecc8dfd325f224eb0714a5202fedb9427c3e4c9fede4",
+      "title": "NPRR1357",
+      "document_number": "NPRR1357",
+      "source": "NPRR",
+      "published_date": "Dec 1, 2026",
+      "downloaded_at": "2026-12-15T12:00:43Z",
+      "observed_at": "2026-12-15T12:00:43Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/mktrules/issues/NPRR1357",
+      "sources": [
+        "NPRR"
+      ],
+      "revision_id": "NPRR1357",
+      "revision_family": "NPRR",
+      "explanation": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
+      "issue_title": "As-Built GREDP Language for IRRs",
+      "affected_sections": "8.1.1.4.1",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
+      "content_sha256": "762e8573c2c82f862e7c539acb4cc4df551340ea1b4800a9ce324ee0a7053075",
+      "title": "146PGRR-16 Board Report 120726",
+      "document_number": "PGRR146",
+      "source": "PGRR",
+      "published_date": "Dec 10, 2026",
+      "downloaded_at": "2026-12-14T12:00:55Z",
+      "observed_at": "2026-12-14T12:00:55Z",
+      "status": "Pending",
+      "url": "https://www.ercot.com/files/docs/2026/12/10/146PGRR-16-Board-Report-120726.docx",
+      "sources": [
+        "PGRR"
+      ],
+      "revision_id": "PGRR146",
+      "revision_family": "PGRR",
+      "explanation": "This Planning Guide Revision Request (PGRR) modifies the stability assessment schedule for planned large generators and Large Loads from every three months to every four months and rename the stability assessment from quarterly stability assessment to qualifying stability assessment.",
+      "issue_title": "Rename Quarterly Stability Assessment and Modify the Assessment Schedule",
+      "affected_sections": "5.3.2.5, 5.3.4, 5.3.5, and 5.5",
+      "effectiveness_note": "Pending proposal; it is not current governing text."
+    },
+    {
       "content_sha256": "17c37de2f77066737bae559f65be04cc291f70bddb1b690be7d1a2cd26682348",
       "title": "1336NPRR-12 PUCT Report 110526",
       "document_number": "NPRR1336",
@@ -826,26 +886,6 @@
       "observed_at": "2026-12-02T12:00:44Z",
       "status": "Pending",
       "url": "https://www.ercot.com/files/docs/2026/12/01/1357NPRR-01-As-Built-GREDP-Language-for-IRRs-120126.docx",
-      "sources": [
-        "NPRR"
-      ],
-      "revision_id": "NPRR1357",
-      "revision_family": "NPRR",
-      "explanation": "This NPRR clarifies which five-minute clock intervals are eligible for GREDP scoring of IRRs and IRR Groups. Specifically, the NPRR revises paragraph (7) of Section 8.1.1.4.1 so that an interval is eligible for GREDP scoring of an IRR or IRR Group only when the Resource, or a member IRR, is receiving the flag described in paragraph (1)(d) of Section 6.5.7.4, Base Points, and the Base Point is two MW or more below the HSL used by SCED, whether or not a not-to-exceed instruction is in effect. The current language makes an interval eligible for GREDP scoring whenever an IRR receives a not-to-exceed instruction, regardless of the difference between Base Point and HSL. This NPRR removes the specific not-to-exceed condition and clarifies the language so that the two MW criteria apply to all curtailment intervals.",
-      "issue_title": "As-Built GREDP Language for IRRs",
-      "affected_sections": "8.1.1.4.1",
-      "effectiveness_note": "Pending proposal; it is not current governing text."
-    },
-    {
-      "content_sha256": "aa25ec4ad094565465c1761f6cb8ed37ef6c81bd46d3c81144bc8461b55ae2a2",
-      "title": "NPRR1357",
-      "document_number": "NPRR1357",
-      "source": "NPRR",
-      "published_date": "Dec 1, 2026",
-      "downloaded_at": "2026-12-02T12:00:43Z",
-      "observed_at": "2026-12-02T12:00:43Z",
-      "status": "Pending",
-      "url": "https://www.ercot.com/mktrules/issues/NPRR1357",
       "sources": [
         "NPRR"
       ],
@@ -18227,8 +18267,8 @@
       "effectiveness_note": "Approved revision request; confirm its effective date and incorporation in the current controlling document before relying on it as governing text."
     }
   ],
-  "count": 928,
-  "generated_at": "2026-12-13T21:01:47.990725+00:00",
+  "count": 930,
+  "generated_at": "2026-12-15T12:01:42.360616+00:00",
   "revision_issues": {
     "COPMGRR052": {
       "revision_id": "COPMGRR052",
@@ -20694,20 +20734,23 @@
       "status": "Pending",
       "date_posted": "Dec 1, 2026",
       "sponsor": "ERCOT",
-      "urgent": "Pending",
+      "urgent": "Yes",
       "affected_sections": "8.1.1.4.1",
       "reason": "Regulatory requirements",
       "issue_url": "https://www.ercot.com/mktrules/issues/NPRR1357",
       "effective_state": "pending_proposal",
       "effectiveness_note": "Pending proposal; it is not current governing text.",
       "explanation_source": "official_ercot_issue_page",
-      "next_group": "PRS",
-      "next_step": "Language Consideration",
+      "next_group": "TAC",
+      "next_step": "Revision Request Consideration",
       "latest_action": {
-        "action": "No action posted"
+        "date": "12/09/2026",
+        "governing_body": "PRS",
+        "action": "Recommended for Approval",
+        "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-12-02T12:00:43Z",
-      "source_observed_at": "2026-12-02T12:00:43Z"
+      "source_downloaded_at": "2026-12-15T12:00:43Z",
+      "source_observed_at": "2026-12-15T12:00:43Z"
     },
     "NPRR917": {
       "revision_id": "NPRR917",
@@ -21156,8 +21199,8 @@
         "action": "Recommended for Approval",
         "next_step": "Revision Request Consideration"
       },
-      "source_downloaded_at": "2026-12-10T21:00:56Z",
-      "source_observed_at": "2026-12-10T21:00:56Z"
+      "source_downloaded_at": "2026-12-14T12:00:53Z",
+      "source_observed_at": "2026-12-14T12:00:53Z"
     },
     "PGRR147": {
       "revision_id": "PGRR147",
