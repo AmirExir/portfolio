@@ -1,0 +1,83 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 16, 2026 at 5:24 AM CST (UTC-06:00)
+As of: Dec 15, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 15, 2026).
+SPY benchmark (Dec 15, 2026) -1.27% in one session, closing at 688.57. Already below its prior 20-session closing low of 689.81. Watch for a close back above it.
+  SPY · 30-session model estimate +5.78% by Jan 29, 2027 (unqualified) · estimated error 4.6 percentage points.
+
+Exit / avoid watch (5 of 36 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+PNUT-USD (Dec 15, 2026) closed at 0.01393 (-35.20%). Loss reached the 11.68% alert threshold. Already below 0.02149. Recovery needs a close back above that level.
+  PNUT-USD · 30-session model estimate +9.46% by Jan 14, 2027 (unqualified) · estimated error 38.7 percentage points.
+HD (Dec 15, 2026) closed at 330.34 (-2.74%). Loss reached the 2.66% alert threshold. Already below 336.68. Recovery needs a close back above that level.
+  HD · 30-session model estimate +1.42% by Jan 29, 2027 (unqualified) · estimated error 9.9 percentage points.
+XOM (Dec 15, 2026) closed at 146.63 (-3.04%). Already below 151.23. Recovery needs a close back above that level.
+  XOM · 30-session model estimate +9.55% by Jan 29, 2027 (unqualified) · estimated error 7.9 percentage points.
+CVX (Dec 15, 2026) closed at 191.42 (-2.77%). Already below 196.88. Recovery needs a close back above that level.
+  CVX · 30-session model estimate +5.62% by Jan 29, 2027 (unqualified) · estimated error 7.6 percentage points.
+WMT (Dec 15, 2026) closed at 120.36 (-1.83%). Already below 122.60. Recovery needs a close back above that level.
+  WMT · 30-session model estimate +3.98% by Jan 29, 2027 (unqualified) · estimated error 6.7 percentage points.
+
+Entry watch (3)
+SPCX (Dec 15, 2026) closed at 149.25. Already above the prior 20-session closing high of 146.95. Watch the next close for follow-through. A close back below 146.95 invalidates the breakout.
+  SPCX · 30-session model estimate +4.55% by Jan 29, 2027 (unqualified) · estimated error 17.7 percentage points.
+TLT (Dec 15, 2026) closed at 82.33. Watch for an entry on a close above 82.34, the latest 20-session closing high. A close below 79.55 invalidates the setup.
+  TLT · 30-session model estimate -1.26% by Jan 29, 2027 (unqualified) · estimated error 4.5 percentage points.
+AVGO (Dec 15, 2026) closed at 349.95. Watch for an entry on a close above 354.05, the latest 20-session closing high. A close below 300.86 invalidates the setup.
+  AVGO · 30-session model estimate +0.52% by Jan 29, 2027 (unqualified) · estimated error 13.7 percentage points.
+
+TECHNICAL READINGS
+No new confirmed double top or double bottom in the available closes.
+RSI(14) across 83 symbols | 42 oversold (below 35) | 1 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 32.5 (oversold)
+  Support unconfirmed below | Resistance 722.29
+PNUT-USD (Dec 15, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 20.9 (oversold)
+  Support unconfirmed below | Resistance 0.02408
+HD (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 27.7 (oversold)
+  Support 317.56 | Resistance 353.42
+XOM (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 27.5 (oversold)
+  Support unconfirmed below | Resistance 163.06
+CVX (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 23.7 (oversold)
+  Support unconfirmed below | Resistance 206.37
+WMT (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 13.7 (oversold)
+  Support 118.77 | Resistance 121.12
+SPCX (Dec 15, 2026) | Mixed trend (SMA 20/50) | RSI(14) 74.6 (overbought)
+  Support 148.07 | Resistance 159.31
+TLT (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 56.3 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 81.11 | Resistance unconfirmed above
+AVGO (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 69.5 (neutral)
+  Support 349.57 | Resistance 350.80
+SLB (Dec 15, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 31.3 (oversold)
+  Support unconfirmed below | Resistance 48.60
+  SLB · 30-session model estimate +6.88% by Jan 29, 2027 (qualified) · estimated error 11.4 percentage points.
+DIA (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 29.7 (oversold)
+  Support unconfirmed below | Resistance 507.60
+  DIA · 30-session model estimate +3.35% by Jan 29, 2027 (qualified) · estimated error 4.4 percentage points.
+USO (Dec 15, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 39.4 (neutral)
+  Support unconfirmed below | Resistance 137.22
+  USO · 30-session model estimate +10.36% by Jan 29, 2027 (qualified) · estimated error 10.7 percentage points.
+SHIB-USD (Dec 15, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+  SHIB-USD · 30-session model estimate +2.53% by Jan 14, 2027 (unqualified) · estimated error 23.2 percentage points.
+
+No downside forecast qualified for the 30-session horizon.
+
+UPSIDE WATCHLIST
+
+1. USO: forecast +10.36% by Jan 29, 2027
+  Reliability: moderate; model-estimated chance of a rise: 82%; estimated error: 10.7 percentage points.
+
+2. DIA: forecast +3.35% by Jan 29, 2027
+  Reliability: high; model-estimated chance of a rise: 77%; estimated error: 4.4 percentage points.
+
+3. SLB: forecast +6.88% by Jan 29, 2027
+  Reliability: moderate; model-estimated chance of a rise: 72%; estimated error: 11.4 percentage points.
+
+Returns are estimates for the target date; prices may move against the forecast before then.
+
+Model forecasts, not trade instructions. Not financial advice.
