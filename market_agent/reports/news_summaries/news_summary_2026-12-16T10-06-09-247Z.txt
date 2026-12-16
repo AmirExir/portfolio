@@ -1,0 +1,23 @@
+Market brief — Dec 16, 2026, 4:05 AM CST
+
+What matters:
+1. Nvidia (NVDA) remains the center of a widening AI-chip risk story after reports it suspended shipments to China of several chips still allowed under U.S. export rules, while BBC separately says U.S. Commerce Secretary Howard Lutnick faces Senate questions over an Nvidia-related scandal and China. That combination matters because it points to both near-term China sales risk and rising political scrutiny, but the shipment halt is still described as reported by people familiar with the matter rather than confirmed by Nvidia in these articles.
+Source: BBC Business, Dec 15, 2026, 11:55 PM CST, https://www.bbc.co.uk/news/articles/cm742kd8j9qyo?at_medium=RSS&at_campaign=rss
+Source: RTE, Dec 15, 2026, 3:19 AM CST, https://www.rte.ie/news/business/2026/1215/1602957-nvidia-chip-exports/
+
+2. Nvidia’s stock has “officially shed 50% in less than 50 trading days,” according to MarketWatch, underscoring how quickly AI-linked market leadership has broken down. That matters beyond NVDA because ABC reports world stocks fell after renewed selling in AI-related shares, suggesting the pressure is spreading across broader equity markets.
+Source: MarketWatch, Dec 15, 2026, 7:35 PM CST, https://www.marketwatch.com/story/nvidias-stock-has-officially-shed-50-in-less-than-50-trading-days-we-think-it-will-be-hard-for-a-while-781ee437?mod=mw_rss_topstories
+Source: Abcnews.com, Dec 15, 2026, 3:58 AM CST, https://abcnews.com/Business/wireStory/world-stocks-drop-after-wall-street-ends-lower-138931235
+
+3. UK macro data added to the policy mix: inflation held at 3.6%, while pay growth reportedly failed to outstrip prices for the first time in more than three years. For UK markets and rates, that suggests a mixed backdrop of sticky inflation and softer real-income momentum rather than a clean growth or disinflation signal.
+Source: BBC Business, Dec 16, 2026, 3:11 AM CST, https://www.bbc.co.uk/news/articles/ck1ewx698w3qo?at_medium=RSS&at_campaign=rss
+Source: BBC Business, Dec 15, 2026, 2:44 AM CST, https://www.bbc.co.uk/news/articles/c65y150d1n3go?at_medium=RSS&at_campaign=rss
+
+4. Fed expectations may be shifting after comments from New York Fed President John Williams that Goldman Sachs interpreted as support for only one more rate increase next year. This matters for Treasuries, the dollar, and rate-sensitive equities, though the article frames it as Goldman’s interpretation rather than a formal Fed decision.
+Source: MarketWatch, Dec 16, 2026, 3:23 AM CST, https://www.marketwatch.com/story/did-new-york-fed-president-john-williams-just-tip-the-central-banks-hand-goldman-sachs-thinks-so-865311a8?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed/bearish: watch for a direct Nvidia statement on China shipments; confirmed scope, duration, or affected customers would increase downside risk.
+- AI supply chain — bearish if broader restrictions spread; any confirmed customer financing strain, export tightening, or further shipment pauses would deepen sector pressure.
+- UK rates/sterling — mixed: a clearer cooling in inflation or wages would support a more dovish read, while stickier prices without pay relief could keep policy tight.
+- U.S. rates — bullish for duration if Fed messaging converges on fewer hikes; a pushback from other Fed officials would weaken that interpretation.
