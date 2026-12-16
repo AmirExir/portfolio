@@ -1,0 +1,26 @@
+Market brief — Dec 16, 2026, 5:05 PM CST
+
+What matters:
+1) Nvidia (NVDA) faces escalating leadership and legal scrutiny. MarketWatch reported a new New York attorney general investigation, while BBC reported Jensen Huang admitted more sexual encounters with foreigners during a closed hearing; both developments could deepen governance risk at a company already central to the AI trade. These are reported investigations and allegations, not proof of wrongdoing, and the supplied reports do not include a company response.
+Source: MarketWatch — Dec 16, 2026, 4:46 PM CST
+https://www.marketwatch.com/story/nvidias-stock-rallies-but-the-companys-challenges-are-mounting-872c87f7?mod=mw_rss_topstories
+Source: BBC Business — Dec 16, 2026, 4:33 PM CST
+https://www.bbc.co.uk/news/articles/crly5ke0gx7eo?at_medium=RSS&at_campaign=rss
+
+2) Salesforce (CRM) is under fresh AI-spending pressure, according to a new analyst warning cited by MarketWatch. The report says IT teams may redirect budgets away from Salesforce to fund AI investments and rising cybersecurity needs, which matters because it points to a potential revenue-growth and relative-valuation headwind if customers reprioritize spending.
+Source: MarketWatch — Dec 16, 2026, 4:48 PM CST
+https://www.marketwatch.com/story/salesforces-stock-could-trail-its-rivals-as-ai-worries-turn-into-financial-reality-analyst-warns-f7a1cb55?mod=mw_rss_topstories
+
+3) Micron (MU) is heading into earnings with expectations for major growth, but MarketWatch says investors are more focused on whether demand durability extends beyond the near term. That makes the upcoming report important for the broader memory and AI supply-chain trade, with uncertainty centered on forward commentary rather than just the quarter’s headline numbers.
+Source: MarketWatch — Dec 16, 2026, 3:54 PM CST
+https://www.marketwatch.com/story/microns-earnings-report-is-expected-to-show-major-growth-but-wall-street-is-jittery-beea1707?mod=mw_rss_topstories
+
+4) Broader U.S. equity sentiment remains fragile. MarketWatch reported the S&P 500 is on pace for losses in each of the final four months of a year for the first time since 1941, underscoring persistent risk aversion after the prior day’s sharp selloff.
+Source: MarketWatch — Dec 16, 2026, 3:41 PM CST
+https://www.marketwatch.com/story/for-the-first-time-since-1941-the-s-p-500-is-on-pace-to-book-losses-in-each-of-the-final-four-months-of-a-year-55e93c38?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — watch for board, company, or regulator statements; bearish if scrutiny broadens into formal actions affecting leadership or operations, mixed if the company mounts a credible response and no further enforcement follows.
+- CRM — watch for management commentary or customer-spending data; bearish if AI and security budgets clearly displace core software spending, mixed if Salesforce shows AI products are capturing that spend instead.
+- MU — watch the outlook more than the quarter; bullish if management supports sustained demand and pricing, bearish if growth looks concentrated in the near term.
+- S&P 500 / megacap tech — watch whether selling pressure spreads beyond AI-linked names; bearish if weakness broadens on macro or earnings worries, mixed if upcoming results stabilize sentiment.
