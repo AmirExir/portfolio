@@ -23,9 +23,16 @@ case, operating conditions, power-flow results, or model performance.
 
 ### AELab gallery refresh
 
-The 20 PNGs in `assets/images/aelab/` were freshly captured from AELab25 on
+The seven `study-*.png` images in `assets/images/aelab/` are byte-for-byte
+copies of 1600 × 900 screenshots in `psse_codes/Docs/Study_Workspaces/`,
+imported December 17, 2026. They show the Dynamic Simulator setup and run
+dashboard, both chat modes, a maximized table and two assessments. The
+screens show synthetic examples. Each imported file has its own SHA-256
+digest in `docs/aelab-gallery.json` under the `study-workspace` origin.
+
+The 20 September application captures were taken from AELab25 on
 September 23, 2026 using the application's existing
-`Docs/capture_aelab25_screenshots.py` harness. They show the current v25.1
+`Docs/capture_aelab25_screenshots.py` harness. They show the v25.1
 PSS/E / TARA / Utilities shell, including the updated TARA contingency-profile
 selection. These are not the older August PNGs in the source catalog.
 The website uses byte-for-byte copies of the fresh capture outputs.
@@ -45,10 +52,9 @@ the gallery does not claim that every control is visible in one screenshot.
 
 The eight owner-selected original result/visualization slides stay at their
 original positions: 2, 4, 10, 23, 25, 26, 27, and 28. Their existing assets are
-unchanged. Other positions now cover varied current setup, comparison,
-validation, contingency, and TARA workflows instead of repeated legacy screens;
-alt text describes the actual replacement image. No engineering result is
-inferred from those retained images.
+unchanged. Seven September captures moved to positions 31–37 to make room
+for the December examples. The retained visualizations carry no new claims
+about study outcomes.
 
 `docs/aelab-gallery.json` records the source repository revision, capture
 script and selection, catalog identities, exported filenames, slide order,

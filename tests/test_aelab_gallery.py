@@ -6,6 +6,7 @@ import hashlib
 import json
 import struct
 import unittest
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -25,6 +26,15 @@ PORTFOLIO_SCREENSHOTS = {
     29: "AELABCHAT.png",
     30: "AELABCHAT2PEC.png",
 }
+STUDY_SCREENSHOTS = {
+    1: "dashboard",
+    3: "chat",
+    5: "local",
+    6: "setup",
+    7: "maximized",
+    8: "pass",
+    9: "fail",
+}
 ARCHIVED_SCREENSHOTS = {
     "05_psse_idv_generator.png",
     "07_psse_apply_batch_changes.png",
@@ -38,6 +48,8 @@ class _AELabGalleryParser(HTMLParser):
         super().__init__()
         self.galleries: list[list[dict[str, str]]] = []
         self.thumbnails: list[dict[str, str]] = []
+        self.suite_links: dict[str, dict[str, str]] = {}
+        self._in_suite = False
         self._div_depth = 0
         self._gallery_depth: int | None = None
         self._in_thumbnail = False
@@ -45,7 +57,9 @@ class _AELabGalleryParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {key: value or "" for key, value in attrs}
-        if tag == "div":
+        if tag == "section":
+            self._in_suite = attributes.get("id") == "engineering-suite"
+        elif tag == "div":
             self._div_depth += 1
             if (
                 "data-carousel" in attributes
@@ -54,6 +68,8 @@ class _AELabGalleryParser(HTMLParser):
                 self._gallery_depth = self._div_depth
                 self.galleries.append([])
         elif tag == "a":
+            if self._in_suite:
+                self.suite_links[attributes.get("href", "")] = attributes
             self._in_thumbnail = (
                 attributes.get("href") == "#engineering-suite"
                 and "work-image" in attributes.get("class", "").split()
@@ -65,7 +81,9 @@ class _AELabGalleryParser(HTMLParser):
                 self.thumbnails.append(attributes)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag == "div":
+        if tag == "section":
+            self._in_suite = False
+        elif tag == "div":
             if self._div_depth == self._gallery_depth:
                 self._gallery_depth = None
             self._div_depth -= 1
@@ -84,7 +102,7 @@ class AELabGalleryTests(unittest.TestCase):
         self.slides = self.page.galleries[0]
 
     def test_gallery_retains_requested_result_slides_at_original_positions(self) -> None:
-        self.assertEqual(len(self.slides), 30)
+        self.assertEqual(len(self.slides), 37)
         for position, expected_src in PRESERVED_SLIDES.items():
             with self.subTest(position=position):
                 self.assertEqual(self.slides[position - 1]["src"], expected_src)
@@ -93,7 +111,9 @@ class AELabGalleryTests(unittest.TestCase):
         replacements = [
             slide
             for position, slide in enumerate(self.slides, start=1)
-            if position not in PRESERVED_SLIDES and position not in PORTFOLIO_SCREENSHOTS
+            if position not in PRESERVED_SLIDES
+            and position not in PORTFOLIO_SCREENSHOTS
+            and position not in STUDY_SCREENSHOTS
         ]
         self.assertEqual(len(replacements), 20)
         self.assertEqual(len({slide["src"] for slide in replacements}), 20)
@@ -108,6 +128,14 @@ class AELabGalleryTests(unittest.TestCase):
                 self.assertEqual(payload[:8], b"\x89PNG\r\n\x1a\n")
                 self.assertEqual(payload[8:16], b"\x00\x00\x00\rIHDR")
                 self.assertEqual(struct.unpack(">II", payload[16:24]), (1600, 900))
+
+    def test_study_guide_opens_online_and_blank_templates_download(self) -> None:
+        self.assertNotIn("download", self.page.suite_links["aelab-guide.html"])
+        entries = ET.parse(REPOSITORY_ROOT / "sitemap.xml").findall(".//{*}loc")
+        self.assertIn("https://amirexirpe.com/aelab-guide.html", [item.text for item in entries])
+        for name in ("Steady-State-Template.docx", "Dynamic-Stability-Template.docx"):
+            with self.subTest(name=name):
+                self.assertIn("download", self.page.suite_links[f"assets/aelab/{name}"])
 
     def test_selected_work_thumbnail_matches_first_gallery_slide(self) -> None:
         self.assertEqual(len(self.page.thumbnails), 1)
@@ -128,8 +156,10 @@ class AELabGalleryTests(unittest.TestCase):
             manifest["source"]["capture_script"], "Docs/capture_aelab25_screenshots.py"
         )
         self.assertEqual(manifest["source"]["captured_on"], "2026-09-23")
+        self.assertEqual(manifest["study_workspaces"]["repository"], "psse_codes")
+        self.assertEqual(manifest["study_workspaces"]["catalog"], "Docs/Study_Workspaces")
         entries = manifest["slides"]
-        self.assertEqual([entry["position"] for entry in entries], list(range(1, 31)))
+        self.assertEqual([entry["position"] for entry in entries], list(range(1, 38)))
         self.assertEqual(len(entries), len(self.slides))
         for slide, entry in zip(self.slides, entries):
             position = entry["position"]
@@ -146,7 +176,15 @@ class AELabGalleryTests(unittest.TestCase):
                     self.assertEqual(entry["origin"], "retained")
                     self.assertEqual(entry["source_file"], PRESERVED_SLIDES[position])
                     continue
-                if position in PORTFOLIO_SCREENSHOTS:
+                if position in STUDY_SCREENSHOTS:
+                    slug = STUDY_SCREENSHOTS[position]
+                    self.assertEqual(entry["origin"], "study-workspace")
+                    self.assertEqual(entry["source_file"], f"{slug}.png")
+                    self.assertEqual(entry["catalog_entry"], f"Docs/Study_Workspaces/{slug}.png")
+                    self.assertEqual(path.as_posix(), f"assets/images/aelab/study-{slug}.png")
+                    self.assertEqual((entry["width"], entry["height"]), (1600, 900))
+                    self.assertIn("synthetic", entry["alt"].lower())
+                elif position in PORTFOLIO_SCREENSHOTS:
                     original = PORTFOLIO_SCREENSHOTS[position]
                     self.assertEqual(entry["origin"], "portfolio-screenshot")
                     self.assertEqual(entry["source_file"], original)

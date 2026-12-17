@@ -1,0 +1,1277 @@
+<!doctype html>
+<!-- Generated from aelab_app.help_manual by Docs.build_aelab_guide -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AELAB user guide | Amir Exir, P.E.</title>
+<meta name="description" content="Search AELAB workspace instructions, follow PSS/E study workflows and download editable Word templates for steady-state and dynamic stability reports.">
+<link rel="canonical" href="https://amirexirpe.com/aelab-guide.html">
+<style>
+@font-face{font-family:Instrument;src:url(assets/fonts/InstrumentSerif-Regular.ttf);font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f8f7f2;color:#202622;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:#156352;text-underline-offset:.22em}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #cc7f24;outline-offset:3px}
+.wrap{width:min(1120px,91%);margin:auto}
+header{background:#17221f;color:#fffdf6;padding:24px 0 32px}
+header a{color:#c4e5d9;text-decoration:none}
+.top,.links,.filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top{justify-content:space-between;font-size:14px}
+.top span{color:#c5d0cc}
+h1{font:normal clamp(52px,7vw,82px)/1.05 Instrument,Georgia,serif;margin:26px 0 14px}
+.links a{padding:5px 0;margin-right:18px;border-bottom:1px solid #69867d;font-size:15px}
+.filter{position:sticky;top:0;background:#f8f7f2;padding:16px 0;border-bottom:1px solid #cbd2cb;z-index:1}
+input,button,select{font:inherit;color:inherit;border:1px solid #afbcb6;background:white;padding:10px 13px;border-radius:5px}
+input{flex:1;min-width:0}
+button{cursor:pointer}
+button:hover{border-color:#156352}
+output{font-size:14px;color:#4e645e}
+main{display:grid;grid-template-columns:265px minmax(0,1fr);gap:clamp(20px,5vw,74px);margin:30px 0}
+nav{position:sticky;top:105px;max-height:calc(100vh - 125px);overflow:auto;font-size:14px;padding:0 15px 10px 4px}
+nav a,nav b{display:block;padding:4px 0}
+nav b,h2{font-size:12px;letter-spacing:.11em;color:#556961;text-transform:uppercase}
+nav b:not(:first-child){margin-top:15px}
+nav a{text-decoration:none;color:#36413e}
+nav a[aria-current]{color:#156352;font-weight:bold}
+h2{margin:36px 0 8px}
+summary{list-style:none;cursor:pointer;position:relative;padding:15px 28px 15px 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:4px;top:10px;font-size:25px;color:#156352}
+details[open] summary:after{content:"−"}
+summary strong{display:block;font-size:19px;font-weight:600}
+summary:hover strong,details[open] strong{color:#156352}
+summary span{display:block;color:#55615e;font-size:15px;margin-top:4px}
+details{border-bottom:1px solid #cbd2cb}
+details[open]{padding-bottom:16px}
+section{padding:3px 0 0 20px;border-left:2px solid #cbd2cb}
+section p{white-space:pre-line;margin:.6em 0 1em}
+h3{font-size:18px;margin:14px 0 3px}
+h3 a{text-decoration:none}
+details,section,#reports{scroll-margin-top:98px}
+#reports{border:1px solid #bbcfc4;border-radius:6px;background:#edf3ec;padding:19px 24px}
+#reports h2{color:#1d312b;margin:0;letter-spacing:0;text-transform:none;font-size:21px}
+#reports p{margin:8px 0 14px}
+#reports .links a{border:0;padding:0;font-weight:600}
+img{width:100%;height:auto}
+figure{margin:1em 0}
+figcaption,footer{font-size:14px;color:#52645e}
+footer{border-top:1px solid #cbd2cb;padding:20px 0}
+select{display:none}
+@media(max-width:800px){
+ main{display:block;margin-top:17px}nav,output{display:none}select{display:block;width:100%;margin-bottom:16px}
+ .filter{gap:6px;padding:10px 0}#reports{padding:16px}.links{gap:6px 12px}.links a{margin-right:0}
+ section{padding-left:12px}header{padding:18px 0 24px}.top span{font-size:12px}
+}
+@media print{nav,.filter,.top,.links,select,button{display:none}main{display:block}header{color:black;background:white;padding:0}details{break-inside:auto}h3,summary{break-after:avoid}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="index.html#engineering-suite">← Back to AELAB</a><span>Amir Exir, P.E. · December 2026</span></div>
+<h1>AELAB user guide</h1>
+<div class="links"><a href="#overview">Getting started</a><a href="#accc_frame">Run ACCC</a><a href="#dynamic_frame">Simulate events</a><a href="#chat-actions">Use chat</a><a href="#reports">Word templates ↓</a></div>
+</div></header>
+<div class="wrap">
+<div class="filter" hidden id="filter">
+<input type="search" aria-label="Search the manual" placeholder="Search tools, files and steps" id="search">
+<output aria-live="polite" id="matches"></output>
+<button type="button" id="reset">Clear</button>
+</div>
+<main>
+<nav aria-label="User guide contents"><b>Overview</b>
+<a href="#overview">Getting started</a>
+<b>PSS/E / Case Preparation</b>
+<a href="#idv_frame">IDV Generator</a>
+<a href="#batch_case_frame">Apply Batch Changes</a>
+<a href="#lgp_frame">Load Profiles (LGP / ALDR)</a>
+<b>PSS/E / Dynamic Models</b>
+<a href="#dyr_frame">DYR Generator</a>
+<a href="#udm_frame">User Models (UDM)</a>
+<a href="#cmld_frame">Composite Loads (CMLD)</a>
+<a href="#perc1_frame">Electronic Loads (PERC1)</a>
+<a href="#perc2_frame">Electronic Loads (PERC2)</a>
+<a href="#aldr_ufls_frame">Load Shedding (UFLS)</a>
+<b>PSS/E / Studies</b>
+<a href="#accc_frame">Steady State Analysis</a>
+<a href="#accc_results_frame">Steady State Results</a>
+<a href="#accc_compare_frame">ACCC Result Comparison</a>
+<a href="#flat_start_frame">Flat Start &amp; Validation</a>
+<a href="#fault_simulation_frame">Fault Simulation</a>
+<a href="#fault_results_frame">Fault Summary</a>
+<a href="#dynamic_frame">Dynamic Simulator</a>
+<a href="#dynamic_results_frame">Dynamic Stability Results</a>
+<b>PSS/E / Model Checks &amp; Tests</b>
+<a href="#model_validation_frame">Case Checks (QA)</a>
+<a href="#model_validation_results_frame">Case Check Results</a>
+<a href="#dmview_frame">DMView Model Tests</a>
+<b>TARA / Case Preparation</b>
+<a href="#tara_case_preparation_frame">INCH Setup</a>
+<b>TARA / Studies</b>
+<a href="#tara_powergem_ca_frame">Steady State Analysis</a>
+<a href="#tara_ca_results_frame">Steady State Analysis Results</a>
+<a href="#tara_visualizer_frame">Result Visualization</a>
+<b>PSCAD / Model Preparation</b>
+<a href="#oneline_pscad_frame">One-Line to PSCAD</a>
+<b>PSCAD / Model Checks &amp; Tests</b>
+<a href="#pmview_frame">PMView Model Tests</a>
+<b>ASPEN / Automation</b>
+<a href="#aspen_converter_frame">PSS/E Automation Converter</a>
+<a href="#aspen_generator_frame">OneLiner Python Generator</a>
+<a href="#aspen_library_frame">OneLiner Automation Library</a>
+<b>Utilities</b>
+<a href="#p3p6_frame">Steady State Contingency</a>
+<a href="#dwg_contingency_frame">Dynamic Stability Contingency</a>
+<a href="#tpit_frame">TPIT</a>
+<a href="#geographic_map_frame">Grid Map</a>
+<b>Assistants</b>
+<a href="#assistant_settings_frame">Assistant Settings</a>
+<a href="#ercot_knowledge_frame">ERCOT Knowledge</a></nav>
+<div>
+<select id="jump" aria-label="Jump to a tool" hidden><option value="">Jump to a tool…</option></select>
+<div id="reports">
+<h2>Study reports</h2>
+<p>Choose <b>Word Report</b> in <a href="#accc-report">Steady State Results</a> or <a href="#stability-report">Dynamic Stability Results</a> to populate tables from a run. Add your study purpose and verified changes for each case. Download a blank form to start writing before the run.</p>
+<div class="links"><a download href="assets/aelab/Steady-State-Template.docx">Steady state ↓ DOCX</a><a download href="assets/aelab/Dynamic-Stability-Template.docx">Dynamic stability ↓ DOCX</a></div>
+</div>
+<p hidden id="empty">No matching sections. Try a shorter term such as “SNP”, “UFLS” or “voltage”.</p>
+<div id="guide"><h2>Overview</h2>
+<details id="overview" data-aliases="">
+<summary><strong>Getting started</strong><span>Find a tool, choose a runtime and make room for results.</span></summary>
+<section id="overview-1"><h3><a href="#overview-1">Find a tool</a></h3>
+<p>Use the left navigator to choose a platform and task. Find a tool in the footer or Ctrl+K (Command+K on macOS) focuses the tool filter. Try TARA results, ASPEN library or flat start. Use the Up and Down arrows to choose a match, then Enter to open its workspace. Escape clears the filter. The Workspace menu lists each tool by its full path. Hide tools gives the workspace more room.</p>
+<p>Back and Forward revisit tools in this session. Use Alt+Left and Alt+Right on Windows or Linux, or Command+[ and Command+] on macOS. Recent lists up to eight other tools. Switching tools keeps the current form entries.</p>
+</section>
+<section id="overview-2"><h3><a href="#overview-2">Studies and results</a></h3>
+<p>Choose PSS/E → Studies. Steady State Analysis runs ACCC. Choose Results next to the study path to inspect violations or Compare to compare exported workbooks. Study returns to the same inputs. Opening these pages leaves the current run alone. Run history reopens a saved run with its recorded criteria.</p>
+<p>Flat Start &amp; Validation prepares and checks cases. Use Prepared Case passes the verified case and snapshot to Dynamic Simulator. Fault Simulation covers a single fault and has its own Results page for the fault summary. Dynamic Simulator is the dynamic stability batch study. Its Results page shows the loaded event tables. Choose Review results in the simulator to replace those tables with the current batch.</p>
+<p>Under Model Checks &amp; Tests, Case Checks (QA) has Checks and Results. TARA → Studies → Steady State Analysis has Study, Results and Visualize. The search box also opens individual destinations directly. Try ACCC results or Fault Summary.</p>
+</section>
+<section id="overview-3"><h3><a href="#overview-3">Focus and maximize tables</a></h3>
+<p>Use Focus or F11 to hide the tool list, chat and footer while keeping the current page and its study controls. Restore, F11 or Escape returns the previous layout. Find a tool also brings back navigation. On a small display, selecting a tool closes the drawer.</p>
+<p>For a long list, choose Maximize beside the table filters. This expands the same live table to the window edges. Search, sort and select rows there. Restore or press Escape to see the other controls, including run and stop actions. If you entered Focus first, a second Escape leaves Focus. On the Run dashboard, Enter opens the highlighted event in Details. Double-click opens Split.</p>
+<figure><a href="assets/images/aelab/study-maximized.png"><img src="assets/images/aelab/study-maximized.png" loading="lazy" width="1600" height="900" alt="Maximize the event table for a large batch. Open full-size screenshot"></a><figcaption>Synthetic example · Maximize the event table for a large batch.</figcaption></figure>
+</section>
+<section id="overview-4"><h3><a href="#overview-4">Page help</a></h3>
+<p>Select the question mark beside the workspace name or press F1 for the current page. A question mark beside a control opens the relevant section. To find a command, input, or output by name, search the manual. Expand a topic to browse its sections.</p>
+<p>Press Ctrl+F (Command+F on macOS) to search. Combine a tool name with a message or search for an exact tab name. The reader opens the best matching section and highlights the words it finds there. Press Down to browse the matches. Escape clears the search, then closes the manual.</p>
+</section>
+<section id="overview-5"><h3><a href="#overview-5">PSS/E runtime</a></h3>
+<p>In the footer, choose a PSS/E version or type its tag. Leave Focus to see this control. Refresh scans for installed versions. The status at the right shows which runtime is loaded. A process that has loaded PSS/E needs a fresh process to switch versions. Flat Start saves its runtime selection per case.</p>
+</section>
+</details>
+<h2>PSS/E / Case Preparation</h2>
+<details id="idv_frame" data-aliases="automation &amp; qa generators loads equipment case builder edit IDV conductor library transmission line switched shunt autotransformer">
+<summary><strong>IDV Generator</strong><span>Build an ordered PSS/E change project and export an IDV, including lines calculated from conductor data.</span></summary>
+<section id="idv_frame-1"><h3><a href="#idv_frame-1">Build a change</a></h3>
+<p>Choose a Change type and enter the equipment identifiers marked with an asterisk. For built-in templates, review the editable engineering defaults. For additions, blank optional fields request PSS/E defaults. For changes, they retain existing values. Use SSWG naming rules or Suggest ID where applicable. Choose Preview this change, then Add to project. Each change type has its own field reference below.</p>
+</section>
+<section id="idv_frame-2"><h3><a href="#idv_frame-2">Line from conductor library</a></h3>
+<p>Enter the line endpoints and length. Select voltage, bundle and conductor. The line defaults are circuit 1, status 1, owner 817, vertical geometry and an OPGW shield. When the catalog offers more than one thermal rating, choose construction and environmental index. Enter the substation equipment rating in amperes. RATE1–3 take the smaller of conductor and equipment MVA, RATE4 uses conductor MVA, and RATE5 starts at 9999 MVA. Additional owners, end shunts and rating sets 6–12 can be edited before preview.</p>
+</section>
+<section id="idv_frame-3"><h3><a href="#idv_frame-3">Review &amp; export</a></h3>
+<p>Add new buses before their equipment. Existing buses can be referenced directly. Add one generator per change with distinct IDs at each bus and consistent shared plant controls. Move up and Move down set the export order. Inspect IDV commands and Sources &amp; calculation notes, then choose Export project IDV. Save project preserves the editable project. Check the commands in PSS/E against a study copy.</p>
+</section>
+<section id="idv_frame-4"><h3><a href="#idv_frame-4">IDV commands · exported</a></h3>
+<p>Read the commands in their proposed execution order. To revise them, select the change in the project list and choose Edit. Use Export project IDV to write the commands to disk.</p>
+</section>
+<section id="idv_frame-5"><h3><a href="#idv_frame-5">Sources &amp; calculation notes</a></h3>
+<p>Review the source and computed values for each numbered change. The notes explain how the commands were prepared and stay in the project review.</p>
+</section>
+<section id="idv_frame-6"><h3><a href="#idv_frame-6">Edit an existing IDV</a></h3>
+<p>Choose an example, Open IDV or Choose examples folder. Reload examples refreshes the available presets. Restore example resets the selected draft to its source. In Build a change, Restore defaults applies a preset, including any recorded equipment identifiers.</p>
+</section>
+<section id="idv_frame-7"><h3><a href="#idv_frame-7">Edit command values</a></h3>
+<p>Use Show to filter the command list. Select a line, edit its recorded fields and choose Apply command edits. Empty arguments retain their PSS/E meaning. The complete draft includes every command, including those outside the display filter.</p>
+</section>
+<section id="idv_frame-8"><h3><a href="#idv_frame-8">Full IDV text</a></h3>
+<p>Inspect or edit the entire deck in its original order. Return to Edit command values to view the parsed fields. Choose Save IDV as to write a new IDV.</p>
+</section>
+<section id="idv_frame-9"><h3><a href="#idv_frame-9">Conductor &amp; rating library</a></h3>
+<p>Use Conductor &amp; rating library to search, add, edit or import reference records. Check the base and units of per-mile R, X and B against your case. Leave Rating Conductor blank for automatic matching or link a specific rating-table conductor. Enter the environmental index for thermal ratings. Leave missing ampacity blank and use blank or “not used” for unavailable MVA ratings.</p>
+<p>Recalculate and save estimator workbooks in Excel before import. Import validates the full file before saving new records. Select Replace matching records to update existing entries with the same identifying fields. Other imported columns are retained when you edit a record.</p>
+</section>
+<section id="idv_frame-10"><h3><a href="#idv_frame-10">Generator · power factor</a></h3>
+<p>Add an explicitly rated generator at an existing bus, or use the legacy solar/battery forms. Choose the ID standard and explicit generator classification. Enter rating and minimum MW; power factor defaults to an editable 95%. The retained genadd.idv machine/control defaults remain editable and require equipment review.</p>
+<p>Identifier naming standard
+ERCOT checks the explicitly selected classification. Custom or existing preserves entered IDs; absent metadata in older projects retains legacy behavior.</p>
+<p>Generator type / ID suggestion
+Classification and suggested ID prefix only. No ratings, dispatch, controls or dynamic model are inferred.</p>
+<p>Generator rated active power (MW), Solar rated active power (MW), Battery rated active power (MW)
+Required when this unit is selected. Sets maximum MW, MVA base and reactive limits.</p>
+<p>Generator operating power (MW)
+Blank follows rated MW. Enter a dispatch between the explicit minimum and rated MW.</p>
+<p>Generator sizing power factor (%), Solar sizing power factor (%), Battery sizing power factor (%)
+Enter a percentage above 0 and at most 100, for example 95. Used for MVA base and Mvar calculations.</p>
+<p>Generator initial reactive power, Solar initial reactive power, Battery initial reactive power
+Positive Q injects Mvar; negative Q absorbs Mvar, independently of the MW sign.</p>
+<p>Generator minimum operating power (MW)
+Required for a single generator; enter between minus rated and rated MW. Negative permits charging or pumping; type does not select this limit.</p>
+<p>Solar operating power (MW), Battery operating power (MW)
+Blank follows rated MW. Battery: negative MW means charging; solar: 0 to rated MW.</p>
+<p>Set bus to type 2: 1 yes, 0 preserve existing
+The source changes the bus to generator type 2. Choose 0 to retain its existing type, including a swing bus.</p>
+</section>
+<section id="idv_frame-11"><h3><a href="#idv_frame-11">Load · power factor</a></h3>
+<p>Add a constant-power load at an existing bus. Choose the ID standard and load classification. Enter MW and an editable power factor (95% by default); Mvar and apparent MVA are calculated. Loads have no machine MVA-base field.</p>
+<p>SSWG load classification
+Select the actual responsibility, registration and connection category. MW alone does not establish the category; operating demand may differ from facility size.</p>
+<p>Power factor (%)
+Enter a percentage above 0 and at most 100, for example 95.</p>
+<p>Reactive demand
+Lagging consumes positive Mvar; leading supplies Mvar (negative Q demand).</p>
+</section>
+<section id="idv_frame-12"><h3><a href="#idv_frame-12">Substation bus · built-in defaults</a></h3>
+<p>Add one bus with editable voltage, area, zone, owner and operating limits. Add its connections as subsequent project steps.</p>
+</section>
+<section id="idv_frame-13"><h3><a href="#idv_frame-13">Autotransformer · AUTO_3 defaults</a></h3>
+<p>Enter the high, low and tertiary bus numbers. Impedances, ratings and controls are already filled. The high and low buses must exist; creating the tertiary bus is optional.</p>
+<p>Winding 1 side bus, Winding 2 side bus, Winding 3 side bus
+Blank uses the corresponding transformer bus. Explicit winding order must contain the same three buses.</p>
+<p>Winding 1 ratings, Winding 2 ratings, Winding 3 ratings
+Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
+<p>Controlled bus
+Blank follows winding 2 bus; enter a different controlled bus to override.</p>
+<p>Tertiary bus base voltage (kV)
+The recording uses a 13.8 kV bus and a separate 13.2 kV winding nominal voltage.</p>
+</section>
+<section id="idv_frame-14"><h3><a href="#idv_frame-14">Shunt · 31.2 Mvar defaults</a></h3>
+<p>Enter a bus and capacity. This continuous shunt uses matching reactor and capacitor blocks from the supplied recording, with editable controls and optional block overrides.</p>
+<p>Shunt capacity (Mvar at 1 pu)
+Sets reactor block 1 to minus this value, capacitor block 2 and initial Mvar to plus this value. Optional block overrides below replace the linked values.</p>
+<p>Initial shunt admittance (Mvar at 1 pu), Mvar per step at 1 pu (+ capacitor, − reactor)
+Blank follows shunt capacity; an entered value overrides it.</p>
+<p>Number of steps
+Fill active blocks consecutively. Enter reactors before capacitors.</p>
+</section>
+<section id="idv_frame-15"><h3><a href="#idv_frame-15">Add bus / substation bus</a></h3>
+<p>Define each new bus explicitly, then add its connections as project steps.</p>
+</section>
+<section id="idv_frame-16"><h3><a href="#idv_frame-16">Change bus</a></h3>
+<p>Change only supplied fields of an existing bus; blank fields keep existing data.</p>
+</section>
+<section id="idv_frame-17"><h3><a href="#idv_frame-17">Add transmission line</a></h3>
+<p>Enter total positive-sequence values and the working case&#x27;s length units.</p>
+<p>Metered end bus
+Blank on additions uses the from bus; blank on changes keeps the existing metered end.</p>
+<p>Line length (case length units)
+PSS/E stores the entered number. Match the working case&#x27;s miles or km convention.</p>
+<p>Ratings
+Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
+</section>
+<section id="idv_frame-18"><h3><a href="#idv_frame-18">Upgrade / change transmission line</a></h3>
+<p>Change only supplied branch fields; blank ratings keep existing ratings.</p>
+<p>Metered end bus
+Blank on additions uses the from bus; blank on changes keeps the existing metered end.</p>
+<p>Line length (case length units)
+PSS/E stores the entered number. Match the working case&#x27;s miles or km convention.</p>
+<p>Ratings
+Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
+</section>
+<section id="idv_frame-19"><h3><a href="#idv_frame-19">Add switched shunt</a></h3>
+<p>Define a capacitor or reactor using fixed, discrete-voltage or continuous-voltage control.</p>
+<p>Number of steps
+Fill active blocks consecutively. Enter reactors before capacitors.</p>
+</section>
+<section id="idv_frame-20"><h3><a href="#idv_frame-20">Change switched shunt</a></h3>
+<p>Supply changed fields. For block changes enter all eight blocks (explicit 0 steps/Mvar for unused blocks) and initial Mvar.</p>
+<p>Number of steps
+Fill active blocks consecutively. Enter reactors before capacitors.</p>
+</section>
+<section id="idv_frame-21"><h3><a href="#idv_frame-21">Add three-winding autotransformer</a></h3>
+<p>Define three existing or previously added buses, impedances and all three windings. CW=1, CM=1 and ZCOD=0/1 are supported.</p>
+<p>Winding 1 side bus, Winding 2 side bus, Winding 3 side bus
+Blank uses the corresponding transformer bus. Explicit winding order must contain the same three buses.</p>
+<p>Winding 1 ratings, Winding 2 ratings, Winding 3 ratings
+Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
+</section>
+<section id="idv_frame-22"><h3><a href="#idv_frame-22">Change three-winding autotransformer</a></h3>
+<p>Replace the core impedance and all three winding definitions explicitly; blank advanced fields retain existing data.</p>
+<p>Winding 1 side bus, Winding 2 side bus, Winding 3 side bus
+Blank uses the corresponding transformer bus. Explicit winding order must contain the same three buses.</p>
+<p>Winding 1 ratings, Winding 2 ratings, Winding 3 ratings
+Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
+</section>
+</details>
+<details id="batch_case_frame" data-aliases="automation &amp; qa batch case editing">
+<summary><strong>Apply Batch Changes</strong><span>Apply ordered IDV or reviewed Python changes to copies of SAV or RAW cases and save derived cases.</span></summary>
+<section id="batch_case_frame-1"><h3><a href="#batch_case_frame-1">Setup &amp; Plan</a></h3>
+<p>Choose a Case Folder with SAV or RAW cases, a Script Folder with IDV or trusted Python changes, and an Output Folder. Choose the suffix, Include Subfolders and Overwrite Outputs as needed. Refresh Files lists the available cases and scripts. Select cases and scripts, then use Assign Selected or Assign All to All.</p>
+</section>
+<section id="batch_case_frame-2"><h3><a href="#batch_case_frame-2">Run Batch</a></h3>
+<p>Inspect each case under Reviewed Plan. Move Script Up or Move Script Down to set execution order. Run Batch applies the scripts cumulatively to each loaded case, from top to bottom. Python scripts execute with the worker&#x27;s PSS/E session and process permissions. A successful case produces one SAV and one RAW output.</p>
+</section>
+<section id="batch_case_frame-3"><h3><a href="#batch_case_frame-3">Case Outputs</a></h3>
+<p>Review the status, script count, SAV Output, RAW Output and any error for each case. After Cancel Batch, inspect any files already produced.</p>
+</section>
+<section id="batch_case_frame-4"><h3><a href="#batch_case_frame-4">Run Log</a></h3>
+<p>Read the worker&#x27;s messages here to identify the case or script associated with a failure.</p>
+</section>
+</details>
+<details id="lgp_frame" data-aliases="load modeling Load Generation Profile annual load data request">
+<summary><strong>Load Profiles (LGP / ALDR)</strong><span>Map surveyed load profiles from ALDR into LGP records for the selected network loads.</span></summary>
+<section id="lgp_frame-1"><h3><a href="#lgp_frame-1">LGP generator</a></h3>
+<p>Select the saved ALDR workbook and an existing LGP or base-case RAW with the target loads. A DCP contains device-control settings and cannot supply the load template. Enter the four-digit submission year from the workbook. Choose Load years / check inputs. Validated paths, hashes and year are remembered locally. The guided plan uses the same RAW and exact load identities for each period.</p>
+</section>
+<section id="lgp_frame-2"><h3><a href="#lgp_frame-2">Year/season scenarios</a></h3>
+<p>Select the submission-year summer and the desired winter/summer periods in the next nine years. Use Summers, Winters, Select all, or Ctrl/Command and Shift to select rows. These are noncoincident ALDR forecasts. Supply any study-specific coincidence factors or transformer-loss assumptions separately.</p>
+<p>Choose Advanced scenario CSV for other scenario names, a different RAW per period, or any of the 24 ALDR demand columns. Save forecast CSV starter creates a file with scenario, year, demand_column and raw_template. Assign each year and template explicitly.</p>
+</section>
+<section id="lgp_frame-3"><h3><a href="#lgp_frame-3">Coverage and output</a></h3>
+<p>Require every ALDR row enforces full coverage. Use matching rows with available MW/PF excludes unmatched identities, missing values and zero-demand/zero-PF rows whose Mvar cannot be determined. Other invalid values still fail. Preview LGP shows before and after power and exclusions. Load updates only (MOD profile) requires a supported PSS/MOD profile. Preserve complete RAW template retains other records and unchanged loads, including a full case if supplied.</p>
+<p>Export new LGP folder writes the reviewed constant-power PL/QL changes and manifest, including exclusions. Review current and admittance components separately, along with the MOD submission requirements.</p>
+</section>
+<section id="lgp_frame-4"><h3><a href="#lgp_frame-4">ALDR workbook</a></h3>
+<p>Open an issued workbook with the supported v8.1/v9.1 layout or use Download public template. Edit delivery-point fields and optional contacts. Enter demand in kW and signed decimal power factor (0.95 for 95%). Blanks stay missing. New rows require a case bus and load ID. Choose Apply row before Export new ALDR. The new workbook preserves formulas and unrelated worksheets. Check all submission sections and the Instructions worksheet in Excel. Workbook instructions opens the guidance embedded in the loaded file.</p>
+</section>
+</details>
+<h2>PSS/E / Dynamic Models</h2>
+<details id="dyr_frame" data-aliases="automation &amp; qa load modeling load DYR generator models dynamic data model records unit chain">
+<summary><strong>DYR Generator</strong><span>Create, inspect and edit PSS/E dynamic model records in DYR files.</span></summary>
+<section id="dyr_frame-1"><h3><a href="#dyr_frame-1">Generic models &amp; sources</a></h3>
+<p>Start with a generic model or choose Open DYR. Select a Model preset, set Bus and Unit / load ID, then choose Add generic model. For applicable loads, choose a load-ID convention and classification before using Suggest load ID. Collector and RARF forms under ERCOT forms &amp; guidance collect site-specific data.</p>
+</section>
+<section id="dyr_frame-2"><h3><a href="#dyr_frame-2">Full DYR text</a></h3>
+<p>Edit or paste the complete DYR draft and choose Scan records. Supply the Target PSS/E release and Source / model reference, then use Save DYR as to save a copy. Scanning checks record structure. Confirm model availability, parameter counts and engineering validity in the intended PSS/E installation.</p>
+</section>
+<section id="dyr_frame-3"><h3><a href="#dyr_frame-3">Model records &amp; units</a></h3>
+<p>Scan records, select the desired row, and use Record fields or Unit chain. Remove selected record removes that record from the draft.</p>
+</section>
+<section id="dyr_frame-4"><h3><a href="#dyr_frame-4">Record fields</a></h3>
+<p>Inspect positional parameters and choose a Field-label reference when available. Layout details and Open layout reference identify the source. Reference labels retain the order of body fields. Use Apply record edits to commit changes or Revert record edits to discard them. Verify that the installed model uses that layout, including user-model counts and flags.</p>
+</section>
+<section id="dyr_frame-5"><h3><a href="#dyr_frame-5">Unit chain</a></h3>
+<p>Select a record for the unit, enter Target bus and Target ID, and choose Reassign unit to move its full chain or Copy unit chain to duplicate it. Both commands update headers. Review embedded bus/control references and technology-specific settings separately. S1 and B1 are suggestions for solar and battery IDs.</p>
+</section>
+</details>
+<details id="udm_frame" data-aliases="automation &amp; qa UDM Generator load modeling generator models DLL vendor custom equations">
+<summary><strong>User Models (UDM)</strong><span>Prepare user-defined model records and check the required vendor data and PSS/E version.</span></summary>
+<section id="udm_frame-1"><h3><a href="#udm_frame-1">Vendor model package</a></h3>
+<p>Enter the declared PSS/E release, output folder, target bus, machine/load ID and vendor reference. Read a provider DYR containing one complete unit chain, or choose Explicit model fields and enter USRMDL or USRLOD metadata and data in vendor order. Switching input modes keeps both drafts and exports the selected one. Bus-specific USRLOD uses IT=1 and has an additional allocation field. Verify counts, units and internal references against the manual.</p>
+<p>Add matching DLLs and reference files. Choose Preview DYR and Export new package. The new folder contains model.dyr, supplied files, specification.json and manifest.json. Export copies DLLs without loading them. Use Standard models → DYR for standard model records.</p>
+</section>
+<section id="udm_frame-2"><h3><a href="#udm_frame-2">Custom equations / source / DLL build</a></h3>
+<p>Enter model purpose, equations, initialization, limits, parameter units and references. Supply the implementation as Fortran/FLECS source, or load and edit a source template. Edited source text is saved as UTF-8. Add source/include/link inputs and documents, specify the compiler, linker and SDK, and choose a reviewed .bat or .cmd. Make paths in the build instructions match the sources folder and copied root script. Enter the expected DLL path relative to the project.</p>
+<p>Choose Export source project. The new folder includes the specification, manifest and supplied sources. Missing inputs appear as TODOs. On Windows, Run supplied build executes your script with access to your toolchain and files. Inspect Preview build log and test the resulting DLL for compatibility and initialization.</p>
+</section>
+</details>
+<details id="cmld_frame" data-aliases="load modeling Composite Load Models (CMLD)">
+<summary><strong>Composite Loads (CMLD)</strong><span>Use reviewed composite-load data to generate load models for network studies.</span></summary>
+<section id="cmld_frame-1"><h3><a href="#cmld_frame-1">Inputs &amp; settings</a></h3>
+<p>Select a CMLD workbook (.xlsx) or SQLite database (.db), an output root and, for DYR generation, an operating-point SAV. New blank workbook supplies the input schema. Save setup and Load setup preserve settings. AELab uses J. Conto&#x27;s CMLDmaker v3 (cmldmaker_v3_JConto_20220419.zip) for CMLDxxU2 and CMLDxxDGU2. The workbook or database supplies the study-specific model values.</p>
+</section>
+<section id="cmld_frame-2"><h3><a href="#cmld_frame-2">Model behavior</a></h3>
+<p>Choose Motor D explicitly. Stall enabled matches the source GUI default. The command-line engine has a different default. Off distributes Motor D&#x27;s fraction equally to A and C. BUS assignments use case loads and DG data. The MW, absolute power factor, voltage, kV, area, zone, owner and bus filters apply only to BUS records. AREA/ZONE/OWNER assignments use regional templates. Initial filter values are 5 MW, 0.8 power factor, 0.93 p.u. voltage and 40–9999 kV. Set thresholds for the study.</p>
+</section>
+<section id="cmld_frame-3"><h3><a href="#cmld_frame-3">Source review</a></h3>
+<p>Choose Validate &amp; preview, then inspect the source assignments and findings. Filter assignments narrows the displayed records. Create database converts the source without a PSS/E license.</p>
+</section>
+<section id="cmld_frame-4"><h3><a href="#cmld_frame-4">Outputs</a></h3>
+<p>For Generate DYR, select a compatible Windows PSS/E 34, 35 or 36 installation and a compatible Python 3.9+ interpreter with pandas and openpyxl. A timeout of 0 disables the time limit. Review the source, load scope and Motor D setting, check the review box, and generate. Each job uses a new folder with SQLite snapshots, a manifest and logs. Use Open selected artifact to inspect files. Check skipped loads, warnings and coverage before validating the models in a dynamic study.</p>
+</section>
+<section id="cmld_frame-5"><h3><a href="#cmld_frame-5">Run log</a></h3>
+<p>Monitor validation and generation messages here. Stop requests cleanup of the running job.</p>
+</section>
+</details>
+<details id="perc1_frame" data-aliases="load modeling facility allocation vendor DYR">
+<summary><strong>Electronic Loads (PERC1)</strong><span>Allocate facility loads and replicate reviewed PERC1 electronic load model records.</span></summary>
+<section id="perc1_frame-1"><h3><a href="#perc1_frame-1">Study</a></h3>
+<p>Use PERC1 to prepare a facility allocation and replicate a reviewed vendor DYR record. Enter the study name, source case, target PSS/E release, provider reference and output root. Use the total MW and Mvar at the modeled load boundary, excluding separately modeled losses. Derive IT and cooling shares from study data. PUE measures energy and does not establish the split at an operating point. Save setup stores the draft.</p>
+</section>
+<section id="perc1_frame-2"><h3><a href="#perc1_frame-2">Reference parameters</a></h3>
+<p>Find a parameter by name or group, select it, enter the reviewed value and choose Apply value. These source-labeled worksheet fields start blank and appear in the reference plan. The worksheet does not map its values to PSS/E CON positions or change the vendor template.</p>
+</section>
+<section id="perc1_frame-3"><h3><a href="#perc1_frame-3">Facility allocation</a></h3>
+<p>Import an allocation CSV or edit the rows under the supplied header. Give each component a distinct bus/load ID already in the SAV. Use Check allocation and reconcile the component MW and Mvar to the Study totals. Create or split loads separately in the case if needed. Assign only one dynamic model to each load.</p>
+<p>Allowed roles are IT_UPS, COOLING_VFD, COOLING_MOTOR, AUXILIARY, OTHER. Allowed models are PERC1, PERC2, CMLD, STATIC, EXTERNAL.</p>
+</section>
+<section id="perc1_frame-4"><h3><a href="#perc1_frame-4">Vendor DYR</a></h3>
+<p>Import one vendor-reviewed record for PERC1. Preview replicated records substitutes the bus and load ID for each allocation row assigned to PERC1 and retains the remaining template text. Verify the header, constants, model mapping, DLL and target PSS/E release against the provider&#x27;s specifications before checking the review box and choosing Export template DYR.</p>
+</section>
+<section id="perc1_frame-5"><h3><a href="#perc1_frame-5">Research &amp; limits</a></h3>
+<p>Use Model reference and Version evidence for the published model definitions. Review IT/UPS, converter-fed cooling, direct-connected motors and auxiliaries according to their electrical behavior. A CMLD electronic fraction has different recovery behavior from a detailed UPS model. Check P/Q, model duplication, initialization, flat runs and response to repeated disturbances against site or OEM data. Evaluate fast converter interactions in EMT when appropriate.</p>
+<p>Reference authoring only; these table fields are not verified PSS/E CON positions or DYR syntax.</p>
+<p>Tramp specifies the reconnection ramp duration; do not apply the PERC2 loading-factor scaling.</p>
+<p>Frecon may exceed one; recovery may therefore exceed the initially connected load.</p>
+<p>The help prose and 2026-02-11 PowerWorld release notes differ on stand-alone QPratio initialization; the release notes describe QPratio with IqExtra. Verify reactive initialization in the target implementation.</p>
+<p>The documented PowerWorld Tt floor is four simulation time steps; no time step is selected or substituted here.</p>
+</section>
+<section id="perc1_frame-6"><h3><a href="#perc1_frame-6">Review / log</a></h3>
+<p>Choose Validate plan to check the entered data, then read individual findings in Review / log. Export reference plan saves the worksheet and allocation evidence. Open last outputs takes you to the latest export. Simulation and model validation take place in the target study environment.</p>
+</section>
+</details>
+<details id="perc2_frame" data-aliases="load modeling facility allocation vendor DYR">
+<summary><strong>Electronic Loads (PERC2)</strong><span>Allocate facility loads and replicate reviewed PERC2 electronic load model records.</span></summary>
+<section id="perc2_frame-1"><h3><a href="#perc2_frame-1">Study</a></h3>
+<p>Use PERC2 to prepare a facility allocation and replicate a reviewed vendor DYR record. Enter the study name, source case, target PSS/E release, provider reference and output root. Use the total MW and Mvar at the modeled load boundary, excluding separately modeled losses. Derive IT and cooling shares from study data. PUE measures energy and does not establish the split at an operating point. Save setup stores the draft.</p>
+</section>
+<section id="perc2_frame-2"><h3><a href="#perc2_frame-2">Reference parameters</a></h3>
+<p>Find a parameter by name or group, select it, enter the reviewed value and choose Apply value. These source-labeled worksheet fields start blank and appear in the reference plan. The worksheet does not map its values to PSS/E CON positions or change the vendor template.</p>
+</section>
+<section id="perc2_frame-3"><h3><a href="#perc2_frame-3">Facility allocation</a></h3>
+<p>Import an allocation CSV or edit the rows under the supplied header. Give each component a distinct bus/load ID already in the SAV. Use Check allocation and reconcile the component MW and Mvar to the Study totals. Create or split loads separately in the case if needed. Assign only one dynamic model to each load.</p>
+<p>Allowed roles are IT_UPS, COOLING_VFD, COOLING_MOTOR, AUXILIARY, OTHER. Allowed models are PERC1, PERC2, CMLD, STATIC, EXTERNAL.</p>
+</section>
+<section id="perc2_frame-4"><h3><a href="#perc2_frame-4">Vendor DYR</a></h3>
+<p>Import one vendor-reviewed record for PERC2. Preview replicated records substitutes the bus and load ID for each allocation row assigned to PERC2 and retains the remaining template text. Verify the header, constants, model mapping, DLL and target PSS/E release against the provider&#x27;s specifications before checking the review box and choosing Export template DYR.</p>
+</section>
+<section id="perc2_frame-5"><h3><a href="#perc2_frame-5">Research &amp; limits</a></h3>
+<p>Use Model reference and Version evidence for the published model definitions. Review IT/UPS, converter-fed cooling, direct-connected motors and auxiliaries according to their electrical behavior. A CMLD electronic fraction has different recovery behavior from a detailed UPS model. Check P/Q, model duplication, initialization, flat runs and response to repeated disturbances against site or OEM data. Evaluate fast converter interactions in EMT when appropriate.</p>
+<p>Reference authoring only; the published 0–62 indices are not verified PSS/E CON/ICON positions or DYR syntax.</p>
+<p>The 2026-09-25 PowerWorld update adds six integer enable flags: zero disables the corresponding check; any nonzero integer enables it. No flag defaults are supplied here.</p>
+<p>The help table spells the long-high-voltage flag VHLflag, while the 2026-09-25 release notes use VLHflag. This reference worksheet follows the help table; no alias or PSS/E mapping is inferred.</p>
+<p>Tramp, TLrampL and TLrampH are rated-power ramp durations; PowerWorld scales each by Lfm for its internal ramp time.</p>
+<p>VHcease and VHC1–VHC4 disable their high-voltage checks when nonpositive; that rule is not documented for VHrecon.</p>
+<p>Frequency-cease operation does not reconnect; threshold and timer choices require study-specific evidence.</p>
+<p>Frecon may exceed one; recovery may therefore exceed the initially connected load.</p>
+<p>The PERC2 help describes component-dependent QPratio initialization, while PERC1 release notes document changed stand-alone behavior. Verify reactive initialization in the target implementation rather than infer it from the model family.</p>
+<p>The documented PowerWorld Tt floor is four simulation time steps; no time step is selected or substituted here.</p>
+<p>Trecon is labeled per-unit in the published parameter table, but the model description defines a time delay; this authoring schema uses seconds.</p>
+<p>Some source equations/table entries abbreviate or mistype the long-ramp names; this schema retains the published parameter names TLrampL and TLrampH.</p>
+</section>
+<section id="perc2_frame-6"><h3><a href="#perc2_frame-6">Review / log</a></h3>
+<p>Choose Validate plan to check the entered data, then read individual findings in Review / log. Export reference plan saves the worksheet and allocation evidence. Open last outputs takes you to the latest export. Simulation and model validation take place in the target study environment.</p>
+</section>
+</details>
+<details id="aldr_ufls_frame" data-aliases="load modeling underfrequency protection relay survey UFLS survey relay settings">
+<summary><strong>Load Shedding (UFLS)</strong><span>Review feeder survey data and generate underfrequency load-shedding model records.</span></summary>
+<section id="aldr_ufls_frame-1"><h3><a href="#aldr_ufls_frame-1">UFLS survey → DYR</a></h3>
+<p>Open an XLSX or CSV using Read survey. Check the selected feeder rows. Recognition excludes totals and incomplete rows, and retains hidden or filtered Excel rows for review. Formula inputs are rejected by default. To use cached values, verify the saved results correspond to the intended survey time. AELab reads the saved values without refreshing workbook links.</p>
+</section>
+<section id="aldr_ufls_frame-2"><h3><a href="#aldr_ufls_frame-2">Import settings</a></h3>
+<p>Use Show / hide import settings for custom layouts. In fraction mode, excel_percent accepts Excel percentage-formatted cells or text such as 60%, percent interprets 60 as 60%, and fraction interprets 0.6 as 60%. These survey shares are applied directly. In power mode, feeder demand in MW or kW is divided by the connected bank demand. Explicitly select the MW-ERS column when needed. For a wide stage-column CSV use the headers source_column and step.</p>
+</section>
+<section id="aldr_ufls_frame-3"><h3><a href="#aldr_ufls_frame-3">Load identities and relay settings</a></h3>
+<p>Use Bus Number and Load ID from the survey or select an ALDR, RAW or named load-list CSV. Unique station/bank matches fill empty mappings. Saved mappings take precedence. Choose Match all banks / review exceptions to resolve ambiguous or unmatched banks. Connected MW is the survey-time denominator and can stay blank when supplied by the survey column. Save the reviewed crosswalk for reuse.</p>
+</section>
+<section id="aldr_ufls_frame-4"><h3><a href="#aldr_ufls_frame-4">Survey relay models</a></h3>
+<p>Choose LDSHBL for up to three stages or LDS3BL for up to five. Built-in relay settings are editable. The three-stage frequencies come from the supplied example, and the five-stage preset uses the scheme documented in the packaged UFLS guide. The sample pickup and breaker times start at 0.5 s and 0.01667 s. A bank or survey breaker time overrides the built-in value. The survey supplies the shed percentages.</p>
+<p>For an existing reference DYR, enter comma-separated survey step labels in model-slot order. The reference must match the selected model. Its frequencies, timing and transfer-trip settings are retained as percentages are updated. For a Step settings CSV, enter frequency_hz and pickup_seconds for each step and supply breaker_seconds for each mapped load. LDS3BL also needs verified transfer-trip and shunt-shedding settings unless supplied by a reference. Verify the transfer-trip bus convention for the target release. Zero has no assumed disable meaning.</p>
+<p>Choose Preview updated DYR, then Export DYR + manifest. How to do this manually opens the detailed calculation guide.</p>
+</section>
+<section id="aldr_ufls_frame-5"><h3><a href="#aldr_ufls_frame-5">Manual relay drafts</a></h3>
+<p>Open a saved ALDR, choose a demand column, select eligible delivery points using Ctrl/Command or Shift, and choose Review selected loads. Review kW converted to MW. Explicitly exclude zero or negative demand, DER and ineligible loads. ALDR supplies the allocation and target identities. Check the case load, existing protection, target release and coordination. ALDR MW is an allocation estimate.</p>
+</section>
+<section id="aldr_ufls_frame-6"><h3><a href="#aldr_ufls_frame-6">Per-load stages</a></h3>
+<p>Choose a relay model, select a load and use New stage and Apply stage. Each percentage is a disjoint share of that load&#x27;s initial demand. LDSHBL has one shared breaker delay for up to three stages. LDS3BL supports individual delays for up to five stages and requires transfer-trip and shunt settings for the whole draft. For batch entry, use Relay CSV starter, repeat an identity for each additional stage and Import relay CSV. Reviewed imports replace only the listed loads. Choose Preview / check readiness, then Export DYR + manifest.</p>
+</section>
+</details>
+<h2>PSS/E / Studies</h2>
+<details id="accc_frame" data-aliases="run ACCC DFAX DSP parallel multiprocessing check inputs run history">
+<summary><strong>Steady State Analysis</strong><span>Run PSS/E AC contingency analysis from cases and SUB, MON and CON files using the selected study criteria.</span></summary>
+<section id="accc_frame-1"><h3><a href="#accc_frame-1">ACCC Input Files</a></h3>
+<p>Select one or more SAV cases and the subsystem (.sub), monitor (.mon) and contingency (.con) files. Select the PSS/E release for the study. In ACCC Parameters set thermal loading in percent, high and low voltage and voltage deviation in per unit, and the solver tolerance. Choose the output workbook.</p>
+</section>
+<section id="accc_frame-2"><h3><a href="#accc_frame-2">ACCC Method</a></h3>
+<p>DSP processes one case at a time. Parallel runs the native threaded method using Number of Threads and the Parallel dispatch subsystem. Check inputs lists subsystem names found in the input decks. Multiprocessing runs cases concurrently using Number of Processes.</p>
+</section>
+<section id="accc_frame-3"><h3><a href="#accc_frame-3">Check and run</a></h3>
+<p>Select Check inputs to inspect files and deck definitions. Review the locations of errors and warnings in ACCC Progress. Native DFAX check tests the selected case and decks in PSS/E. Review its native log before choosing Run ACCC Analysis. Inspect the violation tables in Steady State Results. Export ACCC Results uses the selected scope of All, Worst Only or Both. PSSE Violations Report uses the native PSS/E rating and voltage criteria. Review its criteria header when comparing outputs.</p>
+</section>
+<section id="accc_frame-4"><h3><a href="#accc_frame-4">Saved steady-state studies</a></h3>
+<p>Enter a name and choose Save setup to store editable paths, parameters and criteria. Save as new keeps a separate configuration. Choose a saved study and Load setup to reuse it. In Run history, select a run to view its setup and evidence or reopen results with its recorded criteria. Reopening results preserves the current editable setup.</p>
+</section>
+</details>
+<details id="accc_results_frame" data-aliases="ACCC results results ACCC thermal violations voltage violations voltage deviation not converged Word report">
+<summary><strong>Steady State Results</strong><span>Review thermal, voltage, voltage deviation and nonconvergence findings and export a steady-state report.</span></summary>
+<section id="accc_results_frame-1"><h3><a href="#accc_results_frame-1">Review violations</a></h3>
+<p>Run an ACCC study or reopen recorded results from Run history in Steady State Analysis. Show Worst Only displays the worst violation per monitored element. Show All restores the full list. Choose Maximize beside the filters to expand this table. Restore or Escape returns to the same view with your selection and filters. Click a heading to sort. Type words into Filter to match across columns in the same row. For example, two words can match a contingency and a branch.</p>
+<p>Choose Filter column or right-click a heading. Search keeps selected values outside the search. Use Only matches to keep just the search results, or Add matches to include more values. Numeric range includes both limits and uses the numbers as displayed. Leave either bound blank for a one-sided filter. Choose Apply. Clear filters resets the text and all column filters.</p>
+<p>Use Copy to take selected rows or the filtered table with headings in the current order. Ctrl+C (Command+C on macOS) copies selected rows, or the filtered table if none are selected. Table filters only affect the view and clipboard. Study exports have their own scope.</p>
+</section>
+<section id="accc_results_frame-2"><h3><a href="#accc_results_frame-2">Thermal Violations</a></h3>
+<p>Review branch loading (%) alongside the flow and rating in MVA for each contingency. Multi-case tables show each case’s own rating, flow and loading. Blank groups mean there was no reported row for that case. Check the run evidence for the reason. The highest loading identifies the worst thermal violation per branch.</p>
+</section>
+<section id="accc_results_frame-3"><h3><a href="#accc_results_frame-3">Voltage Violations</a></h3>
+<p>Compare bus voltages in per unit with the recorded limits. Worst voltage is ranked by the magnitude of the limit violation.</p>
+</section>
+<section id="accc_results_frame-4"><h3><a href="#accc_results_frame-4">Voltage Deviation Violations</a></h3>
+<p>Compare the base and contingency voltages at a bus. Worst deviation is ranked by absolute voltage change.</p>
+</section>
+<section id="accc_results_frame-5"><h3><a href="#accc_results_frame-5">Not Converged</a></h3>
+<p>Inspect contingency names and solution statuses separately from converged violations. Refer to the native study output for the failing case.</p>
+</section>
+<section id="accc-report"><h3><a href="#accc-report">Word Report</a></h3>
+<p>Open Word Report… to capture the results currently on display. The report uses the criteria recorded with the study. In Study overview, enter the scope and author. In Assumptions, Cases and changes, Methods and conclusions, and Recommendations, record your interpretations and their evidence. Document applied changes from the study record, including whether a draft IDV was actually applied. Use Add row or Update selected to keep a table edit.</p>
+<p>Use Save report inputs… to reuse your entries and Load report inputs… to retrieve them. Save blank Word template… creates a template. Export Word report… includes the captured evidence. Loading another run in AELab does not change the open report&#x27;s snapshot.</p>
+<p>Review the findings by case, the base solution and voltage extremes, thermal loading, voltage deviation and unsolved contingencies. Identify reference and project cases explicitly. For each project change give the studied case, affected equipment, before and after values, application status and supporting record. An ACCC base solution alone cannot identify a pre-project case. For chat export, see Run a study from chat.</p>
+</section>
+</details>
+<details id="accc_compare_frame" data-aliases="automation &amp; qa Result Visualization &amp; Comparison case comparison">
+<summary><strong>ACCC Result Comparison</strong><span>Compare exported ACCC results across scenarios to find new, changed and resolved violations.</span></summary>
+<section id="accc_compare_frame-1"><h3><a href="#accc_compare_frame-1">Select results</a></h3>
+<p>Choose contingency_results.xlsx, a single ACCC CSV, or a folder containing matching thermal, voltage, voltageDeviations and NotConverged CSV exports. Choose the output folder, enter a dashboard title and set the thermal (%) and low-voltage flags. To compare a single AELab CSV export, select one category file. AELab finds the other categories with the same timestamp and single- or multi-case format. A folder can combine multiple runs.</p>
+</section>
+<section id="accc_compare_frame-2"><h3><a href="#accc_compare_frame-2">Generate Comparison</a></h3>
+<p>Generate Comparison reads the exports and counts violations by case. Open Dashboard displays the resulting report. Open Output Folder shows the summary, detail and upgrade recommendation CSVs along with the dashboard and Office exports.</p>
+</section>
+</details>
+<details id="flat_start_frame" data-aliases="flat start flatstart case preparation and validation zero disturbance">
+<summary><strong>Flat Start &amp; Validation</strong><span>Prepare and validate the dynamic case and matching snapshot before running disturbances.</span></summary>
+<section id="flat_start_frame-1"><h3><a href="#flat_start_frame-1">Flat Start &amp; Validation</a></h3>
+<p>1. Use Discover configs to search a scenario folder or its parent for config.ini or case.ini. For a new study, use New Config in the scenario folder beside CASEs and DYRs. Select the SAV under Seed case.</p>
+<p>2. Choose a Python executable compatible with the licensed PSS/E installation. Pick a detected version tag or type the required tag.</p>
+<p>3. Fill from folder reads nearby case and shared files. In Configuration Review / Resolved Plan, verify the sources and the case, engine, reference machine and simulation fields.</p>
+<p>4. Select the ordered stages. Enable Step 3 only if the study-adjustment inputs exist.</p>
+<p>5. Save and run Preflight. Resolve any missing input or artifact dependencies.</p>
+<p>6. Run Flat Start prepares the converted case and snapshot. The optional stages run a zero-disturbance simulation, measure maximum deviations and generate an interactive AutoPlot dashboard. Follow stage markers in Live Run Log. Open Dashboard shows generated plots. Use Prepared Case transfers the verified SAV/SNP and preparation settings to Dynamic Simulator.</p>
+<p>If discovery finds no configuration, check the scenario folder. A legacy BAT launcher alone is insufficient. The Flat-start driver must accept a separate INI for each stage. Check the case prefix and resolved paths before running. Preflight saves your edits.</p>
+<p>Step 1 uses the seed SAV and generator workbook to produce the _GENS.sav case. Step 2 needs that case and the GNET bus file. It writes the nonconverted SAV, converted SAV and snapshot. Select Step 2 in the same run as Step 3 because adjustments can replace the converted case and snapshot.</p>
+<p>Use Open Case Folder to compare MaxDeviations.txt with the flat-run log and recorded traces. Check unexpected drift during the undisturbed run against your study criteria. Maximum Deviations and Interactive AutoPlot need an existing flat OUT if you skip Flat Simulation. Use Prepared Case is available only after a successful run produces a fresh converted SAV and SNP. A plot-only run cannot enable that handoff.</p>
+</section>
+</details>
+<details id="fault_simulation_frame" data-aliases="dynamic fault single fault fault simulations">
+<summary><strong>Fault Simulation</strong><span>Apply a single fault to one case and DYR and record the response in an OUT file.</span></summary>
+<section id="fault_simulation_frame-1"><h3><a href="#fault_simulation_frame-1">Fault Simulation</a></h3>
+<p>1. Select exactly one source SAV and its matching DYR. Choose an output filename ending in .out or .outx. The derived SAV and SNP names are optional. Each run creates a new aelab_fault_ folder under the selected output parent.</p>
+<p>2. Enter the fault bus and times in seconds. Fault Duration is the interval from application to clearing. A fault starting at 1.0 s and lasting 0.1 s clears at 1.1 s. Total Simulation Time must reach clearing. Allow extra time to observe recovery.</p>
+<p>3. Check DIST_3PHASE_BUS_FAULT in the installed API manual for the selected PSS/E version. UNITS determines the meaning of VALUES(1) and VALUES(2). AELab passes these arguments and BASEKV directly to node 0 without impedance conversion. Confirm your review again if you change a native argument or the PSS/E version.</p>
+<p>4. Choose Enable Auto-Plotting if desired, then Run Dynamic Analysis. Watch Dynamic Progress. If the base power flow fails to converge, resolve that issue before rerunning. Stop Analysis takes effect between native calls.</p>
+<p>5. The completed run opens Fault Simulation → Results. Return to Study to use View Dynamic Results. In View Dynamic Results, enter 1 for the file summary, 2 to regenerate plots, 3 to open the output or 4 to inspect channel labels and recorded time range. Compare traces before, during and after the fault against your study criteria. For a failed or cancelled run, inspect fault_run.json in the logged run folder for the last API calls, observed time and source-case restoration status. Treat any remaining output as partial.</p>
+</section>
+</details>
+<details id="fault_results_frame" data-aliases="fault results fault simulation results">
+<summary><strong>Fault Summary</strong><span>Review the most recent single-fault response and its recorded summary.</span></summary>
+<section id="fault_results_frame-1"><h3><a href="#fault_results_frame-1">Fault Summary</a></h3>
+<p>Starting a new Fault Simulation clears the previous summary. If Results stays blank, check the fault log for a stop or error. For batch events, use IDV Pass-Fail.</p>
+<p>Compare the bus, fault interval and recorded time range. The dyntools preview lists up to ten channel IDs and five labels containing the bus number. Confirm the exact bus in Dynamic Simulator → Results → OUT Channels. To rebuild plots, choose View Dynamic Results in Fault Simulation and enter 2.</p>
+</section>
+</details>
+<details id="dynamic_frame" data-aliases="Dynamic Stability Analysis IDV runner Python events DYR &amp; scripts Case, models &amp; runtime Case &amp; runtime Pre-start scripts Add DYR AutoPlot snapshot study history run dashboard dynamic assessment">
+<summary><strong>Dynamic Simulator</strong><span>Run batches of IDV or supported Python events with a converted case, snapshot, model additions and limits.</span></summary>
+<section id="dynamic_frame-1"><h3><a href="#dynamic_frame-1">Dynamic Simulator</a></h3>
+<p>Start with one known event. Before you run a large batch, check that the case, models, channels and criteria give you the evidence you need.</p>
+<p>1. Choose New for a separate study, or Duplicate to keep the original setup. If you just prepared the case in Flat Start &amp; Validation, choose Use Prepared Case there.</p>
+<p>2. In Setup → Case, models &amp; runtime, verify the converted SAV, snapshot, original SAV, event folder, Python and PSS/E version. Check the channel source. Use Add DYR… and Add script… to add files to the two lists. Check the DLL folder and the order of both lists.</p>
+<p>3. In Simulation settings, enter the reference generator bus and machine ID. Check the step size and end time. Review the output folders, assessment window and voltage limits.</p>
+<p>4. Open Contingencies, choose None, check one .idv or .py event and confirm the selected count is one. Choose Run selected. Save the study when prompted.</p>
+<p>5. In Run dashboard, double-click the event. Review Summary, Logs and Plots for that attempt. Confirm that the run reached the endpoint, expected channels exist and no required models are missing. Then check the remaining events and run the batch.</p>
+<p>Use the arrows next to the run status to move between Studies, Setup, Contingencies and Run dashboard. Going to Run dashboard only changes the view. Use Run selected or Run all to launch a batch. Review results opens the batch for analysis. Studies returns to the list of saved setups. Back and Forward at the top of AELAB revisit other workspaces.</p>
+<p>In a narrow window, Case &amp; models, Events and Run are the short labels for Case, models &amp; runtime, Contingencies and Run dashboard. Press F1 on a tab to open its instructions. For a failed run, search this manual for the phase or message, such as missing models, missing OUT or !Volt.</p>
+</section>
+<section id="dynamic_frame-2"><h3><a href="#dynamic_frame-2">Studies</a></h3>
+<p>Select a study in the toolbar to load it. To compare setups first, open Studies and highlight a name. Inspect the paths, notes, solver settings and checked events, then choose Open highlighted study. Edit active study notes applies to the study named in the toolbar.</p>
+<p>New starts an independent setup. Save names an unsaved study. Named studies save changes automatically after a short delay and reopen on startup. Check the save status before closing. Duplicate copies the setup to a new study with its own run history. Use it before changing assumptions for a sensitivity run.</p>
+<p>Export writes a JSON setup with local paths. The cases, DLLs, scripts, events and results stay in their original folders. After Import, review all paths and any executable files before running. On Windows, the default study store is %APPDATA%\AELab25\dynamic. AELAB_DYNAMIC_STUDY_DIR overrides that location.</p>
+</section>
+<section id="dynamic_frame-3"><h3><a href="#dynamic_frame-3">Case, models &amp; runtime</a></h3>
+<p>1. Browse to the converted .sav and the matching .snp from the same preparation. AELAB looks for nearby files and folders. Verify each match, particularly after switching cases. A STRT error about unconverted generators calls for checking the converted SAV/SNP pair.</p>
+<p>2. For equipment and channel assessment, supply the original case in Nonconverted case. The worker uses it to predict which equipment the contingency disconnects, then reloads the converted case for dynamics. Confirm the original and converted files describe the same network.</p>
+<p>3. Check the Model libraries folder. Use Add DYR… for load and relay models and Add script… for trusted pre-start files. The lists stack vertically on smaller screens. See DYR &amp; scripts in this manual for file order, examples and timing.</p>
+<p>4. Choose Channel setup to control what goes into the OUT file. Review the channel list on one completed run before launching the rest. See Channel setup for the three modes.</p>
+<p>5. Select the Event folder containing the .idv or .py files themselves. Choose Worker Python compatible with the installed, licensed PSS/E release. Select or type its version tag. If the worker fails before loading the case, inspect Live console for interpreter, import or license errors.</p>
+<figure><a href="assets/images/aelab/study-setup.png"><img src="assets/images/aelab/study-setup.png" loading="lazy" width="1600" height="900" alt="Select the prepared case and add the models for this study. Open full-size screenshot"></a><figcaption>Synthetic example · Select the prepared case and add the models for this study.</figcaption></figure>
+</section>
+<section id="dynamic_frame-4"><h3><a href="#dynamic_frame-4">Channel setup</a></h3>
+<p>snapshot keeps the channels already defined in the SNP. This is the new-study setting. If expected traces are missing, use Files &amp; plotting → List OUT channels to check what the worker actually recorded.</p>
+<p>default adds the legacy AELAB channel set. Verify that its case-specific buses and equipment match your network.</p>
+<p>script clears the restored plot channels and runs the selected Channel script (.py) before STRT. Selecting a file with Browse sets this mode. Include all required channels in that script. Only run trusted code. Some voltage and frequency requests for absent buses can be skipped. Check the console and skipped_channels in Result JSON.</p>
+<p>Changing a plot configuration or assessment limit cannot recover an unrecorded signal. Update the snapshot or channel script and run the event again.</p>
+</section>
+<section id="dynamic_frame-5"><h3><a href="#dynamic_frame-5">DYR &amp; scripts</a></h3>
+<p>Check which load, generator and relay models the SNP already contains. An empty DYR list can be correct for a complete snapshot. A simulation can also finish without an intended model. Confirm coverage from the preparation records and PSS/E log.</p>
+<p>1. Set Model libraries (.dll) to the folder of compatible user-model libraries. Clear the field to skip loading that folder. AELAB loads dsusr.dll first if present, followed by the other DLLs in filename order.</p>
+<p>2. Choose Add DYR… under Case, models &amp; runtime. Select one or more .dyr or .dyre files. For example, a study may need a composite load model (CMLD), underfrequency load shedding (UFLS) or undervoltage load shedding (UVLS) records. Avoid adding the same records twice.</p>
+<p>3. Choose Add script… beside the DYR list. Select trusted .idv and .py files for every attempt. Each script runs from its own folder. Python pre-start scripts execute as code with the initialized psspy module. Put event-specific disturbances in Contingencies and channel definitions in Channel setup.</p>
+<p>4. Highlight a file and use Up or Down to change the order within its list. Remove drops the reference and leaves the source file on disk. The study saves both ordered lists. Check the names and folders in the lists before running.</p>
+<p>Execution order is SAV and SNP → additional DYR files → pre-start scripts → DLLs → channels → solver and reference settings → initial measurements → STRT → event timeline. For a rejected model, see Missing models and initialization.</p>
+</section>
+<section id="dynamic_frame-6"><h3><a href="#dynamic_frame-6">Simulation settings</a></h3>
+<p>Set the normal run and crash retry independently. Both Step size (s) dropdowns accept a preset or a custom positive value in seconds. The reference bus and machine ID apply to both attempts. Use the actual generator identifier, including any letters or leading zeros.</p>
+<p>Leave Frequency filter (s) blank to calculate four times each attempt’s step. The value under each panel updates immediately. An entered filter fixes the same time constant for both attempts.</p>
+<p>½×   0.0020835 s step → 0.008334 s filter
+1×   0.004167 s step → 0.016668 s filter (default)
+2×   0.008334 s step → 0.033336 s filter
+4×   0.016668 s step → 0.066672 s filter</p>
+<p>Output interval (nplt) counts integration steps between OUT samples. With the default step and nplt of 11, the nominal spacing is 0.045837 s. Doubling the step size also doubles this spacing if nplt stays fixed. Short excursions may fall between samples. Compare the results of a representative event before changing the step for a whole study.</p>
+<p>Run simulation to (s) is an absolute end time. Blank follows the last BAT_RUN or psspy.run. The endpoint may shorten an idle tail or extend the run, but must include every event action. A 10 s endpoint cannot include an action at 10.499 s.</p>
+<p>Blank normal step, acceleration and maximum iterations inherit the snapshot settings. If both step and filter are blank, the snapshot supplies the filter too. Enabled retry fields require positive values. A retry retains the explicit frequency filter, nplt and endpoint.</p>
+<p>Restore simulation defaults sets both steps to 0.004167 s, enables one crash rerun and restores the automatic filter, nplt of 11 and 25 s endpoint. Normal acceleration is 0.2 with 99 iterations. Retry acceleration is 0.1 with 999 iterations. The reference stays unchanged. Saved studies and Flat Start handoffs can have their own values. To change only the filter to automatic, clear that field.</p>
+</section>
+<section id="dynamic_frame-7"><h3><a href="#dynamic_frame-7">Files &amp; execution</a></h3>
+<p>Set writable OUT root and Log root folders. Each run gets a new dynamic_batch_ folder under each root. Look under attempt_01/event_00001 for the first event’s first attempt. Log and OUT prefixes identify the files. Long event names may be shortened. Use the event’s Files menu to find the recorded paths.</p>
+<p>Parallel workers limits the number of simultaneous PSS/E processes. Start with one. Check available licenses and memory before increasing it. Worker timeout measures elapsed wall-clock seconds per attempt, including startup. The default is 600 seconds. Zero disables the timeout. A 25 s simulation can take several minutes of wall time.</p>
+<p>Additional attempts on failure repeats an eligible failed or crashed event with the same settings. The default is zero. The separate crash rerun runs last if eligible. See Attempts for examples.</p>
+<p>AutoPlot configuration (.ini) selects the optional Plot.ini for plotting. Leave it blank for automatic discovery. Plot browser folder controls the Open Plots shortcut. Generated plots are stored with the output they describe.</p>
+</section>
+<section id="dynamic_frame-8"><h3><a href="#dynamic_frame-8">Dynamic assessment</a></h3>
+<p>Enable Measure OUT-channel extrema and equipment losses to evaluate recorded channels and account for equipment changes. Select the matching nonconverted SAV under Case, models &amp; runtime. For a diagnostic run without this extra assessment, clear the option. The end-state voltage scan and relay log checks still apply.</p>
+<p>Window start and Window end select an inclusive interval in simulation seconds. Leave either blank to use the corresponding end of the recording. For example, start at 11 s to measure later recovery separately from a disturbance that cleared earlier. The window changes the measurements, leaving the simulation and raw OUT unchanged.</p>
+<p>Enter only the transient voltage and frequency limits required for your review. A blank limit disables that comparison. A sampled crossing can trigger REVIEW even when the final bus voltage is within limits. Use Assessment limits for final voltages.</p>
+<p>Check the frequency convention against your FREQ channel definition. For equipment losses, review the original topology and observed equipment states. Dispatch or demand drift alone does not establish a disconnection. See Channels and Losses for interpretation.</p>
+</section>
+<section id="dynamic_frame-9"><h3><a href="#dynamic_frame-9">Frequency units and sampling</a></h3>
+<p>In Dynamic assessment, enter Frequency base (Hz) or leave it blank to read the case base. This value converts channel measurements. The solver’s frequency filter is a time constant in seconds and has a separate purpose.</p>
+<p>pu_deviation uses base × (1 + recorded value). At 60 Hz, −0.01 gives 59.4 Hz.</p>
+<p>pu_absolute uses base × recorded value. At 60 Hz, 0.99 gives 59.4 Hz.</p>
+<p>hz uses the recorded value directly. raw preserves the OUT values without calculating Hz or rate of change of frequency (RoCoF). Per-unit channels also need a known base for these measurements.</p>
+<p>AELAB computes RoCoF using the change in frequency divided by the positive time between samples. Repeated timestamps provide no such interval. For a comparison, check the time step, filter, nplt and measurement window on both runs.</p>
+</section>
+<section id="dynamic_frame-10"><h3><a href="#dynamic_frame-10">Assessment limits</a></h3>
+<p>The end-state scan compares in-service buses against the low and high voltage limits in per unit. The new-study range is 0.90 to 1.05 p.u. for buses from 100 through 500 kV. Set the limits for your study. These controls do not change which channels are recorded.</p>
+<p>Enter area or zone numbers separated by commas or spaces. Blank means unrestricted. With area 33 and no zones, all eligible buses in area 33 are included. Adding zones 1, 2 restricts that set to buses also in zone 1 or 2. A warning about no matching buses calls for checking all three filters.</p>
+<p>Ignore preexisting violations compares the initial and final voltage of each bus. A bus already outside limits is omitted if its absolute voltage change is at most 0.02 p.u. With a low limit of 0.90, a change from 0.88 to 0.87 is omitted. A change from 0.84 to 0.88 remains reportable even though voltage improved. Clear the option to include all final violations in scope.</p>
+</section>
+<section id="dynamic_frame-11"><h3><a href="#dynamic_frame-11">Contingencies</a></h3>
+<p>Choose the Event folder in Setup → Case, models &amp; runtime, then Refresh event folder. The list includes .idv and .py files directly inside that folder. Refresh keeps existing checks. Type one or more words in Search events to match names or paths.</p>
+<p>A single click on a name highlights it for View event or Open location. View event shows up to one million characters as read-only text. Click the Run box, double-click the row or press Space to toggle its check. Select visible and Clear visible affect the filtered rows. All and None affect the entire inventory.</p>
+<p>Choose Maximize beside Selected only to expand the list. Restore or Escape returns to the run controls. Checking an event leaves the table at the same position. With Selected only on, unchecking the highlighted event removes it from view.</p>
+<p>Run selected includes checked events hidden by a filter. Review the hidden count, clear the search and turn on Selected only to verify the full set. Run all submits the entire inventory regardless of checks.</p>
+<p>The worker reads BAT_RUN times and supported event actions from each selected IDV. It controls STRT, solver settings and output itself. Inspect the parsed timeline in the worker console if the sequence looks wrong. A pre-start IDV applies to every event before STRT and belongs in Pre-start scripts. See Python events for .py timelines.</p>
+</section>
+<section id="dynamic_frame-12"><h3><a href="#dynamic_frame-12">Python events</a></h3>
+<p>Put Python contingency files in the Event folder. An event named trip.py and one named trip.idv have separate checkboxes, outputs and results. Keep setup utilities in another folder because Run all includes every .py file in the event inventory.</p>
+<p>AELAB reads the timeline from UTF-8 source up to 2 MiB without importing or executing the script. Use direct psspy calls, literal numbers and IDs, simple assignments and arithmetic. For example, this timeline trips a machine at 1 s and continues to 25 s. Substitute a bus and machine ID from your case.</p>
+<p>import psspy
+bus = 101
+psspy.run(0, 1.0, 75, 11, 0)
+psspy.dist_machine_trip(bus, &#x27;1&#x27;)
+psspy.run(0, 25.0, 75, 11, 0)</p>
+<p>Use option 0 and increasing absolute run times, with at least one positive time. An initial run to zero is allowed. Actions before the first run occur at zero. Actions after a run use its time in file order. Supported calls include dist_bus_fault, dist_3phase_bus_fault, dist_branch_fault, dist_3wind_fault, dist_clear_fault, dist_bus_trip, dist_machine_trip, dist_branch_trip, dist_branch_close, dist_3wind_trip and dist_3wind_close. A single psspy.set_relscn(0) or psspy.set_relscn(1) before the timeline is applied after STRT.</p>
+<p>The study supplies the case, snapshot, libraries, channel definitions, solver, nplt and output paths. Check these against the source script. AELAB skips recognized setup and logging calls in generated files. Inspect python_event_ignored_setup in the attempt’s Setup tab and compare the parsed timeline in Files → Console with the original event.</p>
+<p>Unsupported calls, conditional disturbances and event loops stop that attempt before PSS/E starts. Check the reported source line. Write out the required actions in time order. Channel and pre-start scripts run as trusted code and must be separate from selected events.</p>
+</section>
+<section id="dynamic_frame-13"><h3><a href="#dynamic_frame-13">Run dashboard</a></h3>
+<p>Use Find to match the event name, path, status or reason. The dropdown narrows the results by execution state, REVIEW or !Volt. Filtering leaves the batch running. Processed includes completed, failed, crashed and cancelled events. Queued and never-run events are excluded.</p>
+<p>Choose Maximize beside Find to use the window for the live event table. It keeps receiving updates while expanded. Select Restore or press Escape to reach Stop batch and the other controls. Study history and Studies also offer Maximize.</p>
+<p>Double-click a row for Split and drag the divider to resize the panes. Press Enter on a row for full-width Details. Table restores the event list. The selected row and search stay in place. In Details, press F1 in any tab to read about that evidence.</p>
+<p>Check for next run adds the highlighted events to the current checked set if they belong to the active inventory. Review the resulting selection in Contingencies. Plot highlighted uses the final OUT for each highlighted row. For an earlier try, open Attempts.</p>
+<p>Use Results at the top to revisit the loaded tables and Study to return. Review results loads the current batch into Results → IDV Pass-Fail in the main application. Export Excel writes the available result files for the run. A dashboard filter does not restrict that export.</p>
+<figure><a href="assets/images/aelab/study-dashboard.png"><img src="assets/images/aelab/study-dashboard.png" loading="lazy" width="1600" height="900" alt="Check simulation progress and engineering assessment independently. Open full-size screenshot"></a><figcaption>Synthetic example · Check simulation progress and engineering assessment independently.</figcaption></figure>
+</section>
+<section id="dynamic_frame-14"><h3><a href="#dynamic_frame-14">Summary</a></h3>
+<p>In Split or Details the top panel follows the selected contingency and attempt. Switch attempts under Attempts to compare retries. Show metrics expands the panel on short screens. The same values appear above Review results → IDV Pass-Fail for both event formats.</p>
+<p>Read Execution and Assessment separately. COMPLETED means the worker returned a completed result with channel output. FAILED covers reported errors and missing completion evidence. CRASHED indicates an abrupt or unexplained worker exit. Neither state alone establishes electrical instability.</p>
+<p>Green PASS means the enabled checks found no reportable issue. Red FAIL indicates a completed run with a failure such as a final voltage violation or recognized relay shedding. Amber REVIEW calls for investigating warnings, gaps in coverage, additional equipment losses or sampled excursions. Gray INCOMPLETE flags an interrupted or unverified run. UNKNOWN means there is no confirmed assessment. Check any surviving evidence separately.</p>
+<p>The Generation and Load panels separate equipment losses from initial and final operating MW. Relay shed shows the amounts identified in log records. A dash means the value is unavailable. Zero means the corresponding check reported zero. See Losses for the MW basis.</p>
+<p>Voltage &amp; frequency shows the final monitored HV and EHV ranges and saved study limits. The low and high counts reflect the preexisting-violation setting. Min Hz is the lowest recorded FREQ sample in the assessment window with a verified conversion to Hz.</p>
+<p>Compare Requested endpoint with Observed simulation time. The latter is the last time confirmed by the worker. Last OUT sample marks the end of readable traces. Wall (s) measures elapsed computer time. Use Logs to read the full reason behind a short table entry.</p>
+<figure><a href="assets/images/aelab/study-fail.png"><img src="assets/images/aelab/study-fail.png" loading="lazy" width="1600" height="900" alt="Review the failed checks and recorded trips for the selected event. Open full-size screenshot"></a><figcaption>Synthetic example · Review the failed checks and recorded trips for the selected event.</figcaption></figure>
+</section>
+<section id="dynamic_frame-15"><h3><a href="#dynamic_frame-15">Channels</a></h3>
+<p>Inspect the channel label, units, minimum and maximum and their event times. Values come from the recorded samples inside the assessment window. Tied extrema show the first occurrence. Changes are relative to the first sample in that window.</p>
+<p>A limit excursion counts samples strictly beyond the threshold. Each such sample contributes the interval until the next selected sample. The last sample adds no duration. Longest duration describes one uninterrupted excursion. Cumulative duration adds all excursions. Inspect the waveform and sample spacing before interpreting short events.</p>
+<p>If the table is empty, check Summary for channel measurement status, the selected window and OUT availability. Check Frequency units and sampling if FREQ has no Hz values.</p>
+</section>
+<section id="dynamic_frame-16"><h3><a href="#dynamic_frame-16">Losses</a></h3>
+<p>Compare the original-case topology prediction with the initial and final equipment records. Check each affected bus and equipment ID. Consequential losses are associated with the predicted contingency disconnection. Other observed losses warrant separate review. A topology prediction alone cannot establish what operated.</p>
+<p>Load accounting uses baseline MW for disconnections and nominal-load reductions. Changing operating demand or generation can also reflect voltage response or dispatch. Compare UFLS, UVLS and LAAR log records with the affected equipment. Adding relay MW to equipment loss can double-count the same action. Missing evidence leaves the quantity unknown. Open Review results for the batch tables.</p>
+</section>
+<section id="dynamic_frame-17"><h3><a href="#dynamic_frame-17">Plots</a></h3>
+<p>Select a channel type and one or more traces. The embedded preview shows up to eight selected traces on raw OUT scales. Check the displayed sample count. A reduced preview can omit points used in the full-resolution Channels measurements. FREQ may be recorded as a per-unit deviation.</p>
+<p>Open dashboard launches the saved interactive view for the active attempt. Files → Channels CSV opens the saved series when available. If no preview is available, check Logs, then use Files → Output folder to locate the OUT. An older or oversized dashboard may still open separately. See Missing OUT and partial plots for interrupted runs.</p>
+</section>
+<section id="dynamic_frame-18"><h3><a href="#dynamic_frame-18">Attempts</a></h3>
+<p>When an event ran more than once, select the attempt to inspect. Check the attempt number in the header before reading its Summary, Channels, Losses, Plots, Logs or Setup. Each attempt has separate output and log files.</p>
+<p>Ordinary retries use the original settings. After those retries, a CRASHED event can receive one fresh attempt using Rerun after crash. For example, with zero additional attempts and the crash option enabled, a crash can produce two attempts. A timeout is FAILED and can use ordinary retries only. Completed FAIL and REVIEW assessments do not trigger a retry.</p>
+<p>A retry starts from the SAV and SNP and repeats the setup files. Compare the recorded solver settings, last phase and time for each attempt. A successful retry does not explain the cause of the first failure.</p>
+</section>
+<section id="dynamic_frame-19"><h3><a href="#dynamic_frame-19">Logs</a></h3>
+<p>Start with the reason and last phase. The PSS/E log contains native initialization, solver and relay messages. The worker console contains the setup file order, parsed timeline, progress and Python errors. This pane shows the last 64 KB of each log. Choose Files → PSS/E log or Files → Console to open the full file.</p>
+<p>Refresh reloads the selected evidence. Use Files → Result JSON to inspect recorded settings, warnings and paths. For a crash, compare the last confirmed time with the next requested time in the console. A pending target does not prove the worker reached it.</p>
+</section>
+<section id="dynamic_frame-20"><h3><a href="#dynamic_frame-20">Setup</a></h3>
+<p>In event Details, Setup is the read-only record submitted at launch. Use it to check which files, thresholds and events were selected. Recorded worker settings show the attempt’s actual overrides. Empty solver slots in the worker record indicate inherited settings whose numeric snapshot values may be unknown.</p>
+<p>To edit the next run, choose the main Setup tab. To reuse the recorded values, open Study history and choose Restore run setup. Duplicate the current study first if you need to keep both configurations.</p>
+</section>
+<section id="dynamic_frame-21"><h3><a href="#dynamic_frame-21">Live console</a></h3>
+<p>Follow progress across events. With several parallel workers, use the event and attempt numbers to distinguish interleaved messages. Enable Verbose console in Files &amp; plotting before starting a batch for more detail. Clear console clears the displayed text. Saved logs remain on disk.</p>
+<p>Stop batch stops active workers and prevents queued events from starting. CANCELLED identifies a stopped attempt and NOT_RUN identifies an event never attempted. Review Study history before restarting. A stopped batch skips automatic plotting.</p>
+</section>
+<section id="dynamic_frame-22"><h3><a href="#dynamic_frame-22">Study history</a></h3>
+<p>Select a run by its UTC start time and run ID. Check how many events completed. Three actions use this record differently.</p>
+<p>Load run results reopens the dashboard and results for that batch. Double-clicking a history row does the same. The current editable setup stays unchanged. Earlier files must still be accessible at their recorded paths.</p>
+<p>Restore run setup replaces and saves the editable study settings after confirmation. Check the selected events again if the event folder has changed. The recorded run and source cases stay intact.</p>
+<p>Rerun unsuccessful offers FAILED, CRASHED, CANCELLED and NOT_RUN events using the current study settings. All those source events must still be accessible. If a file has moved, restore its path or check the available events in Contingencies and use Run selected. For a completed !Volt or REVIEW event, use Check for next run on the dashboard.</p>
+</section>
+<section id="dynamic_frame-23"><h3><a href="#dynamic_frame-23">Files &amp; plotting</a></h3>
+<p>Open Events, Open Outputs, Open Logs and Open Plots use the current study folders. For an earlier run, find the specific files in the selected event’s Details.</p>
+<p>AutoPlot completed outputs runs after the batch and uses completed OUT files. A cancelled batch skips that step. Replot loaded run uses the available completed outputs from the loaded run. Manual plotting uses the current runtime and AutoPlot configuration.</p>
+<p>Plot OUT file targets one recording. Plot OUT folder searches subfolders for .out and .outx, so a broad folder may mix studies, retries or partial files. List OUT channels shows the recorded signals. Open last generated dashboard uses the last generated AutoPlot dashboard in the current list. For a particular attempt, use its Open dashboard button.</p>
+<p>If plotting fails after a completed simulation, inspect the console, check the runtime and Plot.ini, then try plotting the existing OUT before repeating the simulation.</p>
+</section>
+<section id="dynamic_frame-24"><h3><a href="#dynamic_frame-24">Missing models and initialization</a></h3>
+<p>For NOT ACCESSIBLE or rejected model loads, open the affected attempt’s Logs. Record the model names and find the earliest related message in the full PSS/E log.</p>
+<p>1. Verify the converted SAV and SNP pairing, the intended CMLD, UFLS or UVLS records, and the DLL folder for the selected PSS/E version. Compare the loaded files and their order with a known run. Files → Result JSON lists setup_files and model_libraries when the worker recorded them.</p>
+<p>2. A missing explicitly selected file or a failed pre-start script blocks execution. A reported dyre_add or addmodellibrary rejection, or an inaccessible model message, is logged. If PSS/E can continue, the run may finish with REVIEW or an independent FAIL. A failed STRT or RUN still stops that attempt.</p>
+<p>3. For INITIAL CONDITIONS SUSPECT or NETWORK NOT CONVERGED, inspect the native log around the first occurrence. Check an undisturbed run in Flat Start &amp; Validation and repeat a single affected event after correcting the inputs. Completion alone cannot confirm the intended models participated.</p>
+</section>
+<section id="dynamic_frame-25"><h3><a href="#dynamic_frame-25">Missing OUT and partial plots</a></h3>
+<p>For a missing, empty or unchanged OUT, select the event and attempt. Compare its last phase, observed time and requested endpoint, then check Files → PSS/E log and Console.</p>
+<p>Before STRT or during INITIALIZING_DYNAMICS, a failure can leave no readable samples. Check the case and snapshot, model messages and first native error. A file with only a header cannot produce traces.</p>
+<p>During SIMULATING, the last confirmed solver time can differ from the last recorded sample. When recovery succeeds, the incomplete dashboard and CSV stop at the last intact sample shared by the channels. A hard crash can leave the OUT unreadable. Use Attempts to inspect earlier files even if a retry succeeds.</p>
+<p>After ASSESSING_RESULTS, a time of 25.0025 s satisfies a 25 s target. It does not prove the OUT was written. FINALIZING_OUTPUT checks for fresh data after PSS/E closes its files. If this step fails, check the selected channels, the attempt’s output folder and write access. Try one event with a short, writable local output path. A final bus scan may still show !Volt.</p>
+<p>Plot highlighted can open a nonempty partial OUT from a failed or crashed event with a warning. Treat a partial trace as evidence only through its last sample.</p>
+</section>
+<section id="dynamic_frame-26"><h3><a href="#dynamic_frame-26">!Volt and TRABAJO comparisons</a></h3>
+<p>1. Filter Run dashboard by !Volt. The number in parentheses counts reportable final bus violations. Open Review results → IDV Voltage Violations to identify the buses, directions and per-unit values. A transient dip in Plots alone does not create this flag.</p>
+<p>2. To compare with TRABAJO, use the same case, SNP, PSS/E version, model libraries, DYR additions, scripts, reference machine, channel definitions and event timeline. Compare the actual attempt’s step, acceleration, iteration limit, filter, nplt and endpoint. Check whether either program retried the event.</p>
+<p>3. Match the kV and voltage ranges, area and zone restrictions, and the handling of preexisting violations. Check that both runs reached the endpoint. Compare bus by bus before relying on a matching count. If the outcomes still differ, retain both logs and the recorded setup for review.</p>
+</section>
+</details>
+<details id="dynamic_results_frame" data-aliases="Dynamic Stability Analysis Results Simulator results IDV pass-fail voltage violations load loss channel extrema equipment losses OUT channels Word report">
+<summary><strong>Dynamic Stability Results</strong><span>Review event completion, voltage, channels, trips and load shedding. Export a stability report.</span></summary>
+<section id="dynamic_results_frame-1"><h3><a href="#dynamic_results_frame-1">IDV Pass-Fail</a></h3>
+<p>1. Review results in Dynamic Simulator replaces the tables with the current batch. Load Result Files adds individual *_dynamic_result.json files. Load Result Folder also searches subfolders. The IDV tabs cover .idv and .py events. Select a row to update the top panel. Use Result File to distinguish events with identical names.</p>
+<p>2. Sort by Status and read Reason. Green PASS covers the enabled checks. Red FAIL flags a completed run with reportable voltage violations or relay shedding. Amber REVIEW flags warnings, lost equipment or sampled limit crossings. For gray INCOMPLETE or UNKNOWN, inspect Run dashboard → Attempts and Logs before interpreting the available values.</p>
+<p>3. Select a row and choose Open assessment dashboard for saved plots. If unavailable, check the OUT path and try OUT Channels. Partial traces cover only recorded samples.</p>
+<p>4. Export Excel writes all loaded results, including voltage violations, load loss and Criteria. Channel, equipment and assessment sheets appear when at least one loaded run enabled dynamic assessment.</p>
+</section>
+<section id="dynamic_results_frame-2"><h3><a href="#dynamic_results_frame-2">Reading the contingency metrics</a></h3>
+<p>Select an event on IDV Pass-Fail. On short screens choose Show metrics. A dash or blank indicates missing evidence. The panel reads the saved result, so changes to today&#x27;s settings leave the recorded verdict and limits unchanged.</p>
+<p>NC Gen MW is the baseline output of generators observed disconnected beyond the predicted contingency loss. NC Load MW covers additional disconnections or nominal load reductions. For example, if observed generator losses total 180 MW and the topology analysis explains 25 MW, Nonconseq. trips shows 155 MW. A drop in operating generation alone cannot establish a trip. Look up each machine on Equipment losses. A temporary trip followed by restoration may be absent from the final inventory.</p>
+<p>For these equipment measurements, enable Measure OUT-channel extrema and equipment losses in Setup → Dynamic assessment and supply the matching nonconverted SAV in Case, models &amp; runtime. Without that assessment the older load-loss columns can reflect demand changes.</p>
+<p>UVLS and UFLS are under-voltage and under-frequency load shedding recognized in the PSS/E log. Firm shed combines those two categories when recorded. LAAR is shown separately. A 4 MW UVLS record and a 6 MW UFLS record give 10 MW of firm shedding. If the same load appears on Equipment losses, adding those 10 MW again would double-count it. See IDV Load Loss for relay times and IDs. Zero indicates no recognized MW in that scan.</p>
+<p>Limits (pu) shows the study’s saved low and high thresholds. A final HV minimum of 0.9282 p.u. falls below 0.95 but exceeds 0.90. Check IDV Voltage Violations for reportable buses after the baseline comparison. Min Hz uses sampled frequency channels in the assessment window.</p>
+</section>
+<section id="dynamic_results_frame-3"><h3><a href="#dynamic_results_frame-3">IDV Voltage Violations</a></h3>
+<p>Filter by IDV or bus to investigate a !Volt flag. Sort Severity (p.u.) to find the largest deviation beyond a limit. A final voltage of 0.88 against a low limit of 0.90 gives a severity of 0.02 p.u.</p>
+<p>The final scan checks in-service buses matching the kV range and each active area and zone filter. Ignore preexisting omits existing violations within the recorded voltage-change tolerance. For an empty table, check the Criteria sheet and run coverage. For a temporary dip, check Channel extrema.</p>
+<p>Filter searches across columns. Use Filter column for specific values or an inclusive numeric range. Copy takes selected rows or the filtered table. Clear filters restores all rows.</p>
+</section>
+<section id="dynamic_results_frame-4"><h3><a href="#dynamic_results_frame-4">IDV Load Loss</a></h3>
+<p>Filter by IDV, then sort Time (s). Compare Before Load MW and After Load MW with IDV Actions. The change can include voltage-dependent demand.</p>
+<p>Filter Record Type to Relay Log. Check the category, bus, load ID, MW and event time against the PSS/E log. Adding relay shedding to equipment losses may double-count the same MW.</p>
+</section>
+<section id="dynamic_results_frame-5"><h3><a href="#dynamic_results_frame-5">Channel extrema</a></h3>
+<p>Check Units and Window (s) before comparing minima, maxima and their times. Max abs change uses the first selected sample as its reference. Peaks between samples can go undetected.</p>
+<p>Low and high durations total the intervals outside configured limits. Each sample holds until the next timestamp. A crossing at the last sample contributes zero seconds. See Details for the longest excursion and sample count.</p>
+<p>RoCoF measures frequency change per second between adjacent samples with increasing time. For Raw values, check the frequency convention and base in Dynamic assessment.</p>
+</section>
+<section id="dynamic_results_frame-6"><h3><a href="#dynamic_results_frame-6">Equipment losses</a></h3>
+<p>Filter by IDV and check the Assessment status row for gaps. Match each device by Kind, Bus and ID. Compare its initial and final service state, Baseline MW and Lost MW. The assessment values disconnections and nominal load reductions using the original case.</p>
+<p>Compare Predicted loss MW with observed loss. Consequential MW is the portion explained by the predicted topology change. Investigate Nonconsequential MW using Scope, Evidence and the event log. A temporary trip restored before the final inventory may be absent here.</p>
+</section>
+<section id="dynamic_results_frame-7"><h3><a href="#dynamic_results_frame-7">Assessment summary</a></h3>
+<p>Filter by IDV. Check Simulation coverage, Channel measurements, Topology assessment and Equipment accounting when available. Read Evidence and Assessment issue rows for gaps. A blank MW value means the value is unavailable.</p>
+<p>For an unexpected result, compare the recorded SAV, SNP, pre-start inputs, channel script and PSS/E runtime across runs. For inaccessible models, check the DYR files and DLL folder against the worker log. Interpret angle spread only for channels sharing a reference. The recorded measurements alone cannot establish system stability.</p>
+</section>
+<section id="dynamic_results_frame-8"><h3><a href="#dynamic_results_frame-8">OUT Channels</a></h3>
+<p>1. Select a row on IDV Pass-Fail, verify the path here and click Load Channels. Browse OUT opens an .out or .outx file directly. Reload channels whenever the path changes.</p>
+<p>2. Filter by name or type, select channel rows and choose Export Selected CSV. The CSV contains time in seconds and selected series in recorded units across the available file.</p>
+<p>3. If loading fails, check the file path and PSS/E runtime for compatible dyntools. Summary rows can still load from JSON when the OUT is missing.</p>
+</section>
+<section id="stability-report"><h3><a href="#stability-report">Word Report</a></h3>
+<p>Finish or stop the active dynamic run. On IDV Pass-Fail, choose Word Report… to capture all loaded event results, including rows hidden by filters. Later changes to the tables leave that snapshot unchanged.</p>
+<p>Enter the scope and author in Study overview. Document assumptions, incomplete attempts, model warnings and supporting evidence. Use Add row or Update selected to keep table edits. Save report inputs… preserves your entries for reuse. Choose Export Word report… to create the document with the captured evidence. Save blank Word template… gives you an editable outline.</p>
+<p>Use the first-page counts to check loaded outcomes. Compare the setup file history, timed event actions, endpoint voltage ranges and relay observations with the run logs. Record permanent project changes separately by case. Keep missing MW observations distinct from measured zeroes. Reconcile loaded results against the expected event list before drawing conclusions. For chat export, see Run a study from chat.</p>
+</section>
+</details>
+<h2>PSS/E / Model Checks &amp; Tests</h2>
+<details id="model_validation_frame" data-aliases="automation &amp; qa Model QA &amp; Validation">
+<summary><strong>Case Checks (QA)</strong><span>Run selected network and equipment checks on RAW, RAWX or SAV cases.</span></summary>
+<section id="model_validation_frame-1"><h3><a href="#model_validation_frame-1">Case Scope</a></h3>
+<p>Browse for one or more RAW, RAWX or SAV cases. Leave Area numbers blank to check all areas, or enter area numbers separated by spaces or commas. For Non-POI remote buses, enter individual bus numbers or inclusive ranges such as 70000-70999.</p>
+</section>
+<section id="model_validation_frame-2"><h3><a href="#model_validation_frame-2">Validation Checklist</a></h3>
+<p>Use Defaults, Select All or Clear to set the checklist, then adjust individual checks under Case Health, Topology and Bus Data, Load and Shunt Data, Remote Controls or Optional Performance. Choose Run Validation and monitor Validation Log. View Results opens Case Check Results. Export Excel saves the findings.</p>
+</section>
+</details>
+<details id="model_validation_results_frame" data-aliases="Model QA &amp; Validation Results case checks results findings">
+<summary><strong>Case Check Results</strong><span>Check QA coverage, inspect findings by case and review unsuccessful checks.</span></summary>
+<section id="model_validation_results_frame-1"><h3><a href="#model_validation_results_frame-1">Summary</a></h3>
+<p>Run the selected checks in Case Checks (QA) and open View Results. Review the status, finding count and message for each case and check. Export Excel writes the validation results. Choose Maximize beside the filters to expand this table. Restore or Escape returns to the same view with your selection and filters. Click a heading to sort. Type words into Filter to match across columns in the same row. For example, two words can match a contingency and a branch.</p>
+<p>Choose Filter column or right-click a heading. Search keeps selected values outside the search. Use Only matches to keep just the search results, or Add matches to include more values. Numeric range includes both limits and uses the numbers as displayed. Leave either bound blank for a one-sided filter. Choose Apply. Clear filters resets the text and all column filters.</p>
+<p>Use Copy to take selected rows or the filtered table with headings in the current order. Ctrl+C (Command+C on macOS) copies selected rows, or the filtered table if none are selected. Table filters only affect the view and clipboard. Study exports have their own scope.</p>
+</section>
+<section id="model_validation_results_frame-2"><h3><a href="#model_validation_results_frame-2">Findings</a></h3>
+<p>Inspect each finding by severity, case, check and location. Use Message and Details to identify the affected data before revising a case and rerunning validation.</p>
+</section>
+</details>
+<details id="dmview_frame" data-aliases="automation &amp; qa dynamic model validation channel overlays">
+<summary><strong>DMView Model Tests</strong><span>Run DMView model tests on PSS/E cases and review their outputs.</span></summary>
+<section id="dmview_frame-1"><h3><a href="#dmview_frame-1">Configure &amp; run tests</a></h3>
+<p>Select the DMView toolkit, output parent, compatible Python and case input folder. Enter case filenames relative to that input folder. To build a flat start, supply a nonconverted SAV or RAW and its DYR. For an existing flat start, supply converted SAV and SNP. List required model files including DLLs, one per line. The case must contain the plant, POI and suitable infinite-bus arrangement.</p>
+<p>Set the PSS/E release and integration step. Optional dispatch and POI_PF overrides apply only when entered. Use the signed POI_PF fraction convention in the selected DMView manual to determine P/Q flow direction. FS takes a duration in seconds. VOLT, FREQ and VOLTFREQ use the actual profile data. Inspect the waveform and governing test requirements. FAULT requires fault duration. Use the release manual for other test values.</p>
+<p>Use Find profiles and Add test to build the sequence. Prepare test run creates a new working copy. Run model tests starts the native tool. Inspect Run results for logs and measured responses. Save recipe… and Open recipe… reuse test inputs.</p>
+</section>
+<section id="dmview_frame-2"><h3><a href="#dmview_frame-2">Existing project</a></h3>
+<p>Choose the DMView toolkit, its saved project INI, a compatible 64-bit python.exe and a parent folder. The INI selects the tests and PSS/E release independently of the AELab toolbar. Review preparation, prepare a new copy, then launch the DMView console on Windows with a compatible licensed installation. The external console can continue after AELab closes. Use Publisher instructions / releases to check compatibility. The repository example in dmviwe/DMView 3.0 includes a wrapper that requires Python 3.7–3.9 and its manual specifies 64-bit Python and PSS/E 35. Workflow shortcuts open related workspaces where you select each study’s inputs.</p>
+</section>
+<section id="dmview_frame-3"><h3><a href="#dmview_frame-3">Release references</a></h3>
+<p>The publisher’s October 2026 listing identified DMView 3.4(final), dated February 2026, with PSS/E 35/36 support. Use Publisher instructions / releases on Existing project for the requirements of the toolkit you are running.</p>
+</section>
+<section id="dmview_frame-4"><h3><a href="#dmview_frame-4">Run results</a></h3>
+<p>Select a Prepared run folder and choose Refresh outputs. Pick a recorded log and use Preview selected log to inspect the native run. Select an output and choose Use as left trace or Use as right trace to open it in Overlay &amp; compare results. Assess the model against the test requirements using its settings and measured responses. A successful process exit or an output file alone provides no model-quality verdict.</p>
+</section>
+<section id="dmview_frame-5"><h3><a href="#dmview_frame-5">Overlay &amp; compare results</a></h3>
+<p>For each side, choose the format, browse to the output and select Load channels. CSV requires time in seconds in the first column. PSS/E OUT requires compatible dyntools. For legacy PSCAD output, select the .inf with its matching .out files. Convert .psout in PSCAD first.</p>
+<p>Choose comparable channels and document their quantity, location, representation, units, operating point and base. Specify any differences in phase, RMS, filtering or test conditions. Apply unit and sign conversions explicitly. The plotted value is the source value times the multiplier plus the offset. The time shift is added to source time.</p>
+<p>Set the maximum interpolation gap and confirm measurement matching. Blank window endpoints use the signals’ common coverage. Metrics use linear interpolation on the union of both sample clocks within that window. RMSE weights each sample equally. Raw curves preserve repeated event times. Keeping the last repeated value drops earlier values from metrics and can smear a change across the preceding interval. An optional absolute tolerance evaluates only the selected channels.</p>
+<p>Compare / plot overlay opens a temporary offline preview. Export comparison bundle creates a folder with the interactive plot, a PNG, aligned CSV, both transformed raw traces and a JSON record of the source hashes and settings. Reload channels after modifying either source file. Save recipe… and Open recipe… reuse the comparison settings.</p>
+</section>
+</details>
+<h2>TARA / Case Preparation</h2>
+<details id="tara_case_preparation_frame" data-aliases="workflows compare cases apply INCH build INCH case diagnostics">
+<summary><strong>INCH Setup</strong><span>Compare cases, build INCH changes and apply ordered changes for TARA studies.</span></summary>
+<section id="tara_case_preparation_frame-1"><h3><a href="#tara_case_preparation_frame-1">Compare Cases → INCH</a></h3>
+<p>Select the source and target RAW or EPC cases, their versions, an output folder and prefix. Generate INCH Files writes both the forward and reverse transformations. Use Apply and recompare forward transform to check the forward result. Compare uses unsolved equipment data. The optional solve checks are informational only. They cannot block the transform, do not collect warnings, and Compare does not request or publish its own TARA log. Use Case Diagnostics to investigate warnings.</p>
+<p>These operations require the licensed Windows TARA / PyPowerGEM runtime. Source cases are read-only. Choose a new output path or enable Overwrite to replace an existing output.</p>
+</section>
+<section id="tara_case_preparation_frame-2"><h3><a href="#tara_case_preparation_frame-2">Apply INCH → New Case</a></h3>
+<p>Choose the base case and output case. Add the INCH files and use Move Up or Move Down to set their application order, top to bottom. Choose when to solve, whether convergence is required before saving, and whether to reopen the saved case. Select Apply Stack and Save and check the Apply Log.</p>
+</section>
+<section id="tara_case_preparation_frame-3"><h3><a href="#tara_case_preparation_frame-3">Build INCH from Inputs</a></h3>
+<p>Choose a reference case and output INCH. Select existing equipment, supply its identifiers, choose a property and enter the new value. Add to Review Queue stages a MODIFY operation. Check the order, then select Generate Reviewed INCH. AELab reads current values from the reference case and records them with the queue in the manifest. Enable Replay and verify generated INCH to check the result.</p>
+</section>
+<section id="tara_case_preparation_frame-4"><h3><a href="#tara_case_preparation_frame-4">Case Diagnostics</a></h3>
+<p>Select a RAW or EPC case and its version. Enable the solve option if you need a convergence check, then select Inspect Case. Review the warning records and Diagnostics Log. Export Diagnostics CSV saves the diagnostic records.</p>
+</section>
+</details>
+<h2>TARA / Studies</h2>
+<details id="tara_powergem_ca_frame" data-aliases="workflows TARA CA SCD setup case matching plan review PyPowerGEM">
+<summary><strong>Steady State Analysis</strong><span>Plan and run TARA PowerGEM contingency jobs with explicit monitoring and exclusion files.</span></summary>
+<section id="tara_powergem_ca_frame-1"><h3><a href="#tara_powergem_ca_frame-1">Setup &amp; Run</a></h3>
+<p>Choose the study root, subsystem (SUB), monitoring (MON), exclusions (EXC), TARAViewer options CSV, TARA executable, output root and run name. Use letters, numbers, underscores and hyphens in the run name. Scan Study Root lists the RAW cases. Enable the contingency profiles, assign their decks, choose the CA type and core count, then Build Plan. Prepare TARA Scripts writes jobs for review. Select Actually run licensed TARA to execute them.</p>
+<p>The approved study process and TARA options supply the voltage, rating, dispatch, convergence and selection criteria. P3 and P6 require an allowed system-adjustment state between the two events. A successful run alone cannot establish TPL-001-5.1 compliance.</p>
+</section>
+<section id="tara_powergem_ca_frame-2"><h3><a href="#tara_powergem_ca_frame-2">Case matching</a></h3>
+<p>To match decks by case, select Match each RAW case to its SSWG scenario folder under and choose the parent folder. Each case needs one exact &lt;cycle&gt;SSWG_&lt;year&gt;_&lt;scenario&gt; folder. Select the N-1 family subsets P1s, P2s, P4s, P5s, or P7s. For example, P1s uses N-1_P1s_study.con. For P3, P6, ERCOT2 or ERCOT3, the matching files are N-1-1_&lt;profile&gt;-1st_study.con (Event 1 / L1) and N-1-1_&lt;profile&gt;-2nd_study.con (Event 2 / CON). The individual deck fields are disabled in matching mode. Missing or duplicate matches stop planning. In reference names, P1p1 denotes P1.1.</p>
+</section>
+<section id="tara_powergem_ca_frame-3"><h3><a href="#tara_powergem_ca_frame-3">Plan Review</a></h3>
+<p>Review each planned case, profile, contingency deck, count and output path before proceeding. N-1-1 candidate counts are upper bounds before exclusions, islanding and convergence screening. Use Export TARA CSV or Print Plan to keep a copy. Check the TARA CA Log for job outcomes.</p>
+</section>
+<section id="tara_powergem_ca_frame-4"><h3><a href="#tara_powergem_ca_frame-4">SCD Setup &amp; Run</a></h3>
+<p>Set up the CA inputs first. SCD inherits the study root, SUB, MON, EXC, enabled profiles and deck pairs, executable and output selections. Enable only P3, P6, ERCOT2 or ERCOT3 for SCD. Supply the generation-side options CSV and, for P6, the separate load-enabled options CSV. Read SUB or enter the exact generator subsystem name. Choose the solution, AC verification and cores, then Build SCD Plan.</p>
+</section>
+<section id="tara_powergem_ca_frame-5"><h3><a href="#tara_powergem_ca_frame-5">SCD Plan Review</a></h3>
+<p>Verify the case, profile, variant, options file, audited load eligibility, deck order and output in each frozen row. P3, ERCOT2 and ERCOT3 use generation-side adjustments with load adjustment disabled. P6 plans both that baseline and a generation-plus-load variant. The options CSV determines eligible load. NOT_EVALUATED rows represent planned work. Use Prepare SCD Scripts or enable licensed execution, then inspect actual results to assess constraint relief or load shedding.</p>
+</section>
+</details>
+<details id="tara_ca_results_frame" data-aliases="TARA CA results TARAViewer native N-1-1 SCD summary mitigation template branch violations voltage violations thermal summary cross-case">
+<summary><strong>Steady State Analysis Results</strong><span>Review TARA study workbooks, compare cases and inspect contingency violations and mitigation options.</span></summary>
+<section id="tara_ca_results_frame-1"><h3><a href="#tara_ca_results_frame-1">AELab Combined</a></h3>
+<p>Use Load Combined Workbook to open an AELab CA results workbook, or Load Last CA Run for the most recent run. Review Jobs, Branch Violations, Voltage Violations and the data-quality notes. Notes open when issues are reported. Use Show or Hide to review them later. The absence of notes cannot verify contingency coverage or convergence. Maximize expands one results table. Restore or Escape brings the other controls back. Save Copy + Summary Sheets writes an enriched copy. Create Plot Report and Open Plot Report produce and display the visualization. Filter column and Copy work on the rows loaded in the table. When the preview is limited, use the workbook for a complete review.</p>
+</section>
+<section id="tara_ca_results_frame-2"><h3><a href="#tara_ca_results_frame-2">Native TARA N-1</a></h3>
+<p>Load a native TARAViewer XLSX or XLSB workbook. Prefer direct BranchViol / VoltViol includes all reported rows from that sheet pair. Clear it to prefer the cross-comparison sheets. The importer falls back to the other complete pair if needed and uses one pair throughout. In cross-comparison mode only exact Primary rows feed detail and Worst tables. Found and Not Found provide comparison context. Mark Uploaded workbook was row-trimmed when applicable. Save Filtered Report exports the reviewed report.</p>
+</section>
+<section id="tara_ca_results_frame-3"><h3><a href="#tara_ca_results_frame-3">Native TARA N-1-1 / SCD</a></h3>
+<p>Load the native XLSX or XLSB workbook. BranchViol and VoltViol supply violations. The SCD sheets supply traceable supporting records. After loading direct native workbooks for both modes, use Save N-1 + N-1-1 Mitigation Template. Qualifying exact P6 SCD evidence can supply reported load-shed MW.</p>
+</section>
+<section id="tara_ca_results_frame-4"><h3><a href="#tara_ca_results_frame-4">Jobs</a></h3>
+<p>Review each combined-workbook job’s status and case/profile details before reading violation counts. Investigate unsuccessful jobs in the CA log.</p>
+</section>
+<section id="tara_ca_results_frame-5"><h3><a href="#tara_ca_results_frame-5">Source Status</a></h3>
+<p>Check which native sheets were imported and which were unavailable. For N-1, confirm the selected direct or cross-comparison source pair before comparing counts. Mark a row-trimmed workbook in its toolbar.</p>
+</section>
+<section id="tara_ca_results_frame-6"><h3><a href="#tara_ca_results_frame-6">Branch Violations</a></h3>
+<p>Inspect the individual reported rows for a monitored facility, scenario and contingency. Use the detail rows to trace a peak AC loading back to its source event.</p>
+</section>
+<section id="tara_ca_results_frame-7"><h3><a href="#tara_ca_results_frame-7">Voltage Violations</a></h3>
+<p>Inspect the bus, contingency and reported voltage limits for each source row. Use these rows to trace a summary’s low, high, drop or rise result.</p>
+</section>
+<section id="tara_ca_results_frame-8"><h3><a href="#tara_ca_results_frame-8">Thermal Summary</a></h3>
+<p>Compare distinct contingencies that produced AC loading above 100% by monitored facility and contingency type. Worst Contingency and Worst in RAW Cases identify the event and cases contributing the peak.</p>
+</section>
+<section id="tara_ca_results_frame-9"><h3><a href="#tara_ca_results_frame-9">Voltage Summary</a></h3>
+<p>Review qualifying contingencies by bus, contingency type and violation category. Compare the reported Min Volt, Max Volt, %Vdrop and %Vrise limits in the same row before interpreting its count.</p>
+</section>
+<section id="tara_ca_results_frame-10"><h3><a href="#tara_ca_results_frame-10">Thermal Cross-Case</a></h3>
+<p>Compare the same monitored facility and event across RAW-case columns. Use the study mode, both applicable contingency types and first-level scenario to distinguish event sequences. An empty cell indicates no value was reported for that case.</p>
+</section>
+<section id="tara_ca_results_frame-11"><h3><a href="#tara_ca_results_frame-11">Voltage Cross-Case</a></h3>
+<p>Compare bus results for the same event across RAW-case columns. Check Bus Type and first-level scenario along with the contingency name. An empty cell indicates no value was reported for that case.</p>
+</section>
+<section id="tara_ca_results_frame-12"><h3><a href="#tara_ca_results_frame-12">Worst Thermal</a></h3>
+<p>Find the maximum Final AC %Loading for each monitored facility and first contingency type. Compare that peak with the number of distinct reported contingencies. Use Branch Violations to investigate the underlying rows.</p>
+</section>
+<section id="tara_ca_results_frame-13"><h3><a href="#tara_ca_results_frame-13">Worst Voltage</a></h3>
+<p>Read the lowest and highest violating voltages, largest positive %Vdrop and %Vrise, and distinct contingency counts for each metric. These four extrema can come from different events. Use Voltage Violations to inspect an individual result.</p>
+</section>
+<section id="tara_ca_results_frame-14"><h3><a href="#tara_ca_results_frame-14">SCD Thermal Context</a></h3>
+<p>Review reported SCD DC %Loading for the monitored facility and scenario. Compare against the relevant native violation records when assessing the effect of redispatch.</p>
+</section>
+<section id="tara_ca_results_frame-15"><h3><a href="#tara_ca_results_frame-15">SCD Adjusted (First-Level)</a></h3>
+<p>Inspect the adjusted bidder, type, initial MW, resulting MW and MW change for the first-level scenario. Match the scenario and resource before interpreting an adjustment.</p>
+</section>
+<section id="tara_ca_results_frame-16"><h3><a href="#tara_ca_results_frame-16">SCD Summary (First-Level)</a></h3>
+<p>Find the reported total redispatch (MWRedispTot) for each first-level scenario. Use the adjusted-resource table to inspect its contributing records.</p>
+</section>
+<section id="tara_ca_results_frame-17"><h3><a href="#tara_ca_results_frame-17">Reading summary and cross-case tables</a></h3>
+<p>Worst Thermal keeps one maximum per monitored facility and first ConType. Worst Voltage keeps one row per bus and first ConType, with independent LOW, HIGH, VDROP, and VRISE results and counts. Thermal Summary uses AC loading above 100%. Voltage Summary applies each row’s Min, Max, %Vdrop, and %Vrise limits. Cross-Case tables place exact RAW cases in columns. Blank cells mean the value was not reported. A reported zero remains zero. The tables retain monType, Bus Type, both N-1-1 ConType fields and event names. Measurements and counts export as Excel numbers.</p>
+<p>Counts normally use distinct reported contingency names. Exclude terminal _Dup# aliases from contingency counts combines aliases for counts and preserves the original detail rows. Interpret counts within the uploaded rows and review the data-quality notes.</p>
+</section>
+</details>
+<details id="tara_visualizer_frame" data-aliases="workflows visualization results interactive browser TRLIM TARA ACCC Batch CA cross compare">
+<summary><strong>Result Visualization</strong><span>Browse and plot TARA output tables and compare transfer limits in a local interactive viewer.</span></summary>
+<section id="tara_visualizer_frame-1"><h3><a href="#tara_visualizer_frame-1">Interactive Browser</a></h3>
+<p>Set Host and Port, then Start Server. Open Browser opens the URL shown in the panel. The TRLIM and ACCC browser views accept CSV, TXT, XLSB, XLSX or XLSM inputs. Batch_CA and Batch_Trlim Cross Compare use one XLSX or XLSM workbook. When finished, Stop Server ends the local session.</p>
+</section>
+<section id="tara_visualizer_frame-2"><h3><a href="#tara_visualizer_frame-2">TARA TRLIM</a></h3>
+<p>Select the TARA result file, optionally name the Excel sheet, and choose an output folder and dashboard title. Set Top items and Table row limit, then Generate Dashboard. Use Open Dashboard to inspect the report, or Open Output Folder to find its files.</p>
+</section>
+<section id="tara_visualizer_frame-3"><h3><a href="#tara_visualizer_frame-3">TARA ACCC</a></h3>
+<p>Select a TARAViewer ACCC workbook with BranchViol, VoltViol and CaseSum sheets. Set the thermal flag in percent and low voltage flag, then Generate Comparison. The dashboard compares branch and voltage violation counts by load-flow case.</p>
+</section>
+<section id="tara_visualizer_frame-4"><h3><a href="#tara_visualizer_frame-4">Batch_CA</a></h3>
+<p>Select one Batch CA workbook containing the Base and ALT branch and voltage violation results. Set the table row limit, output folder and dashboard title, then Generate Dashboard. Open Output Folder shows the exported files.</p>
+</section>
+<section id="tara_visualizer_frame-5"><h3><a href="#tara_visualizer_frame-5">Batch_Trlim Cross Compare</a></h3>
+<p>Select one Batch TRLIM workbook containing the Base and ALT branch and voltage pivot results. Set the output folder, title and row limit, then Generate Dashboard to review the cross-comparison.</p>
+</section>
+</details>
+<h2>PSCAD / Model Preparation</h2>
+<details id="oneline_pscad_frame" data-aliases="single line diagram import PDF drawing connectivity PSCAD mapping">
+<summary><strong>One-Line to PSCAD</strong><span>Trace a one-line drawing and review equipment and connectivity for PSCAD model preparation.</span></summary>
+<section id="oneline_pscad_frame-1"><h3><a href="#oneline_pscad_frame-1">Drawing</a></h3>
+<p>Use Import PDF / image to extract the selected drawing page locally, Examples to explore a sample, or Load JSON to resume an interpretation. Use Relink original drawing if its location changes. Orange and green mark unreviewed and reviewed equipment, blue marks topology links, and red dots mark nodes. Save JSON preserves corrections for a later session.</p>
+</section>
+<section id="oneline_pscad_frame-2"><h3><a href="#oneline_pscad_frame-2">Equipment / parameters</a></h3>
+<p>Enter the reviewer and evidence note on Issues / review before making corrections. Select an equipment row to edit its ID, name, type, parameters and units, then Update or Apply as appropriate. Mark Assumption for assumed parameters. Select Study settings in the equipment list to supply frequency, duration and time step.</p>
+</section>
+<section id="oneline_pscad_frame-3"><h3><a href="#oneline_pscad_frame-3">Connectivity</a></h3>
+<p>Select a component terminal, choose a node ID and use Assign terminal. A blank ID disconnects the terminal. Use Add node for a new junction and Rebuild links from nodes after editing. Electrical connectivity follows shared node IDs. Verify junctions at drawing crossings before connecting them.</p>
+</section>
+<section id="oneline_pscad_frame-4"><h3><a href="#oneline_pscad_frame-4">Issues / review</a></h3>
+<p>Validate interpretation lists outstanding errors and warnings. Correct computed errors in the model. Record the engineer and evidence, resolve reviewed extraction issues, then Mark interpretation reviewed. Export review bundle saves the interpretation for inspection. Project compilation and engineering validation take place separately.</p>
+</section>
+<section id="oneline_pscad_frame-5"><h3><a href="#oneline_pscad_frame-5">PSCAD mapping</a></h3>
+<p>Set the PSCAD target and project name. Use Inspect-library kit on the Windows installation to check library definitions, then create or import a mapping. Verify the explicit parameters and ports, enter Mapping evidence and mark the exact mapping reviewed. Prepare Windows build exports the files for the target machine. It does not generate a local .pscx or verify simulator integration.</p>
+</section>
+<section id="oneline_pscad_frame-6"><h3><a href="#oneline_pscad_frame-6">JSON / log</a></h3>
+<p>Refresh JSON from model displays the current interpretation. Edit components, nodes, connections, settings or issues and select Apply JSON corrections. Review the log for validation and import errors.</p>
+</section>
+</details>
+<h2>PSCAD / Model Checks &amp; Tests</h2>
+<details id="pmview_frame" data-aliases="model validation channel overlays">
+<summary><strong>PMView Model Tests</strong><span>Configure PMView tests for an extracted PSCAD project and review the test outputs.</span></summary>
+<section id="pmview_frame-1"><h3><a href="#pmview_frame-1">Configure &amp; run tests</a></h3>
+<p>Select an extracted PSCAD project folder, output parent and compatible Python executable. Select the workspace/project file and use Read project names to identify its case project namespace. Enter the exact installed PSCAD version, duration in seconds and solution and output sample steps in microseconds. The duration must cover initialization and the full disturbance.</p>
+<p>Connect the plant to the PMView block in PSCAD. Verify the profile, POI voltage/frequency, initialization delay and recorded channels, then confirm the checkbox. To change an external test-profile selector, specify its driving component instance ID, existing parameter name and value in PSCAD units. PSCAD checks and reads back each setting. Review both internal and external timing when changing a disturbance.</p>
+<p>Prepare test run creates a working copy. Run model tests starts a new PSCAD instance with the selected project. Open Run results for the outputs and logs. Save recipe… and Open recipe… reuse test inputs.</p>
+</section>
+<section id="pmview_frame-2"><h3><a href="#pmview_frame-2">Existing project</a></h3>
+<p>Extract the PMView package and select its dedicated project folder, .pswx or .pscx entry file and a parent for the copy. Review preparation, prepare a new copy and open the copied PSCAD workspace. Connect the plant and set its POI, timing and disturbance in PSCAD before running a test. Use Publisher instructions / releases for the selected version. The repository example PMVIEW/PMView_v2.0.zip uses PSCAD 4.6.3 XML. Workflow shortcuts open related workspaces where you select each study’s inputs.</p>
+</section>
+<section id="pmview_frame-3"><h3><a href="#pmview_frame-3">Release references</a></h3>
+<p>The publisher’s October 2026 listing identified PMView 3.5, dated April 30, 2026, with AGS/GFM-ESR tests. Use Publisher instructions / releases on Existing project for the instructions matching your extracted package.</p>
+</section>
+<section id="pmview_frame-4"><h3><a href="#pmview_frame-4">Run results</a></h3>
+<p>Select a Prepared run folder and choose Refresh outputs. Pick a recorded log and use Preview selected log to inspect the native run. Select an output and choose Use as left trace or Use as right trace to open it in Overlay &amp; compare results. Assess the model against the test requirements using its settings and measured responses. A successful process exit or an output file alone provides no model-quality verdict.</p>
+</section>
+<section id="pmview_frame-5"><h3><a href="#pmview_frame-5">Overlay &amp; compare results</a></h3>
+<p>For each side, choose the format, browse to the output and select Load channels. CSV requires time in seconds in the first column. PSS/E OUT requires compatible dyntools. For legacy PSCAD output, select the .inf with its matching .out files. Convert .psout in PSCAD first.</p>
+<p>Choose comparable channels and document their quantity, location, representation, units, operating point and base. Specify any differences in phase, RMS, filtering or test conditions. Apply unit and sign conversions explicitly. The plotted value is the source value times the multiplier plus the offset. The time shift is added to source time.</p>
+<p>Set the maximum interpolation gap and confirm measurement matching. Blank window endpoints use the signals’ common coverage. Metrics use linear interpolation on the union of both sample clocks within that window. RMSE weights each sample equally. Raw curves preserve repeated event times. Keeping the last repeated value drops earlier values from metrics and can smear a change across the preceding interval. An optional absolute tolerance evaluates only the selected channels.</p>
+<p>Compare / plot overlay opens a temporary offline preview. Export comparison bundle creates a folder with the interactive plot, a PNG, aligned CSV, both transformed raw traces and a JSON record of the source hashes and settings. Reload channels after modifying either source file. Save recipe… and Open recipe… reuse the comparison settings.</p>
+</section>
+</details>
+<h2>ASPEN / Automation</h2>
+<details id="aspen_converter_frame" data-aliases="IDV IDV to ADX folder to ADX batch conversion OLR RAW SEQ psspy OneLiner three-phase bus faults 3LG balanced fault bus fault summary sequence CSV enter line data enter transformer data autotransformer two-winding transformer load fixed shunt capacitor reactor">
+<summary><strong>PSS/E Automation Converter</strong><span>Convert supported PSS/E recordings to OneLiner Python or IDVs to ADX and compare three-phase fault currents.</span></summary>
+<section id="aspen_converter_frame-1"><h3><a href="#aspen_converter_frame-1">Three-phase bus faults without a SEQ</a></h3>
+<p>The converter and library open the same study. The converter includes your selected IDV or Python recording. In an ADX dialog, choose Use three-phase study to carry over the projects, base OLR, updated RAW and OneLiner setup. Check the Base OLR, then use Add files or Add folder for any additional IDVs or psspy Python projects. Review the list because the study applies all projects together in order. Select Run three-phase faults. AELab checks the edits, runs both cases on a licensed Windows OneLiner workstation and saves a new CSV beside the OLR. All buses covers remote and newly added buses. No input CSV, line lengths or separate SEQ are required. Options lets you narrow the bus list or check against a matching updated RAW. Without a RAW, project per-unit values normally use the OLR system base. You can also compare two RAW exports of the same case with only project changes. OneLiner setup lets you choose the 32-bit Python for OlxObj and the report location. Check Study notes for assumptions, including recorded taps and shunts. Only the fault path has zero impedance. Compare the base kA with the reference summary. Check breaker interrupting duty separately. The study creates no OLR or ADX.</p>
+</section>
+<section id="aspen_converter_frame-2"><h3><a href="#aspen_converter_frame-2">Check project IDVs for a full ADX export</a></h3>
+<p>Choose IDV to ADX or Folder to ADX. Select the updated RAW that contains the project to check recorded buses and AC lines and read its system MVA base. Choose the recorded length unit if applicable. Check projects runs offline. Select any row for the equipment, source lines and issues. Save report writes the review to a new CSV. Recheck after changing source files.</p>
+</section>
+<section id="aspen_converter_frame-3"><h3><a href="#aspen_converter_frame-3">Find missing sequence data</a></h3>
+<p>A power-flow RAW alone cannot supply a line’s zero-sequence values. Use a matching short-circuit SEQ from the case owner or export Sequence Data from a PSS/E case that already contains it. Select one shared SEQ or place Project.seq beside Project.idv. AELab matches new lines by both bus numbers and exact circuit ID. Enable matching on existing lines only for reviewed upgrades. For a folder, Project_line_sequence.csv and Project_autotransformers.csv are specific to Project.idv.</p>
+</section>
+<section id="aspen_converter_frame-4"><h3><a href="#aspen_converter_frame-4">Create and apply the ADX files</a></h3>
+<p>On a licensed Windows workstation, choose OneLiner setup, the base OLR, output folder and 32-bit Python executable for OlxObj. Supply the OneLiner folder containing Differ.exe if needed. Create ADX files runs each ready project on an independent copy of the same base. Use Case Builder on a study copy, review the change logs and compare three-phase and single-line-to-ground faults at affected terminals. Check project dependencies before combining files.</p>
+</section>
+<section id="aspen_converter_frame-5"><h3><a href="#aspen_converter_frame-5">Supported recordings for script export</a></h3>
+<p>Open Model data and script export. Choose an IDV or straight-line psspy recording for bus, line, fixed-shunt, load-unit and transformer edits. Existing two-winding transformers support name, service status and MVA ratings 1–3. Existing three-winding banks support name and whole-bank service status. PURGBRN can remove an ordinary line or two-winding transformer with a unique match. Review lists unsupported commands and omitted fields by source line.</p>
+</section>
+<section id="aspen_converter_frame-6"><h3><a href="#aspen_converter_frame-6">Fixed shunts and loads</a></h3>
+<p>Pair a new SHUNT_DATA unit with SEQ_FIXED_SHUNT_DATA for the same bus and ID. Enter both zero-sequence values, including explicit zeros for an ungrounded unit. SHUNT_CHNG can change its status or admittance. LOAD_DATA_5 and LOAD_DATA_6 add a unit with an unused bus/ID combination. The unit inherits the load group&#x27;s grounding. A new group defaults to grounded. LOAD_CHNG_5 and LOAD_CHNG_6 update an existing unit&#x27;s status, constant power or constant impedance. Blank components retain their existing values.</p>
+</section>
+<section id="aspen_converter_frame-7"><h3><a href="#aspen_converter_frame-7">Autotransformer data</a></h3>
+<p>Choose Enter transformer data or select a completed autotransformer CSV. Enter the system MVA base, operating tap kVs, delta tertiary lead or lag, three zero-sequence test impedances, magnetizing B0 and common neutral impedance in ohms. When winding nominal and tap kVs differ, supply the three positive-sequence test impedances on the operating taps. Enter each impedance as R and X. Choose Example to see a completed supplement and the training recording it accompanies.</p>
+</section>
+<section id="aspen_converter_frame-8"><h3><a href="#aspen_converter_frame-8">Line sequence data</a></h3>
+<p>An ordinary-line SEQ_BRANCH_DATA or SEQ_BRANCH_DATA_3 record can provide zero-sequence inputs directly. Use Enter line data or select a completed line sequence CSV. Supply whole-line R0, X0 and total B0 in per unit on the source base. Existing lines retain their sequence data unless you specify new values or select SEQ matching for upgrades. Keep leading zeros in circuit IDs. Use Example to see a worked circuit.</p>
+</section>
+<section id="aspen_converter_frame-9"><h3><a href="#aspen_converter_frame-9">Run the Python file</a></h3>
+<p>Review the conversion and save the Python file. On the Windows OneLiner workstation run python project.py input.olr output.olr using an unused output name. For a native change file, use an output name ending in .adx or .chf. Add --aspen-dir followed by the OneLiner installation folder if needed. Check the changed objects and the three-phase and single-line-to-ground fault duties in the new case.</p>
+</section>
+</details>
+<details id="aspen_generator_frame" data-aliases="impedance ratings conductor sequence autotransformer equipment recording enter line data enter transformer data load unit fixed shunt capacitor reactor">
+<summary><strong>OneLiner Python Generator</strong><span>Combine recordings, buses, conductor-based lines and fixed shunts into one ordered OneLiner Python script.</span></summary>
+<section id="aspen_generator_frame-1"><h3><a href="#aspen_generator_frame-1">Build a script</a></h3>
+<p>Queue new buses before lines that connect to them. Choose a conductor configuration, construction rating and environmental index. Enter miles and the substation amp limit. AELab uses the same ratings and impedance library as the PSS/E IDV Generator. Choose Review Python script to inspect the queued changes and save a standalone script.</p>
+</section>
+<section id="aspen_generator_frame-2"><h3><a href="#aspen_generator_frame-2">Line sequence inputs</a></h3>
+<p>The bundled estimator supplies per-mile R, X, B, R0 and X0. Confirm its MVA base and that its geometry and shield apply to the project. New lines also require total zero-sequence charging B0. Use 0 only when documented for the study. For existing lines you can retain their sequence data. Grounding, source impedances and mutual coupling require separate project data.</p>
+</section>
+<section id="aspen_generator_frame-3"><h3><a href="#aspen_generator_frame-3">Fixed shunt</a></h3>
+<p>Choose add or change, enter the bus and unit ID, and enter MW and Mvar at 1 pu voltage. Use positive B for a capacitor and negative B for a reactor. For a new unit, enter both zero-sequence values. On changes, leave each field blank to keep its existing value.</p>
+</section>
+<section id="aspen_generator_frame-4"><h3><a href="#aspen_generator_frame-4">Equipment recording</a></h3>
+<p>The generator and PSS/E Automation Converter share the same recording checks. Use the converter to export one recording or the generator to combine recordings with manual edits in order. If the recording specifies a line length, choose its unit. Enter transformer data for a three-winding autotransformer addition, and use Enter line data for sequence values missing from a new line. Each form also accepts a completed CSV and has a worked example. Select Add recording to script to queue its edits together.</p>
+</section>
+<section id="aspen_generator_frame-5"><h3><a href="#aspen_generator_frame-5">Run the Python file</a></h3>
+<p>Use the matching OneLiner Python API on Windows. Run python project.py input.olr output.olr with an approved base case and a new output name. Use an .adx or .chf output to produce a native change file through OneLiner Case Comparison. The script checks bus and circuit identities, terminal voltage and the per-unit base, and reads back edited fields including line ratings. Review the resulting equipment and nearby fault currents.</p>
+</section>
+</details>
+<details id="aspen_library_frame" data-aliases="ASPEN samples OlxObj Python examples bus fault report short circuit remote relay groups fault current linez FltDiffTool PrefaultCheck prefault checks lineterm busFlt line path impedance">
+<summary><strong>OneLiner Automation Library</strong><span>Find OneLiner examples, generate a four-fault bus report script or open the three-phase project comparison.</span></summary>
+<section id="aspen_library_frame-1"><h3><a href="#aspen_library_frame-1">Three-phase bus faults without a SEQ</a></h3>
+<p>The converter and library open the same study. The converter includes your selected IDV or Python recording. In an ADX dialog, choose Use three-phase study to carry over the projects, base OLR, updated RAW and OneLiner setup. Check the Base OLR, then use Add files or Add folder for any additional IDVs or psspy Python projects. Review the list because the study applies all projects together in order. Select Run three-phase faults. AELab checks the edits, runs both cases on a licensed Windows OneLiner workstation and saves a new CSV beside the OLR. All buses covers remote and newly added buses. No input CSV, line lengths or separate SEQ are required. Options lets you narrow the bus list or check against a matching updated RAW. Without a RAW, project per-unit values normally use the OLR system base. You can also compare two RAW exports of the same case with only project changes. OneLiner setup lets you choose the 32-bit Python for OlxObj and the report location. Check Study notes for assumptions, including recorded taps and shunts. Only the fault path has zero impedance. Compare the base kA with the reference summary. Check breaker interrupting duty separately. The study creates no OLR or ADX.</p>
+</section>
+<section id="aspen_library_frame-2"><h3><a href="#aspen_library_frame-2">Choose a workflow</a></h3>
+<p>Select a workflow to review its purpose, inputs, outputs and instructions. Open ASPEN sample opens the selected reference in your browser. OneLiner setup opens the installation and API documentation.</p>
+</section>
+<section id="aspen_library_frame-3"><h3><a href="#aspen_library_frame-3">Save the AELab bus fault report</a></h3>
+<p>Select Bus fault current and impedance report to preview or save the Python script for 3LG, 2LG, 1LG and LL faults at selected buses in one OLR. On the licensed Windows OneLiner workstation, run the command shown under How to run with your case, bus numbers and a new CSV filename. The report writes phase current magnitudes and sequence Thevenin impedances.</p>
+</section>
+</details>
+<h2>Utilities</h2>
+<details id="p3p6_frame" data-aliases="P3/P6 deck combiner CON file combiner SSWG contingency corrections N-level filter bus filter pair generator">
+<summary><strong>Steady State Contingency</strong><span>Build steady-state contingency definitions from network elements and outage combinations.</span></summary>
+<section id="p3p6_frame-1"><h3><a href="#p3p6_frame-1">Element Data Generator</a></h3>
+<p>Paste one element per row in Branch Data, Generator Data or Auto Data. A branch or auto row can contain from bus, to bus, circuit ID, from name and to name (for example, 101,102,1,North,South). Include the circuit ID when supplying names. The default circuit ID is 1. A generator row uses bus number, bus name and optional machine ID. Comma, semicolon, pipe, tab and whitespace delimiters are supported. Blank rows and comment lines beginning with # or // are ignored.</p>
+<p>Choose an output .con file. Generate Singles Only writes one block per element. Generate Singles + Pairs also writes every unordered pair. Automatic NERC grouping labels singles P1, pairs with a generator P3 and other pairs P6. The generator action comes first in automatic P3 blocks. P2 and ERCOT categories require separate review. Custom ConType values change report labels without changing pair counts. Review BES eligibility and intervening adjustments separately.</p>
+</section>
+<section id="p3p6_frame-2"><h3><a href="#p3p6_frame-2">BUS Filter / Pair Generator</a></h3>
+<p>Choose a source .con and enter exact bus numbers separated by spaces, commas, semicolons, tabs or newlines. The filter matches BUS operands in executable actions. Write the matching source blocks alone, or include every unordered pair of matches in the new .con. The output includes the final END record. Optional ConType values are report labels. A source block is not automatically P3, and a generated pair is not automatically P6. Assess intervening adjustments and category eligibility in the study.</p>
+</section>
+<section id="p3p6_frame-3"><h3><a href="#p3p6_frame-3">P3/P6 Deck Combiner</a></h3>
+<p>Select the Event 1 and Event 2 .con decks for each desired category. Relative output names resolve beside Event 1. For each ordered combination the builder writes Event 1 actions first and omits repeated Event 2 actions. A pair needs at least one new Event 2 action. Local relative %include files are expanded, and conflicting Default Dispatch definitions stop the build. Each output block represents one simultaneous composite outage for N-1-only tools. Review eligibility, islanding and duplicate coverage. A flat deck cannot reproduce between-event adjustments or TARA N-1-1 screening.</p>
+</section>
+<section id="p3p6_frame-4"><h3><a href="#p3p6_frame-4">CON File Combiner</a></h3>
+<p>Select a folder of SSWG .con files and name the combined output. With subfolder processing, each folder receives its own combined file. Optional grouping adds ALL_EEs.con and ALL_P1s.con through ALL_P7s.con where applicable. ConType is taken from each source filename. An optional exact BUS-number filter applies across outputs. Leave the filter blank for all records. Generated decks are excluded on reruns.</p>
+<p>Helper mode produces fifteen canonical profiles. These include full and SCD N-1, five family-split N-1 decks (P1/P2/P4/P5/P7) and the paired P3/P6/ERCOT2/ERCOT3 decks. The filtered_4_level_con.con file is excluded. Choose flattened or %include output for these profiles. Combined, ALL_* and legacy helpers remain flattened. Explicit replacement of existing unmanaged grouped outputs requires confirmation and retains original backups. Rebuilding uses current sources and does not preserve a prior TARA Wizard/N-level filter. Each flat file is committed independently. Each %include bundle is a single rollback unit. Check the log for backups if a later operation fails.</p>
+</section>
+<section id="p3p6_frame-5"><h3><a href="#p3p6_frame-5">SSWG profile matching</a></h3>
+<p>Both profile formats use the same template selector order. BUS filtering applies to leaf blocks. An unqualified include such as P1p2 selects all P1.2 source variants. CCT, ERCOT98, EHV and HV selectors require their specific qualifiers. Use the canonical SSWG filename convention and a coherent prefix per folder. The exact folder cohort takes precedence, including ALL_DATE_RANGES. A single alternate same-cycle/year cohort (for example HRML copied to MIN) can serve as a folder-local mirror. Multiple alternate cohorts prevent selection. A profile requires all its template selectors. ERCOT3 Event 1 uses plain P1.3 and excludes ERCOTNonBES. Inspect the source model for the ERCOT3 transformer criterion (HV ≥300 kV and LV ≥100 kV). Filename selection alone may include additional equipment.</p>
+</section>
+<section id="p3p6_frame-6"><h3><a href="#p3p6_frame-6">Contingency Corrections</a></h3>
+<p>Choose Add or Delete. In Template routing, select a root and template selector and paste the complete contingency blocks. Source names keep decimal labels such as P1.2. A P1p2 include is an internal template route. Flattened decks update directly. For a %include bundle, the operation updates the physical leaf shared by all listed profiles. One leaf is one indivisible preview row. The checked templates and missing profiles are never rewritten or created.</p>
+<p>In Selected-files mode, scan the folders and choose individual target files. Use Template routing for generated wrappers and shared leaves. Preview Corrections freezes the plan. Select physical rows and use Skip Highlighted or Include Highlighted before Apply Frozen Preview. Deleting requires the exact complete block. Ambiguous or conflicting IDs stop the operation. Persistent deletion from original source exports retains verified backups, locks per-file skipping and requires a full combiner rerun. Verify all dependent Combined, ALL and helper outputs. After regenerating derived decks, preview and reapply derived-only corrections. Unmanaged additions require separate acknowledgment and a controlled backup. Successful deletions retain originals. Preview checks text structure. Validate equipment, syntax, convergence and event eligibility in the study.</p>
+</section>
+<section id="p3p6_frame-7"><h3><a href="#p3p6_frame-7">TARA N-Level Filter</a></h3>
+<p>Select the exact RAW, SUB, MON and CON inputs, a subsystem and output root. Each selected deck runs through the licensed TARA Mon/Cont Wizard in a separate job. Set the five layer depths for the configured voltage bands (defaults below 100, 100–230, 230–345, 345–500 and ≥500 kV). The wizard processes N-1-1 first and second decks independently. Select the canonical nine decks, all eligible direct files, or PXPY decks under subfolders. Prepare / Run N-Level Batch writes auditable scripts, or executes when licensed execution is selected. Derived copies use the actual depths in their names (_5L at defaults). Replacing inputs is available only for the canonical nine and retains backups. All selected jobs must validate before any source replacement. The separate work root retains run evidence.</p>
+</section>
+</details>
+<details id="dwg_contingency_frame" data-aliases="Auto CONs con2xls builder DWG CTG builder audit and split IDV cut-in split IDVs pair event IDVs equipment IDVs">
+<summary><strong>Dynamic Stability Contingency</strong><span>Review and build dynamic contingency events using the DWG utilities and study inputs.</span></summary>
+<section id="dwg_contingency_frame-1"><h3><a href="#dwg_contingency_frame-1">Setup</a></h3>
+<p>Choose the installed DWG tool folder and Python command. Auto locates a compatible PSS/E interpreter. The saved INI’s psse_version takes precedence over the version field. Save workspace settings retains launcher choices. Find tools refreshes discovery. Prepare settings here before moving to a licensed run machine.</p>
+<p>For existing SSWG contingencies, start in con2xls Builder with the case and source CON decks. For new P1 rules or explicit ordered deck pairs, use Auto CONs. For existing event IDVs, open Audit &amp; Split or Pair event IDVs. These tools prepare files for later simulation.</p>
+</section>
+<section id="dwg_contingency_frame-2"><h3><a href="#dwg_contingency_frame-2">Custom launcher arguments</a></h3>
+<p>The saved INI supplies the case, sources and output locations. Custom command templates may use {ini_file}, {con2xls_ini}, {dwg_ctg_ini}, {oncor_ini}, {tool_dir}, {working_dir}, {con_file}, {excel_file}, {output_dir}, {python}, {script} and {script_dir}. Extra arguments are appended to each selected step. Check the resolved executable and working directory in the run preview.</p>
+</section>
+<section id="dwg_contingency_frame-3"><h3><a href="#dwg_contingency_frame-3">Auto CONs</a></h3>
+<p>Load an existing con2xls INI or an installed example. Enable the SINGLE rules needed for P1 candidates. Enter area or zone IDs as lists or ranges, such as 4-7,11. Blank geographic fields omit that restriction. Enter both whole-number kV bounds or leave both blank. Equal bounds select one voltage. POI applies to generators. ABOVE applies to MVA flow for branches and transformers and PMAX in MW for GEN PER PLANT. Blank ABOVE retains the installed defaults of 0.5 MVA/MW where applicable. Review the rules and save a new CON into the builder. Duplicate removal applies within each source. P2–P7 require suitable source definitions.</p>
+<p>For ordered P3/P6 pairs, select small Event 1 and Event 2 decks, Review pair counts, then Generate reviewed CON and add it to the builder. The budget counts Event 1 × Event 2 before redundancy removal. BusDistance does not reduce this product. Review the resulting workbook for fault locations, prior outages, timing and intervening system adjustments.</p>
+</section>
+<section id="dwg_contingency_frame-4"><h3><a href="#dwg_contingency_frame-4">con2xls Builder</a></h3>
+<p>Load a settings template and select the run section to edit. The engine executes every section saved in the INI. My region creates one draft area-based run without a zone filter. Select a case and source CONs. A case supplies area and topology data. Complete contingencies touching either selected area include their remote equipment. Other template rules for voltage, source processing, timing and fault selection carry through. For duplicate definitions, Inherit retains the INI value and True removes definitions. Save settings writes a separate INI. Select it in Workflow, run the converter and review the workbook or filtered CON output beside the saved INI.</p>
+</section>
+<section id="dwg_contingency_frame-5"><h3><a href="#dwg_contingency_frame-5">DWG CTG Builder</a></h3>
+<p>Load a template, select the case, reviewed DWG .xls files, event template and output folder. Choose IDV, Python or CON format. Review fault buses, clearing, breaker actions and prior outages in the workbook. Workbook action times are cycles at 60 Hz. INI simulation times are seconds. Use [] to disable a list filter or enter [min, max] for an inclusive voltage range. Submitter and NERC filters match substrings and retain records with missing tags. Save a derived INI, then select it for the event generation run.</p>
+</section>
+<section id="dwg_contingency_frame-6"><h3><a href="#dwg_contingency_frame-6">Saving and reusing settings</a></h3>
+<p>Apply form changes refreshes the complete INI editor. Save editor text writes its current contents. Save settings applies the form before saving. Scenario naming suggests filenames and creates batch INIs beside the template. Review each path before execution. Cycle suggestions use prior-year SSWG and study years +2, +3 and +6, with SP / SUM1 and HRML / MIN aliases.</p>
+</section>
+<section id="dwg_contingency_frame-7"><h3><a href="#dwg_contingency_frame-7">Workflow</a></h3>
+<p>Select the saved INI for each stage. Check selected files, then Review &amp; run for one step or Review selected &amp; run for the checked steps. Inspect the exact command before starting. Changes still in a builder take effect after saving. Review the converted workbook before selecting it in the event INI. The optional Oncor P5 workflow generates Python events and requires a case with appropriate dummy buses and a rerun flat start.</p>
+</section>
+<section id="dwg_contingency_frame-8"><h3><a href="#dwg_contingency_frame-8">Run Log</a></h3>
+<p>View log shows process output for file preparation and runs. Check warnings and generated files even after a normal exit. Copy command preview copies the command for inspection. Stop interrupts the active process.</p>
+</section>
+<section id="dwg_contingency_frame-9"><h3><a href="#dwg_contingency_frame-9">Audit &amp; Split</a></h3>
+<p>Use Find buses / split IDVs to locate existing events, Select CONs &amp; convert to select complete steady-state blocks, or Rebuild from DWG to apply reviewed PEC event settings.</p>
+</section>
+<section id="dwg_contingency_frame-10"><h3><a href="#dwg_contingency_frame-10">Find buses / split IDVs</a></h3>
+<p>Choose event folders, files or ZIPs. Scan event references searches subfolders and archives for exact bus numbers using OR or AND. Scan logs are saved for completed and cancelled scans. Double-click a match to open the file or archive. Clear the history filter to inspect all matches. For a cut-in, select matches, enter the original A–B line, circuit ID and cut bus C, then preview. The A–C and C–B IDVs preserve the other actions, fault parameters and timing. Verify both new segments and the retained fault location against the case.</p>
+<p>Beside mode creates unique internal output filename tokens and skips ZIP members. Separate run folders retain internal output paths and require a destination. By default originals are verified, archived with their original .idv filenames and folder layout outside the scan folders, and removed from the active library. Keep originals makes copies only. Already split originals can be archived using verified replacements. Blank archive/report fields use the paths shown in preview. Restore archived files to their original locations if needed. Simulation output appears when running PSS/E.</p>
+</section>
+<section id="dwg_contingency_frame-11"><h3><a href="#dwg_contingency_frame-11">Batch audit &amp; split</a></h3>
+<p>Paste an Excel table with its header or import Excel/CSV. Supply original buses, circuit ID and cut buses in order from A to B. Use cut_bus_2 for A–C–D–B. The batch scans all selected source paths for exact branch and circuit matches, independently of manual search rows. Preview batch lists matches, skips, command differences and archive paths before any file changes.</p>
+</section>
+<section id="dwg_contingency_frame-12"><h3><a href="#dwg_contingency_frame-12">Select CONs &amp; convert</a></h3>
+<p>Read SSWG decks and select complete blocks. Save selected CON retains their actions for con2xls. Use PEC timing opens the preset workflow with the selection retained. For a manual event CSV, enter reviewed fault bus, impedances and units, absolute event times in seconds, and print/write steps. An optional prior_key identifies a selected prior outage. TRIP has no fault. The CSV is an input form. Generate and inspect IDVs before using the prepared case and flat start. BAT_RUN uses the supplied intervals when executed directly. AELab Dynamic Simulator applies its own print interval (75) and the nplt setting.</p>
+</section>
+<section id="dwg_contingency_frame-13"><h3><a href="#dwg_contingency_frame-13">Rebuild from DWG</a></h3>
+<p>Load the PEC library, choose a category, then compare extracted presets for command syntax, fault parameters, timing, solver settings and naming. Select steady-state actions in Select CONs &amp; convert. In the mapping CSV, bus_map and equipment_map supply replacements. The reference columns document original buses and commands. Each row reconstructs one event. For a multi-outage P6 template select a combined block with the intended actions. Review slot order, substitutions and generated IDVs. Use the prepared PSS/E response-file workflow to execute all inherited solver controls. AELab Dynamic Simulator overrides its solver/run controls.</p>
+</section>
+<section id="dwg_contingency_frame-14"><h3><a href="#dwg_contingency_frame-14">Pair event IDVs</a></h3>
+<p>Choose first-outage and second-event IDVs or ZIPs, a category and a timing mode. With observed timing, the first event contributes its final outages at 0.2 s and the second disturbance starts at 10 s. The second IDV supplies its fault sequence, clearing/reclosing intervals, impedances, solver settings and remaining duration. A paired reference supplies the two start times only. Custom times apply to the whole batch. Record study assumptions for category eligibility and intervening adjustments. A waiting interval alone performs no redispatch.</p>
+<p>An optional connection CSV uses from_bus, to_bus and in_service (0 or 1). Include transformers explicitly. Minimum hops are diagnostic. Preview candidate pairs, select rows and export to a new folder. The export records source hashes, selections, skipped pairs and assumptions.</p>
+</section>
+<section id="dwg_contingency_frame-15"><h3><a href="#dwg_contingency_frame-15">Equipment IDVs</a></h3>
+<p>Select automatic construction or an exact template. Paste equipment and read the tables. Supply study metadata, generate a preview, review the proposed roles, fault buses and timing, then Export previewed IDVs to a new folder. Changes to equipment or settings require a new preview.</p>
+</section>
+<section id="dwg_contingency_frame-16"><h3><a href="#dwg_contingency_frame-16">Automatic setup</a></h3>
+<p>Choose the event family and review batch timing. Initial settings use a bolted three-phase fault with 0.083 s clearing and no reclosing. P1 starts at 1 s and ends at 15 s. Paired events use 0.2 s, 10 s and a 25 s end. These are editable study defaults. Preview uses only the supplied equipment and connections. Establish breaker zones, common towers, generator groups and qualifying transformers from study data.</p>
+</section>
+<section id="dwg_contingency_frame-17"><h3><a href="#dwg_contingency_frame-17">Buses</a></h3>
+<p>Paste the PSS/E Bus grid with its numeric bus and bus name columns, or compact rows containing bus_number, name, base_kv. Names referenced by equipment must resolve uniquely. Read pasted equipment records bus keys (U) for the preview.</p>
+</section>
+<section id="dwg_contingency_frame-18"><h3><a href="#dwg_contingency_frame-18">Branches</a></h3>
+<p>Paste the grid with headers or use compact rows. AC lines and two-winding transformers take from_bus, to_bus, circuit_id. Three-winding transformers also require third_bus before circuit_id. Supply the actual circuit ID. Equipment keys are L, T or W respectively. Imported equipment status is retained. Offline equipment is unavailable for new outages.</p>
+</section>
+<section id="dwg_contingency_frame-19"><h3><a href="#dwg_contingency_frame-19">Generators</a></h3>
+<p>Paste the Machine grid with headers or compact bus_number, machine_id rows. Use the machine bus. Enter each unit of a reviewed generator group separately. Generated machine keys start with G.</p>
+</section>
+<section id="dwg_contingency_frame-20"><h3><a href="#dwg_contingency_frame-20">Advanced templates</a></h3>
+<p>Scan IDVs, folders or ZIPs with Extract templates. Compare individual variants by equipment arrangements, timing and fault parameters. Select a category and exact variant. Save template library retains the extracted variants.</p>
+</section>
+<section id="dwg_contingency_frame-21"><h3><a href="#dwg_contingency_frame-21">Build &amp; preview</a></h3>
+<p>In exact-template mode assign equipment keys to each role. L1,L2 or L* produces one event per row. A single key fixes a role, equal-length lists are paired by position and :R reverses a two-terminal row. Draft fault parameter table copies exemplar values. Review each target bus and its semicolon-delimited values in the command’s units. Clearing, reclosing and solver settings follow the chosen template. Review the complete batch before exporting.</p>
+</section>
+</details>
+<details id="tpit_frame" data-aliases="planning data export project completion report">
+<summary><strong>TPIT</strong><span>Update transmission project tracking reports from planning and completion workbooks.</span></summary>
+<section id="tpit_frame-1"><h3><a href="#tpit_frame-1">Prepare the project report</a></h3>
+<p>Browse for the Planning Data Export, Existing Report and Project Completion Report Excel workbooks. These three inputs are required. The current Process Files workflow does not read the MOD Report field. Project Name links planning and existing records. Parent Project Name and Task Finish Date supply the completion date. Names are matched without case differences or trailing digits.</p>
+</section>
+<section id="tpit_frame-2"><h3><a href="#tpit_frame-2">Process Files</a></h3>
+<p>Select Process Files to copy PMCR Number, MOD Effective Date, RTP Number, RPG number, Actual ISD and Comment from matching existing records. The first matching row supplies each lookup. NPDE_intermediate.csv is written beside the Planning Data Export. Processing Output shows input columns, output path and row count.</p>
+</section>
+</details>
+<details id="geographic_map_frame" data-aliases="bus coordinates substations power plants">
+<summary><strong>Grid Map</strong><span>Open the local grid map to inspect the network geographically.</span></summary>
+<section id="geographic_map_frame-1"><h3><a href="#geographic_map_frame-1">Open the grid map</a></h3>
+<p>Select Start &amp; Open Geographic Map to launch the local geographic workspace in your browser. Open Geographic Map reopens it. Choose the region and refresh the public grid. Use the layer controls, search and kV or MW filters to inspect lines, substations and power plants.</p>
+</section>
+<section id="geographic_map_frame-2"><h3><a href="#geographic_map_frame-2">Import study data</a></h3>
+<p>Download Coordinate Template for bus, bus_name, latitude and longitude. Equipment Template includes type, bus, bus_name, name, MW, Mvar and coordinates. Load Bus Coordinates and Load Generators / Loads / Shunts accept delimited files. Supplied coordinates take precedence over approximate public-name matches. Load TARA Overlay adds study results. Use TARA Top N to limit the displayed matches.</p>
+</section>
+<section id="geographic_map_frame-3"><h3><a href="#geographic_map_frame-3">Draw and export</a></h3>
+<p>Select a proposed asset type, enter its name and ratings, then choose Draw on Map. Place a point for equipment or two endpoints for a line. Use Remove Last to undo the latest drawing. Export Proposed Assets downloads the drawing data. Print PDF, Export Word and Export Excel are available in the map toolbar.</p>
+</section>
+</details>
+<h2>Assistants</h2>
+<details id="assistant_settings_frame" data-aliases="chat operator LLM model provider API key connection setup">
+<summary><strong>Assistant Settings</strong><span>Connect a chat model, register study inputs and review workflow activity and diagnostics.</span></summary>
+<section id="assistant_settings_frame-1"><h3><a href="#assistant_settings_frame-1">Connect model</a></h3>
+<p>Choose Local Ollama, OpenAI API, or Other compatible API. For a local connection, start Ollama and choose an installed model. For a hosted connection, enter the provider’s API key and review the account terms. OpenAI API access requires an API account. Under Connection details, use the model service’s API base URL.</p>
+<p>Select Find models to list the models available to the connection. Choose one or enter its exact ID, then select Connect and open chat. You can also supply a key through the environment variable named in Advanced settings.</p>
+</section>
+<section id="assistant_settings_frame-2"><h3><a href="#assistant_settings_frame-2">Saved connections</a></h3>
+<p>Select Remember this connection on this computer to keep the settings after a successful connection. AELAB stores a remembered API key in macOS Keychain or Windows Credential Manager. Leave Remember clear for a session-only connection. Use Unlock saved key to authorize access or Forget saved connection to remove it.</p>
+</section>
+<section id="assistant_settings_frame-3"><h3><a href="#assistant_settings_frame-3">AELAB chat</a></h3>
+<p>Choose Show chat at the top right, then AELAB chat. Drag the divider to adjust the panel. Hide chat keeps the current conversation, pending work and draft. Show chat returns to the last mode. AELAB chat and Local Study Assistant each have their own conversations and connections. Assistant Settings → Open chat takes you directly to AELAB chat.</p>
+<p>Describe the task and its inputs, for example, “Prepare a steady-state study for a 1000 MW load addition.” Use + Files / pictures to attach inputs. Press Ctrl+Enter or Command+Enter to send. Enter adds a new line. You can also ask for an IDV project, request a Word report from study results, or ask a general or coding question. The assistant identifies any missing inputs.</p>
+<figure><a href="assets/images/aelab/study-chat.png"><img src="assets/images/aelab/study-chat.png" loading="lazy" width="1600" height="900" alt="Show chat beside the current study and drag the divider to resize it. Open full-size screenshot"></a><figcaption>Synthetic example · Show chat beside the current study and drag the divider to resize it.</figcaption></figure>
+</section>
+<section id="assistant_settings_frame-4"><h3><a href="#assistant_settings_frame-4">Study files</a></h3>
+<p>Choose a results folder if you want to change the default. Add study files to register case, IDV, DYR, or other inputs. Registration alone does not upload their contents to the model. To reuse an existing setup, configure the engineering workspace first, then choose Use steady-state settings or Use selected dynamic events. The list shows the registered inputs and study setups.</p>
+</section>
+<section id="assistant_settings_frame-5"><h3><a href="#assistant_settings_frame-5">Activity</a></h3>
+<p>Use Refresh activity to review the tasks requested in this session. Read Execution and Engineering outcome separately when checking whether a task finished and what the study found.</p>
+</section>
+<section id="assistant_settings_frame-6"><h3><a href="#assistant_settings_frame-6">Profiles &amp; saved settings</a></h3>
+<p>Under Advanced, choose the AELAB operator model profile. Use Model profiles to configure a provider and ERCOT retrieval to configure the document service. Apply activates changes. Check selected model tests the connection. Load settings and Save settings work with configuration files.</p>
+</section>
+<section id="assistant_settings_frame-7"><h3><a href="#assistant_settings_frame-7">Model profiles</a></h3>
+<p>Select an existing profile or choose Add profile. Enter its display name, API protocol, base URL and model ID. Supply an API-key environment variable or a session key as needed, review the privacy settings, and enable the profile. For a hosted model, Automatic or 0 uses the provider’s context limit. For local Ollama, specify a supported context window in tokens. Larger windows use more memory.</p>
+</section>
+<section id="assistant_settings_frame-8"><h3><a href="#assistant_settings_frame-8">ERCOT retrieval</a></h3>
+<p>Select the shared retrieval API base URL and answer model. Review the permissions and terms for the service and its upstream providers. Editing these shared fields applies them to all ERCOT collections when you choose Apply. Existing collection-specific settings are retained until you change the shared fields.</p>
+</section>
+<section id="assistant_settings_frame-9"><h3><a href="#assistant_settings_frame-9">Developer details</a></h3>
+<p>Under Advanced, add a reviewed script or import a saved task configuration. Select an action to inspect its schema or open the corresponding AELAB tool. Review project draft and Drafts &amp; suggestions open the associated review controls.</p>
+</section>
+<section id="assistant_settings_frame-10"><h3><a href="#assistant_settings_frame-10">Diagnostics &amp; privacy</a></h3>
+<p>Review connection checks and error messages here. The diagnostic log excludes API keys and chat text. The provider controls its account settings and retention. AELAB records your confirmation of the applicable terms.</p>
+</section>
+<section id="chat-actions"><h3><a href="#chat-actions">What chat can run</a></h3>
+<p>AELAB chat can generate an IDV from a project or from conductor data, apply changes to case copies, check cases, edit DYR records, run a flat start, run ACCC, run a dynamic event batch and export Word reports. Each action uses the corresponding AELAB routine. Running a PSS/E study requires an installed, licensed runtime.</p>
+<p>For example, ask “Generate the IDV for my reviewed project, apply it to a copy of this case, run the configured checks, run ACCC and prepare a Word report.” The case checks and ACCC must use the derived cases. If a prerequisite fails, review it in Activity before continuing. A report can still describe incomplete results when a study produced evidence.</p>
+<p>For TARA, PSCAD, ASPEN and other interactive tools, ask chat to find the tool, explain its required inputs and open its workspace. Complete the interactive steps there.</p>
+</section>
+<section id="run-from-chat"><h3><a href="#run-from-chat">Run a study from chat</a></h3>
+<p>Use Show chat → AELAB chat with a model that supports tool calls. Ask which tools fit your task. Both chat modes can look up this manual. Local Study Assistant prepares drafts and plans. AELAB chat can execute supported tools. For a tool without an execution connection, ask AELAB chat to open it and explain the controls.</p>
+<p>1. Select the study inputs, settings and limits in PSS/E → Studies. For Dynamic Simulator, check the events to include and turn off AutoPlot. Use Assistant Settings → Study files to register additional files. Review any Python script that will execute before marking it trusted. A Python event file is read as a supported timeline.</p>
+<p>2. Try “Use the current PSS/E steady-state settings. Run ACCC and make a Word report showing violations and unsolved contingencies.” For a project, specify the approved base cases, ordered changes and QA checks. Chat can apply the changes to copies, check the derived cases, run ACCC on those cases and report the recorded findings.</p>
+<p>3. For dynamics, try “Run my checked events with the current simulator settings. Export a Word report and flag missing results.” A fresh flat start also needs a reviewed configuration and a trusted driver. Confirm that the converted case, snapshot and original case belong together. A changed network needs its own initialization.</p>
+<p>4. For a report alone, try “Use the loaded Dynamic Stability Results to create a Word report without rerunning the study.” Supply the purpose, cases and verified project changes with sources. Leave unsupported conclusions open for review.</p>
+<p>5. Check Assistant Settings → Activity for each step and its output files. A blocked step did not run. A report can document failed or incomplete results. Confirm coverage and engineering findings separately before relying on any result.</p>
+</section>
+<section id="assistant_settings_frame-13"><h3><a href="#assistant_settings_frame-13">Local Study Assistant</a></h3>
+<p>Choose Show chat → Local Study Assistant, or use the Assistant menu. This mode prepares plans and drafts locally. In Connection, use a loopback Ollama URL with cloud disabled in the daemon (OLLAMA_NO_CLOUD=1). Select List models, choose an installed model and Return to chat. Use + Attach text to add a reference or result summary.</p>
+<p>In Review, choose Study plan, Project, References or Improvements from the dropdown. Validate assumptions before selecting Send draft to IDV review. Export assumptions and evidence saves an HTML report. Use the workflow selector and Open to visit a study. Starting a simulation remains a separate action. Hide chat preserves your draft.</p>
+</section>
+</details>
+<details id="ercot_knowledge_frame" data-aliases="knowledge API ERCOT assistant planning guide protocols retrieval questions">
+<summary><strong>ERCOT Knowledge</strong><span>Retrieve cited material from a configured ERCOT document collection and inspect source metadata.</span></summary>
+<section id="ercot_knowledge_frame-1"><h3><a href="#ercot_knowledge_frame-1">API connection</a></h3>
+<p>Enter the Knowledge API URL for the service that indexes your ERCOT documents. Under Answer with, select a configured model or Retrieved sources only. Review Question privacy and the terms for the retrieval service and upstream providers. Test API without connecting checks the service. Connect API applies the reviewed settings to every ERCOT collection and checks the connection.</p>
+</section>
+<section id="ercot_knowledge_frame-2"><h3><a href="#ercot_knowledge_frame-2">Ask ERCOT</a></h3>
+<p>Choose a collection such as Planning, Protocols, Operations, or DWG / SSWG. Enter your question and select Send. Review the supporting sources returned with the answer. Choose New to start a new conversation in that collection. Setup opens the API connection. Ctrl+Enter or Command+Enter sends a question. Enter adds a new line.</p>
+</section>
+<section id="ercot_knowledge_frame-3"><h3><a href="#ercot_knowledge_frame-3">Portfolio web apps</a></h3>
+<p>When configured, the optional portfolio list opens a separate web assistant in your default browser. The web app has its own privacy settings. Opening it sends neither your question nor your study files.</p>
+</section>
+</details></div>
+</div>
+</main>
+<footer><a href="#top">Back to top ↑</a> &nbsp; · &nbsp; Verify study inputs, coverage and results before using a report.</footer>
+</div>
+<script>
+const byId = id => document.getElementById(id);
+const search = byId('search'), jump = byId('jump');
+const links = [...document.querySelectorAll('nav a')];
+const chapters = [...document.querySelectorAll('#guide h2')];
+const articles = links.map(link => {
+  const box = byId(link.hash.slice(1));
+  const group = chapters.filter(h => h.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  jump.add(new Option(group.textContent + ' · ' + link.textContent, link.hash));
+  const prefix = (group.textContent + ' ' + link.textContent + ' ').toLowerCase();
+  const sections = [...box.querySelectorAll('section')].map(el => [el, prefix + el.textContent.toLowerCase()]);
+  return {box, link, group, sections, keywords:prefix + (box.dataset.aliases + ' ' + box.querySelector('summary').textContent).toLowerCase()};
+});
+byId('filter').hidden = jump.hidden = false;
+function filter() {
+  const query = search.value.toLowerCase().trim();
+  const words = query.split(/\s+/);
+  const phrase = query.includes(' ') && articles.some(a => a.sections.some(([,text]) => text.includes(query)));
+  const matches = text => phrase ? text.includes(query) : words.every(word => text.includes(word));
+  let total = 0;
+  chapters.forEach(h => h.hidden = true);
+  for (const {box, link, group, sections, keywords} of articles) {
+    const specific = sections.some(([,text]) => matches(text));
+    let found = false;
+    for (const [el, text] of sections) {
+      el.hidden = specific ? !matches(text) : !matches(keywords);
+      if (!el.hidden) { total++; found = true; }
+    }
+    box.hidden = link.hidden = !found;
+    box.open = Boolean(query) && found;
+    if (found) group.hidden = false;
+  }
+  document.querySelectorAll('nav b').forEach((b,i) => b.hidden = chapters[i].hidden);
+  byId('matches').textContent = total + (total === 1 ? ' section' : ' sections');
+  byId('empty').hidden = total > 0;
+  byId('reports').hidden = Boolean(query);
+}
+function reveal() {
+  const target = byId(location.hash.slice(1));
+  if (!target) return;
+  if (search.value) { search.value = ''; filter(); }
+  const box = target.closest('details');
+  if (box) box.open = true;
+  for (const {link, box: item} of articles) {
+    if (item === box) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+  target.scrollIntoView();
+}
+search.addEventListener('input', () => {
+  if (location.hash) history.replaceState(null,'',location.pathname + location.search);
+  filter();
+  window.scrollTo(0, Math.max(0,document.querySelector('header').offsetHeight));
+});
+byId('reset').onclick = () => { search.value = ''; filter(); search.focus(); window.scrollTo(0,0); };
+jump.onchange = () => { if (jump.value === location.hash) reveal(); else location.hash = jump.value; jump.selectedIndex = 0; };
+window.addEventListener('hashchange', reveal);
+document.addEventListener('click', e => {
+  const anchor = e.target.closest('a[href^="#"]');
+  if (anchor && anchor.hash === location.hash) reveal();
+});
+filter();
+reveal();
+</script>
+</body>
+</html>

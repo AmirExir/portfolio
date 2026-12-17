@@ -116,7 +116,7 @@
       if (!track || !slides.length) return;
 
       // Technical screenshots need meaningful destinations, especially for
-      // the 30-slide AELab gallery. Keep photo galleries on their shorter dots.
+      // the AELAB gallery. Keep photo galleries on their shorter dots.
       const screenshots = slides.map(slide => slide.querySelector('img'));
       const usePicker = carousel.hasAttribute('data-screenshot-gallery') && dots
         && screenshots.every(image => image?.getAttribute('src') && image.alt);

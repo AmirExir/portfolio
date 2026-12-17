@@ -11,18 +11,24 @@
     "imported_on": "2026-09-23",
     "note": "Fresh UI-only captures of the current application, not archived catalog PNGs. Catalog entries identify the documented screens; source_file is the exported filename. IDV library/examples isolated in temporary storage. Blank tables and embedded synthetic-demo labels are intentional; no licensed analysis executed."
   },
+  "study_workspaces": {
+    "repository": "psse_codes",
+    "catalog": "Docs/Study_Workspaces",
+    "imported_on": "2026-12-17",
+    "note": "Original AELAB screenshots from the local study workspace catalog. The examples use synthetic data. The hashes identify the exact imported files."
+  },
   "slides": [
     {
       "position": 1,
-      "src": "assets/images/aelab/01_psse_steady_state_analysis.png",
-      "alt": "AELab25 steady-state analysis workspace with ACCC inputs and reporting controls",
-      "origin": "app-capture",
-      "source_file": "01_psse_steady_state_analysis.png",
-      "sha256": "2a2296ca0852c254da46174dcb62a993d72216f8a208ecb1550d42cf10093c5c",
-      "bytes": 267883,
+      "src": "assets/images/aelab/study-dashboard.png",
+      "alt": "Dynamic Simulator run dashboard showing execution status and assessment for synthetic events",
+      "origin": "study-workspace",
+      "source_file": "dashboard.png",
+      "sha256": "bbc6f581c6c820772a89b884489ebb1a174d9a42fad95e21fee0a473ea12ff8c",
+      "bytes": 514741,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/01_psse_steady_state_analysis.png"
+      "catalog_entry": "Docs/Study_Workspaces/dashboard.png"
     },
     {
       "position": 2,
@@ -35,15 +41,15 @@
     },
     {
       "position": 3,
-      "src": "assets/images/aelab/06_psse_result_visualization_comparison.png",
-      "alt": "AELab25 PSS/E result visualization and comparison workspace",
-      "origin": "app-capture",
-      "source_file": "06_psse_result_visualization_comparison.png",
-      "sha256": "28c9e1ddd1fe51f4b135940faa8d9d9a3474df8ce503aa9d164430e2fc74167a",
-      "bytes": 225850,
+      "src": "assets/images/aelab/study-chat.png",
+      "alt": "AELAB chat docked beside the simulation setup with a draft question about a synthetic study",
+      "origin": "study-workspace",
+      "source_file": "chat.png",
+      "sha256": "35b178926a4b5d9c0bcd9844976c9c26abc5445d9c6b9a6902f56ee8c57a7125",
+      "bytes": 347775,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/06_psse_result_visualization_comparison.png"
+      "catalog_entry": "Docs/Study_Workspaces/chat.png"
     },
     {
       "position": 4,
@@ -56,63 +62,63 @@
     },
     {
       "position": 5,
-      "src": "assets/images/aelab/29_tara_steady_state_setup_run.png",
-      "alt": "AELab25 TARA steady-state setup and run workspace with synthetic demo inputs",
-      "origin": "app-capture",
-      "source_file": "29_tara_steady_state_setup_run.png",
-      "sha256": "29f33c751904abe070f2f2167285801a3fbd2f019bcedacd6dfb5e2cbdc67482",
-      "bytes": 393563,
+      "src": "assets/images/aelab/study-local.png",
+      "alt": "Local Study Assistant with a separate draft beside the synthetic study",
+      "origin": "study-workspace",
+      "source_file": "local.png",
+      "sha256": "5e7df76b8ebc1c6f0f29ecbbb1ca514668f231579a94c44fe045d5ab400476f7",
+      "bytes": 353120,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/29_tara_steady_state_setup_run.png"
+      "catalog_entry": "Docs/Study_Workspaces/local.png"
     },
     {
       "position": 6,
-      "src": "assets/images/aelab/30_tara_steady_state_plan_review.png",
-      "alt": "AELab25 TARA plan review with synthetic demo jobs",
-      "origin": "app-capture",
-      "source_file": "30_tara_steady_state_plan_review.png",
-      "sha256": "e7e4772fa5b276b9214f30a3f3a81613bee79887df660abded5912a51347622d",
-      "bytes": 306214,
+      "src": "assets/images/aelab/study-setup.png",
+      "alt": "Dynamic Simulator setup with a prepared case, snapshot and model files for a synthetic study",
+      "origin": "study-workspace",
+      "source_file": "setup.png",
+      "sha256": "d61b7dca3eb1bfe3854b7e8aac51ffb9102acc54f919ec6009baaec2fa486e18",
+      "bytes": 290667,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/30_tara_steady_state_plan_review.png"
+      "catalog_entry": "Docs/Study_Workspaces/setup.png"
     },
     {
       "position": 7,
-      "src": "assets/images/aelab/46_tara_scd_setup_run.png",
-      "alt": "AELab25 TARA SCD setup and run workspace with synthetic demo inputs",
-      "origin": "app-capture",
-      "source_file": "46_tara_scd_setup_run.png",
-      "sha256": "9913875f1295b59b71ee32cc9efd99048704291e8dc5f8f2fc5b4ad2d8ce5a8c",
-      "bytes": 414355,
+      "src": "assets/images/aelab/study-maximized.png",
+      "alt": "Maximized event table with filters and a Restore button for the synthetic study",
+      "origin": "study-workspace",
+      "source_file": "maximized.png",
+      "sha256": "fd25916ce4d31b39b079e32315a2110f7e2956698b5b9707c5bd1fc13f0dd845",
+      "bytes": 451073,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/46_tara_scd_setup_run.png"
+      "catalog_entry": "Docs/Study_Workspaces/maximized.png"
     },
     {
       "position": 8,
-      "src": "assets/images/aelab/03_psse_dynamic_fault_simulation.png",
-      "alt": "AELab25 dynamic fault simulation setup",
-      "origin": "app-capture",
-      "source_file": "03_psse_dynamic_fault_simulation.png",
-      "sha256": "a4a31dd350b97b5618702d65e6e857557c056bd4f7fde3b777909a91eb6c62fe",
-      "bytes": 249783,
+      "src": "assets/images/aelab/study-pass.png",
+      "alt": "Synthetic event that passes the configured checks with no reported violations",
+      "origin": "study-workspace",
+      "source_file": "pass.png",
+      "sha256": "ab947e121ecfeaebc339a35008413da38f8e6b5dabf300bb94f750be31c0e5d2",
+      "bytes": 478718,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/03_psse_dynamic_fault_simulation.png"
+      "catalog_entry": "Docs/Study_Workspaces/pass.png"
     },
     {
       "position": 9,
-      "src": "assets/images/aelab/04_psse_dynamic_simulator.png",
-      "alt": "AELab25 dynamic simulator for prepared-case IDV event batches",
-      "origin": "app-capture",
-      "source_file": "04_psse_dynamic_simulator.png",
-      "sha256": "1e37af9de0c008a6ece45cd3f7b5cd161398c3ec2ab60d5721caeda236bdd8af",
-      "bytes": 290837,
+      "src": "assets/images/aelab/study-fail.png",
+      "alt": "Synthetic event that fails the checks with load shedding and a generator trip",
+      "origin": "study-workspace",
+      "source_file": "fail.png",
+      "sha256": "a76877a216fd9b3a33fc0003fe8b3048dc8d35afb708d10aa6067845e6090b7d",
+      "bytes": 482070,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/AELab25_Screenshots/04_psse_dynamic_simulator.png"
+      "catalog_entry": "Docs/Study_Workspaces/fail.png"
     },
     {
       "position": 10,
@@ -345,6 +351,90 @@
       "bytes": 570475,
       "width": 2550,
       "height": 1363
+    },
+    {
+      "position": 31,
+      "src": "assets/images/aelab/01_psse_steady_state_analysis.png",
+      "alt": "AELab25 steady-state analysis workspace with ACCC inputs and reporting controls",
+      "origin": "app-capture",
+      "source_file": "01_psse_steady_state_analysis.png",
+      "sha256": "2a2296ca0852c254da46174dcb62a993d72216f8a208ecb1550d42cf10093c5c",
+      "bytes": 267883,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/01_psse_steady_state_analysis.png"
+    },
+    {
+      "position": 32,
+      "src": "assets/images/aelab/06_psse_result_visualization_comparison.png",
+      "alt": "AELab25 PSS/E result visualization and comparison workspace",
+      "origin": "app-capture",
+      "source_file": "06_psse_result_visualization_comparison.png",
+      "sha256": "28c9e1ddd1fe51f4b135940faa8d9d9a3474df8ce503aa9d164430e2fc74167a",
+      "bytes": 225850,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/06_psse_result_visualization_comparison.png"
+    },
+    {
+      "position": 33,
+      "src": "assets/images/aelab/29_tara_steady_state_setup_run.png",
+      "alt": "AELab25 TARA steady-state setup and run workspace with synthetic demo inputs",
+      "origin": "app-capture",
+      "source_file": "29_tara_steady_state_setup_run.png",
+      "sha256": "29f33c751904abe070f2f2167285801a3fbd2f019bcedacd6dfb5e2cbdc67482",
+      "bytes": 393563,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/29_tara_steady_state_setup_run.png"
+    },
+    {
+      "position": 34,
+      "src": "assets/images/aelab/30_tara_steady_state_plan_review.png",
+      "alt": "AELab25 TARA plan review with synthetic demo jobs",
+      "origin": "app-capture",
+      "source_file": "30_tara_steady_state_plan_review.png",
+      "sha256": "e7e4772fa5b276b9214f30a3f3a81613bee79887df660abded5912a51347622d",
+      "bytes": 306214,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/30_tara_steady_state_plan_review.png"
+    },
+    {
+      "position": 35,
+      "src": "assets/images/aelab/46_tara_scd_setup_run.png",
+      "alt": "AELab25 TARA SCD setup and run workspace with synthetic demo inputs",
+      "origin": "app-capture",
+      "source_file": "46_tara_scd_setup_run.png",
+      "sha256": "9913875f1295b59b71ee32cc9efd99048704291e8dc5f8f2fc5b4ad2d8ce5a8c",
+      "bytes": 414355,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/46_tara_scd_setup_run.png"
+    },
+    {
+      "position": 36,
+      "src": "assets/images/aelab/03_psse_dynamic_fault_simulation.png",
+      "alt": "AELab25 dynamic fault simulation setup",
+      "origin": "app-capture",
+      "source_file": "03_psse_dynamic_fault_simulation.png",
+      "sha256": "a4a31dd350b97b5618702d65e6e857557c056bd4f7fde3b777909a91eb6c62fe",
+      "bytes": 249783,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/03_psse_dynamic_fault_simulation.png"
+    },
+    {
+      "position": 37,
+      "src": "assets/images/aelab/04_psse_dynamic_simulator.png",
+      "alt": "AELab25 dynamic simulator for prepared-case IDV event batches",
+      "origin": "app-capture",
+      "source_file": "04_psse_dynamic_simulator.png",
+      "sha256": "1e37af9de0c008a6ece45cd3f7b5cd161398c3ec2ab60d5721caeda236bdd8af",
+      "bytes": 290837,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/AELab25_Screenshots/04_psse_dynamic_simulator.png"
     }
   ]
 }

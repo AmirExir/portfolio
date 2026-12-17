@@ -118,7 +118,8 @@
               <div class="download-links">
                 <a href="Amir_EE_CV.pdf" download>Electrical engineering résumé <span>PDF &#x2197;&#xFE0E;</span></a>
                 <a href="Amir_EE_AI.pdf" download>AI engineering résumé <span>PDF &#x2197;&#xFE0E;</span></a>
-                <a href="AELab25_Modern_UI_Overview.pdf?v=overview-20261115" download="AELab25_Modern_UI_Overview.pdf">AELab UI overview <span>PDF · 25.3 MB</span></a>
+                <a href="aelab-guide.html">AELAB user guide <span>Online · Dec 2026</span></a>
+                <a href="AELab25_Modern_UI_Overview.pdf?v=overview-20261115" download="AELab25_Modern_UI_Overview.pdf">AELAB UI overview · Nov 2026 <span>PDF · 25.3 MB</span></a>
                 <a href="AmirExir_Final.pdf" download>Power systems ML white paper <span>PDF &#x2197;&#xFE0E;</span></a>
               </div>
             </details>
@@ -231,8 +232,8 @@
         <div class="project-results" data-project-tools hidden><p id="searchStatus" role="status">Showing all selected projects.</p><span id="projectCount">6 projects</span></div>
         <div class="selected-grid" id="projectResults">
           <article class="work-card work-card--featured" data-project-card data-category="engineering">
-            <a class="work-image project-window" href="#engineering-suite" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>AELab · Contingency study workspace</span><span>&#x2197;&#xFE0E;</span></span><img src="assets/images/aelab/01_psse_steady_state_analysis.png" alt="" loading="lazy" decoding="async" width="1600" height="900" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
-            <div class="work-body"><p class="work-kind">ENGINEERING TOOLKIT</p><h3><a href="#engineering-suite">AELab analysis suite</a></h3><p>Run contingency studies, review dynamic simulation results, and prepare reports with Python tools for PSS/E and TARA PowerGEM.</p><span class="work-stack">Python · PSS/E · TARA</span><a class="work-link" href="#engineering-suite">Explore the toolkit <span aria-hidden="true">&#x2197;&#xFE0E;</span></a><a class="work-link" href="#aelab-song"><span aria-hidden="true">&#9654;</span> Listen to the AELab song</a></div>
+            <a class="work-image project-window" href="#engineering-suite" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>AELAB · Dynamic Simulator</span><span>&#x2197;&#xFE0E;</span></span><img src="assets/images/aelab/study-dashboard.png" alt="" loading="lazy" decoding="async" width="1600" height="900" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
+            <div class="work-body"><p class="work-kind">ENGINEERING TOOLKIT</p><h3><a href="#engineering-suite">AELAB analysis suite</a></h3><p>Run contingency studies, review dynamic simulations, compare fault currents and prepare Word reports in one desktop workspace.</p><span class="work-stack">Python · PSS/E · TARA PowerGEM · ASPEN OneLiner</span><a class="work-link" href="#engineering-suite">Explore the toolkit <span aria-hidden="true">&#x2197;&#xFE0E;</span></a><a class="work-link" href="#aelab-song"><span aria-hidden="true">&#9654;</span> Listen to the AELab song</a></div>
           </article>
           <article class="work-card work-card--featured" data-project-card data-category="engineering data">
             <a class="work-image project-window" href="#grid-atlas" tabindex="-1" aria-hidden="true"><span class="window-bar"><span class="window-lights"><i></i><i></i><i></i></span><span>Grid Atlas · Infrastructure explorer</span><span>&#x2197;&#xFE0E;</span></span><img src="GridAtlas.png" alt="" loading="lazy" decoding="async" width="640" height="400" /><span class="work-image-arrow">&#x2197;&#xFE0E;</span></a>
@@ -523,68 +524,78 @@
         <div class="section-heading">
           <div>
             <p class="section-kicker">Flagship Tool</p>
-            <h2>AELab.<br><em>Built for the study workflow.</em></h2>
+            <h2>AELAB.<br><em>From study setup to report.</em></h2>
           </div>
-          <p>AELab brings PSS/E and TARA PowerGEM study tasks into a Python desktop application. It supports contingency analysis, dynamic simulation, model validation, results visualization, IDV generation, and transmission project reporting.</p>
+          <p>AELAB brings PSS/E, TARA PowerGEM and ASPEN OneLiner workflows into one Python desktop application. The Dynamic Simulator examples below use synthetic data.</p>
         </div>
 
         <div class="feature-layout">
-          <div class="media-carousel" data-carousel data-screenshot-gallery aria-label="AELab screenshots">
-            <button class="carousel-control prev" type="button" data-prev aria-label="Previous AELab screenshot">&lsaquo;</button>
-            <div class="carousel-track">
-              <div class="carousel-slide"><img src="assets/images/aelab/01_psse_steady_state_analysis.png" alt="AELab25 steady-state analysis workspace with ACCC inputs and reporting controls" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="MAP.png" alt="AELab network map" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/06_psse_result_visualization_comparison.png" alt="AELab25 PSS/E result visualization and comparison workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="VOLTAGE_VIOLATIONSRESULTS_excell.jpg" alt="Voltage violation Excel export" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/29_tara_steady_state_setup_run.png" alt="AELab25 TARA steady-state setup and run workspace with synthetic demo inputs" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/30_tara_steady_state_plan_review.png" alt="AELab25 TARA plan review with synthetic demo jobs" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/46_tara_scd_setup_run.png" alt="AELab25 TARA SCD setup and run workspace with synthetic demo inputs" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/03_psse_dynamic_fault_simulation.png" alt="AELab25 dynamic fault simulation setup" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/04_psse_dynamic_simulator.png" alt="AELab25 dynamic simulator for prepared-case IDV event batches" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="AELabDynamicPlots.png" alt="Dynamic simulation plotted channels" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/02_psse_dynamic_flat_start.png" alt="AELab25 dynamic flat-start and validation workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/16_psse_dynamic_results_out_channels.png" alt="AELab25 dynamic output-channel browser and plotting controls" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/24_tara_visualizer_batch_trlim_compare.png" alt="AELab25 TARA Batch TRLIM cross-comparison setup" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/08_psse_model_qa_validation.png" alt="AELab25 model QA and validation workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/25_tara_inch_compare_cases.png" alt="AELab25 TARA case comparison and INCH export workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/26_tara_inch_apply_stack.png" alt="AELab25 TARA ordered INCH stack application workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/40_utilities_dwg_con2xls_builder.png" alt="AELab25 DWG contingency-to-Excel builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/41_utilities_dwg_ctg_builder.png" alt="AELab25 DWG contingency builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/34_utilities_contingency_element_data.png" alt="AELab25 steady-state contingency generator and element data" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/38_utilities_contingency_tara_n_level.png" alt="AELab25 TARA N-level contingency deck builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/27_tara_inch_build_from_inputs.png" alt="AELab25 TARA INCH modification builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/44_utilities_tpit.png" alt="AELab25 transmission project information tool" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="TARACAVISUAL.png" alt="TARA contingency analysis visualization" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/20_tara_visualizer_interactive_browser.png" alt="AELab25 TARA interactive result-visualizer launcher" loading="lazy" decoding="async" width="1600" height="900" /></div>
-              <div class="carousel-slide"><img src="TARAINTERACTIVE2.jpg" alt="TARA interactive TRLIM visualization detail" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="TARA_ALT_Comparison.png" alt="TARA interactive TRLIM visualization detail2" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="TARAINTERACTIVE3.jpg" alt="TARA interactive TRLIM visualization results" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="TARAINTERACTIVE4.jpg" alt="TARA TRLIM visualization" loading="lazy" decoding="async" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT.png" alt="AELab25 chat workspace" loading="lazy" decoding="async" width="2547" height="1367" /></div>
-              <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT2PEC.png" alt="AELab25 dynamic models workspace" loading="lazy" decoding="async" width="2550" height="1363" /></div>
+          <div>
+            <div class="media-carousel" data-carousel data-screenshot-gallery aria-label="AELab screenshots">
+              <button class="carousel-control prev" type="button" data-prev aria-label="Previous AELab screenshot">&lsaquo;</button>
+              <div class="carousel-track">
+                <div class="carousel-slide"><img src="assets/images/aelab/study-dashboard.png" alt="Dynamic Simulator run dashboard showing execution status and assessment for synthetic events" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="MAP.png" alt="AELab network map" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/study-chat.png" alt="AELAB chat docked beside the simulation setup with a draft question about a synthetic study" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="VOLTAGE_VIOLATIONSRESULTS_excell.jpg" alt="Voltage violation Excel export" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/study-local.png" alt="Local Study Assistant with a separate draft beside the synthetic study" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/study-setup.png" alt="Dynamic Simulator setup with a prepared case, snapshot and model files for a synthetic study" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/study-maximized.png" alt="Maximized event table with filters and a Restore button for the synthetic study" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/study-pass.png" alt="Synthetic event that passes the configured checks with no reported violations" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/study-fail.png" alt="Synthetic event that fails the checks with load shedding and a generator trip" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="AELabDynamicPlots.png" alt="Dynamic simulation plotted channels" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/02_psse_dynamic_flat_start.png" alt="AELab25 dynamic flat-start and validation workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/16_psse_dynamic_results_out_channels.png" alt="AELab25 dynamic output-channel browser and plotting controls" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/24_tara_visualizer_batch_trlim_compare.png" alt="AELab25 TARA Batch TRLIM cross-comparison setup" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/08_psse_model_qa_validation.png" alt="AELab25 model QA and validation workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/25_tara_inch_compare_cases.png" alt="AELab25 TARA case comparison and INCH export workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/26_tara_inch_apply_stack.png" alt="AELab25 TARA ordered INCH stack application workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/40_utilities_dwg_con2xls_builder.png" alt="AELab25 DWG contingency-to-Excel builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/41_utilities_dwg_ctg_builder.png" alt="AELab25 DWG contingency builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/34_utilities_contingency_element_data.png" alt="AELab25 steady-state contingency generator and element data" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/38_utilities_contingency_tara_n_level.png" alt="AELab25 TARA N-level contingency deck builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/27_tara_inch_build_from_inputs.png" alt="AELab25 TARA INCH modification builder" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/44_utilities_tpit.png" alt="AELab25 transmission project information tool" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="TARACAVISUAL.png" alt="TARA contingency analysis visualization" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/20_tara_visualizer_interactive_browser.png" alt="AELab25 TARA interactive result-visualizer launcher" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="TARAINTERACTIVE2.jpg" alt="TARA interactive TRLIM visualization detail" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="TARA_ALT_Comparison.png" alt="TARA interactive TRLIM visualization detail2" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="TARAINTERACTIVE3.jpg" alt="TARA interactive TRLIM visualization results" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="TARAINTERACTIVE4.jpg" alt="TARA TRLIM visualization" loading="lazy" decoding="async" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT.png" alt="AELab25 chat workspace" loading="lazy" decoding="async" width="2547" height="1367" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/AELABCHAT2PEC.png" alt="AELab25 dynamic models workspace" loading="lazy" decoding="async" width="2550" height="1363" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/01_psse_steady_state_analysis.png" alt="AELab25 steady-state analysis workspace with ACCC inputs and reporting controls" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/06_psse_result_visualization_comparison.png" alt="AELab25 PSS/E result visualization and comparison workspace" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/29_tara_steady_state_setup_run.png" alt="AELab25 TARA steady-state setup and run workspace with synthetic demo inputs" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/30_tara_steady_state_plan_review.png" alt="AELab25 TARA plan review with synthetic demo jobs" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/46_tara_scd_setup_run.png" alt="AELab25 TARA SCD setup and run workspace with synthetic demo inputs" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/03_psse_dynamic_fault_simulation.png" alt="AELab25 dynamic fault simulation setup" loading="lazy" decoding="async" width="1600" height="900" /></div>
+                <div class="carousel-slide"><img src="assets/images/aelab/04_psse_dynamic_simulator.png" alt="AELab25 dynamic simulator for prepared-case IDV event batches" loading="lazy" decoding="async" width="1600" height="900" /></div>
+              </div>
+              <button class="carousel-control next" type="button" data-next aria-label="Next AELab screenshot">&rsaquo;</button>
+              <div class="carousel-dots" data-dots aria-label="AELab gallery pagination"></div>
             </div>
-            <button class="carousel-control next" type="button" data-next aria-label="Next AELab screenshot">&rsaquo;</button>
-            <div class="carousel-dots" data-dots aria-label="AELab gallery pagination"></div>
+            <div class="card-actions">
+              <a class="btn" href="aelab-guide.html">Read the AELAB user guide <span aria-hidden="true">&rarr;</span></a>
+              <a class="btn secondary" href="AELab25_Modern_UI_Overview.pdf?v=overview-20261115" download="AELab25_Modern_UI_Overview.pdf">UI overview · Nov 2026 (PDF, 25.3 MB)</a>
+            </div>
           </div>
 
           <div class="feature-copy">
-            <h3>Study capabilities</h3>
+            <h3>Study workflow</h3>
             <ul class="feature-list">
-              <li>Run batch contingency analysis and report thermal overloads, voltage violations, and voltage deviations.</li>
-              <li>Process dynamic simulation outputs, run events, summarize channels, and generate plots.</li>
-              <li>Compare PSS/E cases and power flow, dynamic, and contingency results to support model validation.</li>
-              <li>Visualize TARA PowerGEM TRLIM and contingency results for transmission upgrade and hosting-capacity review.</li>
-              <li>Generate IDV files from line impedance and rating data for model updates.</li>
+              <li>Check PSS/E cases, run steady-state contingencies and inspect thermal overloads and voltage violations.</li>
+              <li>Set up dynamic events, track each run and review pass/fail findings alongside recorded channels.</li>
+              <li>Review TARA PowerGEM transfer limits and compare three-phase bus fault currents in ASPEN OneLiner.</li>
+              <li>Choose <strong>Show chat</strong> to plan with Local Study Assistant or <a href="aelab-guide.html#run-from-chat">run a study with AELAB chat</a>. Apply reviewed changes to case copies, check the cases, run ACCC and export the findings.</li>
+              <li>Use <strong>Word Report</strong> to capture study results and add assumptions, conclusions and recommendations.</li>
             </ul>
-            <div class="tag-row">
-              <span class="tag">Python</span>
-              <span class="tag">PSS/E</span>
-              <span class="tag">TARA PowerGEM</span>
-              <span class="tag">GUI automation</span>
-              <span class="tag">Planning studies</span>
-            </div>
             <div class="card-actions">
-              <a class="btn" href="AELab25_Modern_UI_Overview.pdf?v=overview-20261115" download="AELab25_Modern_UI_Overview.pdf">Download AELab UI overview (PDF, 25.3 MB)</a>
+              <h3>Blank Word templates</h3>
+            </div>
+            <div class="download-links">
+              <a href="assets/aelab/Steady-State-Template.docx" download>Steady-state report <span>DOCX ↓</span></a>
+              <a href="assets/aelab/Dynamic-Stability-Template.docx" download>Dynamic stability report <span>DOCX ↓</span></a>
             </div>
           </div>
         </div>
