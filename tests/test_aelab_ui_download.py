@@ -19,8 +19,9 @@ from scripts.build_aelab_overview import BUILDER, CATALOG, source_path, validate
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PDF_NAME = "AELab25_Modern_UI_Overview.pdf"
-EXPECTED_HREF = PDF_NAME + "?v=overview-20261115"
-EXPECTED_SHA256 = "2ffe1919966125c9da2dccea88bb90ba81f84a2acbf0f7f619723f790473997c"
+EXPECTED_HREF = PDF_NAME + "?v=overview-20261217"
+EXPECTED_SHA256 = "12e75d3078e88e92cc913b6d7d37bd503e2ddd2139285d3fec6d8acfaae954c1"
+PPTX_SHA256 = "4f894e28a5b7d40093e79bb4fc641ccc52bb71287fa18c4f7b6c4576ee0fe4af"
 
 
 class _AELabDownloadParser(HTMLParser):
@@ -69,15 +70,30 @@ def test_aelab_ui_overview_is_current_and_linked_from_hero_and_card() -> None:
     payload = pdf_path.read_bytes()
     assert payload.startswith(b"%PDF-")
     assert payload.rstrip().endswith(b"%%EOF")
-    assert len(payload) == 25_322_976
+    assert len(payload) == 28_632_158
     assert hashlib.sha256(payload).hexdigest() == EXPECTED_SHA256
 
 
-def test_published_overview_page_count_matches_november_deck() -> None:
+def test_published_overview_page_count_matches_december_deck() -> None:
     pdf_path = REPOSITORY_ROOT / PDF_NAME
-    pages = len(re.findall(rb"/Type /Page\b", pdf_path.read_bytes()))
-    assert pages == 113
-    with zipfile.ZipFile(pdf_path.with_suffix(".pptx")) as deck:
+    pages = len(re.findall(rb"/Type\s*/Page\b", pdf_path.read_bytes()))
+    assert pages == 125
+    pptx = pdf_path.with_suffix(".pptx")
+    assert hashlib.sha256(pptx.read_bytes()).hexdigest() == PPTX_SHA256
+    html = (REPOSITORY_ROOT / "index.html").read_text(encoding="utf-8")
+    assert EXPECTED_HREF.replace(".pdf?", ".pptx?") in html
+    for item in (pdf_path, pptx):
+        assert f"{item.stat().st_size / 1e6:.1f} MB" in html
+    with zipfile.ZipFile(pptx) as deck:
+        for num, heading in (
+            (42, "Steady-state Word report"),
+            (49, "Full-screen contingency table"),
+            (56, "Dynamic stability Word report"),
+            (98, "PSS/E Automation Converter"),
+            (117, "Using chat alongside a study"),
+        ):
+            slide = deck.read(f"ppt/slides/slide{num}.xml")
+            assert heading.encode() in slide
         slides = {
             int(match.group(1)) for name in deck.namelist()
             if (match := re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name))
