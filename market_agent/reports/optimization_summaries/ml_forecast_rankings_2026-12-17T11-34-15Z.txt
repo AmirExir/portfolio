@@ -1,0 +1,96 @@
+Market Outlook & Trade Watchlist
+Generated: Dec 17, 2026 at 5:25 AM CST (UTC-06:00)
+As of: Dec 16, 2026
+Horizon: 30 sessions per asset
+Stocks count trading days; crypto counts calendar days.
+
+COMPLETED-SESSION PRICE WATCH
+Usable closing history for 83 of 83 symbols (Dec 16, 2026).
+SPY benchmark (Dec 16, 2026) +1.10% in one session, closing at 696.15. Watch for a close below its latest 20-session closing low of 688.57. Its closing high over that window is 739.18.
+  SPY · 30-session model estimate +6.29% by Feb 1, 2027 (unqualified) · estimated error 4.7 percentage points.
+
+Exit / avoid watch (5 of 15 shown)
+If held, review an exit on a break of the 20-session closing low. For a new entry, watch the recovery or breakout level shown.
+PNUT-USD (Dec 16, 2026) closed at 0.009026 (-35.20%). Loss reached the 19.18% alert threshold. Already below 0.013929. Recovery needs a close back above that level.
+  PNUT-USD · 30-session model estimate +20.64% by Jan 15, 2027 (unqualified) · estimated error 39.0 percentage points.
+LLY (Dec 16, 2026) closed at 1,331.11 (-1.21%). Already below 1,347.11. Recovery needs a close back above that level.
+  LLY · 30-session model estimate +4.04% by Feb 1, 2027 (unqualified) · estimated error 11.8 percentage points.
+WMT (Dec 16, 2026) closed at 119.43 (-0.77%). Already below 120.36. Recovery needs a close back above that level.
+  WMT · 30-session model estimate +0.86% by Feb 1, 2027 (unqualified) · estimated error 6.7 percentage points.
+EOG (Dec 16, 2026) closed at 134.25 (-1.02%). Already below 135.63. Recovery needs a close back above that level.
+  EOG · 30-session model estimate +7.44% by Feb 1, 2027 (unqualified) · estimated error 8.8 percentage points.
+JNJ (Dec 16, 2026) closed at 253.50 (-0.85%). Already below 255.67. Recovery needs a close back above that level.
+  JNJ · 30-session model estimate +2.85% by Feb 1, 2027 (unqualified) · estimated error 7.4 percentage points.
+
+Entry watch (5 of 7 shown)
+AVGO (Dec 16, 2026) closed at 360.68. Already above the prior 20-session closing high of 354.05. Watch the next close for follow-through. A close back below 354.05 invalidates the breakout.
+  AVGO · 30-session model estimate -0.46% by Feb 1, 2027 (unqualified) · estimated error 13.7 percentage points.
+WDC (Dec 16, 2026) closed at 347.80. Already above the prior 20-session closing high of 337.04. Watch the next close for follow-through. A close back below 337.04 invalidates the breakout.
+  WDC · 30-session model estimate +8.84% by Feb 1, 2027 (unqualified) · estimated error 20.5 percentage points.
+MU (Dec 16, 2026) closed at 801.79. Already above the prior 20-session closing high of 761.10. Watch the next close for follow-through. A close back below 761.10 invalidates the breakout.
+  MU · 30-session model estimate -4.87% by Feb 1, 2027 (unqualified) · estimated error 17.1 percentage points.
+TLT (Dec 16, 2026) closed at 81.64. Watch for an entry on a close above 82.34, the latest 20-session closing high. A close below 79.80 invalidates the setup.
+  TLT · 30-session model estimate -1.48% by Feb 1, 2027 (unqualified) · estimated error 4.5 percentage points.
+ORCL (Dec 16, 2026) closed at 112.42. Watch for an entry on a close above 113.89, the latest 20-session closing high. A close below 94.80 invalidates the setup.
+  ORCL · 30-session model estimate +0.76% by Feb 1, 2027 (unqualified) · estimated error 15.7 percentage points.
+
+TECHNICAL READINGS
+RSI(14) across 83 symbols | 38 oversold (below 35) | 2 overbought (above 70)
+Support and resistance use the nearest confirmed swing closes from up to 60 sessions.
+SPY (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 38.8 (neutral)
+  Support 689.81 | Resistance 722.29
+PNUT-USD (Dec 16, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 11.9 (oversold)
+  Support unconfirmed below | Resistance 0.024077
+LLY (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 35.9 (neutral)
+  Support 1,240.34 | Resistance 1,407.59
+WMT (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 13.2 (oversold)
+  Support 118.77 | Resistance 121.12
+EOG (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 22.5 (oversold)
+  Support unconfirmed below | Resistance 150.11
+JNJ (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 24.2 (oversold) | Bearish MA Crossover
+  Support 252.93 | Resistance 259.54
+AVGO (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 72.0 (overbought)
+  Support 349.57 | Resistance 364.36
+WDC (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 68.2 (neutral)
+  Support 343.67 | Resistance 378.51
+MU (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 69.7 (neutral)
+  Support 665.15 | Resistance 811.30
+TLT (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 45.5 (neutral) | Near 60-Day High, Rebound From 60-Day Low
+  Support 81.11 | Resistance 81.74
+ORCL (Dec 16, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 59.3 (neutral)
+  Support 103.88 | Resistance 113.68
+DAL (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 43.2 (neutral) | Confirmed Double Top (closed below neckline 79.44)
+  Support 76.78 | Resistance 84.00
+  DAL · 30-session model estimate +8.88% by Feb 1, 2027 (qualified) · estimated error 15.3 percentage points.
+SLB (Dec 16, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 25.3 (oversold)
+  Support unconfirmed below | Resistance 48.60
+  SLB · 30-session model estimate +6.03% by Feb 1, 2027 (qualified) · estimated error 11.4 percentage points.
+DIA (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 30.1 (oversold)
+  Support unconfirmed below | Resistance 507.60
+  DIA · 30-session model estimate +3.74% by Feb 1, 2027 (qualified) · estimated error 4.4 percentage points.
+XLY (Dec 16, 2026) | Mixed trend (SMA 20/50/200) | RSI(14) 35.3 (neutral)
+  Support 113.10 | Resistance 115.43
+  XLY · 30-session model estimate +4.45% by Feb 1, 2027 (qualified) · estimated error 6.6 percentage points.
+SHIB-USD (Dec 16, 2026) | Downtrend (SMA 20/50/200) | RSI(14) 0.0 (oversold)
+  Support unconfirmed below | Resistance unconfirmed above
+  SHIB-USD · 30-session model estimate +3.80% by Jan 15, 2027 (unqualified) · estimated error 23.2 percentage points.
+
+No downside forecast qualified for the 30-session horizon.
+
+UPSIDE WATCHLIST
+
+1. XLY: forecast +4.45% by Feb 1, 2027
+  Reliability: moderate; model-estimated chance of a rise: 73%; estimated error: 6.6 percentage points.
+
+2. DAL: forecast +8.88% by Feb 1, 2027
+  Reliability: moderate; model-estimated chance of a rise: 72%; estimated error: 15.3 percentage points.
+
+3. DIA: forecast +3.74% by Feb 1, 2027
+  Reliability: high; model-estimated chance of a rise: 79%; estimated error: 4.4 percentage points.
+
+4. SLB: forecast +6.03% by Feb 1, 2027
+  Reliability: moderate; model-estimated chance of a rise: 70%; estimated error: 11.4 percentage points.
+
+Returns are estimates for the target date; prices may move against the forecast before then.
+
+Model forecasts, not trade instructions. Not financial advice.
