@@ -1,0 +1,28 @@
+Market brief — Dec 16, 2026, 6:30 PM CST
+
+What matters:
+1. Nvidia (NVDA) faces intensifying leadership scrutiny after the BBC reported CEO Jensen Huang admitted to members of Congress that he had more sexual encounters with foreigners than previously disclosed. MarketWatch separately said reports of a new New York attorney general investigation and the additional relationship allegations add to an already heavy backdrop for investors; these are reported investigations and allegations, not proof of wrongdoing, and no Nvidia response is included in the supplied reports.
+Source: BBC Business — Dec 16, 2026, 6:18 PM CST
+https://www.bbc.co.uk/news/articles/crly5ke0gx7eo?at_medium=RSS&at_campaign=rss
+Source: MarketWatch — Dec 16, 2026, 4:46 PM CST
+https://www.marketwatch.com/story/nvidias-stock-rallies-but-the-companys-challenges-are-mounting-872c87f7?mod=mw_rss_topstories
+
+2. UK rates are on a knife-edge ahead of Thursday’s decision, with BBC reporting most analysts expect a move from 4% to 4.25% but saying an increase is not certain. That keeps rate-sensitive UK assets in focus, especially after BBC separately noted inflation had risen in September, pushed up by higher petrol and diesel prices.
+Source: BBC Business — Dec 16, 2026, 6:07 PM CST
+https://www.bbc.co.uk/news/articles/c6ly7lr2zzr1o?at_medium=RSS&at_campaign=rss
+Source: BBC Business — Dec 16, 2026, 6:28 AM CST
+https://www.bbc.co.uk/news/articles/c17rgd8e9gjo?at_medium=RSS&at_campaign=rss
+
+3. Micron (MU) is heading into earnings with expectations for major growth, but MarketWatch said investors are already looking beyond the quarter for evidence demand strength can last. The setup matters because a strong print alone may not settle durability concerns around the memory cycle and AI-related demand.
+Source: MarketWatch — Dec 16, 2026, 3:54 PM CST
+https://www.marketwatch.com/story/microns-earnings-report-is-expected-to-show-major-growth-but-wall-street-is-jittery-beea1707?mod=mw_rss_topstories
+
+4. Salesforce (CRM) faces a fresh caution flag after a MarketWatch-cited analyst warned AI spending and cybersecurity needs could divert IT budgets away from the company. This is an analyst view rather than company guidance, but it points investors toward budget competition risk as AI adoption costs rise.
+Source: MarketWatch — Dec 16, 2026, 4:48 PM CST
+https://www.marketwatch.com/story/salesforces-stock-could-trail-its-rivals-as-ai-worries-turn-into-financial-reality-analyst-warns-f7a1cb55?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — watch for any formal board, company, or regulator response; bearish if investigations are confirmed or broaden, mixed if Nvidia provides a credible governance response.
+- UK markets/GBP — watch Thursday’s rate decision and vote split; bullish for rate-sensitive assets if the Bank pauses, bearish if it hikes and signals more tightening.
+- MU — watch whether management addresses durability beyond the quarter; bullish if guidance supports sustained demand, mixed-to-bearish if growth looks short-lived.
+- CRM — watch for evidence of budget reallocation in company commentary or customer spending data; bearish if AI funding clearly crowds out core software spend.
