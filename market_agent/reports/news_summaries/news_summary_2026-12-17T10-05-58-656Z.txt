@@ -1,0 +1,21 @@
+Market brief — Dec 17, 2026, 4:05 AM CST
+
+What matters:
+1) Nvidia (NVDA) faces renewed governance and regulatory scrutiny after BBC Business reported chief executive Jensen Huang admitted additional sexual encounters with foreigners to members of Congress, a development it said is likely to intensify scrutiny just weeks after his reinstatement. A separate BBC report says senators are expected to press U.S. Commerce Secretary Howard Lutnick on when the department first learned Nvidia’s advanced chips were reaching China, widening the policy and export-control overhang; these are reported investigations and allegations, not proof of wrongdoing.
+Source: BBC Business, Dec 16, 2026, 6:18 PM CST, https://www.bbc.co.uk/news/articles/crly5ke0gx7eo?at_medium=RSS&at_campaign=rss
+Source: BBC Business, Dec 16, 2026, 8:23 PM CST, https://www.bbc.co.uk/news/articles/cm742kd8j9qyo?at_medium=RSS&at_campaign=rss
+
+2) AppLovin (APP) made a binding all-cash offer to acquire Criteo (CRTO) for $27.50 a share, or about $1.5 billion, according to Adweek citing a news release from both companies. A formal, financed bid can reset valuation expectations for both ad-tech names, though the article snippet does not say whether Criteo’s board supports the offer.
+Source: Adweek, Dec 16, 2026, 3:44 AM CST, https://www.adweek.com/commerce/applovin-makes-15b-binding-cash-offer-for-criteo/
+
+3) India and the European Union have signed a landmark trade agreement, which BBC Business described as the “mother of all deals,” amid global tariff tensions. The agreement could matter for exporters, manufacturers and supply chains tied to both markets, though the snippet does not detail implementation timing or sector-by-sector terms.
+Source: BBC Business, Dec 17, 2026, 12:22 AM CST, https://www.bbc.co.uk/news/articles/c61wrrqwve1do?at_medium=RSS&at_campaign=rss
+
+4) Poundland has been rescued in a last-minute deal that BBC Business says will save more than 10,000 jobs at the discount retailer, which has about 600 stores in the UK and Ireland. The rescue reduces immediate disruption risk for landlords, suppliers and local labor markets, but the article snippet does not identify the buyer or longer-term restructuring terms.
+Source: BBC Business, Dec 17, 2026, 4:00 AM CST, https://www.bbc.co.uk/news/articles/cwkgrxjz08gmo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — watch for any board response, congressional disclosures, or Commerce Department timeline details; bearish if scrutiny expands into formal enforcement, mixed if it remains political noise without new sanctions.
+- APP/CRTO — watch for Criteo’s board stance and any competing bids; bullish for Criteo if deal tension rises, mixed for AppLovin if investors question price or integration.
+- India/EU trade-linked sectors — watch for tariff schedules and sector coverage; bullish for exposed exporters if implementation is near-term and broad-based.
+- UK retail/property suppliers — watch whether Poundland’s rescue includes store closures, supplier concessions or financing support; mixed until restructuring terms are disclosed.
