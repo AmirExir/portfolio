@@ -1,0 +1,21 @@
+Market brief — Dec 17, 2026, 5:05 PM CST
+
+What matters:
+1. Nvidia (NVDA) remained at the center of a Washington export-control controversy after Commerce Secretary Howard Lutnick faced calls to resign in a Senate hearing over reported Nvidia chip smuggling to China. This matters because any tightening of AI-chip export enforcement or broader political backlash could affect Nvidia’s sales outlook and sentiment, but the reports describe scrutiny and allegations rather than proof of wrongdoing by Nvidia.
+Source: BBC Business, Dec 17, 2026, 3:20 PM CST, https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss
+Source: CBS News, Dec 16, 2026, 4:05 PM CST, https://www.cbsnews.com/news/state-department-warning-nvidia-chips-industrial-scale-diversion/
+
+2. Nike (NKE) earnings kept pressure on its long-running turnaround, with MarketWatch reporting another revenue decline and particular weakness in Greater China. That matters because investors have been waiting for evidence the reset is gaining traction; the report suggests patience is being tested, though the snippet does not provide full results detail or management guidance.
+Source: MarketWatch, Dec 17, 2026, 4:27 PM CST, https://www.marketwatch.com/story/nikes-earnings-test-wall-streets-patience-with-a-turnaround-thats-taking-years-to-manifest-3f13347a?mod=mw_rss_topstories
+
+3. Nvidia shares posted their biggest gain since Jensen Huang’s return as CEO, according to MarketWatch, on reports of a new Anthropic chip deal and broader semiconductor enthusiasm. The move matters because it shows strong risk appetite for AI leaders even as Nvidia faces political scrutiny; the deal report and rally driver details should still be treated as reported, not independently confirmed here.
+Source: MarketWatch, Dec 17, 2026, 3:44 PM CST, https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories
+
+4. U.S. lawmakers voted to ban Chinese vehicle sales until 2042, according to BBC Business, although the report says the step is mostly symbolic because tariffs had already effectively blocked those vehicles. It still matters as a policy signal that U.S.-China trade restrictions remain entrenched, with possible read-throughs for autos, suppliers, and broader industrial policy.
+Source: BBC Business, Dec 17, 2026, 10:30 AM CST, https://www.bbc.co.uk/news/articles/c6g7llryv48ko?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- NVDA — watch for any formal enforcement action, hearing fallout, or company response; bearish if export limits tighten, mixed if scrutiny fades without new restrictions.
+- NKE — watch management’s next guidance and signs of stabilization in Greater China; bullish only if revenue declines start narrowing with clearer turnaround evidence.
+- U.S. autos/policy-sensitive manufacturers — watch whether the vehicle ban leads to follow-on trade measures; bearish for cross-border supply chains if restrictions broaden.
+- Semiconductors — watch whether Nvidia’s reported deal momentum outweighs Washington risk; mixed until order visibility and regulatory constraints are clearer.
