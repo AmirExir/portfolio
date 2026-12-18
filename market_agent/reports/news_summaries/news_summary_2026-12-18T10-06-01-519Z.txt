@@ -1,0 +1,30 @@
+Market brief — Dec 18, 2026, 4:05 AM CST
+
+What matters:
+1. Bank of Japan raised interest rates again, according to BBC, marking its third hike this year and the most year-end tightening since 1989. That matters for Japanese equities, the yen, and global rate-sensitive assets because tighter policy can lift funding costs and reprice carry trades.
+Source: BBC Business — Dec 18, 2026, 2:12 AM CST
+https://www.bbc.co.uk/news/articles/c5y4jj91yrlyo?at_medium=RSS&at_campaign=rss
+
+2. Micron Technology (MU) is under pressure after earnings and guidance that, per MarketWatch, beat expectations only narrowly and failed to calm concerns that the memory boom is peaking. The read-through matters beyond MU because the report says the results are weighing on the broader AI trade, but the articles characterize this as investor interpretation rather than a company-declared downturn.
+Source: MarketWatch — Dec 18, 2026, 3:07 AM CST
+https://www.marketwatch.com/story/why-microns-stock-is-dropping-after-earnings-and-weighing-down-the-broader-ai-trade-02995046?mod=mw_rss_topstories
+Source: MarketWatch — Dec 17, 2026, 7:07 PM CST
+https://www.marketwatch.com/story/microns-days-of-blowout-earnings-forecasts-may-be-in-the-past-and-its-stock-is-feeling-the-pressure-b0bd523f?mod=mw_rss_topstories
+
+3. The U.S. will not allow China to buy AI chips more advanced than Nvidia’s H200, Treasury Secretary Scott Bessent said, according to CNA. This is material for Nvidia (NVDA) and the semiconductor supply chain because it sets a clearer ceiling on China sales, though separate reports about how restricted Nvidia chips allegedly reached China remain allegations and congressional scrutiny, not proof of company misconduct.
+Source: CNA — Dec 17, 2026, 3:58 AM CST
+https://www.channelnewsasia.com/world/us-caps-ai-chip-sales-china-nvidias-h200-level-says-treasury-secretary-6722821
+Source: Abcnews.com — Dec 17, 2026, 3:51 AM CST
+https://abcnews.com/Politics/lutnick-face-questions-restricted-nvidia-chips-allegedly-ended/story?id=138827082
+Source: CBC News — Dec 17, 2026, 3:00 AM CST
+https://www.cbc.ca/news/world/howard-lutnick-senate-hearing-nvidia-chips-export-controls-9.7460987
+
+4. UK retail sales unexpectedly rose 0.3% in November from October, with BBC reporting Black Friday discounting and demand linked to Grand Theft Auto VI as drivers. The data point matters for UK consumer and gaming-exposed names because it suggests spending held up better than expected into the holiday period.
+Source: BBC Business — Dec 18, 2026, 4:04 AM CST
+https://www.bbc.co.uk/news/articles/ckvg22dl1nq2o?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- MU — mixed to bearish unless management or industry data show demand broadening beyond current memory optimism; stronger pricing or customer commentary would help.
+- NVDA — bearish for China-exposed revenue if the H200 ceiling is enforced tightly; clarity from regulators or company disclosures on end-market impact would matter.
+- Japan markets/yen — mixed: firmer policy can support the currency but pressure rate-sensitive stocks; watch follow-through in bond yields and BoJ guidance.
+- UK retail/game publishers — mixed to bullish if November strength carries through holiday trading; retailer updates and game sell-through data would change conviction.
