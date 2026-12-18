@@ -1,0 +1,28 @@
+Market brief — Dec 18, 2026, 5:05 PM CST
+
+What matters:
+1. Micron Technology (MU) forecast fiscal second-quarter revenue above Wall Street estimates, according to CNA, signaling continued memory-chip demand tied to AI data centers. The same report also said Micron warned that regulatory issues, data-center financing conditions, and weaker consumer demand could still pressure the outlook, leaving the strength of the upcycle less certain.
+Source: CNA — Dec 17, 2026, 3:03 PM CST
+https://www.channelnewsasia.com/business/micron-warns-demand-pressures-even-it-forecasts-revenue-above-estimates-6724116
+Source: CNA — Dec 17, 2026, 3:03 PM CST
+https://www.channelnewsasia.com/business/micron-forecasts-second-quarter-revenue-above-estimates-steady-memory-chip-demand-6724116
+
+2. Japan’s central bank raised interest rates again, its third increase this year, BBC Business reported. That matters for global rates, yen-sensitive trades, and funding conditions because it marks Japan’s most aggressive year of tightening in decades, though the article snippet does not provide market reaction details.
+Source: BBC Business — Dec 18, 2026, 2:12 AM CST
+https://www.bbc.co.uk/news/articles/c5y4jj91yrlyo?at_medium=RSS&at_campaign=rss
+
+3. The European Central Bank also raised benchmark rates again, citing persistent inflation and an energy shock tied to conflict involving Iran and the US, according to DW. Back-to-back tightening from major central banks reinforces pressure on rate-sensitive sectors and raises the importance of inflation and energy-price follow-through.
+Source: DW (English) — Dec 17, 2026, 8:54 AM CST
+https://www.dw.com/en/ecb-raises-interest-rates-again-amid-iran-war-energy-inflation/a-80254905
+
+4. Crypto thefts hit a new annual high above $9 billion, BBC Business reported, with a large share linked to a reported $6.3 billion Binance heist; Cointelegraph separately said crypto theft reached $10 billion and attributed 86% of stolen funds to North Korean hackers. The totals and attribution differ across reports, but both point to a major worsening in sector security and regulatory risk rather than isolated losses.
+Source: BBC Business — Dec 17, 2026, 8:13 PM CST
+https://www.bbc.co.uk/news/articles/cr15ee24ll50o?at_medium=RSS&at_campaign=rss
+Source: Cointelegraph — Dec 17, 2026, 4:02 PM CST
+https://cointelegraph.com/magazine/north-korean-hackers-record-8b-haul-ai-ipos-could-hit-crypto-hodlers-digest
+
+What to watch:
+- MU — mixed: stronger-than-expected revenue guidance helps, but bearish if regulatory friction, customer financing stress, or consumer weakness starts showing up in orders or margin commentary.
+- Japan/global banks and rate-sensitive assets — bearish if further Bank of Japan tightening lifts global funding costs; a pause or softer inflation data would change that read.
+- Eurozone equities/energy-sensitive sectors — mixed to bearish while ECB tightening and energy inflation persist; easing energy prices or softer inflation prints would matter most.
+- Crypto exchanges and compliance-exposed tokens — bearish if new disclosures confirm the scale, counterparties, or state-linked role in 2026 thefts; a smaller verified loss tally or credible security upgrades would soften the risk view.
