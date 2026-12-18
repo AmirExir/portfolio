@@ -23,10 +23,11 @@ case, operating conditions, power-flow results, or model performance.
 
 ### AELab gallery refresh
 
-The seven `study-*.png` images in `assets/images/aelab/` are byte-for-byte
+The nine `study-*.png` images in `assets/images/aelab/` are byte-for-byte
 copies of 1600 × 900 screenshots in `psse_codes/Docs/Study_Workspaces/`,
 imported December 17, 2026. They show the Dynamic Simulator setup and run
-dashboard, both chat modes, a maximized table and two assessments. The
+dashboard, both chat modes, a maximized table and two assessments. Slides
+38 and 39 show the built-in manual opened with F1 and a Word Report search. The
 screens show synthetic examples. Each imported file has its own SHA-256
 digest in `docs/aelab-gallery.json` under the `study-workspace` origin.
 

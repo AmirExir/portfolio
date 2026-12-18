@@ -50,7 +50,7 @@ section{padding:3px 0 0 20px;border-left:2px solid #cbd2cb}
 section p{white-space:pre-line;margin:.6em 0 1em}
 h3{font-size:18px;margin:14px 0 3px}
 h3 a{text-decoration:none}
-details,section,#reports{scroll-margin-top:98px}
+details,section,#reports,#overview-4{scroll-margin-top:98px}
 #reports{border:1px solid #bbcfc4;border-radius:6px;background:#edf3ec;padding:19px 24px}
 #reports h2{color:#1d312b;margin:0;letter-spacing:0;text-transform:none;font-size:21px}
 #reports p{margin:8px 0 14px}
@@ -72,7 +72,7 @@ select{display:none}
 <header><div class="wrap">
 <div class="top"><a href="index.html#engineering-suite">← Back to AELAB</a><span>Amir Exir, P.E. · December 2026</span></div>
 <h1>AELAB user guide</h1>
-<div class="links"><a href="#overview">Getting started</a><a href="#accc_frame">Run ACCC</a><a href="#dynamic_frame">Simulate events</a><a href="#chat-actions">Use chat</a><a href="#reports">Word templates ↓</a></div>
+<div class="links"><a href="#overview">Getting started</a><a href="#in-app-help">In-app help (F1)</a><a href="#accc_frame">Run ACCC</a><a href="#dynamic_frame">Simulate events</a><a href="#chat-actions">Use chat</a><a href="#reports">Word templates ↓</a></div>
 </div></header>
 <div class="wrap">
 <div class="filter" hidden id="filter">
@@ -154,12 +154,18 @@ select{display:none}
 <p>For a long list, choose Maximize beside the table filters. This expands the same live table to the window edges. Search, sort and select rows there. Restore or press Escape to see the other controls, including run and stop actions. If you entered Focus first, a second Escape leaves Focus. On the Run dashboard, Enter opens the highlighted event in Details. Double-click opens Split.</p>
 <figure><a href="assets/images/aelab/study-maximized.png"><img src="assets/images/aelab/study-maximized.png" loading="lazy" width="1600" height="900" alt="Maximize the event table for a large batch. Open full-size screenshot"></a><figcaption>Synthetic example · Maximize the event table for a large batch.</figcaption></figure>
 </section>
-<section id="overview-4"><h3><a href="#overview-4">Page help</a></h3>
-<p>Select the question mark beside the workspace name or press F1 for the current page. A question mark beside a control opens the relevant section. To find a command, input, or output by name, search the manual. Expand a topic to browse its sections.</p>
-<p>Press Ctrl+F (Command+F on macOS) to search. Combine a tool name with a message or search for an exact tab name. The reader opens the best matching section and highlights the words it finds there. Press Down to browse the matches. Escape clears the search, then closes the manual.</p>
+<section id="in-app-help"><h3 id="overview-4"><a href="#in-app-help">Page help</a></h3>
+<p>Press F1 in a workspace, choose Help → Help for This Page or select the ? beside Focus. AELAB opens its offline manual at the active tool and, when available, the selected tab. For example, in Dynamic Simulator → Setup → Case, models &amp; runtime, F1 takes you to the instructions for the converted case, snapshot and extra model files.</p>
+<p>Select the question mark beside a control for its instructions. If the cursor is in a chat panel, F1 opens help for that chat mode. To browse all tools, choose Help → User Manual.</p>
+<figure><a href="assets/images/aelab/study-help.png"><img src="assets/images/aelab/study-help.png" loading="lazy" width="1600" height="900" alt="F1 opens the instructions for Case, models &amp; runtime in Dynamic Simulator. Open full-size screenshot"></a><figcaption>Synthetic example · F1 opens the instructions for Case, models &amp; runtime in Dynamic Simulator.</figcaption></figure>
 </section>
 <section id="overview-5"><h3><a href="#overview-5">PSS/E runtime</a></h3>
 <p>In the footer, choose a PSS/E version or type its tag. Leave Focus to see this control. Refresh scans for installed versions. The status at the right shows which runtime is loaded. A process that has loaded PSS/E needs a fresh process to switch versions. Flat Start saves its runtime selection per case.</p>
+</section>
+<section id="manual-search"><h3><a href="#manual-search">Search the manual</a></h3>
+<p>Choose Help → User Manual. In the manual, press Ctrl+F (Command+F on macOS) to focus Search manual. Enter a tab name, file type or part of an error message. AELAB highlights matching words in the selected section.</p>
+<p>Try Word Report. Under Steady State Results or Dynamic Stability Results, select Word Report to see which tables the export fills. For load and relay model files, search for DYR &amp; scripts. Press Down to move to the results. Escape clears an active search. Press Escape again to close the manual.</p>
+<figure><a href="assets/images/aelab/study-help-search.png"><img src="assets/images/aelab/study-help-search.png" loading="lazy" width="1600" height="900" alt="Searching for Word Report finds the steady-state and dynamic stability instructions. Open full-size screenshot"></a><figcaption>Synthetic example · Searching for Word Report finds the steady-state and dynamic stability instructions.</figcaption></figure>
 </section>
 </details>
 <h2>PSS/E / Case Preparation</h2>

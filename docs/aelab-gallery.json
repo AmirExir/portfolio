@@ -435,6 +435,30 @@
       "width": 1600,
       "height": 900,
       "catalog_entry": "Docs/AELab25_Screenshots/04_psse_dynamic_simulator.png"
+    },
+    {
+      "position": 38,
+      "src": "assets/images/aelab/study-help.png",
+      "alt": "AELAB User Manual opened with F1 on the Case, models & runtime tab of a synthetic Dynamic Simulator study.",
+      "origin": "study-workspace",
+      "source_file": "help.png",
+      "sha256": "bb730c9fc4b7c9ca915a755304ac7f55cfca074928065c6c669aaf673971487a",
+      "bytes": 644873,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/Study_Workspaces/help.png"
+    },
+    {
+      "position": 39,
+      "src": "assets/images/aelab/study-help-search.png",
+      "alt": "AELAB offline manual search for Word Report in a synthetic study. The results include both steady-state and dynamic stability reports.",
+      "origin": "study-workspace",
+      "source_file": "help-search.png",
+      "sha256": "4ed24f163dd97ad07594abbf94094749fcb7e7e212504586a2f5e2045b4996e3",
+      "bytes": 649177,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/Study_Workspaces/help-search.png"
     }
   ]
 }
