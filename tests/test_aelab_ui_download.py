@@ -19,9 +19,9 @@ from scripts.build_aelab_overview import BUILDER, CATALOG, source_path, validate
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PDF_NAME = "AELab25_Modern_UI_Overview.pdf"
-EXPECTED_HREF = PDF_NAME + "?v=overview-20261217-help"
-EXPECTED_SHA256 = "08b965acc4e4435d4c82cd6bf5a6f8f88057f1b806a5b3d36c379cb49c8f740e"
-PPTX_SHA256 = "0f680fb77cacc83877ab2e61760289997cb69f228373545503bbd4891f0f9254"
+EXPECTED_HREF = PDF_NAME + "?v=overview-20261217-dark"
+EXPECTED_SHA256 = "ce7577c1b22f660a0ba2ed9b1a6d16a9cf811f0920dcde2edcef59610ee7a3c3"
+PPTX_SHA256 = "76b503f535cce73ec5e837260a1e22b0cb37a4d822e84f3957900fb46af9d954"
 
 
 class _AELabDownloadParser(HTMLParser):
@@ -70,14 +70,14 @@ def test_aelab_ui_overview_is_current_and_linked_from_hero_and_card() -> None:
     payload = pdf_path.read_bytes()
     assert payload.startswith(b"%PDF-")
     assert payload.rstrip().endswith(b"%%EOF")
-    assert len(payload) == 34_318_830
+    assert len(payload) == 35_340_528
     assert hashlib.sha256(payload).hexdigest() == EXPECTED_SHA256
 
 
 def test_published_overview_page_count_matches_december_deck() -> None:
     pdf_path = REPOSITORY_ROOT / PDF_NAME
     pages = len(re.findall(rb"/Type\s*/Page\b", pdf_path.read_bytes()))
-    assert pages == 127
+    assert pages == 128
     pptx = pdf_path.with_suffix(".pptx")
     assert hashlib.sha256(pptx.read_bytes()).hexdigest() == PPTX_SHA256
     html = (REPOSITORY_ROOT / "index.html").read_text(encoding="utf-8")
@@ -88,11 +88,12 @@ def test_published_overview_page_count_matches_december_deck() -> None:
         for num, heading in (
             (3, "Help for the current page"),
             (4, "Search the offline user manual"),
-            (44, "Steady-state Word report"),
-            (51, "Full-screen contingency table"),
-            (58, "Dynamic stability Word report"),
-            (100, "PSS/E Automation Converter"),
-            (119, "Using chat alongside a study"),
+            (5, "Switch between light and dark mode"),
+            (45, "Steady-state Word report"),
+            (52, "Full-screen contingency table"),
+            (59, "Dynamic stability Word report"),
+            (101, "PSS/E Automation Converter"),
+            (120, "Using chat alongside a study"),
         ):
             slide = deck.read(f"ppt/slides/slide{num}.xml")
             assert heading.encode() in slide
@@ -100,8 +101,8 @@ def test_published_overview_page_count_matches_december_deck() -> None:
             deck.read(f"ppt/slides/slide{i}.xml") for i in range(1, pages + 1)
         ]
         assert sum(b"Example request" in xml for xml in drafts) == 106
-        assert b"1,000 MW generator at POI A" in drafts[37]
-        assert b"1,000 MW load at POI A" in drafts[117]
+        assert b"1,000 MW generator at POI A" in drafts[38]
+        assert b"1,000 MW load at POI A" in drafts[118]
         assert all(b"Help me use this workspace" not in xml for xml in drafts)
         slides = {
             int(match.group(1)) for name in deck.namelist()

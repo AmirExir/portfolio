@@ -99,26 +99,26 @@
     {
       "position": 8,
       "src": "assets/images/aelab/study-pass.png",
-      "alt": "Synthetic event that passes the configured checks with no reported violations",
+      "alt": "Synthetic passing contingency in Dynamic Simulator with the tool tree and measured values visible.",
       "origin": "study-workspace",
       "source_file": "pass.png",
-      "sha256": "ab947e121ecfeaebc339a35008413da38f8e6b5dabf300bb94f750be31c0e5d2",
-      "bytes": 478718,
+      "sha256": "a35d2a4b63d739ac950e40b3bfa84bc235fe379902982597b4e850c9f178ef87",
+      "bytes": 587370,
       "width": 1600,
       "height": 900,
       "catalog_entry": "Docs/Study_Workspaces/pass.png"
     },
     {
       "position": 9,
-      "src": "assets/images/aelab/study-fail.png",
-      "alt": "Synthetic event that fails the checks with load shedding and a generator trip",
+      "src": "assets/images/aelab/study-dark-mode.png",
+      "alt": "AELAB in dark mode. The selected synthetic contingency shows FAIL, a 25 MW generator trip and 11 MW of load shed.",
       "origin": "study-workspace",
-      "source_file": "fail.png",
-      "sha256": "a76877a216fd9b3a33fc0003fe8b3048dc8d35afb708d10aa6067845e6090b7d",
-      "bytes": 482070,
+      "source_file": "dark-mode.png",
+      "sha256": "6ceffba74ab463c2a5fdd7816a7c74c1fc38e31ddd1a4577cf3a746a7e9d65c5",
+      "bytes": 652401,
       "width": 1600,
       "height": 900,
-      "catalog_entry": "Docs/Study_Workspaces/fail.png"
+      "catalog_entry": "Docs/Study_Workspaces/dark-mode.png"
     },
     {
       "position": 10,
@@ -451,14 +451,26 @@
     {
       "position": 39,
       "src": "assets/images/aelab/study-help-search.png",
-      "alt": "AELAB offline manual search for Word Report in a synthetic study. The results include both steady-state and dynamic stability reports.",
+      "alt": "The AELAB offline manual in dark mode. A search for Word Report shows both result types for a synthetic study.",
       "origin": "study-workspace",
       "source_file": "help-search.png",
-      "sha256": "4ed24f163dd97ad07594abbf94094749fcb7e7e212504586a2f5e2045b4996e3",
-      "bytes": 649177,
+      "sha256": "1bad81513cfe76da34458cff349f2a99ef3107c0a36bdc5ad40684ccb98a2575",
+      "bytes": 672240,
       "width": 1600,
       "height": 900,
       "catalog_entry": "Docs/Study_Workspaces/help-search.png"
+    },
+    {
+      "position": 40,
+      "src": "assets/images/aelab/study-fail.png",
+      "alt": "Light mode with the same synthetic contingency, 25 MW generator trip and 11 MW of load shed as the dark mode example.",
+      "origin": "study-workspace",
+      "source_file": "fail.png",
+      "sha256": "15a24718b744509a6d13b305727bb9e48831bac52ebe67f13171d171d1d5d8bf",
+      "bytes": 590544,
+      "width": 1600,
+      "height": 900,
+      "catalog_entry": "Docs/Study_Workspaces/fail.png"
     }
   ]
 }

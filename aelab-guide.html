@@ -57,6 +57,14 @@ details,section,#reports,#overview-4{scroll-margin-top:98px}
 #reports .links a{border:0;padding:0;font-weight:600}
 img{width:100%;height:auto}
 figure{margin:1em 0}
+.theme-preview{min-width:0;border:0;margin:1em 0 0;padding:0}
+.theme-preview legend{padding:0;margin-bottom:.4em;font-weight:600}
+.theme-preview input{accent-color:#156352;vertical-align:middle;margin:0 .35em 0 0}
+.theme-preview label{cursor:pointer;display:inline-block;padding:.4em 1.4em .4em 0}
+.theme-preview input:checked+label{font-weight:600;color:#156352}
+.theme-preview figure{margin:.5em 0}
+.theme-preview figure a{display:block;cursor:zoom-in}
+#preview-dark:checked~figure a:last-of-type,#preview-light:checked~figure a:first-of-type{display:none}
 figcaption,footer{font-size:14px;color:#52645e}
 footer{border-top:1px solid #cbd2cb;padding:20px 0}
 select{display:none}
@@ -72,7 +80,7 @@ select{display:none}
 <header><div class="wrap">
 <div class="top"><a href="index.html#engineering-suite">← Back to AELAB</a><span>Amir Exir, P.E. · December 2026</span></div>
 <h1>AELAB user guide</h1>
-<div class="links"><a href="#overview">Getting started</a><a href="#in-app-help">In-app help (F1)</a><a href="#accc_frame">Run ACCC</a><a href="#dynamic_frame">Simulate events</a><a href="#chat-actions">Use chat</a><a href="#reports">Word templates ↓</a></div>
+<div class="links"><a href="#overview">Getting started</a><a href="#in-app-help">In-app help (F1)</a><a href="#dark-mode">Dark mode</a><a href="#accc_frame">Run ACCC</a><a href="#dynamic_frame">Simulate events</a><a href="#chat-actions">Use chat</a><a href="#reports">Word templates ↓</a></div>
 </div></header>
 <div class="wrap">
 <div class="filter" hidden id="filter">
@@ -165,7 +173,12 @@ select{display:none}
 <section id="manual-search"><h3><a href="#manual-search">Search the manual</a></h3>
 <p>Choose Help → User Manual. In the manual, press Ctrl+F (Command+F on macOS) to focus Search manual. Enter a tab name, file type or part of an error message. AELAB highlights matching words in the selected section.</p>
 <p>Try Word Report. Under Steady State Results or Dynamic Stability Results, select Word Report to see which tables the export fills. For load and relay model files, search for DYR &amp; scripts. Press Down to move to the results. Escape clears an active search. Press Escape again to close the manual.</p>
-<figure><a href="assets/images/aelab/study-help-search.png"><img src="assets/images/aelab/study-help-search.png" loading="lazy" width="1600" height="900" alt="Searching for Word Report finds the steady-state and dynamic stability instructions. Open full-size screenshot"></a><figcaption>Synthetic example · Searching for Word Report finds the steady-state and dynamic stability instructions.</figcaption></figure>
+<figure><a href="assets/images/aelab/study-help-search.png"><img src="assets/images/aelab/study-help-search.png" loading="lazy" width="1600" height="900" alt="The manual in dark mode shows Word Report instructions for both study types. Open full-size screenshot"></a><figcaption>Synthetic example · The manual in dark mode shows Word Report instructions for both study types.</figcaption></figure>
+</section>
+<section id="dark-mode"><h3><a href="#dark-mode">Dark mode</a></h3>
+<p>Choose View → Dark Mode or select Dark mode in the lower-right corner. Clear the same option to return to light mode. If Focus hides the footer, use the View menu or press F11 to restore the workspace.</p>
+<p>You can switch themes while reviewing a contingency. The selected event, assessment and measurements stay in place. Read the status label and reason to identify the finding in either theme.</p>
+<fieldset class="theme-preview"><legend>Compare the same contingency</legend><input type="radio" id="preview-dark" name="preview-theme" checked><label for="preview-dark">Dark</label><input type="radio" id="preview-light" name="preview-theme"><label for="preview-light">Light</label><figure><a href="assets/images/aelab/study-dark-mode.png"><img src="assets/images/aelab/study-dark-mode.png" loading="lazy" width="1600" height="900" alt="Dark mode shows the selected event with a red FAIL label and a 25 MW generation trip. Open full-size screenshot"></a><a href="assets/images/aelab/study-fail.png"><img src="assets/images/aelab/study-fail.png" loading="lazy" width="1600" height="900" alt="Light mode shows the same failed contingency and trip measurements. Open full-size screenshot"></a><figcaption>Synthetic example · Sample_0005_bus.idv · 25 MW generation trip and 11 MW load shed. Select the screenshot to enlarge it.</figcaption></figure></fieldset>
 </section>
 </details>
 <h2>PSS/E / Case Preparation</h2>

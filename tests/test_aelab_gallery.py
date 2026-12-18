@@ -33,7 +33,8 @@ STUDY_SCREENSHOTS = {
     6: "setup",
     7: "maximized",
     8: "pass",
-    9: "fail",
+    9: "dark-mode",
+    40: "fail",
     38: "help",
     39: "help-search",
 }
@@ -104,7 +105,7 @@ class AELabGalleryTests(unittest.TestCase):
         self.slides = self.page.galleries[0]
 
     def test_gallery_retains_requested_result_slides_at_original_positions(self) -> None:
-        self.assertEqual(len(self.slides), 39)
+        self.assertEqual(len(self.slides), 40)
         for position, expected_src in PRESERVED_SLIDES.items():
             with self.subTest(position=position):
                 self.assertEqual(self.slides[position - 1]["src"], expected_src)
@@ -147,6 +148,16 @@ class AELabGalleryTests(unittest.TestCase):
             self.assertIn(f"assets/images/aelab/study-{slug}.png", section)
             self.assertIn("Help → User Manual", section)
 
+    def test_theme_comparison_shows_the_same_result_in_each_mode(self) -> None:
+        self.assertIn("aelab-guide.html#dark-mode", self.page.suite_links)
+        guide = (REPOSITORY_ROOT / "aelab-guide.html").read_text(encoding="utf-8")
+        section = guide.split('<section id="dark-mode">', 1)[1].split("</section>", 1)[0]
+        for position in (9, 40):
+            slide = self.slides[position - 1]
+            self.assertIn(slide["src"], section)
+            for value in ("25 MW", "11 MW"):
+                self.assertIn(value, slide["alt"])
+
     def test_selected_work_thumbnail_matches_first_gallery_slide(self) -> None:
         self.assertEqual(len(self.page.thumbnails), 1)
         self.assertEqual(self.page.thumbnails[0]["src"], self.slides[0]["src"])
@@ -169,7 +180,7 @@ class AELabGalleryTests(unittest.TestCase):
         self.assertEqual(manifest["study_workspaces"]["repository"], "psse_codes")
         self.assertEqual(manifest["study_workspaces"]["catalog"], "Docs/Study_Workspaces")
         entries = manifest["slides"]
-        self.assertEqual([entry["position"] for entry in entries], list(range(1, 40)))
+        self.assertEqual([entry["position"] for entry in entries], list(range(1, 41)))
         self.assertEqual(len(entries), len(self.slides))
         for slide, entry in zip(self.slides, entries):
             position = entry["position"]
