@@ -131,7 +131,7 @@ Hover, tap or use the arrow keys on the monthly recall chart to highlight the vo
 
 ### Updating the AELab overview PDF
 
-The December 17, 2026 edition contains 125 pages in the searchable PDF and 125 slides in the editable PowerPoint. Both use the 111 current desktop screenshots and nine study examples from `psse_codes/Docs`. The examples use synthetic data. The PDF includes a linked workspace map and bookmarks. The Word report editors appear on pages 42 and 56. The PDF links and the PowerPoint use the same version query, `overview-20261217`.
+The December 17, 2026 edition contains 125 pages in the searchable PDF and 125 slides in the editable PowerPoint. Both use the 111 current desktop screenshots and nine study examples from `psse_codes/Docs`. The 111 numbered screenshots show the highlighted tool in the navigation tree. The 104 tool-specific chat drafts and two supplementary chat examples also appear as searchable text. The examples use synthetic data. The PDF includes a linked workspace map and bookmarks. The Word report editors appear on pages 42 and 56. The PDF links and the PowerPoint use the same version query, `overview-20261217-tools`.
 
 For a replacement, build both files from the same release of `Docs/build_ui_overview.py` and `Docs/render_ui_overview.mjs`. Check the screenshots, report pages and links. Update the version query on all three links, the sizes and both hashes and page counts in `tests/test_aelab_ui_download.py` together.
 

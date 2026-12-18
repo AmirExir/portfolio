@@ -42,11 +42,11 @@
     {
       "position": 3,
       "src": "assets/images/aelab/study-chat.png",
-      "alt": "AELAB chat docked beside the simulation setup with a draft question about a synthetic study",
+      "alt": "AELAB chat beside the tool tree and Dynamic Simulator. An unsent request asks for a stability study of a synthetic 1,000 MW generator at POI A and a check for voltage violations.",
       "origin": "study-workspace",
       "source_file": "chat.png",
-      "sha256": "35b178926a4b5d9c0bcd9844976c9c26abc5445d9c6b9a6902f56ee8c57a7125",
-      "bytes": 347775,
+      "sha256": "f625f543bdfc6c316802c97b8f65b363e4fd24188deabb0ad1f18738e84472d3",
+      "bytes": 367956,
       "width": 1600,
       "height": 900,
       "catalog_entry": "Docs/Study_Workspaces/chat.png"
@@ -63,11 +63,11 @@
     {
       "position": 5,
       "src": "assets/images/aelab/study-local.png",
-      "alt": "Local Study Assistant with a separate draft beside the synthetic study",
+      "alt": "Local Study Assistant beside the tool tree and Dynamic Simulator. An unsent question asks which models to check for a synthetic 1,000 MW load addition at POI A.",
       "origin": "study-workspace",
       "source_file": "local.png",
-      "sha256": "5e7df76b8ebc1c6f0f29ecbbb1ca514668f231579a94c44fe045d5ab400476f7",
-      "bytes": 353120,
+      "sha256": "ca6a5378ef00b12be20e10338dec0055c5c76047871aa3a7043987c4cdf6b0d4",
+      "bytes": 367840,
       "width": 1600,
       "height": 900,
       "catalog_entry": "Docs/Study_Workspaces/local.png"

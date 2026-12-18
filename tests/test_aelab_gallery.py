@@ -207,6 +207,13 @@ class AELabGalleryTests(unittest.TestCase):
                     (entry["width"], entry["height"]),
                 )
 
+    def test_assistant_examples_distinguish_unsent_study_requests(self) -> None:
+        descriptions = {Path(slide["src"]).name: slide["alt"].lower() for slide in self.slides}
+        for image, subject in (("study-chat.png", "generator"), ("study-local.png", "load addition")):
+            with self.subTest(image=image):
+                for detail in ("tool tree", "unsent", "1,000 mw", "poi a", subject):
+                    self.assertIn(detail, descriptions[image])
+
     def test_gallery_images_remain_described_and_lazy_loaded(self) -> None:
         for position, slide in enumerate(self.slides, start=1):
             with self.subTest(position=position):

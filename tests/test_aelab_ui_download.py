@@ -19,9 +19,9 @@ from scripts.build_aelab_overview import BUILDER, CATALOG, source_path, validate
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PDF_NAME = "AELab25_Modern_UI_Overview.pdf"
-EXPECTED_HREF = PDF_NAME + "?v=overview-20261217"
-EXPECTED_SHA256 = "12e75d3078e88e92cc913b6d7d37bd503e2ddd2139285d3fec6d8acfaae954c1"
-PPTX_SHA256 = "4f894e28a5b7d40093e79bb4fc641ccc52bb71287fa18c4f7b6c4576ee0fe4af"
+EXPECTED_HREF = PDF_NAME + "?v=overview-20261217-tools"
+EXPECTED_SHA256 = "5e67400ff036bf7e6c2c4341156c23725320b3bb67a0a7559cafb45511845b2a"
+PPTX_SHA256 = "a125b3180305cf5f3b8a5235b44a36c22bcbe6707abc326eda92ea38f0595816"
 
 
 class _AELabDownloadParser(HTMLParser):
@@ -70,7 +70,7 @@ def test_aelab_ui_overview_is_current_and_linked_from_hero_and_card() -> None:
     payload = pdf_path.read_bytes()
     assert payload.startswith(b"%PDF-")
     assert payload.rstrip().endswith(b"%%EOF")
-    assert len(payload) == 28_632_158
+    assert len(payload) == 33_122_296
     assert hashlib.sha256(payload).hexdigest() == EXPECTED_SHA256
 
 
@@ -94,6 +94,13 @@ def test_published_overview_page_count_matches_december_deck() -> None:
         ):
             slide = deck.read(f"ppt/slides/slide{num}.xml")
             assert heading.encode() in slide
+        drafts = [
+            deck.read(f"ppt/slides/slide{i}.xml") for i in range(1, pages + 1)
+        ]
+        assert sum(b"Example request" in xml for xml in drafts) == 106
+        assert b"1,000 MW generator at POI A" in drafts[35]
+        assert b"1,000 MW load at POI A" in drafts[115]
+        assert all(b"Help me use this workspace" not in xml for xml in drafts)
         slides = {
             int(match.group(1)) for name in deck.namelist()
             if (match := re.fullmatch(r"ppt/slides/slide(\d+)\.xml", name))
