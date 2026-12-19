@@ -1,0 +1,23 @@
+Market brief — Dec 19, 2026, 4:05 AM CST
+
+What matters:
+1) Japan’s central bank raised interest rates to 1.5%, the highest level since 1995, according to Al Jazeera. That is a significant macro shift for global rates, the yen and risk assets, with the report tying the move to inflation pressure, AI-related investment and higher energy costs; details of the policy path beyond this move remain uncertain.
+Source: Al Jazeera English — Dec 18, 2026, 2:44 AM CST
+https://www.aljazeera.com/economy/2026/12/18/japan-hikes-interest-rates-to-highest-level-since-1995
+
+2) U.S. Commerce Secretary Howard Lutnick said his department is drafting a rule that would require chipmakers to place location trackers in chips and shut products down if they reach China, CNA reports. If enacted, that would mark a material tightening in semiconductor export enforcement, with implications for chipmakers and cross-border supply chains; this is a reported draft requirement, not a final rule.
+Source: CNA — Dec 18, 2026, 2:15 AM CST
+https://www.channelnewsasia.com/business/lutnick-chip-tracking-requirement-6725201
+
+3) Southwest Airlines (LUV) CEO Bob Jordan said the carrier faces another 12 to 18 months of software outages triggered by AI agents finding flaws faster than systems can be patched, Business Insider reports. That matters because it points to prolonged operational and technology risk at a major airline, though the report is based on the CEO’s comments rather than a new quantified financial impact.
+Source: Business Insider — Dec 18, 2026, 12:21 AM CST
+https://www.businessinsider.com/southwest-ceo-bob-jordan-18-months-ai-agents-software-outages-2026-12
+
+4) Elizabeth Holmes is seeking to overturn her fraud conviction, with lawyers alleging prosecutors suppressed evidence “central to Holmes’ defence,” BBC reports. This is a legal development around the former Theranos CEO rather than a public-company event, and the allegation is not proof; the article excerpt provided does not include a prosecutor response.
+Source: BBC Business — Dec 18, 2026, 1:48 AM CST
+https://www.bbc.co.uk/news/articles/cqx2ee6evd8eo?at_medium=RSS&at_campaign=rss
+
+What to watch:
+- Japan markets/yen — mixed; a firmer tightening path could pressure rate-sensitive equities, while any sign this was a one-off would soften that risk.
+- Semiconductor names — bearish if the reported U.S. chip-tracking rule becomes formal policy; watch for draft text, scope, exemptions and company responses.
+- Southwest (LUV) — bearish if outages begin hitting operations or customer service metrics; a clearer remediation timeline or evidence outages are contained would improve the setup.
