@@ -1,0 +1,4 @@
+1. Texas researchers show closed-loop AI data center cooling reduces water consumption to nearly zero with digital 3D model
+Tom's Hardware UK • 2026-12-18
+Closed-loop chip cooling could reduce on-site data center water consumption to near-zero, but it doesn't address off-site water usage, which constitutes the bulk of critics' concerns. Power plants and the public grid can't be ignored when discussing how a dat…
+https://www.tomshardware.com/tech-industry/data-centers/texas-researchers-show-closed-loop-ai-data-center-cooling-reduces-water-consumption-to-nearly-zero-with-digital-3d-model-off-site-usage-still-offsets-much-of-the-benefit-of-the-cooling-system
