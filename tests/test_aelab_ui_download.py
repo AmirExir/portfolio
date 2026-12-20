@@ -19,9 +19,9 @@ from scripts.build_aelab_overview import BUILDER, CATALOG, source_path, validate
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 PDF_NAME = "AELab25_Modern_UI_Overview.pdf"
-EXPECTED_HREF = PDF_NAME + "?v=overview-20261217-dark"
-EXPECTED_SHA256 = "ce7577c1b22f660a0ba2ed9b1a6d16a9cf811f0920dcde2edcef59610ee7a3c3"
-PPTX_SHA256 = "76b503f535cce73ec5e837260a1e22b0cb37a4d822e84f3957900fb46af9d954"
+EXPECTED_HREF = PDF_NAME + "?v=overview-20261219-cover"
+EXPECTED_SHA256 = "0c7a7f62e20e90f6cac698fc824393fdb1c53ebdaec946e4b47fe0d4c89f4a1b"
+PPTX_SHA256 = "3bd65cbea16994007259fab39d041ce3610886cf506fce3de2183ff43033e1f8"
 
 
 class _AELabDownloadParser(HTMLParser):
@@ -70,7 +70,7 @@ def test_aelab_ui_overview_is_current_and_linked_from_hero_and_card() -> None:
     payload = pdf_path.read_bytes()
     assert payload.startswith(b"%PDF-")
     assert payload.rstrip().endswith(b"%%EOF")
-    assert len(payload) == 35_340_528
+    assert len(payload) == 35_208_423
     assert hashlib.sha256(payload).hexdigest() == EXPECTED_SHA256
 
 

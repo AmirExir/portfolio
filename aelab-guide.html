@@ -494,7 +494,7 @@ Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
 </section>
 </details>
 <details id="accc_results_frame" data-aliases="ACCC results results ACCC thermal violations voltage violations voltage deviation not converged Word report">
-<summary><strong>Steady State Results</strong><span>Review thermal, voltage, voltage deviation and nonconvergence findings and export a steady-state report.</span></summary>
+<summary><strong>Steady State Results</strong><span>Review thermal, voltage, voltage deviation and nonconvergence findings. Compare project impact and export steady-state reports.</span></summary>
 <section id="accc_results_frame-1"><h3><a href="#accc_results_frame-1">Review violations</a></h3>
 <p>Run an ACCC study or reopen recorded results from Run history in Steady State Analysis. Show Worst Only displays the worst violation per monitored element. Show All restores the full list. Choose Maximize beside the filters to expand this table. Restore or Escape returns to the same view with your selection and filters. Click a heading to sort. Type words into Filter to match across columns in the same row. For example, two words can match a contingency and a branch.</p>
 <p>Choose Filter column or right-click a heading. Search keeps selected values outside the search. Use Only matches to keep just the search results, or Add matches to include more values. Numeric range includes both limits and uses the numbers as displayed. Leave either bound blank for a one-sided filter. Choose Apply. Clear filters resets the text and all column filters.</p>
@@ -514,16 +514,29 @@ Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
 </section>
 <section id="accc-report"><h3><a href="#accc-report">Word Report</a></h3>
 <p>Open Word Report… to capture the results currently on display. The report uses the criteria recorded with the study. In Study overview, enter the scope and author. In Assumptions, Cases and changes, Methods and conclusions, and Recommendations, record your interpretations and their evidence. Document applied changes from the study record, including whether a draft IDV was actually applied. Use Add row or Update selected to keep a table edit.</p>
-<p>Use Save report inputs… to reuse your entries and Load report inputs… to retrieve them. Save blank Word template… creates a template. Export Word report… includes the captured evidence. Loading another run in AELab does not change the open report&#x27;s snapshot.</p>
+<p>Use Save report inputs… to reuse your entries and Load report inputs… to retrieve them. Save blank Word template… creates a template. Export Word report… includes the captured evidence. Loading another run in AELab does not change the open report&#x27;s snapshot. Above 1,000 data rows across the tables, Word shows up to 20 rows per table. Keep the adjacent -tables.xlsx file for every report row.</p>
 <p>Review the findings by case, the base solution and voltage extremes, thermal loading, voltage deviation and unsolved contingencies. Identify reference and project cases explicitly. For each project change give the studied case, affected equipment, before and after values, application status and supporting record. An ACCC base solution alone cannot identify a pre-project case. For chat export, see Run a study from chat.</p>
+</section>
+<section id="accc_results_frame-7"><h3><a href="#accc_results_frame-7">Project impact</a></h3>
+<p>The reference is the system without the proposed change. The project is the same operating condition with the change. For example, compare a summer case with a copy that includes a new load and its balancing dispatch. Run both studies with matching events and criteria. Project impact uses their recorded results.</p>
+<p>Load the reference results. Select Project impact… and choose the reference case. If both cases are loaded together, select the project too. For separate runs, choose Pin reference to keep the selected results in memory. Load the project run in Results. In the comparison window, Reload results refreshes the choices from Results and clears the old comparison. It keeps the pinned reference and does not start a simulation. Confirm the project case and choose Compare. Unpin reference to start a different pairing.</p>
+<p>Change is project minus reference. Voltage severity is distance outside the permitted band. New and Cleared identify reportable findings under comparable monitoring. A blank is unavailable. Check the Basis / limitation column for a changed limit, missing evidence or an unsolved event. A difference alone cannot identify the cause.</p>
+<p>Filter the table or use Maximize for more space. Export Excel… saves all the rows to a new workbook. Word Report… in the comparison window adds counts and up to 25 priority comparisons to the report for the current loaded results. Use separate runs to keep other cases out of the report. A later change to the loaded results requires a fresh comparison.</p>
+<p>Use matching SUB, MON and CON files and recorded ACCC criteria. Reopen a saved run from Run history. Older runs may lack the input or monitor fingerprints needed to confirm a new or cleared violation.</p>
 </section>
 </details>
 <details id="accc_compare_frame" data-aliases="automation &amp; qa Result Visualization &amp; Comparison case comparison">
-<summary><strong>ACCC Result Comparison</strong><span>Compare exported ACCC results across scenarios to find new, changed and resolved violations.</span></summary>
-<section id="accc_compare_frame-1"><h3><a href="#accc_compare_frame-1">Select results</a></h3>
+<summary><strong>ACCC Result Comparison</strong><span>Compare loaded ACCC scenarios with Project impact or explore exported results across scenarios.</span></summary>
+<section id="accc_compare_frame-1"><h3><a href="#accc_compare_frame-1">Project impact</a></h3>
+<p>The reference is the system without the proposed change. The project is the same operating condition with the change. For example, compare a summer case with a copy that includes a new load and its balancing dispatch. Run both studies with matching events and criteria. Project impact uses their recorded results.</p>
+<p>Load the reference results. Select Project impact… and choose the reference case. If both cases are loaded together, select the project too. For separate runs, choose Pin reference to keep the selected results in memory. Load the project run in Results. In the comparison window, Reload results refreshes the choices from Results and clears the old comparison. It keeps the pinned reference and does not start a simulation. Confirm the project case and choose Compare. Unpin reference to start a different pairing.</p>
+<p>Change is project minus reference. Voltage severity is distance outside the permitted band. New and Cleared identify reportable findings under comparable monitoring. A blank is unavailable. Check the Basis / limitation column for a changed limit, missing evidence or an unsolved event. A difference alone cannot identify the cause.</p>
+<p>Filter the table or use Maximize for more space. Export Excel… saves all the rows to a new workbook. Word Report… in the comparison window adds counts and up to 25 priority comparisons to the report for the current loaded results. Use separate runs to keep other cases out of the report. A later change to the loaded results requires a fresh comparison.</p>
+</section>
+<section id="accc_compare_frame-2"><h3><a href="#accc_compare_frame-2">Select results</a></h3>
 <p>Choose contingency_results.xlsx, a single ACCC CSV, or a folder containing matching thermal, voltage, voltageDeviations and NotConverged CSV exports. Choose the output folder, enter a dashboard title and set the thermal (%) and low-voltage flags. To compare a single AELab CSV export, select one category file. AELab finds the other categories with the same timestamp and single- or multi-case format. A folder can combine multiple runs.</p>
 </section>
-<section id="accc_compare_frame-2"><h3><a href="#accc_compare_frame-2">Generate Comparison</a></h3>
+<section id="accc_compare_frame-3"><h3><a href="#accc_compare_frame-3">Generate Comparison</a></h3>
 <p>Generate Comparison reads the exports and counts violations by case. Open Dashboard displays the resulting report. Open Output Folder shows the summary, detail and upgrade recommendation CSVs along with the dashboard and Office exports.</p>
 </section>
 </details>
@@ -559,7 +572,7 @@ Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
 </section>
 </details>
 <details id="dynamic_frame" data-aliases="Dynamic Stability Analysis IDV runner Python events DYR &amp; scripts Case, models &amp; runtime Case &amp; runtime Pre-start scripts Add DYR AutoPlot snapshot study history run dashboard dynamic assessment">
-<summary><strong>Dynamic Simulator</strong><span>Run batches of IDV or supported Python events with a converted case, snapshot, model additions and limits.</span></summary>
+<summary><strong>Dynamic Simulator</strong><span>Run, stop and resume batches of IDV or supported Python events with a converted case, snapshot, model additions and limits.</span></summary>
 <section id="dynamic_frame-1"><h3><a href="#dynamic_frame-1">Dynamic Simulator</a></h3>
 <p>Start with one known event. Before you run a large batch, check that the case, models, channels and criteria give you the evidence you need.</p>
 <p>1. Choose New for a separate study, or Duplicate to keep the original setup. If you just prepared the case in Flat Start &amp; Validation, choose Use Prepared Case there.</p>
@@ -619,6 +632,9 @@ Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
 <p>Enable Measure OUT-channel extrema and equipment losses to evaluate recorded channels and account for equipment changes. Select the matching nonconverted SAV under Case, models &amp; runtime. For a diagnostic run without this extra assessment, clear the option. The end-state voltage scan and relay log checks still apply.</p>
 <p>Window start and Window end select an inclusive interval in simulation seconds. Leave either blank to use the corresponding end of the recording. For example, start at 11 s to measure later recovery separately from a disturbance that cleared earlier. The window changes the measurements, leaving the simulation and raw OUT unchanged.</p>
 <p>Enter only the transient voltage and frequency limits required for your review. A blank limit disables that comparison. A sampled crossing can trigger REVIEW even when the final bus voltage is within limits. Use Assessment limits for final voltages.</p>
+<p>VOLT recovery requires both a floor and an absolute simulation deadline. For a disturbance clearing at 1.10 s and a two-second recovery allowance, enter 3.10 s. Every recorded VOLT channel must stay at or above the floor from the deadline through the selected window end. A sampled violation gives FAIL. A missing trace, uncertain crossing time or insufficient time coverage requires REVIEW. Check the actual sample spacing and which buses have VOLT channels.</p>
+<p>Max continuous Hz excursion applies separately to each FREQ channel and each enabled low or high Hz limit. An uninterrupted sampled excursion longer than this value, or one still open at either window edge, requires REVIEW. Leave it blank to review every crossing. ANGL spread compares the simultaneous highest and lowest recorded angles. An excess requires REVIEW. Verify a shared angle reference and look for wrapping before interpreting the difference. These screens cannot certify stability.</p>
+<p>Maximum NC load loss and Maximum NC generation loss compare classified nonconsequential equipment losses in MW. An excess gives FAIL, equality meets the limit and a missing classification requires REVIEW. A blank limit sends observed positive NC losses to review. See Losses for the relay split and CMLD base.</p>
 <p>Check the frequency convention against your FREQ channel definition. For equipment losses, review the original topology and observed equipment states. Dispatch or demand drift alone does not establish a disconnection. See Channels and Losses for interpretation.</p>
 </section>
 <section id="dynamic_frame-9"><h3><a href="#dynamic_frame-9">Frequency units and sampling</a></h3>
@@ -637,7 +653,7 @@ Use the study&#x27;s rating-set definitions; 0 explicitly means unrated.</p>
 <p>Choose the Event folder in Setup → Case, models &amp; runtime, then Refresh event folder. The list includes .idv and .py files directly inside that folder. Refresh keeps existing checks. Type one or more words in Search events to match names or paths.</p>
 <p>A single click on a name highlights it for View event or Open location. View event shows up to one million characters as read-only text. Click the Run box, double-click the row or press Space to toggle its check. Select visible and Clear visible affect the filtered rows. All and None affect the entire inventory.</p>
 <p>Choose Maximize beside Selected only to expand the list. Restore or Escape returns to the run controls. Checking an event leaves the table at the same position. With Selected only on, unchecking the highlighted event removes it from view.</p>
-<p>Run selected includes checked events hidden by a filter. Review the hidden count, clear the search and turn on Selected only to verify the full set. Run all submits the entire inventory regardless of checks.</p>
+<p>Run selected includes checked events hidden by a filter. Review the hidden count, clear the search and turn on Selected only to verify the full set. Run all submits the entire inventory regardless of checks. Both commands start fresh. To extend an earlier run, refresh this folder, check the additions and use Resume + checked in Study history.</p>
 <p>The worker reads BAT_RUN times and supported event actions from each selected IDV. It controls STRT, solver settings and output itself. Inspect the parsed timeline in the worker console if the sequence looks wrong. A pre-start IDV applies to every event before STRT and belongs in Pre-start scripts. See Python events for .py timelines.</p>
 </section>
 <section id="dynamic_frame-12"><h3><a href="#dynamic_frame-12">Python events</a></h3>
@@ -653,7 +669,7 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 <p>Unsupported calls, conditional disturbances and event loops stop that attempt before PSS/E starts. Check the reported source line. Write out the required actions in time order. Channel and pre-start scripts run as trusted code and must be separate from selected events.</p>
 </section>
 <section id="dynamic_frame-13"><h3><a href="#dynamic_frame-13">Run dashboard</a></h3>
-<p>Use Find to match the event name, path, status or reason. The dropdown narrows the results by execution state, REVIEW or !Volt. Filtering leaves the batch running. Processed includes completed, failed, crashed and cancelled events. Queued and never-run events are excluded.</p>
+<p>Use Find to match the event name, path, status or reason. The dropdown narrows the results by execution state, REVIEW, !Volt or Reused. Filtering leaves the batch running. Processed includes completed, failed, crashed and cancelled events. Queued and never-run events are excluded. Resume continues the displayed run in a new batch. Reused in the Phase column identifies verified completions carried forward from earlier work.</p>
 <p>Choose Maximize beside Find to use the window for the live event table. It keeps receiving updates while expanded. Select Restore or press Escape to reach Stop batch and the other controls. Study history and Studies also offer Maximize.</p>
 <p>Double-click a row for Split and drag the divider to resize the panes. Press Enter on a row for full-width Details. Table restores the event list. The selected row and search stay in place. In Details, press F1 in any tab to read about that evidence.</p>
 <p>Check for next run adds the highlighted events to the current checked set if they belong to the active inventory. Review the resulting selection in Contingencies. Plot highlighted uses the final OUT for each highlighted row. For an earlier try, open Attempts.</p>
@@ -677,6 +693,8 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 <section id="dynamic_frame-16"><h3><a href="#dynamic_frame-16">Losses</a></h3>
 <p>Compare the original-case topology prediction with the initial and final equipment records. Check each affected bus and equipment ID. Consequential losses are associated with the predicted contingency disconnection. Other observed losses warrant separate review. A topology prediction alone cannot establish what operated.</p>
 <p>Load accounting uses baseline MW for disconnections and nominal-load reductions. Changing operating demand or generation can also reflect voltage response or dispatch. Compare UFLS, UVLS and LAAR log records with the affected equipment. Adding relay MW to equipment loss can double-count the same action. Missing evidence leaves the quantity unknown. Open Review results for the batch tables.</p>
+<p>AELAB pairs a timeout with a unique compatible pickup at its bus, load ID, relay model and stage. A voltage pickup indicates UVLS. For a frequency pickup, values above the UFLS / LAAR split are LAAR and values at or below are UFLS. With a known 60 Hz base, a blank split uses the TRABAJO v6a convention of 59.39 Hz. Confirm this split for your study. A missing split on other bases or an ambiguous pickup leaves the MW unclassified. Partial coverage preserves observed MW but the actual total may be higher. Inspect the relay scan issues in Summary.</p>
+<p>Leave CMLD U2 component base blank unless you have verified the component VAR layout and common MVA base for CMLDBLU2, CMLDARU2, CMLDZNU2 or CMLDOWU2. Entering a base requests the four motors, electronic and static load components. Delta is signed final minus initial MW. Incomplete coverage withholds the aggregate. A negative delta alone does not establish a relay trip.</p>
 </section>
 <section id="dynamic_frame-17"><h3><a href="#dynamic_frame-17">Plots</a></h3>
 <p>Select a channel type and one or more traces. The embedded preview shows up to eight selected traces on raw OUT scales. Check the displayed sample count. A reduced preview can omit points used in the full-resolution Channels measurements. FREQ may be recorded as a per-unit deviation.</p>
@@ -697,11 +715,14 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 </section>
 <section id="dynamic_frame-21"><h3><a href="#dynamic_frame-21">Live console</a></h3>
 <p>Follow progress across events. With several parallel workers, use the event and attempt numbers to distinguish interleaved messages. Enable Verbose console in Files &amp; plotting before starting a batch for more detail. Clear console clears the displayed text. Saved logs remain on disk.</p>
-<p>Stop batch stops active workers and prevents queued events from starting. CANCELLED identifies a stopped attempt and NOT_RUN identifies an event never attempted. Review Study history before restarting. A stopped batch skips automatic plotting.</p>
+<p>Stop batch stops active workers and prevents queued events from starting. CANCELLED identifies a stopped attempt and NOT_RUN identifies an event never attempted. A stopped batch skips automatic plotting. Use Resume to keep verified completions. For more than 64 events the live changes go into a .jsonl journal beside the ledger. Keep that file with the initial JSON until AELAB writes the final JSON and CSV.</p>
 </section>
 <section id="dynamic_frame-22"><h3><a href="#dynamic_frame-22">Study history</a></h3>
-<p>Select a run by its UTC start time and run ID. Check how many events completed. Three actions use this record differently.</p>
+<p>Select a run by its UTC start time and run ID. After an interruption, reopen the same study and use Refresh. AELAB recovers the last saved updates. In-flight workers without a verified exit appear as CRASHED and unstarted events as NOT_RUN.</p>
 <p>Load run results reopens the dashboard and results for that batch. Double-clicking a history row does the same. The current editable setup stays unchanged. Earlier files must still be accessible at their recorded paths.</p>
+<p>Resume creates a new run with the recorded inventory. Resume + checked also appends new events checked in Contingencies, including hidden checks. Existing entries stay even if unchecked. Refresh the event folder first if you added files.</p>
+<p>AELAB checks the current study setup and file contents before launching workers. It keeps verified completed results, including FAIL and REVIEW. It restarts incomplete or changed events and those missing their original OUT or result JSON from the beginning. AutoPlot runs only on new completions. Use Plot highlighted for earlier outputs.</p>
+<p>If shared inputs, models, solver settings or assessment criteria changed, restore the originals or start fresh. Older runs without verification data require a fresh run. Keep the original batch folders because resumed runs reference their files.</p>
 <p>Restore run setup replaces and saves the editable study settings after confirmation. Check the selected events again if the event folder has changed. The recorded run and source cases stay intact.</p>
 <p>Rerun unsuccessful offers FAILED, CRASHED, CANCELLED and NOT_RUN events using the current study settings. All those source events must still be accessible. If a file has moved, restore its path or check the available events in Contingencies and use Run selected. For a completed !Volt or REVIEW event, use Check for next run on the dashboard.</p>
 </section>
@@ -713,7 +734,7 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 </section>
 <section id="dynamic_frame-24"><h3><a href="#dynamic_frame-24">Missing models and initialization</a></h3>
 <p>For NOT ACCESSIBLE or rejected model loads, open the affected attempt’s Logs. Record the model names and find the earliest related message in the full PSS/E log.</p>
-<p>1. Verify the converted SAV and SNP pairing, the intended CMLD, UFLS or UVLS records, and the DLL folder for the selected PSS/E version. Compare the loaded files and their order with a known run. Files → Result JSON lists setup_files and model_libraries when the worker recorded them.</p>
+<p>1. Verify the converted SAV and SNP pairing, the intended CMLD, UFLS or UVLS records, and the DLL folder for the selected PSS/E version. Compare the loaded files and their order with a known run. Files → Result JSON lists setup_files and model_libraries when the worker recorded them. Check model_load_responses for each DYR and DLL return code. A zero code alone cannot confirm that a specific model was used.</p>
 <p>2. A missing explicitly selected file or a failed pre-start script blocks execution. A reported dyre_add or addmodellibrary rejection, or an inaccessible model message, is logged. If PSS/E can continue, the run may finish with REVIEW or an independent FAIL. A failed STRT or RUN still stops that attempt.</p>
 <p>3. For INITIAL CONDITIONS SUSPECT or NETWORK NOT CONVERGED, inspect the native log around the first occurrence. Check an undisturbed run in Flat Start &amp; Validation and repeat a single affected event after correcting the inputs. Completion alone cannot confirm the intended models participated.</p>
 </section>
@@ -722,6 +743,7 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 <p>Before STRT or during INITIALIZING_DYNAMICS, a failure can leave no readable samples. Check the case and snapshot, model messages and first native error. A file with only a header cannot produce traces.</p>
 <p>During SIMULATING, the last confirmed solver time can differ from the last recorded sample. When recovery succeeds, the incomplete dashboard and CSV stop at the last intact sample shared by the channels. A hard crash can leave the OUT unreadable. Use Attempts to inspect earlier files even if a retry succeeds.</p>
 <p>After ASSESSING_RESULTS, a time of 25.0025 s satisfies a 25 s target. It does not prove the OUT was written. FINALIZING_OUTPUT checks for fresh data after PSS/E closes its files. If this step fails, check the selected channels, the attempt’s output folder and write access. Try one event with a short, writable local output path. A final bus scan may still show !Volt.</p>
+<p>In Result JSON, native_output records the STRT code, reported file paths, staged file sizes and publication state. Empty means the writer left a zero-byte file. Ambiguous means several files have data. Inspect the original attempt before selecting a trace. The Word report summarizes these checks under Channel output and model loading.</p>
 <p>Plot highlighted can open a nonempty partial OUT from a failed or crashed event with a warning. Treat a partial trace as evidence only through its last sample.</p>
 </section>
 <section id="dynamic_frame-26"><h3><a href="#dynamic_frame-26">!Volt and TRABAJO comparisons</a></h3>
@@ -731,7 +753,7 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 </section>
 </details>
 <details id="dynamic_results_frame" data-aliases="Dynamic Stability Analysis Results Simulator results IDV pass-fail voltage violations load loss channel extrema equipment losses OUT channels Word report">
-<summary><strong>Dynamic Stability Results</strong><span>Review event completion, voltage, channels, trips and load shedding. Export a stability report.</span></summary>
+<summary><strong>Dynamic Stability Results</strong><span>Review event completion, voltage, channels, trips and load shedding. Compare project impact, check TRABAJO exports and report stability results.</span></summary>
 <section id="dynamic_results_frame-1"><h3><a href="#dynamic_results_frame-1">IDV Pass-Fail</a></h3>
 <p>1. Review results in Dynamic Simulator replaces the tables with the current batch. Load Result Files adds individual *_dynamic_result.json files. Load Result Folder also searches subfolders. The IDV tabs cover .idv and .py events. Select a row to update the top panel. Use Result File to distinguish events with identical names.</p>
 <p>2. Sort by Status and read Reason. Green PASS covers the enabled checks. Red FAIL flags a completed run with reportable voltage violations or relay shedding. Amber REVIEW flags warnings, lost equipment or sampled limit crossings. For gray INCOMPLETE or UNKNOWN, inspect Run dashboard → Attempts and Logs before interpreting the available values.</p>
@@ -774,8 +796,19 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 </section>
 <section id="stability-report"><h3><a href="#stability-report">Word Report</a></h3>
 <p>Finish or stop the active dynamic run. On IDV Pass-Fail, choose Word Report… to capture all loaded event results, including rows hidden by filters. Later changes to the tables leave that snapshot unchanged.</p>
-<p>Enter the scope and author in Study overview. Document assumptions, incomplete attempts, model warnings and supporting evidence. Use Add row or Update selected to keep table edits. Save report inputs… preserves your entries for reuse. Choose Export Word report… to create the document with the captured evidence. Save blank Word template… gives you an editable outline.</p>
+<p>Enter the scope and author in Study overview. Document assumptions, incomplete attempts, model warnings and supporting evidence. Use Add row or Update selected to keep table edits. Save report inputs… preserves your entries for reuse. Choose Export Word report… to create the document with the captured evidence. Above 1,000 total table rows, Word shows up to 20 rows per table. The adjacent -tables.xlsx file retains all report rows. Keep the original event files for detailed traces. Save blank Word template… gives you an editable outline.</p>
 <p>Use the first-page counts to check loaded outcomes. Compare the setup file history, timed event actions, endpoint voltage ranges and relay observations with the run logs. Record permanent project changes separately by case. Keep missing MW observations distinct from measured zeroes. Reconcile loaded results against the expected event list before drawing conclusions. For chat export, see Run a study from chat.</p>
+</section>
+<section id="dynamic_results_frame-10"><h3><a href="#dynamic_results_frame-10">Project impact</a></h3>
+<p>The reference is the system without the proposed change. The project is the same operating condition with the change. For example, compare a summer case with a copy that includes a new load and its balancing dispatch. Run both studies with matching events and criteria. Project impact uses their recorded results.</p>
+<p>Load the reference results. Select Project impact… and choose the reference case. If both cases are loaded together, select the project too. For separate runs, choose Pin reference to keep the selected results in memory. Load the project run in Results. In the comparison window, Reload results refreshes the choices from Results and clears the old comparison. It keeps the pinned reference and does not start a simulation. Confirm the project case and choose Compare. Unpin reference to start a different pairing.</p>
+<p>Change is project minus reference. Voltage severity is distance outside the permitted band. New and Cleared identify reportable findings under comparable monitoring. A blank is unavailable. Check the Basis / limitation column for a changed limit, missing evidence or an unsolved event. A difference alone cannot identify the cause.</p>
+<p>Filter the table or use Maximize for more space. Export Excel… saves all the rows to a new workbook. Word Report… in the comparison window adds counts and up to 25 priority comparisons to the report for the current loaded results. Use separate runs to keep other cases out of the report. A later change to the loaded results requires a fresh comparison.</p>
+<p>Use one complete batch per scenario where possible. Names and event file contents must agree. Review changed thresholds, simulation settings, setup files, monitored buses and channel coverage. Check TRABAJO… compares the current loaded AELAB run with an external collection. See Check TRABAJO for the procedure.</p>
+</section>
+<section id="dynamic_results_frame-11"><h3><a href="#dynamic_results_frame-11">Check TRABAJO</a></h3>
+<p>Load one dynamic case and snapshot. Choose Project impact… → Check TRABAJO… and open the v6a Excel or CSV results export. Select the corresponding collection. Check the time, MW, frequency and voltage tolerances before choosing Check. Use Different to find numerical mismatches. Differences also includes Review and Not comparable.</p>
+<p>Here the difference is AELAB minus TRABAJO. Confirm each event against both scripts. Duplicate event names, missing results and failed attempts cannot establish agreement. The Result row always needs review because settings can differ. Within tolerance only describes one measurement. TRABAJO ncFirmLoad is UVLS plus UFLS. Keep disconnected load and LAAR separate. Export Excel… includes all rows and tolerances.</p>
 </section>
 </details>
 <h2>PSS/E / Model Checks &amp; Tests</h2>
@@ -1160,7 +1193,7 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 </details>
 <h2>Assistants</h2>
 <details id="assistant_settings_frame" data-aliases="chat operator LLM model provider API key connection setup">
-<summary><strong>Assistant Settings</strong><span>Connect a chat model, register study inputs and review workflow activity and diagnostics.</span></summary>
+<summary><strong>Assistant Settings</strong><span>Connect a chat model, capture named study setups, plan project comparisons and review or continue workflow activity.</span></summary>
 <section id="assistant_settings_frame-1"><h3><a href="#assistant_settings_frame-1">Connect model</a></h3>
 <p>Choose Local Ollama, OpenAI API, or Other compatible API. For a local connection, start Ollama and choose an installed model. For a hosted connection, enter the provider’s API key and review the account terms. OpenAI API access requires an API account. Under Connection details, use the model service’s API base URL.</p>
 <p>Select Find models to list the models available to the connection. Choose one or enter its exact ID, then select Connect and open chat. You can also supply a key through the environment variable named in Advanced settings.</p>
@@ -1177,25 +1210,31 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 <p>Choose a results folder if you want to change the default. Add study files to register case, IDV, DYR, or other inputs. Registration alone does not upload their contents to the model. To reuse an existing setup, configure the engineering workspace first, then choose Use steady-state settings or Use selected dynamic events. The list shows the registered inputs and study setups.</p>
 </section>
 <section id="assistant_settings_frame-5"><h3><a href="#assistant_settings_frame-5">Activity</a></h3>
-<p>Use Refresh activity to review the tasks requested in this session. Read Execution and Engineering outcome separately when checking whether a task finished and what the study found.</p>
+<p>Use Session plan to switch between studies. Select a step to see dependencies and findings. Copy output path copies the plan folder location. Select a pending step and choose Run through selected to execute up to and including that row. Run remaining continues a pending or paused plan in this session. Previously completed tasks stay complete. Stop requests cancellation. Cancelled and recovered plans are inspection only. For stopped named Dynamic Simulator studies, use Resume in Study history.</p>
+<p>Read Execution and Engineering outcome separately. Check REVIEW, FAILED and BLOCKED steps and the recorded output folder. A workflow can export a report about a failed study. File creation alone does not establish acceptance.</p>
 </section>
-<section id="assistant_settings_frame-6"><h3><a href="#assistant_settings_frame-6">Profiles &amp; saved settings</a></h3>
+<section id="assistant_settings_frame-6"><h3><a href="#assistant_settings_frame-6">Plan a project comparison</a></h3>
+<p>In Assistant Settings → Study files, enter a Setup name such as 2032 reference and use the steady-state or dynamic settings button. Load the corresponding project inputs in the study and capture them under a second name. Use one SAV per ACCC setup and a matched initialization for each dynamic case. Use the same events and study criteria.</p>
+<p>Choose Plan comparison… and enter a plan name. Select the study type, name the pair and select the two setups. For an ACCC study you can instead select an ordered change configuration and optional checks. Capture one reviewed Apply Batch Changes assignment and the rules in Case Checks using Changes &amp; QA in Study files. Both cases use those rules. Use Add pair for additional years or study types, up to ten pairs. Review plan opens Activity without launching a simulation. You can run these steps from Activity without connecting a language model.</p>
+<p>Each comparison creates an Excel workbook. Word report per pair adds a draft with recorded measurements, comparison findings and recommended checks. Multi-pair plans also create project-overview.xlsx with repeat findings. For results already available, use Results → Project impact… to compare without rerunning. To use chat, ask it to export the selected comparison from that window.</p>
+</section>
+<section id="assistant_settings_frame-7"><h3><a href="#assistant_settings_frame-7">Profiles &amp; saved settings</a></h3>
 <p>Under Advanced, choose the AELAB operator model profile. Use Model profiles to configure a provider and ERCOT retrieval to configure the document service. Apply activates changes. Check selected model tests the connection. Load settings and Save settings work with configuration files.</p>
 </section>
-<section id="assistant_settings_frame-7"><h3><a href="#assistant_settings_frame-7">Model profiles</a></h3>
+<section id="assistant_settings_frame-8"><h3><a href="#assistant_settings_frame-8">Model profiles</a></h3>
 <p>Select an existing profile or choose Add profile. Enter its display name, API protocol, base URL and model ID. Supply an API-key environment variable or a session key as needed, review the privacy settings, and enable the profile. For a hosted model, Automatic or 0 uses the provider’s context limit. For local Ollama, specify a supported context window in tokens. Larger windows use more memory.</p>
 </section>
-<section id="assistant_settings_frame-8"><h3><a href="#assistant_settings_frame-8">ERCOT retrieval</a></h3>
+<section id="assistant_settings_frame-9"><h3><a href="#assistant_settings_frame-9">ERCOT retrieval</a></h3>
 <p>Select the shared retrieval API base URL and answer model. Review the permissions and terms for the service and its upstream providers. Editing these shared fields applies them to all ERCOT collections when you choose Apply. Existing collection-specific settings are retained until you change the shared fields.</p>
 </section>
-<section id="assistant_settings_frame-9"><h3><a href="#assistant_settings_frame-9">Developer details</a></h3>
+<section id="assistant_settings_frame-10"><h3><a href="#assistant_settings_frame-10">Developer details</a></h3>
 <p>Under Advanced, add a reviewed script or import a saved task configuration. Select an action to inspect its schema or open the corresponding AELAB tool. Review project draft and Drafts &amp; suggestions open the associated review controls.</p>
 </section>
-<section id="assistant_settings_frame-10"><h3><a href="#assistant_settings_frame-10">Diagnostics &amp; privacy</a></h3>
+<section id="assistant_settings_frame-11"><h3><a href="#assistant_settings_frame-11">Diagnostics &amp; privacy</a></h3>
 <p>Review connection checks and error messages here. The diagnostic log excludes API keys and chat text. The provider controls its account settings and retention. AELAB records your confirmation of the applicable terms.</p>
 </section>
 <section id="chat-actions"><h3><a href="#chat-actions">What chat can run</a></h3>
-<p>AELAB chat can generate an IDV from a project or from conductor data, apply changes to case copies, check cases, edit DYR records, run a flat start, run ACCC, run a dynamic event batch and export Word reports. Each action uses the corresponding AELAB routine. Running a PSS/E study requires an installed, licensed runtime.</p>
+<p>AELAB chat can generate an IDV from a project or from conductor data, apply changes to case copies, check cases, edit DYR records, run a flat start, run ACCC, run a dynamic event batch, compare project scenarios and export Excel and Word reports. Each action uses the corresponding AELAB routine. Running a PSS/E study requires an installed, licensed runtime.</p>
 <p>For example, ask “Generate the IDV for my reviewed project, apply it to a copy of this case, run the configured checks, run ACCC and prepare a Word report.” The case checks and ACCC must use the derived cases. If a prerequisite fails, review it in Activity before continuing. A report can still describe incomplete results when a study produced evidence.</p>
 <p>For TARA, PSCAD, ASPEN and other interactive tools, ask chat to find the tool, explain its required inputs and open its workspace. Complete the interactive steps there.</p>
 </section>
@@ -1206,8 +1245,9 @@ psspy.run(0, 25.0, 75, 11, 0)</p>
 <p>3. For dynamics, try “Run my checked events with the current simulator settings. Export a Word report and flag missing results.” A fresh flat start also needs a reviewed configuration and a trusted driver. Confirm that the converted case, snapshot and original case belong together. A changed network needs its own initialization.</p>
 <p>4. For a report alone, try “Use the loaded Dynamic Stability Results to create a Word report without rerunning the study.” Supply the purpose, cases and verified project changes with sources. Leave unsupported conclusions open for review.</p>
 <p>5. Check Assistant Settings → Activity for each step and its output files. A blocked step did not run. A report can document failed or incomplete results. Confirm coverage and engineering findings separately before relying on any result.</p>
+<p>6. Try “Plan 2028 and 2032 ACCC comparisons using the matching reference and project setups. Show me the order and pause before running.” Review the plan in Activity. Ask for an explicit stopping point when you want to inspect an intermediate output. Use Run remaining after review.</p>
 </section>
-<section id="assistant_settings_frame-13"><h3><a href="#assistant_settings_frame-13">Local Study Assistant</a></h3>
+<section id="assistant_settings_frame-14"><h3><a href="#assistant_settings_frame-14">Local Study Assistant</a></h3>
 <p>Choose Show chat → Local Study Assistant, or use the Assistant menu. This mode prepares plans and drafts locally. In Connection, use a loopback Ollama URL with cloud disabled in the daemon (OLLAMA_NO_CLOUD=1). Select List models, choose an installed model and Return to chat. Use + Attach text to add a reference or result summary.</p>
 <p>In Review, choose Study plan, Project, References or Improvements from the dropdown. Validate assumptions before selecting Send draft to IDV review. Export assumptions and evidence saves an HTML report. Use the workflow selector and Open to visit a study. Starting a simulation remains a separate action. Hide chat preserves your draft.</p>
 <figure><a href="assets/images/aelab/study-local.png"><img src="assets/images/aelab/study-local.png" loading="lazy" width="1600" height="900" alt="The local planning draft asks which models to check before adding a 1,000 MW load at POI A. Open full-size screenshot"></a><figcaption>Synthetic example · The local planning draft asks which models to check before adding a 1,000 MW load at POI A.</figcaption></figure>

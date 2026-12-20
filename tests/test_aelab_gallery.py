@@ -174,9 +174,9 @@ class AELabGalleryTests(unittest.TestCase):
         self.assertRegex(manifest["source"]["revision"], r"^[0-9a-f]{40}$")
         self.assertTrue(manifest["source"]["version"].strip())
         self.assertEqual(
-            manifest["source"]["capture_script"], "Docs/capture_aelab25_screenshots.py"
+            manifest["source"]["capture_script"], "Docs/capture_aelab_screenshots.py"
         )
-        self.assertEqual(manifest["source"]["captured_on"], "2026-09-23")
+        self.assertEqual(manifest["source"]["captured_on"], "2026-12-19")
         self.assertEqual(manifest["study_workspaces"]["repository"], "psse_codes")
         self.assertEqual(manifest["study_workspaces"]["catalog"], "Docs/Study_Workspaces")
         entries = manifest["slides"]
