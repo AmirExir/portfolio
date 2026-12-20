@@ -50,6 +50,10 @@ def desk_style() -> None:
     .st-key-aeg_network{border:1px solid var(--aeg-line);border-radius:.42rem;overflow:hidden}
     .st-key-aeg_network>div{padding:.4rem .7rem}.st-key-aeg_network hr{margin:.3rem 0}
     .st-key-aeg_network [data-testid=stCaptionContainer] p{font-size:.76rem}
+    .st-key-aeg_meter_controls{background:var(--aeg-soft);border:1px solid var(--aeg-line);
+      border-radius:.35rem;padding:.35rem .6rem;gap:.35rem .85rem}
+    .st-key-aeg_meter_controls label[data-baseweb=checkbox]>div:has(+ input:checked:enabled){
+      background-color:var(--aeg-accent)}
     .aeg-sheet-title{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:.1rem 0 .25rem}
     .aeg-sheet-title strong{font-size:1rem}.aeg-sheet-title small{opacity:.72;font-size:.74rem;font-variant-numeric:tabular-nums}
     @media(min-width:900px){.st-key-aeg_nav [role=radiogroup]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}.st-key-aeg_nav [role=radiogroup] label{justify-content:center;padding:.55rem .25rem .42rem}}

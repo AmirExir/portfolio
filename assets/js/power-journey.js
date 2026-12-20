@@ -1171,7 +1171,7 @@
     ctx.save();
     try {
       const compact = view.mobile || view.scale < 30;
-      ctx.font = `500 ${compact ? 10 : 12}px system-ui, sans-serif`;
+      ctx.font = `600 ${compact ? 11 : 13}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       for (const annotation of geometry.annotations) {
         const { zone, side } = annotation;
@@ -1200,8 +1200,9 @@
           if (event.redistributionGain > 0.01) label = compact ? 'B · supply' : 'B · supplying loads';
           else if (compact && view.mode !== 'corridor') label = 'B · alternate';
         }
-        const color = zone === 'encroachment' ? '#ffae93'
-          : zone === 'alternate' || zone.endsWith('-alternate') || ['row', 'pt', 'mv'].includes(zone) ? COLORS.ice : COLORS.gold;
+        // Brighter label tints keep the two paths distinct without changing the equipment palette.
+        const color = zone === 'encroachment' ? '#ffc3ac'
+          : zone === 'alternate' || zone.endsWith('-alternate') || ['row', 'pt', 'mv'].includes(zone) ? '#a0f2f1' : '#ffdc9f';
         const [x, y] = annotationPosition(annotation, view);
         const w = ctx.measureText(label).width + (compact ? 10 : 14);
         const targets = activeBreakers.length ? activeBreakers.map(b => b.group.p(b.x, b.y, b.z)) : [annotation.point];
@@ -1216,11 +1217,10 @@
           ctx.fillStyle = color;
           ctx.beginPath(); ctx.arc(temp[0], endY, 1.75, 0, TAU); ctx.fill();
         }
-        ctx.fillStyle = '#091115'; ctx.globalAlpha = 0.94;
+        ctx.fillStyle = '#060d10'; ctx.globalAlpha = 1;
         annotation.bounds = { x: x - w / 2, y: y - 10, width: w, height: 20 };
         ctx.fillRect(x - w / 2, y - 10, w, 20);
         ctx.fillStyle = color;
-        ctx.globalAlpha = 1;
         ctx.fillText(label, x, y + 4);
       }
     } finally { ctx.restore(); }

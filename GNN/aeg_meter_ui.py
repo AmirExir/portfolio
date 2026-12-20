@@ -15,6 +15,7 @@ def meter_controls(bus_count: int, *, gnn_target: str | None = None) -> MeterLay
     defaults = asdict(MeterLayers(thermal=bus_count <= 100, voltage=bus_count <= 100))
     saved = {**defaults, **st.session_state.get("aeg_meter_preferences", {})}
     with st.container(horizontal=True, vertical_alignment="center", gap="small", key="aeg_meter_controls"):
+        st.markdown("**Meter layers**", width="content")
         mw = st.toggle("MW", value=saved["mw"], key="aeg_meter_mw", help="Signed active power at the selected circuit terminal.")
         mvar = st.toggle("Mvar", value=saved["mvar"], key="aeg_meter_mvar", help="Signed reactive power at the selected circuit terminal.")
         thermal = st.toggle("Thermal %", value=saved["thermal"], key="aeg_meter_thermal", help="Calculated loading as a percentage of the applied circuit rating.")

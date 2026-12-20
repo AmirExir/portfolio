@@ -682,7 +682,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   const layoutViewports = [
     { width: 1920, height: 1080 }, { width: 1624, height: 900 },
     { width: 1440, height: 900 }, { width: 1440, height: 800 },
-    ...[1024, 820, 768, 700, 641, 640, 481, 480, 390, 320].map(width => ({ width, height: 900 })),
+    ...[1101, 1024, 821, 820, 768, 700, 641, 640, 481, 480, 390, 381, 360, 320].map(width => ({ width, height: 900 })),
   ];
   for (const { width, height } of layoutViewports) {
     const viewportLabel = `${width}×${height}px`;
@@ -840,6 +840,18 @@ async function assertProjectFallback(page, label, projects = projectStories) {
       return { left, right, clipped: description.scrollWidth > description.clientWidth + 1 || description.scrollHeight > description.clientHeight + 1 };
     });
     assert.ok(descriptionBounds.left >= 0 && descriptionBounds.right <= width + 1 && !descriptionBounds.clipped, `${viewportLabel}: all load labels must fit without clipping`);
+    const clearOfPortrait = await page.locator('.field-story').evaluate(story => {
+      const portrait = story.querySelector('.field-portrait').getBoundingClientRect();
+      return [...story.querySelectorAll('.field-story-copy > *')].every(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.bottom <= portrait.top || rect.right <= portrait.left;
+      });
+    });
+    assert.ok(clearOfPortrait, `${viewportLabel}: the About copy and link must clear the portrait`);
+    const clippedTitles = await page.locator('[data-project-card] .window-bar').evaluateAll(bars =>
+      bars.filter(bar => bar.scrollWidth > bar.clientWidth + 1 || bar.scrollHeight > bar.clientHeight + 1
+        || bar.children[1].scrollWidth > bar.children[1].clientWidth + 1).map(bar => bar.textContent));
+    assert.deepEqual(clippedTitles, [], `${viewportLabel}: Work preview titles must fit their bars`);
     const bounds = await page.locator('[data-project-card]').evaluateAll(cards => cards.map(card => {
       const { width, top } = card.getBoundingClientRect();
       return { width, top };
