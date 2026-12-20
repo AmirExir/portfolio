@@ -13,7 +13,11 @@ feature within it; "ERCOT Load Forecast Dashboard" was an older portfolio label
 for this same application. The browser title, application header, and portfolio
 now use **ERCOT Grid Intelligence Dashboard**.
 
-The Grid Atlas ships with a clearly labeled prototype dataset. Price values are illustrative and approximate locations are not intended for operational use. Its data model is ready for later replacement with scheduled EIA-860, FERC/HIFLD, ERCOT GIS, and settlement-point feeds.
+The [Grid Atlas](GRID_ATLAS.md) opens on the packaged ERCOT region. Plant color
+shows fuel and diameter reflects reported capacity in MW. Price hubs and
+data-center clusters are illustrative locations, with no live prices. Public
+geometry and approximate boundaries cannot establish electrical connectivity,
+operational topology or market membership.
 
 ## 🔐 Setup Credentials (Choose One Method)
 

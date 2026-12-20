@@ -436,11 +436,12 @@ class DailyReportOutputTests(unittest.TestCase):
             telegram_text.splitlines()[0], "Market Outlook & Trade Watchlist"
         )
         self.assertIn("UPSIDE WATCHLIST", telegram_text)
-        self.assertIn("SNDK: forecast +12.50% by Sep 17, 2026", telegram_text)
+        self.assertIn("1. SNDK · Model ↑ UP +12.50% · qualified\n  Target Sep 17, 2026 · from Aug 5, 2026", telegram_text)
         self.assertIn("As of: Aug 5, 2026", telegram_text)
         self.assertIn("Horizon: 30 sessions per asset", telegram_text)
-        self.assertIn("model-estimated chance of a rise: 82%", telegram_text)
-        self.assertIn("estimated error: 8.0 percentage points", telegram_text)
+        self.assertIn("Reliability high · Chance of a rise 82%", telegram_text)
+        self.assertIn("Est. error 8.0 pp · Ridge", telegram_text)
+        self.assertIn("pp (percentage points)", telegram_text)
         self.assertIn("prices may move against the forecast", telegram_text)
         self.assertIn("Model forecasts, not trade instructions.", telegram_text)
         self.assertNotIn("Strong Buy", telegram_text)
@@ -581,7 +582,7 @@ class DailyReportOutputTests(unittest.TestCase):
         errors = ["ABC: provider timeout"]
         rendered = report.build_telegram_text([_research_buy_row()], errors, self.args)
 
-        self.assertIn("SNDK: forecast +12.50%", rendered)
+        self.assertIn("SNDK · Model ↑ UP +12.50% · qualified", rendered)
         self.assertIn("Some forecasts could not be updated.", rendered)
         self.assertNotIn("ABC", rendered)
         self.assertNotIn("provider timeout", rendered)
@@ -605,8 +606,8 @@ class DailyReportOutputTests(unittest.TestCase):
         rendered = report.build_telegram_text([sell, watch], [], self.args)
 
         self.assertIn("DOWNSIDE WATCHLIST", rendered)
-        self.assertIn("SELL: forecast -12.50% by Sep 17, 2026", rendered)
-        self.assertNotIn("WATCH: forecast", rendered)
+        self.assertIn("SELL · Model ↓ DOWN -12.50% · qualified\n  Target Sep 17, 2026", rendered)
+        self.assertNotIn("WATCH · Model", rendered)
         self.assertNotIn("POLICY SIGNALS", rendered)
         self.assertNotIn("UPSIDE WATCHLIST", rendered)
         full_report = report.build_market_report([sell, watch], [], self.args)
@@ -905,10 +906,14 @@ class DailyReportOutputTests(unittest.TestCase):
                     for output in (saved["report_text"], payload["telegram_text"]):
                         self.assertIn("COMPLETED-SESSION PRICE WATCH", output)
                         self.assertIn("TECHNICAL READINGS", output)
-                        self.assertIn("Downtrend (SMA 3/8) | RSI(14) 0.0 (oversold)", output)
-                        self.assertIn("Uptrend (SMA 3/8) | RSI(14) 100.0 (overbought)", output)
                         self.assertIn("SPY", output)
                         self.assertIn("TLT", output)
+                    self.assertIn("Downtrend (SMA 3/8) | RSI(14) 0.0 (oversold)", saved["report_text"])
+                    self.assertIn("Uptrend (SMA 3/8) | RSI(14) 100.0 (overbought)", saved["report_text"])
+                    self.assertIn("SPY benchmark · Technical ↓ DOWN", payload["telegram_text"])
+                    self.assertIn("SMA 3/8 · RSI(14) 0.0 (oversold)", payload["telegram_text"])
+                    self.assertIn("TLT · Technical ↑ UP", payload["telegram_text"])
+                    self.assertIn("SMA 3/8 · RSI(14) 100.0 (overbought)", payload["telegram_text"])
                     self.assertEqual(Path(payload["paths"]["txt"]).read_text(), payload["telegram_text"])
                     if expected_calls == 3:
                         # A previous release may have stored stale readings alongside a valid forecast.

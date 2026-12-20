@@ -2411,15 +2411,78 @@ def format_candidate_row(
     )
 
 
-def format_telegram_forecast(row: dict) -> str:
-    """Label a model prediction with its asset-specific target date."""
+def _telegram_metric(row: dict, *keys: str) -> float:
+    # The scoring helper falls back to zero. A missing estimate is not a flat forecast.
+    if isinstance(row_value(row, *keys), (bool, np.bool_)):
+        return np.nan
+    return finite_row_float(row, *keys)
 
+
+def _session_date(value: object) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(str(value))
+    except ValueError:
+        return None
+
+
+def _telegram_model_lines(
+    row: dict, origin: dt.date | None, target: dt.date | None,
+    *, status: str, horizon: int | None = None,
+) -> list[str]:
+    """Keep the signed return and its qualification together on the first line."""
+    change = _telegram_metric(row, "forecast_return_pct", "Forecast Return %")
+    model = row_value(row, "selected_model", "Selected Model")
+    model = model.strip() if isinstance(model, str) else ""
+    if (
+        not np.isfinite(change) or model == "RL Policy"
+        or row_value(row, "forecast_outlier", "Forecast Outlier", default=False)
+        or (origin and target and target <= origin)
+    ):
+        return []
+    if change == 0:
+        move = "→ FLAT 0.00%"
+    else:
+        direction = "↑ UP" if change > 0 else "↓ DOWN"
+        # A small nonzero move should never read as a directional ±0.00%.
+        percent = f"{change:+.2f}" if abs(change) >= 0.005 else f"{change:+.2g}"
+        move = f"{direction} {percent}%"
+    headline = f"Model {move}" + (f" · {status}" if status else "")
+    dates = f"Target {format_session_date(target)}"
+    if horizon is not None:
+        dates += f" · {horizon} {'session' if horizon == 1 else 'sessions'}"
+    elif origin:
+        dates += f" · from {format_session_date(origin)}"
+    lines = [headline, dates]
+    details = []
+    error = _telegram_metric(row, "expected_error_pct", "Expected Error %")
+    if np.isfinite(error) and error >= 0:
+        details.append(f"Est. error {error:.1f} pp")
+    if model:
+        details.append(model)
+    if details:
+        lines.append(" · ".join(details))
+    return lines
+
+
+def format_telegram_forecast(row: dict, *, qualified: bool = False) -> str:
+    """Label a model prediction with its asset-specific target date."""
     symbol = str(row_value(row, "symbol", "Symbol", default="")).strip()
-    forecast_return = forecast_return_pct(row)
-    target_session = str(row_value(row, "Target Session", default="") or "").strip()
-    target_date = format_session_date(target_session)
-    target_text = f" by {target_date}" if target_date != "unavailable" else " (target date unavailable)"
-    return f"{symbol}: forecast {forecast_return:+.2f}%{target_text}"
+    lines = _telegram_model_lines(
+        row, _session_date(row.get("As Of Session")), _session_date(row.get("Target Session")),
+        status="qualified" if qualified else "",
+    )
+    if not lines:
+        return f"{symbol} · Model estimate unavailable."
+    if qualified:
+        details = [f"Reliability {reliability_grade(row).lower()}"]
+        probability_up = _telegram_metric(row, "probability_up_pct", "Probability Up %")
+        if np.isfinite(probability_up) and 0.0 <= probability_up <= 100.0:
+            if forecast_return_pct(row) < 0.0:
+                details.append(f"Chance of no rise {100.0 - probability_up:.0f}%")
+            else:
+                details.append(f"Chance of a rise {probability_up:.0f}%")
+        lines.append(" · ".join(details))
+    return f"{symbol} · " + "\n  ".join(lines)
 
 
 def _watch_model_estimates(
@@ -2430,10 +2493,9 @@ def _watch_model_estimates(
     seen = set()
     for row in rows:
         symbol = str(row_value(row, "Symbol", "symbol", default="")).strip()
-        try:
-            origin = dt.date.fromisoformat(str(row.get("As Of Session")))
-            target = dt.date.fromisoformat(str(row.get("Target Session")))
-        except ValueError:
+        origin = _session_date(row.get("As Of Session"))
+        target = _session_date(row.get("Target Session"))
+        if not origin or not target:
             continue
         key = (symbol, origin.isoformat())
         if key in seen:
@@ -2441,40 +2503,17 @@ def _watch_model_estimates(
             estimates.pop(key, None)
             continue
         seen.add(key)
-        value = row_value(row, "forecast_return_pct", "Forecast Return %")
-        forecast_return = finite_row_float(row, "forecast_return_pct", "Forecast Return %")
-        if (
-            target <= origin or isinstance(value, (bool, np.bool_)) or not np.isfinite(forecast_return)
-            or row_value(row, "forecast_outlier", "Forecast Outlier", default=False)
-            or row_value(row, "selected_model", "Selected Model") == "RL Policy"
-        ):
-            continue
         status = "qualified" if key in qualified_closes else "unqualified"
-        text = (
-            f"{horizon}-session model estimate {forecast_return:+.2f}% "
-            f"by {format_session_date(target)} ({status})"
-        )
-        error = finite_row_float(row, "expected_error_pct", "Expected Error %")
-        if np.isfinite(error) and error >= 0:
-            text += f" · estimated error {error:.1f} percentage points"
-        estimates[key] = text + "."
+        lines = _telegram_model_lines(row, origin, target, status=status, horizon=horizon)
+        if lines:
+            estimates[key] = "\n".join(lines)
     return estimates
 
 
 def format_telegram_signal_row(row: dict) -> str:
     """Format a qualified forecast without conflating it with execution approval."""
 
-    details = [f"Reliability: {reliability_grade(row).lower()}"]
-    probability_up = finite_row_float(row, "Probability Up %", default=np.nan)
-    if np.isfinite(probability_up) and 0.0 <= probability_up <= 100.0:
-        if forecast_return_pct(row) < 0.0:
-            details.append(f"model-estimated chance of no rise: {100.0 - probability_up:.0f}%")
-        else:
-            details.append(f"model-estimated chance of a rise: {probability_up:.0f}%")
-    expected_error = finite_row_float(row, "Expected Error %")
-    if np.isfinite(expected_error) and expected_error >= 0.0:
-        details.append(f"estimated error: {expected_error:.1f} percentage points")
-    return format_telegram_forecast(row) + "\n  " + "; ".join(details) + "."
+    return format_telegram_forecast(row, qualified=True)
 
 
 def telegram_qualification_reasons(
@@ -3013,7 +3052,7 @@ def build_telegram_text(
         }
         lines.extend(["", *format_price_watch(
             price_watch, forecast_symbols=forecast_symbols,
-            model_estimates=_watch_model_estimates(rows, args.horizon, qualified_closes) if rows else None,
+            model_estimates=_watch_model_estimates(rows, args.horizon, qualified_closes),
         )])
     if not rows:
         lines.extend(["", "Forecast update unavailable."])
@@ -3045,6 +3084,8 @@ def build_telegram_text(
             "Returns are estimates for the target date; prices may move against "
             "the forecast before then.",
         ])
+    if rows:
+        lines.extend(["", "Est. error in pp (percentage points)."])
     lines.extend(["", "Model forecasts, not trade instructions. Not financial advice."])
     return "\n".join(lines)
 

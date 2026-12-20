@@ -89,6 +89,32 @@ else:
             self.assertEqual(app.session_state.ws.visible, {101, 205, 330})
             self.assertFalse(app.error or app.exception)
 
+    def test_explorer_limits_rows_to_drawing_without_changing_case_or_extent(self) -> None:
+        ws = self.ws
+        ws.set_service("line:101:205:A", False)
+        ws.execute("focus_branch", equipment_id="line:101:205:B")
+        with patch.object(PagesManager, "uses_pages_directory", False):
+            app = AppTest.from_string("""
+import streamlit as st
+from GNN.aeg_network_desk import network_view
+network_view(st.session_state.ws)
+""", default_timeout=30)
+            app.session_state.ws = ws
+            app.run()
+            self.assertEqual(len(record_table(app)), 3)
+            next(t for t in app.toggle if t.label == "In view").set_value(True).run()
+            self.assertEqual(set(record_table(app).bus_id), {101, 205})
+            next(t for t in app.radio if t.label == "Network data table").set_value("Branches").run()
+            self.assertEqual(set(record_table(app).equipment_id), {"line:101:205:A", "line:101:205:B"})
+            app.text_input[0].set_value("330").run()
+            self.assertTrue(record_table(app).empty)
+            next(t for t in app.toggle if t.label == "In view").set_value(False).run()
+            self.assertEqual(record_table(app).equipment_id.tolist(), ["transformer:205:330:T1"])
+            self.assertEqual(ws.visible, {101, 205})
+            self.assertFalse(ws.active("line:101:205:A"))
+            self.assertIsNone(ws.report)
+            self.assertFalse(app.error or app.exception)
+
     def test_working_case_predictions_align_with_source_and_expire_on_change(self) -> None:
         from GNN.aeg_gnn import screen_working_case
         from GNN.aeg_network_desk import _add_predictions

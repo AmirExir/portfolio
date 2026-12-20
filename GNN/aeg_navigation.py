@@ -5,11 +5,11 @@ import streamlit as st
 
 AREAS = {
     "Network": ("One-line & atlas", "Equipment", "Bus view", "Study results", "Interconnection"),
-    "Graph learning": ("GNN screening", "Training and topology", "Benchmarks", "Saved reports"),
-    "Contingencies": ("Contingencies",),
     "Dynamics": ("Dynamics",),
-    "EMT": ("EMT",),
+    "Contingencies": ("Contingencies",),
     "Short circuit": ("Short circuit",),
+    "EMT": ("EMT",),
+    "Graph learning": ("GNN screening", "Training and topology", "Benchmarks", "Saved reports"),
     "Project": ("Model files", "Study assistant", "Network explorer", "Vendor cases"),
 }
 AREA_ICONS = {"Network": "account_tree", "Graph learning": "hub", "Contingencies": "alt_route",

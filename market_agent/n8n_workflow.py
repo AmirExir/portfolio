@@ -136,7 +136,9 @@ for (const item of $input.all()) {
   let remaining = String(item.json.text ?? '');
   const parts = [];
   while (remaining.length > bodyLimit) {
-    let cut = remaining.lastIndexOf('\n', bodyLimit);
+    // Keep the ticker, forecast and technical details together when possible.
+    let cut = remaining.lastIndexOf('\n\n', bodyLimit - 2) + 2;
+    if (cut < bodyLimit / 2) cut = remaining.lastIndexOf('\n', bodyLimit);
     if (cut < bodyLimit / 2) cut = remaining.lastIndexOf(' ', bodyLimit);
     if (cut < bodyLimit / 2) cut = bodyLimit;
     // Do not split a UTF-16 surrogate pair in a long word or URL.

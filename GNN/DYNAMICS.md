@@ -1,5 +1,7 @@
 # Public dynamic stability benchmark
 
+For matched PTI RAW/DYR inputs, see [AEG Lab dynamics scaling and offline checks](DYNAMICS_SCALING.md).
+
 The public ANDES Kundur two-area model ran a 12-second positive-sequence transient simulation and an independent small-signal analysis of the initial equilibrium. It has ten buses, four round-rotor synchronous machines, four governors and four exciters. Results below come from the simulator. Training a dynamic GNN would require many labeled disturbances, independent study families, and held-out events.
 
 ## Event and criteria

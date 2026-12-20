@@ -51,6 +51,7 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         if not links.empty:
             branches = pd.concat([branches, links], ignore_index=True)
     detailed = not geographic and equipment is not None and 0 < len(nodes) <= 80
+    interactive_detail = detailed and selectable and meters is not None
     size = 0.
     if detailed:
         nodes, size = place_schematic(nodes, branches)
@@ -84,8 +85,10 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         seen[pair] += 1
         if not geographic and ordinal:
             direction = 1 if a <= b else -1
-            mx -= (yb - ya) * ordinal * .18 * direction
-            my += (xb - xa) * ordinal * .18 * direction
+            # Open up a pair in a small neighborhood without fanning wider bundles off the sheet.
+            spread = .30 if interactive_detail and len(nodes) <= 8 and totals[pair] == 2 else .18
+            mx -= (yb - ya) * ordinal * spread * direction
+            my += (xb - xa) * ordinal * spread * direction
         status = row["status"]
         decision = row.get("Screen")
         if row.get("AC thermal status") == "Overloaded":
@@ -132,8 +135,10 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         if meters is not None:
             lines = branch_meter(row, meters, parallel=totals[pair] > 1)
             if lines:
+                # Lead parallel readings away from the gap between the conductors.
+                below = interactive_detail and my < (ya + yb) / 2
                 readings.append(MeterCallout(str(row["branch_id"]), mx, my, lines,
-                                            row.get("AC thermal status") == "Overloaded"))
+                                            row.get("AC thermal status") == "Overloaded", below))
         if detailed and selectable:
             # Plotly line traces are batched by status. Pick source circuits along the wire
             # while keeping their bus endpoints free for direct bus selection.
@@ -230,6 +235,8 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
         bus_labels = [str(r["bus_id"]) for r in members]
         if meters is not None:
             bus_labels = [bus_meter(r, labels, meters) for r in members]
+            if interactive_detail:
+                bus_labels = [text.replace(" · ", "<br>") for text in bus_labels]
         elif detailed and labels and len(nodes) <= 40:
             for i, row in enumerate(members):
                 if pd.notna(row.get("AC voltage (pu)")):
@@ -296,5 +303,14 @@ def network_figure(buses: pd.DataFrame, branches: pd.DataFrame, *, center_bus: i
                           paper_bgcolor=PAPER, plot_bgcolor=PAPER, font=dict(color=INK),
                           legend=dict(font=dict(color=INK), bgcolor=PAPER),
                           hoverlabel=dict(bgcolor="#fff", font=dict(color=INK)))
+        if interactive_detail:
+            # The component key already identifies the source. Refit when the extent or focus
+            # changes, but preserve the engineer's pan/zoom through meter and selection reruns.
+            revision = f"{center_bus}:{focused_branch}:{tuple(nodes.index)}"
+            fig.update_xaxes(uirevision=revision)
+            fig.update_yaxes(uirevision=revision)
+            fig.update_layout(meta={"schematic": True}, font=dict(family="system-ui, sans-serif"),
+                              margin=dict(l=18, r=18, t=12, b=6),
+                              legend=dict(x=.5, xanchor="center", font=dict(size=12)))
     add_meter_callouts(fig, readings, xy, geographic=geographic, selectable=selectable, webgl=group is go.Scattergl)
     return fig

@@ -1,12 +1,25 @@
 """Deterministic checks of transient trajectory and modal metrics."""
+from types import SimpleNamespace
 import unittest
 
 import numpy as np
 
-from GNN.dynamic_benchmark import count_poles, modal_damping, voltage_recovery
+from GNN.dynamic_benchmark import count_poles, modal_damping, trace_columns, voltage_recovery
 
 
 class DynamicMetricTests(unittest.TestCase):
+    def test_selected_columns_keep_device_order_and_reject_missing_channels(self) -> None:
+        system = SimpleNamespace(Output=SimpleNamespace(n=2, yidx=[4, 5, 8], xidx=[0, 3]))
+        voltage = SimpleNamespace(a=[8, 4], v_code="y")
+        np.testing.assert_array_equal(trace_columns(system, voltage), [2, 0])
+        speed = SimpleNamespace(a=[3], v_code="x")
+        np.testing.assert_array_equal(trace_columns(system, speed), [1])
+        for address in (6, 9):
+            with self.subTest(address=address), self.assertRaisesRegex(RuntimeError, "every requested"):
+                trace_columns(system, SimpleNamespace(a=[address], v_code="y"))
+        system.Output.n = 0
+        np.testing.assert_array_equal(trace_columns(system, voltage), [8, 4])
+
     def test_recovery_windows_and_later_dip(self) -> None:
         t = np.array([0, 1, 2, 6, 7, 11, 12], dtype=float)
         y = np.array([[1., 1., 1., 1.], [.1, .1, .1, .1], [.89, .7, .7, .95],

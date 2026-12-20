@@ -116,47 +116,57 @@ def _sheet_row(data: pd.DataFrame, fields: list[str], default: str | None, key: 
     return equipment_sheet(data, fields, labels, decimals, default, key, height)
 
 
-def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None) -> None:
-    _heading("Network data", f"{len(ws.case.buses):,} buses · {len(ws.case.branches):,} circuits",
-             help_text="Search by bus or circuit. Double-click a row or press Enter to open its equipment properties.")
-    group = st.radio("Network data table", ["Buses", "Branches"], horizontal=True, label_visibility="collapsed", key=key+"_type")
-    query = st.text_input("Find in network data", placeholder="Find bus, circuit or name", label_visibility="collapsed", key=key+"_find")
+def _compact_sheet(ws: Workspace, key: str, screen: WorkingScreen | None, branches: pd.DataFrame) -> None:
+    _heading("Network explorer", help_text="Double-click a row or press Enter to open equipment properties.")
+    with st.container(horizontal=True, vertical_alignment="center", key="aeg_explorer_scope"):
+        group = st.radio("Network data table", ["Buses", "Branches"], horizontal=True,
+                         label_visibility="collapsed", key=key+"_type")
+        local = st.toggle("In view", key=key+"_local",
+                          help="Limit this list to the drawing's buses or circuits, including offline records.")
+    buses = group == "Buses"
+    query = st.text_input("Find in network data", placeholder="Find bus, circuit or name",
+                          label_visibility="collapsed", key=key+"_find")
     data = network_sheet(ws, group)
+    total = len(data)
+    if local:
+        visible = data.bus_id.isin(ws.visible) if buses else data.equipment_id.isin(branches.branch_id)
+        data = data.loc[visible].copy()
     prediction = _add_predictions(data, group, screen)
     data = matching_records(data, query)
-    buses = group == "Buses"
-    cols = ["bus_id", "name", "nominal_kv", "vm_pu", "angle_degree", "voltage_kv"] if buses else ["from_bus", "to_bus", "loading_percent", "equipment_id"]
+    st.caption(f"{len(data):,} of {total:,} {group.lower()}")
+    cols = (["bus_id", "name", "nominal_kv", "vm_pu", "angle_degree", "voltage_kv"] if buses
+            else ["from_bus", "to_bus", "equipment_id", "loading_percent"])
     if prediction:
         cols.insert(cols.index("vm_pu") + 1 if buses else cols.index("loading_percent") + 1, prediction)
     default = f"bus:{ws.focus_bus}" if buses else ws.focus_branch
-    selected = _sheet_row(data, cols, default, key + f"_grid_{group}_{query}", 272)
+    selected = _sheet_row(data, cols, default, key + f"_grid_{group}_{local}_{query}", 288)
     if selected:
         rec = data.loc[data.equipment_id.eq(selected)].iloc[0]
         display = str(rec["name"]) if buses else f"{int(rec.from_bus)} → {int(rec.to_bus)}"
-        st.caption(f"{selected} · {display}")
-        with st.container(horizontal=True, gap="small"):
-            properties_button(selected, key+"_row_props")
-            st.button("Bus view", icon=":material/account_tree:", key=key+"_open_bus",
-                      help="Inspect the selected bus or the starting terminal of the selected circuit.",
-                      on_click=_go, args=(ws, selected, "Bus view"))
+        st.html(f'<div class="aeg-selected"><strong>{escape(selected)}</strong> · {escape(display)}</div>')
+        with st.container(horizontal=True, gap="small", key="aeg_explorer_actions"):
             st.button("Open one-line", icon=":material/schema:", key=key+"_open_diagram",
                       help="Center the drawing on this equipment. Selecting a bus also shows its first neighbors.",
                       on_click=_go, args=(ws, selected, "One-line & atlas"), kwargs={"neighbors": buses})
             st.button("Add to view", icon=":material/add:", key=key+"_append",
                       help="Add this equipment to the current drawing and retain the existing selection of buses.",
                       on_click=ws.execute, args=("append",), kwargs={"equipment_id": selected})
+            st.button("Bus view", icon=":material/account_tree:", key=key+"_open_bus",
+                      help="Inspect the selected bus or the starting terminal of the selected circuit.",
+                      on_click=_go, args=(ws, selected, "Bus view"))
+            properties_button(selected, key+"_row_props")
     else:
         st.caption("No matching source records.")
     st.button("Full equipment tables", icon=":material/table_chart:", key=key+"_expand",
               on_click=_open_table, args=(ws, group, query))
 
 
-def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen | None) -> None:
-    buses, branches = ws.diagram()
+def _drawing(ws: Workspace, key: str, items: pd.DataFrame, screen: WorkingScreen | None,
+             buses: pd.DataFrame, branches: pd.DataFrame) -> None:
     geo = buses[["lon", "lat"]].notna().all().all()
-    _heading("Network drawing", f"{len(buses):,} buses · {len(branches):,} circuits",
+    _heading("Network drawing", f"Focus bus {ws.focus_bus} · {len(buses):,} buses · {len(branches):,} circuits",
              help_text="Double-click a bus, circuit or device to edit its properties. A single click selects it. Run AC power flow to update the readings.")
-    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key="aeg_extent"):
         if geo:
             geographic = st.radio("Drawing", ["One-line", "Geographic atlas"], horizontal=True,
                                   label_visibility="collapsed", key=key+"_mode") == "Geographic atlas"
@@ -209,12 +219,13 @@ def network_view(ws: Workspace) -> None:
     items["working_in_service"] = items.in_service
     if ws.report and ws.report["outage"]:
         items.loc[items.equipment_id.eq(ws.report["outage"]), "working_in_service"] = False
+    buses, branches = ws.diagram()
     with st.container(key="aeg_network"):
         records, canvas = st.columns([1, 1.95], gap="medium")
         with records:
-            _compact_sheet(ws, key, screen)
+            _compact_sheet(ws, key, screen, branches)
         with canvas:
-            _drawing(ws, key, items, screen)
+            _drawing(ws, key, items, screen, buses, branches)
     show_requested_properties(ws)
 
 

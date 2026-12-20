@@ -9,6 +9,9 @@ from pathlib import Path
 import re
 import tokenize
 
+FAULT_START_S = 1.0
+END_S = 12.0
+
 
 @dataclass(frozen=True)
 class DynamicFault:

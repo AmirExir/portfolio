@@ -30,7 +30,7 @@ def _select_report(ws: Workspace) -> None:
 
 
 def _case_toolbar(ws: Workspace, area: str, section: str) -> None:
-    with st.container(key="aeg_toolbar"):
+    with st.container(key="aeg_commands"):
         single_solve = area == "Network" and section != "Interconnection"
         if single_solve:
             file_open, save, views, solve, help_col = st.columns([1.22, .83, 3.9, 1.53, .73], vertical_alignment="center", gap="small")

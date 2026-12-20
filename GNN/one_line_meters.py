@@ -38,6 +38,7 @@ class MeterCallout:
     y: float
     lines: tuple[str, ...]
     overloaded: bool
+    below: bool = False
 
 
 def _available(value: Any) -> bool:
@@ -109,6 +110,38 @@ def _overlap(box: tuple, other: tuple) -> float:
         0., min(box[3], other[3]) - max(box[1], other[1]))
 
 
+def _fitted_leaders(fig: go.Figure, readings: list[MeterCallout], symbol_xy: np.ndarray) -> list[dict]:
+    """Estimate text bounds for standalone charts without the interactive layout component."""
+    xrange, yrange = fig.layout.xaxis.range, fig.layout.yaxis.range
+    origin = np.array([np.mean(xrange), np.mean(yrange)])
+    width_px, height_px = 840, fig.layout.height - 65
+    scale = min(width_px / np.ptp(xrange), height_px / np.ptp(yrange))
+    points = (symbol_xy - origin) * [scale, -scale]
+    occupied = [(x - 39, y - 7, x + 39, y + 17) for x, y in points]
+    border = (-width_px / 2 + 3, -height_px / 2 + 3, width_px / 2 - 3, height_px / 2 - 3)
+    leaders = []
+    for reading in readings:
+        lines = reading.lines
+        width = max(len(line) for line in lines) * 6.2 + 10
+        height = len(lines) * 14 + 5
+        x, y = (np.array([reading.x, reading.y]) - origin) * [scale, -scale]
+        offsets = [(0, -height / 2 - 8), (0, height / 2 + 8),
+                   (width / 2 + 7, 0), (-width / 2 - 7, 0)]
+        for gap in (8, 30, 59, 95, 145):
+            offsets.extend((sx * (width / 2 + 4), sy * (height / 2 + gap))
+                           for sx in (0, 1, -1) for sy in (-1, 1))
+        choices = []
+        for dx, dy in offsets:
+            box = (x + dx - width / 2, y + dy - height / 2, x + dx + width / 2, y + dy + height / 2)
+            cost = sum(_overlap(box, other) for other in occupied)
+            cost += width * height - _overlap(box, border) + .05 * (abs(dx) + abs(dy))
+            choices.append((cost, dx, dy, box))
+        _, dx, dy, box = min(choices, key=lambda c: c[0])
+        occupied.append(box)
+        leaders.append(dict(ax=reading.x + dx / scale, ay=reading.y - dy / scale, axref="x", ayref="y"))
+    return leaders
+
+
 def add_meter_callouts(fig: go.Figure, readings: list[MeterCallout], symbol_xy: np.ndarray,
                        *, geographic: bool, selectable: bool, webgl: bool) -> None:
     """Place compact readable callouts on small schematics and batch labels on wider views."""
@@ -131,42 +164,29 @@ def add_meter_callouts(fig: go.Figure, readings: list[MeterCallout], symbol_xy: 
                                 customdata=[r.uid for r in rows] if selectable else None, hoverinfo="skip"))
         return
 
-    # Estimate text bounds in the fitted viewport, then anchor leaders in data coordinates.
-    xrange, yrange = fig.layout.xaxis.range, fig.layout.yaxis.range
-    origin = np.array([np.mean(xrange), np.mean(yrange)])
     has_power = any("MW" in line or "Mvar" in line for label in readings for line in label.lines)
     # Allow a deeper sheet when both circuits and their meters fill the working viewport.
     height = min(850, max(470, 330 + 17 * len(readings))) if has_power else 470
     fig.update_layout(height=height)
-    width_px, height_px = 840, height - 65
-    scale = min(width_px / np.ptp(xrange), height_px / np.ptp(yrange))
-    points = (symbol_xy - origin) * [scale, -scale]
-    occupied = [(x - 39, y - 7, x + 39, y + 17) for x, y in points]
-    border = (-width_px / 2 + 3, -height_px / 2 + 3, width_px / 2 - 3, height_px / 2 - 3)
+    # For interactive schematics the component measures the actual label and viewport bounds.
+    interactive = bool(fig.layout.meta and fig.layout.meta.get("schematic"))
+    fitted = [] if interactive else _fitted_leaders(fig, readings, symbol_xy)
     annotations = []
-    for reading in readings:
-        width = max(len(line) for line in reading.lines) * 6.2 + 10
-        height = len(reading.lines) * 14 + 5
-        x, y = (np.array([reading.x, reading.y]) - origin) * [scale, -scale]
-        offsets = [(0, -height / 2 - 8), (0, height / 2 + 8),
-                   (width / 2 + 7, 0), (-width / 2 - 7, 0)]
-        for gap in (8, 30, 59, 95, 145):
-            offsets.extend((sx * (width / 2 + 4), sy * (height / 2 + gap))
-                           for sx in (0, 1, -1) for sy in (-1, 1))
-        choices = []
-        for dx, dy in offsets:
-            box = (x + dx - width / 2, y + dy - height / 2, x + dx + width / 2, y + dy + height / 2)
-            cost = sum(_overlap(box, other) for other in occupied)
-            cost += width * height - _overlap(box, border) + .05 * (abs(dx) + abs(dy))
-            choices.append((cost, dx, dy, box))
-        _, dx, dy, box = min(choices, key=lambda c: c[0])
-        occupied.append(box)
+    for index, reading in enumerate(readings):
+        lines = reading.lines
+        if interactive and len(lines) == 1 and lines[0].endswith("% load") and " · " in lines[0]:
+            lines = tuple(lines[0].rsplit(" · ", 1))
+        if interactive:
+            leader = dict(ax=0, ay=(1 if reading.below else -1) * (26 + 8 * len(lines)),
+                          axref="pixel", ayref="pixel")
+        else:
+            leader = fitted[index]
         accent = "#a7370a" if reading.overloaded else "#315463"
         annotations.append(dict(name=reading.uid, x=reading.x, y=reading.y,
-                                ax=reading.x + dx / scale, ay=reading.y - dy / scale, xref="x", yref="y",
-                                axref="x", ayref="y", xanchor="center", yanchor="middle",
-                                text="<br>".join(escape(line) for line in reading.lines), align="left",
+                                **leader, xref="x", yref="y", xanchor="center", yanchor="middle",
+                                text="<br>".join(escape(line) for line in lines), align="center" if interactive else "left",
                                 showarrow=True, arrowhead=0, arrowwidth=.8, arrowcolor=accent, captureevents=False,
-                                font=dict(size=11, color=accent), bgcolor="rgba(255,255,255,.94)", borderpad=2,
+                                font=dict(size=12 if interactive else 11, color=accent), bgcolor="rgba(255,255,255,.97)",
+                                borderpad=4 if interactive else 2,
                                 bordercolor="#d68661" if reading.overloaded else "#c4d4db", borderwidth=1))
     fig.update_layout(annotations=annotations)

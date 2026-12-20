@@ -5,13 +5,21 @@ body {padding:0;margin:0;background:transparent;color:var(--ink);font:13px syste
 #scroll {overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
 table {width:100%;min-width:max-content;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 thead {position:sticky;top:0;z-index:1;background:var(--soft)}
-th,td {text-align:left;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:0 .58rem;height:32px;white-space:nowrap}
+th,td {text-align:left;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);padding:0 .46rem;height:32px;white-space:nowrap}
+tr {background:var(--paper)}
+thead tr {background:var(--soft)}
+th:first-child,td:first-child {position:sticky;left:0;background:inherit;font-weight:600}
 th:last-child,td:last-child {border-right:0}
 th {font-weight:550;font-size:12px} th button {width:100%;text-align:left;color:inherit;background:transparent;border:0;font:inherit;padding:.3rem 0;cursor:pointer}
 tbody tr {cursor:pointer} tbody tr:hover {background:var(--soft)} tr[aria-selected="true"] {background:var(--active)}
 tr[aria-selected="true"] td:first-child {box-shadow:inset 3px 0 var(--focus)}
 tr:focus-visible,button:focus-visible {outline:2px solid var(--focus);outline-offset:-2px}
 td.numeric {text-align:right}
-nav {height:30px;border-top:1px solid var(--rule);align-items:center;display:flex;justify-content:flex-end;gap:.55rem;padding:0 .45rem;font-size:11px}
+nav {height:30px;border-top:1px solid var(--rule);align-items:center;display:flex;justify-content:center;gap:.65rem;padding:0 .45rem;font-size:12px}
 nav button {background:var(--soft);border:1px solid var(--rule);border-radius:3px;color:inherit;cursor:pointer;font-size:17px;line-height:20px;width:25px}
 nav button:disabled {opacity:.45;cursor:default} #error {color:#b24235}
+#drawing.schematic {box-shadow:0 0 0 1px var(--rule);border-radius:5px;overflow:hidden}
+#drawing.schematic .trace:has(.point) .textpoint {translate:0 12px}
+#drawing.schematic .textpoint text {paint-order:stroke fill;stroke:#fbfcfd;stroke-width:3px;font-variant-numeric:tabular-nums}
+#drawing.schematic .textpoint tspan:first-child {font-weight:650}
+#drawing.schematic .annotation .bg {rx:4;ry:4}

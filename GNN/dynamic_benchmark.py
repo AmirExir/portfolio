@@ -12,12 +12,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .aeg_dynamic_event import END_S, FAULT_START_S
 from .output_files import new_output
 
 CASE = "kundur/kundur_full.xlsx"
-FAULT_START_S = 1.0
 FAULT_CLEAR_S = 1.1
-END_S = 12.0
 SOURCE = "https://www.ercot.com/files/docs/2026/11/30/December-1-2026-Planning-Guide.pdf#page=47"
 
 
@@ -112,23 +111,39 @@ def initial_ac(system: Any, source_limits: dict[int, tuple] | None = None) -> di
                                     for bus, v, a in zip(system.Bus.idx.v, vm, va, strict=True)])
 
 
+def trace_columns(system: Any, variable: Any) -> np.ndarray:
+    """Map DAE addresses to recorded columns in device order, including ANDES Output subsets."""
+    addresses = np.asarray(variable.a, dtype=int)
+    if not system.Output.n:
+        return addresses
+    stored = np.asarray(system.Output.xidx if variable.v_code == "x" else system.Output.yidx)
+    columns = np.searchsorted(stored, addresses)
+    if np.any(columns >= stored.size) or not np.array_equal(stored[columns], addresses):
+        raise RuntimeError("ANDES did not record every requested dynamic channel.")
+    return columns
+
+
 def extra_channels(system: Any, frame: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Read recorded algebraic bus angles and synchronous-machine states on the same time grid."""
     arrays, records = {}, {}
-    bus_angles = system.dae.ts.y[:, system.Bus.a.a]
+    bus_angles = system.dae.ts.y[:, trace_columns(system, system.Bus.a)]
     for i, bus in enumerate(system.Bus.idx.v):
         key = f"bus_{bus}_va_deg"
         arrays[key] = np.rad2deg(bus_angles[:, i])
         records[key] = dict(quantity="Bus angle", label=f"Bus {bus}", unit="°", source_bus=str(bus))
     for name in ("GENCLS", "GENROU"):
         machine = getattr(system, name)
+        if not machine.n:
+            continue
+        delta = trace_columns(system, machine.delta)
+        omega = trace_columns(system, machine.omega)
         for i, (idx, bus) in enumerate(zip(machine.idx.v, machine.bus.v, strict=True)):
             key = f"{name}_{idx}_delta_deg"
             label = f"{name} {idx} · bus {bus}"
-            arrays[key] = np.rad2deg(system.dae.ts.x[:, machine.delta.a[i]])
+            arrays[key] = np.rad2deg(system.dae.ts.x[:, delta[i]])
             records[key] = dict(quantity="Rotor angle", label=label, unit="°", source_bus=str(bus))
             key = f"{name}_{idx}_omega_pu"
-            arrays[key] = system.dae.ts.x[:, machine.omega.a[i]]
+            arrays[key] = system.dae.ts.x[:, omega[i]]
             records[key] = dict(quantity="Rotor speed", label=label, unit="pu", source_bus=str(bus))
     if any(np.shape(v) != (len(frame),) or not np.isfinite(v).all() for v in arrays.values()):
         raise ValueError("The dynamic state channels are incomplete or nonfinite.")

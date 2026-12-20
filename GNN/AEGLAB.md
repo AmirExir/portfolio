@@ -130,6 +130,8 @@ AEGLAB_ANDES_PYTHON="$PWD/.venv-andes/bin/python" AEGLAB_ANDES_PYCODE="$PWD/.ven
 
 An existing trusted generated-code directory can be selected using `AEGLAB_ANDES_PYCODE`. The app runs each dynamic job in an independent temporary directory with a four-minute timeout.
 
+The 150-bus limit applies to the interactive workflow. The [offline dynamics experiment](DYNAMICS_SCALING.md) separates time-domain simulation from eigenanalysis and documents its narrower inputs, resource limits and validation scope.
+
 **EMT → PSCAD project or channels** accepts one channel-index INF and all numbered ASCII OUT files from a single run, up to 32 MiB total. The reader validates channel counts, sample times and finite values across blocks. It plots channels with source units and exports CSV plus a JSON index with file hashes. For PSOUT use the vendor ASCII export. [PSCAD EMTDC output formats](https://www.pscad.com/webhelp-v5-ol/PSCAD/Features_and_Operations/EMTDC_Output_Files.htm)
 
 **EMT execution** in an open PSCX project offers the configured native study when the original case matches the operator-installed source. It stages numeric component edits in a temporary project copy, keeps the installed dependencies and returns the run output and source fingerprints. The integration is exercised with an automation test double. A native Windows run with the relevant compiler, libraries and license remains a qualification step.

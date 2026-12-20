@@ -35,6 +35,7 @@ try:
         load_packaged_texas_grid,
         load_public_texas_grid,
     )
+    from ERCOTAPI import grid_atlas_chart as atlas_chart
     from ERCOTAPI.grid_atlas_store import (
         GridAtlasStoreError,
         grid_atlas_region,
@@ -57,6 +58,7 @@ except ImportError:
         load_packaged_texas_grid,
         load_public_texas_grid,
     )
+    import grid_atlas_chart as atlas_chart
     from grid_atlas_store import (
         GridAtlasStoreError,
         grid_atlas_region,
@@ -513,7 +515,7 @@ def inject_dashboard_css() -> None:
             border-bottom: 1px solid rgba(226,232,240,0.72);
         }
         .block-container {
-            padding-top: 1.25rem;
+            padding-top: 4rem;
             padding-bottom: 2.5rem;
             max-width: 1420px;
         }
@@ -544,7 +546,7 @@ def inject_dashboard_css() -> None:
             font-weight: 750 !important;
             min-height: 2.6rem;
             width: 100% !important;
-            white-space: nowrap !important;
+            white-space: normal !important;
             overflow: visible !important;
             opacity: 1 !important;
             box-shadow: 0 5px 14px rgba(11, 47, 79, 0.14) !important;
@@ -617,42 +619,23 @@ def inject_dashboard_css() -> None:
             -webkit-text-fill-color: #ffffff !important;
         }
         .dashboard-hero {
-            padding: 1.35rem 1.45rem;
-            border-radius: 22px;
-            background:
-                radial-gradient(circle at top right, rgba(0,163,199,0.25), transparent 32%),
-                linear-gradient(135deg, #071f36 0%, #0b2f4f 48%, #123b63 100%);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #09263f, #104c65);
             color: #ffffff;
-            border: 1px solid rgba(255,255,255,0.12);
-            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
-            margin-bottom: 1rem;
         }
         .dashboard-hero h1 {
+            color: #ffffff;
             margin: 0;
-            font-size: 2.35rem;
-            line-height: 1.05;
-            letter-spacing: -0.045em;
+            padding: 0;
+            font-size: clamp(1.35rem, 2.35vw, 1.95rem);
+            line-height: 1.2;
+            letter-spacing: -0.025em;
         }
         .dashboard-hero p {
-            margin: 0.55rem 0 0 0;
-            color: #dbeafe;
-            font-size: 1.02rem;
-            max-width: 860px;
-        }
-        .hero-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-        .hero-badge {
-            border: 1px solid rgba(255,255,255,0.22);
-            border-radius: 999px;
-            padding: 0.32rem 0.72rem;
-            background: rgba(255,255,255,0.10);
-            color: #f8fafc;
-            font-size: 0.82rem;
-            font-weight: 600;
+            margin: 0.25rem 0 0;
+            color: #d4e7f3;
+            font-size: 0.93rem;
         }
         .section-title {
             margin: 0.25rem 0 0.25rem 0;
@@ -719,17 +702,38 @@ def inject_dashboard_css() -> None:
             -webkit-text-fill-color: var(--ercot-alert-link) !important;
             text-decoration-color: var(--ercot-alert-link) !important;
         }
-        .news-panel {
+        .st-key-ercot_brief {
             border: 1px solid var(--ercot-border);
-            border-radius: 20px;
+            border-radius: 12px;
             background: var(--ercot-panel);
-            padding: 1rem 1.1rem;
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-            margin-bottom: 1rem;
+            padding: 1rem 1.25rem;
+            overflow-wrap: anywhere;
         }
-        .small-muted {
-            color: var(--ercot-muted);
-            font-size: 0.82rem;
+        .st-key-ercot_brief :is(p, li) {
+            max-width: 96ch;
+            line-height: 1.65;
+        }
+        .st-key-ercot_brief li + li {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--ercot-border);
+        }
+        .st-key-ercot_brief a {
+            color: var(--ercot-accent);
+            overflow-wrap: anywhere;
+            text-underline-offset: 0.18em;
+        }
+        .st-key-ercot_brief .section-title {
+            padding: 0;
+        }
+        .st-key-atlas_counts [data-testid="stMetric"] {
+            padding: 0.45rem 0.85rem;
+            border-radius: 10px;
+            box-shadow: none;
+        }
+        .st-key-atlas_counts [data-testid="stMetricValue"] {
+            font-size: 1.4rem;
+            font-variant-numeric: tabular-nums;
         }
         [data-testid="stTextInput"] [data-baseweb="input"],
         [data-testid="stTextInput"] [data-baseweb="base-input"],
@@ -847,9 +851,7 @@ def inject_dashboard_css() -> None:
         }
         .st-key-ercot_document_category_filter,
         [class*="st-key-ercot_document_category_filter"],
-        [class*="st-key-ercot_revision_family_filter"],
-        [class*="st-key-ercot_dashboard_view"],
-        [class*="st-key-north_american_grid_atlas_region"] {
+        [class*="st-key-ercot_revision_family_filter"] {
             margin: 0.25rem 0 0.9rem;
         }
         .st-key-ercot_document_category_filter [role="radiogroup"],
@@ -884,6 +886,20 @@ def inject_dashboard_css() -> None:
             font-weight: 750 !important;
             opacity: 1 !important;
             box-shadow: 0 2px 7px rgba(15, 23, 42, 0.05) !important;
+        }
+        .st-key-ercot_dashboard_view button,
+        .st-key-north_american_grid_atlas_region button {
+            border-radius: 8px !important;
+            padding: 0.35rem 0.68rem !important;
+            box-shadow: none !important;
+        }
+        .st-key-north_american_grid_atlas_region button {
+            min-height: 2rem !important;
+            background: #fff !important;
+        }
+        .st-key-ercot_dashboard_view button p,
+        .st-key-north_american_grid_atlas_region button p {
+            font-size: 0.9rem;
         }
         .st-key-ercot_document_category_filter button *,
         .st-key-ercot_document_category_filter button p,
@@ -1058,22 +1074,12 @@ def inject_dashboard_css() -> None:
 
 
 def render_hero() -> None:
+    """Show the dashboard identity above the primary navigation."""
     st.markdown(
         f"""
         <div class="dashboard-hero">
             <h1>{DASHBOARD_TITLE}</h1>
-            <p>
-                Real-time Texas grid analytics for load, renewable output, nodal pricing,
-                outage capacity, AI-generated news, and machine-learning load forecasting.
-            </p>
-            <div class="hero-badges">
-                <span class="hero-badge">Public Reports API</span>
-                <span class="hero-badge">5-minute smart cache</span>
-                <span class="hero-badge">ML load forecast</span>
-                <span class="hero-badge">n8n news pipeline</span>
-                <span class="hero-badge">Lovable version</span>
-                <span class="hero-badge">Build {APP_BUILD}</span>
-            </div>
+            <p>Texas grid operations, load forecasts, public infrastructure and ERCOT filings</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -2202,26 +2208,6 @@ def ercot_atlas_assets() -> pd.DataFrame:
     return frame
 
 
-def _atlas_voltage_band(value: Any) -> str:
-    try:
-        voltage = float(value)
-    except (TypeError, ValueError):
-        return "Unknown voltage"
-    if not np.isfinite(voltage) or voltage <= 0:
-        return "Unknown voltage"
-    if voltage >= 500:
-        return "500–765 kV"
-    if voltage >= 345:
-        return "345–499 kV"
-    if voltage >= 230:
-        return "230–344 kV"
-    if voltage >= 138:
-        return "138–229 kV"
-    if voltage >= 69:
-        return "69–137 kV"
-    return "Below 69 kV"
-
-
 def _atlas_fuel_group(value: Any) -> str:
     fuel = str(value or "").strip().casefold()
     for term, label in (
@@ -2245,11 +2231,7 @@ def _atlas_public_assets(payload: Dict[str, Any]) -> pd.DataFrame:
     records: list[Dict[str, Any]] = []
     for plant in payload.get("power_plants", []):
         capacity = plant.get("capacity_mw")
-        capacity_text = (
-            f"{float(capacity):,.1f} MW installed"
-            if capacity is not None
-            else "Capacity unavailable"
-        )
+        capacity_text = atlas_chart.plant_capacity_label(plant)
         location = ", ".join(
             value
             for value in (
@@ -2283,9 +2265,9 @@ def _atlas_public_assets(payload: Dict[str, Any]) -> pd.DataFrame:
             }
         )
     for substation in payload.get("substations", []):
-        voltage = substation.get("max_voltage")
+        voltage = atlas_chart.known_voltage(substation.get("max_voltage"))
         voltage_text = (
-            f"{float(voltage):,.0f} kV maximum"
+            f"{voltage:g} kV maximum"
             if voltage is not None
             else "Voltage unavailable"
         )
@@ -2330,7 +2312,7 @@ def _atlas_public_assets(payload: Dict[str, Any]) -> pd.DataFrame:
                 ),
                 "lat": substation.get("lat"),
                 "lon": substation.get("lon"),
-                "type": _atlas_voltage_band(voltage),
+                "type": atlas_chart.voltage_band(voltage),
                 "detail": " · ".join(
                     value
                     for value in (
@@ -2355,6 +2337,78 @@ def _atlas_public_assets(payload: Dict[str, Any]) -> pd.DataFrame:
     if not records:
         return pd.DataFrame(columns=ercot_atlas_assets().columns)
     return pd.DataFrame.from_records(records)
+
+
+def _filter_atlas_records(
+    assets: pd.DataFrame,
+    transmission_lines: list[Dict[str, Any]],
+    *,
+    selected_layers: list[str],
+    minimum_voltage: int,
+    include_unknown_voltage: bool,
+    minimum_capacity: int,
+    selected_fuel: str,
+    asset_query: str,
+) -> tuple[pd.DataFrame, list[Dict[str, Any]]]:
+    """Apply the same filters to the map, counts and facility inspector."""
+    filtered = assets[assets["layer"].isin(selected_layers)].copy()
+    is_station = filtered["layer"].isin(["Substation", "Autotransformer"])
+    voltage = pd.to_numeric(filtered["voltage"], errors="coerce")
+    allowed = voltage.ge(minimum_voltage) | (include_unknown_voltage & voltage.isna())
+    filtered = filtered[~is_station | allowed]
+    if minimum_capacity > 0:
+        capacity = pd.to_numeric(filtered["capacity_mw"], errors="coerce")
+        filtered = filtered[(filtered["layer"] != "Power plant") | capacity.ge(minimum_capacity)]
+    if selected_fuel != "All fuels":
+        filtered = filtered[
+            (filtered["layer"] != "Power plant") | (filtered["type"] == selected_fuel)
+        ]
+
+    query = asset_query.strip().lower()
+    if query and not filtered.empty:
+        searchable = (
+            filtered[["name", "type", "detail", "source", "city", "status"]]
+            .fillna("")
+            .astype(str)
+            .agg(" ".join, axis=1)
+            .str.lower()
+        )
+        filtered = filtered[searchable.str.contains(query, regex=False)]
+
+    visible_lines = []
+    for line in transmission_lines:
+        kv = atlas_chart.known_voltage(line.get("voltage"))
+        if kv is None:
+            if not include_unknown_voltage:
+                continue
+        elif kv < minimum_voltage:
+            continue
+        if query:
+            fields = (
+                "name", "id", "owner", "status", "voltage", "voltage_class",
+                "substation_1", "substation_2", "country",
+            )
+            text = " ".join(str(line.get(field) or "") for field in fields)
+            voltage_text = f"{kv:g} kV" if kv is not None else "Unknown voltage"
+            if query not in f"{text} {voltage_text}".lower():
+                continue
+        visible_lines.append(line)
+    return filtered, visible_lines
+
+
+def _render_atlas_key() -> None:
+    """Keep units and the limits of the visual encoding next to the map."""
+    st.markdown("#### Reading the map")
+    st.markdown(
+        "Plant color shows **fuel**. Larger dots indicate more **capacity (MW)**. "
+        "Size uses a capped square-root scale. Missing capacity uses the smallest dot."
+    )
+    st.caption(
+        "U.S. plants use installed MW when available, otherwise summer MW. "
+        "Canadian plants use reported capacity. Station size reflects maximum kV. "
+        "Gray lines have unknown voltage."
+    )
+    st.caption("Click a legend item to hide it. Double-click to isolate it.")
 
 
 def render_grid_atlas() -> None:
@@ -2547,27 +2601,14 @@ def render_grid_atlas() -> None:
         columns=context_assets.columns,
     )
     transmission_lines = list(payload.get("transmission_lines") or [])
-    colors = {
-        "Power plant": "#fde047",
-        "Substation": "#f8fafc",
-        "Autotransformer": "#f472b6",
-        "Data-center context": "#c084fc",
-        "Price-hub context": "#fbbf24",
-    }
-    symbols = {
-        "Power plant": "circle",
-        "Substation": "square",
-        "Autotransformer": "diamond",
-        "Data-center context": "diamond",
-        "Price-hub context": "circle",
-    }
+    layers = [*atlas_chart.PUBLIC_LAYERS, *atlas_chart.CONTEXT_LAYERS]
 
     filter_col, search_col, display_col = st.columns([2.2, 1.6, 1])
     with filter_col:
         selected_layers = st.multiselect(
             "Infrastructure layers",
-            options=list(colors),
-            default=list(colors),
+            options=layers,
+            default=layers,
             help="Public facilities and contextual overlays remain visibly distinct.",
         )
     with search_col:
@@ -2623,62 +2664,11 @@ def render_grid_atlas() -> None:
             key="ercot_atlas_fuel",
         )
 
-    filtered = assets[assets["layer"].isin(selected_layers)].copy()
-    if {"Substation", "Autotransformer"} & set(selected_layers):
-        is_substation = filtered["layer"].isin(["Substation", "Autotransformer"])
-        known_voltage = pd.to_numeric(filtered["voltage"], errors="coerce")
-        substation_allowed = known_voltage.ge(float(minimum_voltage))
-        if include_unknown_voltage:
-            substation_allowed = substation_allowed | known_voltage.isna()
-        filtered = filtered[~is_substation | substation_allowed]
-    is_plant = filtered["layer"] == "Power plant"
-    plant_capacity = pd.to_numeric(filtered["capacity_mw"], errors="coerce")
-    filtered = filtered[
-        ~is_plant
-        | plant_capacity.fillna(0).ge(float(minimum_capacity))
-    ]
-    if selected_fuel != "All fuels":
-        filtered = filtered[
-            (filtered["layer"] != "Power plant") | (filtered["type"] == selected_fuel)
-        ]
-
-    visible_lines = []
-    for line in transmission_lines:
-        voltage = line.get("voltage")
-        if voltage is None:
-            if not include_unknown_voltage:
-                continue
-        elif float(voltage) < float(minimum_voltage):
-            continue
-        visible_lines.append(line)
-
-    if asset_query.strip():
-        query = asset_query.strip().lower()
-        searchable = (
-            filtered[["name", "type", "detail", "source", "city", "status"]]
-            .astype(str)
-            .agg(" ".join, axis=1)
-            .str.lower()
-        )
-        filtered = filtered[searchable.str.contains(query, regex=False)]
-        visible_lines = [
-            line
-            for line in visible_lines
-            if query
-            in " ".join(
-                str(line.get(field) or "")
-                for field in (
-                    "name",
-                    "id",
-                    "owner",
-                    "status",
-                    "voltage",
-                    "voltage_class",
-                    "substation_1",
-                    "substation_2",
-                )
-            ).lower()
-        ]
+    filtered, visible_lines = _filter_atlas_records(
+        assets, transmission_lines, selected_layers=selected_layers,
+        minimum_voltage=minimum_voltage, include_unknown_voltage=include_unknown_voltage,
+        minimum_capacity=minimum_capacity, selected_fuel=selected_fuel, asset_query=asset_query,
+    )
 
     metric_columns = st.columns(5)
     metric_values = (
@@ -2711,134 +2701,15 @@ def render_grid_atlas() -> None:
     map_col, insight_col = st.columns([3.3, 1.15])
     with map_col:
         fig = go.Figure()
-        line_colors = {
-            "500–765 kV": "#f97316",
-            "345–499 kV": "#22c55e",
-            "230–344 kV": "#a855f7",
-            "138–229 kV": "#0ea5e9",
-            "69–137 kV": "#ef4444",
-            "Below 69 kV": "#64748b",
-            "Unknown voltage": "#94a3b8",
-        }
-        if show_transmission:
-            for voltage_band, line_color in line_colors.items():
-                band_lines = [
-                    line
-                    for line in visible_lines
-                    if _atlas_voltage_band(line.get("voltage")) == voltage_band
-                ]
-                if not band_lines:
-                    continue
-                latitudes: list[Any] = []
-                longitudes: list[Any] = []
-                hover_text: list[Any] = []
-                for line in band_lines:
-                    voltage = line.get("voltage")
-                    detail = " · ".join(
-                        value
-                        for value in (
-                            line.get("name"),
-                            f"{float(voltage):,.0f} kV" if voltage is not None else "Voltage unknown",
-                            line.get("owner"),
-                            line.get("operator"),
-                            line.get("status"),
-                        )
-                        if value
-                    )
-                    for path in line.get("paths", []):
-                        longitudes.extend(point[0] for point in path)
-                        latitudes.extend(point[1] for point in path)
-                        hover_text.extend([detail] * len(path))
-                        longitudes.append(None)
-                        latitudes.append(None)
-                        hover_text.append(None)
-                fig.add_trace(go.Scattermap(
-                    lat=latitudes,
-                    lon=longitudes,
-                    mode="lines",
-                    line={
-                        "width": 2.1 if voltage_band in {"500–765 kV", "345–499 kV"} else 1.3,
-                        "color": line_color,
-                    },
-                    name=f"Lines · {voltage_band}",
-                    legendgroup="Transmission",
-                    text=hover_text,
-                    hovertemplate="%{text}<extra></extra>",
-                    showlegend=True,
-                ))
-
-        for layer_name, layer_color in colors.items():
-            layer_df = filtered[filtered["layer"] == layer_name]
-            if layer_df.empty:
-                continue
-            groups = (
-                layer_df.groupby("type", dropna=False)
-                if layer_name == "Power plant"
-                else [(layer_name, layer_df)]
-            )
-            for group_name, group_df in groups:
-                if layer_name == "Power plant":
-                    marker_sizes = (
-                        pd.to_numeric(group_df["capacity_mw"], errors="coerce")
-                        .fillna(0)
-                        .clip(lower=0)
-                        .map(lambda value: min(18, 6 + np.sqrt(value) / 5))
-                    )
-                    marker_color = layer_color
-                    trace_name = f"Plant · {group_name}"
-                elif layer_name in {"Substation", "Autotransformer"}:
-                    marker_sizes = (
-                        pd.to_numeric(group_df["voltage"], errors="coerce")
-                        .fillna(69)
-                        .clip(lower=0)
-                        .map(lambda value: min(10, 4 + value / 120))
-                    )
-                    marker_color = layer_color
-                    trace_name = layer_name
-                else:
-                    marker_sizes = 11
-                    marker_color = layer_color
-                    trace_name = layer_name
-                fig.add_trace(go.Scattermap(
-                    lat=group_df["lat"],
-                    lon=group_df["lon"],
-                    mode="markers",
-                    name=trace_name,
-                    marker={
-                        "size": marker_sizes,
-                        "color": marker_color,
-                        "symbol": symbols[layer_name],
-                        "opacity": 0.84,
-                    },
-                    customdata=group_df[["type", "detail", "source"]],
-                    text=group_df["name"],
-                    hovertemplate=(
-                        "<b>%{text}</b><br>%{customdata[0]}<br>%{customdata[1]}"
-                        "<br><span style='color:#cbd5e1'>%{customdata[2]}</span>"
-                        "<extra></extra>"
-                    ),
-                ))
-
+        atlas_chart.add_infrastructure(fig, visible_lines if show_transmission else [], filtered)
         fig.update_layout(
-            height=690,
-            margin={"l": 0, "r": 0, "t": 8, "b": 0},
-            paper_bgcolor="#07111f",
             map={
                 "style": GRID_ATLAS_BASEMAP_STYLE,
                 "center": {"lat": 31.0, "lon": -99.25},
                 "zoom": 5.2,
             },
-            legend={
-                "orientation": "h",
-                "yanchor": "bottom",
-                "y": 0.01,
-                "xanchor": "center",
-                "x": 0.5,
-                "bgcolor": "rgba(7,17,31,.86)",
-                "font": {"color": "#e2e8f0", "size": 10},
-            },
         )
-        st.plotly_chart(fig, width="stretch", config={"displaylogo": False, "scrollZoom": True})
+        st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo": False, "scrollZoom": True})
 
     with insight_col:
         st.markdown("#### Inspect a facility")
@@ -2870,6 +2741,7 @@ def render_grid_atlas() -> None:
                     use_container_width=True,
                 )
 
+        _render_atlas_key()
         st.markdown("#### Ask the engineering assistant")
         st.caption(
             "Use the assistant for requirements, guides, procedures, and xRR changes. "
@@ -2913,11 +2785,7 @@ def render_grid_atlas() -> None:
 def render_north_american_grid_atlas() -> None:
     """Render one selected packaged U.S.–Canada Atlas shard."""
 
-    render_section_header(
-        "NERC U.S. & Canada Grid Atlas",
-        "Explore public reference infrastructure across the United States and Canada, "
-        "then filter to an approximate ISO/RTO footprint without downloading GIS data.",
-    )
+    render_section_header("U.S. & Canada Grid Atlas")
 
     try:
         manifest = load_grid_atlas_manifest_cached()
@@ -2977,10 +2845,6 @@ def render_north_american_grid_atlas() -> None:
     except ValueError:
         pass
     artifact_megabytes = float(region.get("gzip_bytes") or 0) / 1_048_576
-    st.caption(
-        f"{region['label']} loaded from a {artifact_megabytes:.1f} MB packaged shard · "
-        f"Atlas built {generated_at} · no bulk source, OpenAI, or embedding request."
-    )
     st.info(str(region.get("detail") or manifest.get("disclaimer") or ""))
 
     public_assets = _atlas_public_assets(payload)
@@ -3013,32 +2877,16 @@ def render_north_american_grid_atlas() -> None:
 
     transmission_lines = list(payload.get("transmission_lines") or [])
     boundaries = list(payload.get("boundaries") or [])
-    colors = {
-        "Power plant": "#fde047",
-        "Substation": "#f8fafc",
-        "Autotransformer": "#f472b6",
-    }
+    layers = list(atlas_chart.PUBLIC_LAYERS)
     if region_id == "ercot":
-        colors.update(
-            {
-                "Data-center context": "#c084fc",
-                "Price-hub context": "#fbbf24",
-            }
-        )
-    symbols = {
-        "Power plant": "circle",
-        "Substation": "square",
-        "Autotransformer": "diamond",
-        "Data-center context": "diamond",
-        "Price-hub context": "circle",
-    }
+        layers.extend(atlas_chart.CONTEXT_LAYERS)
 
-    filter_col, search_col, line_col, boundary_col = st.columns([2.1, 1.6, 1, 1])
+    filter_col, search_col, display_col = st.columns([2.6, 1.6, 1.3])
     with filter_col:
         selected_layers = st.multiselect(
             "Infrastructure layers",
-            options=list(colors),
-            default=list(colors),
+            options=layers,
+            default=layers,
             key=f"grid_atlas_layers_{region_id}",
             help="Public facilities and contextual ERCOT-only overlays remain distinct.",
         )
@@ -3048,14 +2896,13 @@ def render_north_american_grid_atlas() -> None:
             placeholder="Houston, wind, 345 kV, station…",
             key=f"grid_atlas_search_{region_id}",
         )
-    with line_col:
+    with display_col:
         show_transmission = st.checkbox(
             "Transmission lines",
             value=True,
             key=f"grid_atlas_lines_{region_id}",
             disabled=not bool(transmission_lines),
         )
-    with boundary_col:
         show_boundaries = st.checkbox(
             "Region boundaries",
             value=True,
@@ -3070,7 +2917,9 @@ def render_north_american_grid_atlas() -> None:
         if default_voltage in voltage_options
         else 0
     )
-    voltage_col, unknown_col, capacity_col, fuel_col = st.columns([1.2, 1.3, 1.2, 1.8])
+    voltage_col, capacity_col, fuel_col, unknown_col = st.columns(
+        [1.2, 1.2, 1.8, 1.3], vertical_alignment="bottom"
+    )
     with voltage_col:
         minimum_voltage = st.selectbox(
             "Minimum voltage",
@@ -3114,66 +2963,14 @@ def render_north_american_grid_atlas() -> None:
             key=f"grid_atlas_fuel_{region_id}",
         )
 
-    filtered = assets[assets["layer"].isin(selected_layers)].copy()
-    if {"Substation", "Autotransformer"} & set(selected_layers):
-        is_substation = filtered["layer"].isin(["Substation", "Autotransformer"])
-        known_voltage = pd.to_numeric(filtered["voltage"], errors="coerce")
-        substation_allowed = known_voltage.ge(float(minimum_voltage))
-        if include_unknown_voltage:
-            substation_allowed = substation_allowed | known_voltage.isna()
-        filtered = filtered[~is_substation | substation_allowed]
-    is_plant = filtered["layer"] == "Power plant"
-    plant_capacity = pd.to_numeric(filtered["capacity_mw"], errors="coerce")
-    filtered = filtered[
-        ~is_plant | plant_capacity.fillna(0).ge(float(minimum_capacity))
-    ]
-    if selected_fuel != "All fuels":
-        filtered = filtered[
-            (filtered["layer"] != "Power plant") | (filtered["type"] == selected_fuel)
-        ]
+    filtered, visible_lines = _filter_atlas_records(
+        assets, transmission_lines, selected_layers=selected_layers,
+        minimum_voltage=minimum_voltage, include_unknown_voltage=include_unknown_voltage,
+        minimum_capacity=minimum_capacity, selected_fuel=selected_fuel, asset_query=asset_query,
+    )
 
-    visible_lines = []
-    for line in transmission_lines:
-        voltage = line.get("voltage")
-        if voltage is None:
-            if not include_unknown_voltage:
-                continue
-        elif float(voltage) < float(minimum_voltage):
-            continue
-        visible_lines.append(line)
-
-    if asset_query.strip():
-        query = asset_query.strip().lower()
-        search_columns = ["name", "type", "detail", "source", "city", "status"]
-        searchable = (
-            filtered[search_columns]
-            .fillna("")
-            .astype(str)
-            .agg(" ".join, axis=1)
-            .str.lower()
-        )
-        filtered = filtered[searchable.str.contains(query, regex=False)]
-        visible_lines = [
-            line
-            for line in visible_lines
-            if query
-            in " ".join(
-                str(line.get(field) or "")
-                for field in (
-                    "name",
-                    "id",
-                    "owner",
-                    "status",
-                    "voltage",
-                    "voltage_class",
-                    "substation_1",
-                    "substation_2",
-                    "country",
-                )
-            ).lower()
-        ]
-
-    metric_columns = st.columns(3)
+    with st.container(key="atlas_counts"):
+        metric_columns = st.columns(3)
     metric_values = (
         ("Transmission lines", len(visible_lines), len(transmission_lines)),
         (
@@ -3192,14 +2989,11 @@ def render_north_american_grid_atlas() -> None:
             st.metric(
                 label,
                 f"{visible_count:,}",
-                help=f"{total_count:,} records loaded in this packaged shard",
+                help=(
+                    f"Matches out of {total_count:,} packaged records. "
+                    "Hiding lines or toggling the legend only changes the map."
+                ),
             )
-    st.caption(
-        "Packaged shard totals before display filters — "
-        f"{len(transmission_lines):,} lines · "
-        f"{len(payload.get('power_plants') or []):,} plants · "
-        f"{len(payload.get('substations') or []):,} substations/transformers."
-    )
 
     map_col, insight_col = st.columns([3.3, 1.15])
     with map_col:
@@ -3244,155 +3038,16 @@ def render_north_american_grid_atlas() -> None:
                         lat=latitudes,
                         lon=longitudes,
                         mode="lines",
-                        line={"width": 1.8, "color": boundary_color},
-                        name=trace_name,
+                        line={"width": 1.5, "color": boundary_color},
+                        opacity=0.72, legendrank=50, name=trace_name,
                         text=hover_text,
                         hovertemplate="%{text}<extra></extra>",
                     )
                 )
 
-        line_colors = {
-            "500–765 kV": "#f97316",
-            "345–499 kV": "#22c55e",
-            "230–344 kV": "#a855f7",
-            "138–229 kV": "#0ea5e9",
-            "69–137 kV": "#ef4444",
-            "Below 69 kV": "#64748b",
-            "Unknown voltage": "#94a3b8",
-        }
-        if show_transmission:
-            for voltage_band, line_color in line_colors.items():
-                band_lines = [
-                    line
-                    for line in visible_lines
-                    if _atlas_voltage_band(line.get("voltage")) == voltage_band
-                ]
-                if not band_lines:
-                    continue
-                latitudes = []
-                longitudes = []
-                hover_text = []
-                for line in band_lines:
-                    voltage = line.get("voltage")
-                    detail = " · ".join(
-                        value
-                        for value in (
-                            line.get("name"),
-                            (
-                                f"{float(voltage):,.0f} kV"
-                                if voltage is not None
-                                else "Voltage unknown"
-                            ),
-                            line.get("owner"),
-                            line.get("operator"),
-                            line.get("status"),
-                            line.get("country"),
-                            (
-                                " · ".join(
-                                    value
-                                    for value in (
-                                        str(line.get("voltage_match_status") or ""),
-                                        (
-                                            f"{float(line['voltage_match_confidence']):.0%} confidence"
-                                            if line.get("voltage_match_confidence")
-                                            is not None
-                                            else ""
-                                        ),
-                                    )
-                                    if value
-                                )
-                                if line.get("voltage_source")
-                                else ""
-                            ),
-                        )
-                        if value
-                    )
-                    for path in line.get("paths", []):
-                        longitudes.extend(point[0] for point in path)
-                        latitudes.extend(point[1] for point in path)
-                        hover_text.extend([detail] * len(path))
-                        longitudes.append(None)
-                        latitudes.append(None)
-                        hover_text.append(None)
-                fig.add_trace(
-                    go.Scattermap(
-                        lat=latitudes,
-                        lon=longitudes,
-                        mode="lines",
-                        line={
-                            "width": (
-                                2.1
-                                if voltage_band in {"500–765 kV", "345–499 kV"}
-                                else 1.2
-                            ),
-                            "color": line_color,
-                        },
-                        name=f"Lines · {voltage_band}",
-                        legendgroup="Transmission",
-                        text=hover_text,
-                        hovertemplate="%{text}<extra></extra>",
-                    )
-                )
-
-        for layer_name, layer_color in colors.items():
-            layer_df = filtered[filtered["layer"] == layer_name]
-            if layer_df.empty:
-                continue
-            groups = (
-                layer_df.groupby("type", dropna=False)
-                if layer_name == "Power plant"
-                else [(layer_name, layer_df)]
-            )
-            for group_name, group_df in groups:
-                if layer_name == "Power plant":
-                    marker_sizes = (
-                        pd.to_numeric(group_df["capacity_mw"], errors="coerce")
-                        .fillna(0)
-                        .clip(lower=0)
-                        .map(lambda value: min(18, 6 + np.sqrt(value) / 5))
-                    )
-                    marker_color = layer_color
-                    trace_name = f"Plant · {group_name}"
-                elif layer_name in {"Substation", "Autotransformer"}:
-                    marker_sizes = (
-                        pd.to_numeric(group_df["voltage"], errors="coerce")
-                        .fillna(69)
-                        .clip(lower=0)
-                        .map(lambda value: min(10, 4 + value / 120))
-                    )
-                    marker_color = layer_color
-                    trace_name = layer_name
-                else:
-                    marker_sizes = 11
-                    marker_color = layer_color
-                    trace_name = layer_name
-                fig.add_trace(
-                    go.Scattermap(
-                        lat=group_df["lat"],
-                        lon=group_df["lon"],
-                        mode="markers",
-                        name=trace_name,
-                        marker={
-                            "size": marker_sizes,
-                            "color": marker_color,
-                            "symbol": symbols[layer_name],
-                            "opacity": 0.84,
-                        },
-                        customdata=group_df[["type", "detail", "source"]],
-                        text=group_df["name"],
-                        hovertemplate=(
-                            "<b>%{text}</b><br>%{customdata[0]}<br>%{customdata[1]}"
-                            "<br><span style='color:#cbd5e1'>%{customdata[2]}</span>"
-                            "<extra></extra>"
-                        ),
-                    )
-                )
-
+        atlas_chart.add_infrastructure(fig, visible_lines if show_transmission else [], filtered)
         map_center = region.get("center") or {"lat": 46.0, "lon": -101.0}
         fig.update_layout(
-            height=700,
-            margin={"l": 0, "r": 0, "t": 8, "b": 0},
-            paper_bgcolor="#07111f",
             map={
                 "style": GRID_ATLAS_BASEMAP_STYLE,
                 "center": {
@@ -3401,19 +3056,11 @@ def render_north_american_grid_atlas() -> None:
                 },
                 "zoom": float(region.get("zoom") or 2.0),
             },
-            legend={
-                "orientation": "h",
-                "yanchor": "bottom",
-                "y": 0.01,
-                "xanchor": "center",
-                "x": 0.5,
-                "bgcolor": "rgba(7,17,31,.86)",
-                "font": {"color": "#e2e8f0", "size": 10},
-            },
         )
         st.plotly_chart(
             fig,
             width="stretch",
+            theme=None,
             config={"displaylogo": False, "scrollZoom": True},
         )
 
@@ -3455,6 +3102,7 @@ def render_north_american_grid_atlas() -> None:
                     use_container_width=True,
                 )
 
+        _render_atlas_key()
         if region_id == "ercot":
             st.markdown("#### Ask the ERCOT assistant")
             st.caption(
@@ -3469,6 +3117,18 @@ def render_north_american_grid_atlas() -> None:
                 ),
                 use_container_width=True,
             )
+
+    st.markdown("#### Public data sources")
+    st.caption(
+        f"{region['label']} loaded from a {artifact_megabytes:.1f} MB packaged shard · "
+        f"Atlas built {generated_at} · no bulk source, OpenAI, or embedding request."
+    )
+    st.caption(
+        "Packaged shard totals before display filters — "
+        f"{len(transmission_lines):,} lines · "
+        f"{len(payload.get('power_plants') or []):,} plants · "
+        f"{len(payload.get('substations') or []):,} substations/transformers."
+    )
 
     source_links = [
         ("U.S. transmission", manifest["sources"]["us_transmission_lines"]),
@@ -3509,8 +3169,26 @@ def main():
     inject_dashboard_css()
     render_hero()
 
-    action_col_1, action_col_2, action_col_3, action_col_4, action_col_5 = st.columns(5)
-    with action_col_1:
+    requested_view = str(st.query_params.get("view", "")).strip().casefold()
+    if requested_view in {"documents", "changes", "ercot-documents"}:
+        default_view = "ERCOT Documents & Changes"
+    elif requested_view in {"atlas", "grid-atlas", "texas-grid"}:
+        default_view = "Grid Atlas"
+    elif requested_view in {"forecasts", "forecast", "load-comparison"}:
+        default_view = "Load Forecast Comparison"
+    else:
+        default_view = "Grid Operations & Analytics"
+    view_col, refresh_col, links_col = st.columns([7, 1.3, 1.1], vertical_alignment="center")
+    with view_col:
+        dashboard_view = st.pills(
+            "Dashboard view",
+            ["Grid Operations & Analytics", "Load Forecast Comparison", "Grid Atlas", "ERCOT Documents & Changes"],
+            default=default_view,
+            selection_mode="single",
+            label_visibility="collapsed",
+            key="ercot_dashboard_view",
+        )
+    with refresh_col:
         if st.button(
             "Refresh data",
             help=(
@@ -3523,57 +3201,35 @@ def main():
         ):
             st.cache_data.clear()
             st.rerun()
-    with action_col_2:
+    with links_col.popover("Links", use_container_width=True):
         st.link_button(
             "ERCOT Assistant",
             ERCOT_ASSISTANT_URL,
             help="Ask cited questions about ERCOT guides, procedures, and revision requests.",
             use_container_width=True,
         )
-    with action_col_3:
         st.link_button(
             "Telegram",
             "https://t.me/ERCOTNEWS",
             help="Open the ERCOT News Telegram channel",
             use_container_width=True,
         )
-    with action_col_4:
         st.link_button(
             "Lovable App",
             LOVABLE_ERCOT_DASHBOARD_URL,
             help="Open the Lovable version of this ERCOT dashboard",
             use_container_width=True,
         )
-    with action_col_5:
         st.link_button(
             "API Credentials",
             ERCOT_API_MARKET_URL,
             help="Open ERCOT API Market to sign in, subscribe to the public API, and copy your subscription key.",
             use_container_width=True,
         )
-    st.markdown(
-        f"<div class='small-muted' style='text-align:right; padding-top:0.25rem;'>"
-        f"Last dashboard render: {datetime.now().strftime('%b %d, %Y %H:%M:%S')} | Build {APP_BUILD}"
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-    requested_view = str(st.query_params.get("view", "")).strip().casefold()
-    if requested_view in {"documents", "changes", "ercot-documents"}:
-        default_view = "ERCOT Documents & Changes"
-    elif requested_view in {"atlas", "grid-atlas", "texas-grid"}:
-        default_view = "Grid Atlas"
-    elif requested_view in {"forecasts", "forecast", "load-comparison"}:
-        default_view = "Load Forecast Comparison"
-    else:
-        default_view = "Grid Operations & Analytics"
-    dashboard_view = st.pills(
-        "Dashboard view",
-        ["Grid Operations & Analytics", "Load Forecast Comparison", "Grid Atlas", "ERCOT Documents & Changes"],
-        default=default_view,
-        selection_mode="single",
-        label_visibility="collapsed",
-        key="ercot_dashboard_view",
-    )
+        st.caption(
+            f"Rendered {datetime.now(ERCOT_TIMEZONE):%b %d, %Y %H:%M:%S %Z} · Build {APP_BUILD}"
+        )
+
     if dashboard_view == "ERCOT Documents & Changes":
         render_latest_ercot_documents()
         return
@@ -3599,37 +3255,36 @@ def main():
 
     item = get_latest_news_by_prefix(all_news_prefixes, repo_path="ERCOTAPI/news_summaries")
     brief_state = assess_news_brief(item["name"]) if item else None
-    st.markdown("<div class='news-panel'>", unsafe_allow_html=True)
-    news_header_col, news_status_col = st.columns([5, 1.4])
-    with news_header_col:
-        render_section_header(
-            "ERCOT Intelligence Brief",
-            "Latest n8n-generated Texas grid, market-rule, interconnection, and large-load monitoring summary.",
-        )
-    with news_status_col:
-        render_status_pill(
-            brief_state.label if brief_state else "Waiting for update",
-            brief_state.status if brief_state else "warn",
-        )
-    if item:
-        caption = f"Latest file: {item['name']}"
-        if brief_state and brief_state.published_at:
-            published_ct = brief_state.published_at.astimezone(ZoneInfo("America/Chicago"))
-            caption += (
-                f" · Published {published_ct:%b %d, %Y %H:%M} CT"
-                f" · {format_brief_age(brief_state.age_hours)}"
+    with st.container(key="ercot_brief"):
+        news_header_col, news_status_col = st.columns([5, 1.4])
+        with news_header_col:
+            render_section_header(
+                "ERCOT Intelligence Brief",
+                "AI-generated summary of Texas grid, market rule, interconnection and large-load updates.",
             )
-        st.caption(caption)
-        if brief_state and not brief_state.is_fresh:
-            st.info(
-                "There is no recent published brief. Scheduled posts are skipped when "
-                "no new items are found; this timestamp alone does not establish workflow health. "
-                "Refresh data reloads published files."
+        with news_status_col:
+            render_status_pill(
+                brief_state.label if brief_state else "Waiting for update",
+                brief_state.status if brief_state else "warn",
             )
-        st.markdown(item["content"])
-    else:
-        st.info("Awaiting n8n workflow updates. The dashboard will display the newest summary when a file lands.")
-    st.markdown("</div>", unsafe_allow_html=True)
+        if item:
+            caption = f"Latest file: {item['name']}"
+            if brief_state and brief_state.published_at:
+                published_ct = brief_state.published_at.astimezone(ZoneInfo("America/Chicago"))
+                caption += (
+                    f" · Published {published_ct:%b %d, %Y %H:%M} CT"
+                    f" · {format_brief_age(brief_state.age_hours)}"
+                )
+            st.caption(caption)
+            if brief_state and not brief_state.is_fresh:
+                st.info(
+                    "There is no recent published brief. Scheduled posts are skipped when "
+                    "no new items are found; this timestamp alone does not establish workflow health. "
+                    "Refresh data reloads published files."
+                )
+            st.markdown(item["content"])
+        else:
+            st.info("Awaiting n8n workflow updates. The dashboard will display the newest summary when a file lands.")
 
     # Sidebar for configuration
     st.sidebar.title("Control Center")

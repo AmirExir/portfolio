@@ -226,15 +226,19 @@ def _format_chart_pattern(name: str, close: float, necklines: dict) -> str:
     return f"{name} (closed {direction} neckline {_format_prices([close, level])[1]})"
 
 
-def _technical_row(item: dict) -> list[str]:
+def _technical_row(item: dict, *, compact: bool = False) -> list[str]:
     """Describe one completed close with its own date, indicators and confirmed swing levels."""
-    data = item["technical"]
+    data = item.get("technical")
+    if not isinstance(data, dict) or not data:
+        return ["Technical trend unavailable"]
     trend = data.get("trend")
     windows = data.get("trend_windows") or []
+    sma = ""
     if trend in ("Uptrend", "Downtrend", "Mixed"):
         trend_text = "Mixed trend" if trend == "Mixed" else trend
         if isinstance(windows, (list, tuple)) and windows:
-            trend_text += f" (SMA {'/'.join(map(str, windows))})"
+            sma = f"SMA {'/'.join(map(str, windows))}"
+            trend_text += f" ({sma})"
     else:
         trend_text = "Trend unavailable"
     rsi = data.get("rsi")
@@ -247,14 +251,13 @@ def _technical_row(item: dict) -> list[str]:
         elif state == "Overbought" and float(displayed) == RSI_OVERBOUGHT:
             displayed = f"just above {RSI_OVERBOUGHT:g}"
         momentum = f"RSI({RSI_PERIOD}) {displayed} ({state.lower()})"
-    first_line = f"{item['symbol']} ({format_session_date(item['as_of_session'])}) | {trend_text} | {momentum}"
     patterns = data.get("patterns")
     close = item["close"]
-    if isinstance(patterns, list) and patterns and all(isinstance(name, str) for name in patterns):
-        necklines = data.get("shape_necklines")
-        if isinstance(necklines, dict):
-            patterns = [_format_chart_pattern(name, close, necklines) for name in patterns]
-        first_line += " | " + ", ".join(patterns)
+    if not isinstance(patterns, list) or not all(isinstance(name, str) for name in patterns):
+        patterns = []
+    necklines = data.get("shape_necklines")
+    if isinstance(necklines, dict):
+        patterns = [_format_chart_pattern(name, close, necklines) for name in patterns]
     support, resistance = data.get("support"), data.get("resistance")
     levels = {}
     if _finite_number(support) and 0 < support < close:
@@ -262,11 +265,61 @@ def _technical_row(item: dict) -> list[str]:
     if _finite_number(resistance) and resistance > close:
         levels["Resistance"] = resistance
     formatted = dict(zip(levels, _format_prices([close, *levels.values()])[1:]))
-    return [
-        first_line,
-        f"  Support {formatted.get('Support', 'unconfirmed below')} | "
-        f"Resistance {formatted.get('Resistance', 'unconfirmed above')}",
-    ]
+    lower = f"Support {formatted.get('Support', 'unconfirmed below')}"
+    upper = f"Resistance {formatted.get('Resistance', 'unconfirmed above')}"
+    if compact:
+        directions = {"Uptrend": "↑ UP", "Downtrend": "↓ DOWN", "Mixed": "↔ MIXED"}
+        direction = directions.get(str(trend), "trend unavailable")
+        indicators = f"{sma} · {momentum}" if sma else momentum
+        return [f"Technical {direction}", indicators, *patterns, f"{lower} · {upper}"]
+    first_line = f"{item['symbol']} ({format_session_date(item['as_of_session'])}) | {trend_text} | {momentum}"
+    if patterns:
+        first_line += " | " + ", ".join(patterns)
+    return [first_line, f"  {lower} | {upper}"]
+
+
+def _telegram_levels(item: dict, *, benchmark_only: bool) -> list[str]:
+    """Summarize the existing close triggers, keeping crossed and next levels distinct."""
+    _, low, high = format_watch_prices(item)
+    levels = format_next_watch_prices(item)
+    notes = []
+    if item["shock"]:
+        notes.append(f"Loss reached the {item['shock_threshold_pct']:.2f}% alert threshold.")
+    if item["breakdown"]:
+        return [*notes, f"Below prior 20-session closing low {low}", f"Recovery on a close above {low}"]
+    if item["entry_triggered"] and not benchmark_only:
+        notes.extend([f"Above prior 20-session closing high {high}", f"Breakout fails on a close below {high}"])
+        if item["symbol"] != "SPY":
+            return notes
+    if levels is None:
+        notes.append(f"Prior 20-session closing range {low}–{high}. Next-close levels unavailable.")
+    elif benchmark_only or item["entry_triggered"]:
+        notes.append(f"Downside on a close below {levels[0]}")
+        if not (item["shock"] or item["entry_triggered"]):
+            notes.append(f"20-session closing high {levels[1]}")
+    elif item["entry_watch"]:
+        notes.extend([f"Breakout on a close above {levels[1]}", f"Setup fails on a close below {levels[0]}"])
+    else:
+        notes.append(f"Next close · downside below {levels[0]} · breakout above {levels[1]}")
+    return notes
+
+
+def _price_source(item: dict) -> tuple[str, str]:
+    """Separate provider attribution from ticker-specific aliases and cache notes."""
+    source = item.get("data_source")
+    if not isinstance(source, dict):
+        return "", ""
+    provider = source.get("provider")
+    provider = provider.strip() if isinstance(provider, str) else ""
+    if provider == "yahoo_finance":
+        provider = "Yahoo Finance"
+    parts = []
+    alias = source.get("provider_symbol")
+    if alias and alias != item["symbol"]:
+        parts.append(str(alias))
+    if source.get("cache_fallback") is True:
+        parts.append("cache fallback")
+    return provider, " · ".join(parts)
 
 
 def _technical_readings(plan: dict, forecast_symbols: Sequence[str]) -> tuple[list[str], list[dict]]:
@@ -325,7 +378,7 @@ def format_price_watch(
     plan: dict, *, forecast_symbols: Sequence[str] = (),
     model_estimates: dict[tuple[str, str], str] | None = None,
 ) -> list[str]:
-    """Render observed levels and attach any model context once per displayed close."""
+    """Use compact Telegram blocks when given an estimate index, even an empty one."""
     observed = plan["observed_count"]
     universe = plan["universe_count"]
     symbols = "symbol" if universe == 1 else "symbols"
@@ -344,20 +397,49 @@ def format_price_watch(
     def forecast_key(item: dict) -> tuple[str, str]:
         return item.get("report_symbol") or item["symbol"], item["as_of_session"]
 
-    alias_counts = Counter(forecast_key(item) for item in plan.get("observations", []))
+    observations = plan.get("observations", [])
+    alias_counts = Counter(forecast_key(item) for item in observations)
     displayed_symbols: set[str] = set()
+    compact = model_estimates is not None
+    providers = {_price_source(item)[0] for item in observations} if compact else set()
+    common_source = next(iter(providers)) if len(providers) == 1 else ""
+    if common_source:
+        lines.append(f"Prices · {common_source}")
+    if compact:
+        lines.append("Price changes cover one session. Breakouts and breakdowns use 20-session closing levels.")
 
-    def append_reading(item: dict, *reading: str) -> None:
-        lines.extend(reading)
+    def append_telegram(item: dict, *, show_levels: bool = True) -> None:
         symbol = item["symbol"]
-        if model_estimates is not None and symbol not in displayed_symbols:
-            key = forecast_key(item)
-            estimate = model_estimates.get(key) if alias_counts[key] == 1 else None
-            lines.append(f"  {symbol} · {estimate or 'Model estimate unavailable for this close.'}")
-            displayed_symbols.add(symbol)
+        if symbol in displayed_symbols:
+            # SPY may also be selected in a trigger group. Keep that membership visible.
+            if show_levels:
+                lines.append(f"{symbol} · see benchmark above")
+            return
+        displayed_symbols.add(symbol)
+        key = forecast_key(item)
+        estimate = model_estimates.get(key) if model_estimates and alias_counts[key] == 1 else None
+        trend, *indicators = _technical_row(item, compact=True)
+        title = "SPY benchmark" if symbol == "SPY" else symbol
+        lines.extend(["", f"{title} · {trend}"])
+        details = estimate.splitlines() if estimate else ["Model estimate unavailable for this close."]
+        close, _, _ = format_watch_prices(item)
+        date = format_session_date(item["as_of_session"])
+        details.append(f"{date} close {close} ({item['change_pct']:+.2f}%)")
+        details.extend(indicators)
+        if show_levels:
+            benchmark_only = symbol == "SPY" and not any(
+                watched["symbol"] == symbol for watched in (*plan["downside_watch"], *plan["entry_watch"])
+            )
+            details.extend(_telegram_levels(item, benchmark_only=benchmark_only))
+        provider, note = _price_source(item)
+        if note or (provider and provider != common_source):
+            details.append(" · ".join(filter(None, ("Prices", provider, note))))
+        lines.extend(f"  {detail}" for detail in details)
 
     benchmark = plan["benchmark"]
-    if benchmark:
+    if benchmark and compact:
+        append_telegram(benchmark)
+    elif benchmark:
         close, low, high = format_watch_prices(benchmark)
         move = (
             f"SPY benchmark ({format_session_date(benchmark['as_of_session'])}) "
@@ -378,7 +460,7 @@ def format_price_watch(
                 move += f" Watch for a close below its latest 20-session closing low of {levels[0]}."
                 if not (benchmark["shock"] or benchmark["entry_triggered"]):
                     move += f" Its closing high over that window is {levels[1]}."
-        append_reading(benchmark, move)
+        lines.append(move)
     for heading, items, total, render in (
         ("Exit / avoid watch", plan["downside_watch"], plan["downside_count"], _downside_line),
         ("Entry watch", plan["entry_watch"], plan["entry_count"], _entry_line),
@@ -389,13 +471,16 @@ def format_price_watch(
             continue
         count = f"{len(items)} of {total} shown" if len(items) < total else str(total)
         lines.append(f"{heading} ({count})")
-        if heading == "Exit / avoid watch":
+        if heading == "Exit / avoid watch" and not compact:
             lines.append(
                 "If held, review an exit on a break of the 20-session closing low. "
                 "For a new entry, watch the recovery or breakout level shown."
             )
         for item in items:
-            append_reading(item, render(item))
+            if compact:
+                append_telegram(item)
+            else:
+                lines.append(render(item))
     if universe <= 5:
         neutral = [
             item for item in plan["observations"]
@@ -404,6 +489,9 @@ def format_price_watch(
         if neutral:
             lines.extend(["", "Next closing levels for symbols without a trigger"])
             for item in neutral:
+                if compact:
+                    append_telegram(item)
+                    continue
                 close, low, high = format_watch_prices(item)
                 line = f"{item['symbol']} ({format_session_date(item['as_of_session'])}) closed at {close}."
                 levels = format_next_watch_prices(item)
@@ -411,9 +499,12 @@ def format_price_watch(
                     line += f" Prior 20-session closing range {low}–{high}. Next-close levels unavailable."
                 else:
                     line += f" Review downside below {levels[0]} or recheck for a breakout above {levels[1]} on a close."
-                append_reading(item, line)
+                lines.append(line)
     technical_summary, readings = _technical_readings(plan, forecast_symbols)
     lines.extend(technical_summary)
     for item in readings:
-        append_reading(item, *_technical_row(item))
+        if compact:
+            append_telegram(item, show_levels=False)
+        else:
+            lines.extend(_technical_row(item))
     return lines

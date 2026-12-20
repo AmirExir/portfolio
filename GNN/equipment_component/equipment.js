@@ -8,6 +8,8 @@ const origin = document.referrer ? new URL(document.referrer).origin : location.
 let lastFrame, ids, headers, decimals, data, order, selected, lastDefault;
 let page = 0, sortColumn = -1, ascending = true, lastHeight = -1;
 let singleTimer, plotLibrary, lastFigure, lastPick, currentHover;
+let preferredLeaders = [];
+let viewRange, viewRevision;
 let renderQueue = Promise.resolve();
 
 function send(type, fields) {
@@ -125,7 +127,86 @@ function loadPlotly(library) {
   });
   return plotLibrary;
 }
+
+// Keep bus text next to its bar. Meters can move farther because they have leaders.
+function placeLabel(x, y, width, height, preferred, bounds, occupied) {
+  const halfW = width / 2 + 4, halfH = height / 2 + 4;
+  const bus = preferred == null;
+  const dy = bus ? halfH + 10 : Math.sign(preferred) * Math.max(Math.abs(preferred), halfH + 12);
+  let best;
+  function consider(dx, dy, penalty) {
+    const cx = Math.max(bounds.left + halfW, Math.min(bounds.right - halfW, x + dx));
+    const box = {left:cx-halfW, right:cx+halfW, top:y+dy-halfH, bottom:y+dy+halfH};
+    let cost = Math.abs(cx-x) + penalty;
+    cost += 4 * width * (Math.max(0, bounds.top-box.top) + Math.max(0, box.bottom-bounds.bottom));
+    for (const other of occupied) {
+      const overlap = Math.min(box.right,other.right) - Math.max(box.left,other.left);
+      if (overlap > 0) cost += overlap * Math.max(0, Math.min(box.bottom,other.bottom) - Math.max(box.top,other.top));
+    }
+    if (!best || cost < best.cost) best = {cost, box, ax:Math.round(cx-x), ay:Math.round(dy)};
+  }
+  consider(0, dy, 0);
+  if (!best.cost) return best;
+  if (bus) {
+    consider(0, -dy, 12);
+    for (const sign of [-1, 1]) {
+      consider(sign * (halfW + 12), 0, 0);
+      for (const dx of [halfW/2, halfW]) {
+        consider(sign * dx, dy, 8);
+        consider(sign * dx, -dy, 12);
+      }
+    }
+  } else {
+    for (const gap of [0, 25, 55, 90, 135, 185, 240, 310]) {
+      for (const dx of [0, -halfW, halfW, -2*halfW, 2*halfW]) {
+        const offset = dy + Math.sign(dy) * gap;
+        consider(dx, offset, gap);
+        consider(dx, -offset, gap + 40);
+      }
+    }
+  }
+  return best;
+}
+function fitLabels() {
+  if (!viewRange) return;
+  const bounds = drawing.querySelector('.nsewdrag')?.getBoundingClientRect();
+  if (!bounds?.width) return;
+  // Measure the existing SVG. Moving text alone leaves all Plotly picking coordinates intact.
+  const buses = drawing.querySelectorAll('.scatterlayer .trace:has(.point) .textpoint');
+  for (const bus of buses) bus.style.translate = 'none';
+  const boxes = Array.from(buses, bus=>bus.getBoundingClientRect());
+  const occupied = Array.from(drawing.querySelectorAll('.scatterlayer .js-line'),
+    el=>el.getBoundingClientRect()).filter(box=>box.width < 48 && box.height < 48);
+  boxes.forEach((rect,i) => {
+    const x = rect.left + rect.width/2, y = rect.top - 2;
+    if (!rect.width || x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) return;
+    const next = placeLabel(x, y, rect.width, rect.height, null, bounds, occupied);
+    occupied.push(next.box);
+    buses[i].style.translate = next.ax+'px '+(next.ay-rect.height/2-2)+'px';
+  });
+  const updates = {};
+  for (const group of drawing.querySelectorAll('.annotation[data-index]')) {
+    const i = Number(group.dataset.index), label = drawing.layout.annotations[i];
+    const rect = group.querySelector('.bg')?.getBoundingClientRect();
+    if (!rect?.width || !label || !preferredLeaders[i]) continue;
+    // Plotly centers the annotation at the anchor plus its current pixel offset.
+    const x = rect.left + rect.width/2 - label.ax, y = rect.top + rect.height/2 - label.ay;
+    const next = placeLabel(x, y, rect.width, rect.height, preferredLeaders[i], bounds, occupied);
+    occupied.push(next.box);
+    for (const key of ['ax','ay']) {
+      if (Math.abs(next[key]-label[key]) > 1) updates['annotations['+i+'].'+key] = next[key];
+    }
+  }
+  if (Object.keys(updates).length) return Plotly.relayout(drawing,updates);
+}
 function wireDrawing() {
+  drawing.on('plotly_relayout', changes => {
+    const keys = Object.keys(changes);
+    if (viewRange && !changes.autosize && keys.some(key=>/^[xy]axis\.range/.test(key))) {
+      viewRange = axisRanges(drawing.layout);
+    }
+    if (keys.some(key=>!key.startsWith('annotations'))) fitLabels();
+  });
   drawing.on('plotly_hover', ev => {currentHover = ev.points?.find(p=>typeof p.customdata === 'string')?.customdata;});
   drawing.on('plotly_unhover', () => {currentHover = null;});
   drawing.on('plotly_click', ev => {
@@ -145,15 +226,41 @@ function wireDrawing() {
     if (currentHover && currentHover !== lastPick.id) return;
     const id = lastPick.id; lastPick = null; properties(id);
   }, true);
-  new ResizeObserver(() => {if (drawing.offsetWidth) Plotly.Plots.resize(drawing);}).observe(document.body);
+  new ResizeObserver(() => {
+    if (!drawing.offsetWidth) return;
+    // A fixed aspect ratio expands one axis to fit. Reusing that expanded range on the
+    // next resize would shrink the network each time a narrow pane becomes wide again.
+    if (viewRange) Plotly.relayout(drawing, {autosize:true, 'xaxis.range':[...viewRange.x], 'yaxis.range':[...viewRange.y]});
+    else Plotly.Plots.resize(drawing);
+  }).observe(document.body);
+}
+function axisRanges(layout) {
+  return {x:[...layout.xaxis.range], y:[...layout.yaxis.range]};
 }
 async function renderDrawing(args) {
   await loadPlotly(args.library);
   if (lastFigure === args.figure) return;
   const first = !lastFigure, figure = JSON.parse(args.figure);
-  drawing.style.height = args.height+'px'; setHeight(args.height);
-  await Plotly.react(drawing,figure.data,figure.layout,{responsive:true,scrollZoom:true,displaylogo:false,doubleClick:false});
+  const schematic = Boolean(figure.layout.meta?.schematic);
+  const revision = schematic ? figure.layout.xaxis.uirevision : null;
+  if (revision !== viewRevision) {
+    viewRange = schematic ? axisRanges(figure.layout) : null;
+    viewRevision = revision;
+  }
+  drawing.classList.toggle('schematic',schematic);
+  const meters = schematic ? figure.layout.annotations || [] : [];
+  preferredLeaders = meters.map(a=>a.ay);
+  // Reserve more vertical space for a dense local view, especially with both terminals on.
+  let height = args.height;
+  if (meters.length) {
+    const rows = meters.reduce((total, a)=>total + a.text.split('<br>').length, 0);
+    height = Math.max(height, Math.min(850, 340 + meters.length * 10 + rows * 7));
+    figure.layout.height = height;
+  }
+  drawing.style.height = height+'px'; setHeight(height);
+  await Plotly.react(drawing,figure.data,figure.layout,{responsive:!schematic,scrollZoom:true,displaylogo:false,doubleClick:false});
   if (first) wireDrawing();
+  await fitLabels();
   lastFigure = args.figure;
   document.getElementById('error').textContent = '';
 }

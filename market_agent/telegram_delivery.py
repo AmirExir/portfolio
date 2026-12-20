@@ -4,7 +4,7 @@ from __future__ import annotations
 
 
 def split_telegram_text(text: str, limit: int = 3900) -> list[str]:
-    """Split at line boundaries when possible, counting UTF-16 code units."""
+    """Prefer whole ticker blocks, then lines, within a UTF-16 unit budget."""
     if limit < 2:
         raise ValueError("Telegram chunk limit must be at least two code units")
     chunks: list[str] = []
@@ -19,9 +19,13 @@ def split_telegram_text(text: str, limit: int = 3900) -> list[str]:
             units += size
             end += 1
         if end < len(remaining):
-            newline = remaining.rfind("\n", 0, end)
-            if newline >= 0:
-                end = newline + 1
+            paragraph = remaining.rfind("\n\n", 0, end)
+            if paragraph >= end // 2:
+                end = paragraph + 2
+            else:
+                newline = remaining.rfind("\n", 0, end)
+                if newline >= 0:
+                    end = newline + 1
         chunks.append(remaining[:end])
         remaining = remaining[end:]
     return chunks

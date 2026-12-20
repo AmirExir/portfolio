@@ -18,6 +18,34 @@ Both maps load their dark geographic background from OpenFreeMap over the
 network. Visitors can use it without an API key. Transmission lines,
 substations and power plants come from the packaged Atlas shards.
 
+## Reading the Streamlit map
+
+The dashboard uses the same Plotly traces for the regional Atlas and the
+Texas snapshot. The separate native web map has its own styling.
+
+- Plant color indicates the fuel group. Diameter in screen pixels is
+  `min(9.2, 3.2 + sqrt(capacity_mw) / 10)` for positive capacity. This is a
+  visual scale, so read MW in the hover or facility inspector. Zooming spreads
+  locations apart while dot sizes stay fixed. Coincident sites can overlap.
+- U.S. capacity uses `Install_MW`, falling back to summer `Total_MW` only
+  when installed MW is absent. Canadian capacity uses the NACEI capacity
+  field. Capacity does not measure current output. Missing capacity gets the
+  minimum display size, remains unavailable in the details and is excluded
+  by a positive MW minimum.
+- Small pale points show substations. Pink points show autotransformer
+  records. Within each layer, size increases with reported maximum kV up to
+  a cap. Unknown kV gets the layer's minimum size. Circles allow Plotly to
+  render individual sizes without relying on icons in the basemap.
+- Transmission colors indicate voltage bands. Green covers 345–499 kV and
+  blue covers 138–229 kV. The top band is open-ended at 765 kV and above.
+  Gray means the public voltage is unknown. It conveys no equipment status
+  or comparison with a network model. Hover for the source voltage and any
+  OSM match information.
+- Click a legend entry to toggle its trace or double-click to isolate it.
+  Legend and line visibility affect the map only. Counts and the facility
+  inspector follow the search and filters. Use **Find an asset** to narrow
+  the regional inspector's first 250 matches.
+
 ## Packaged coverage
 
 - `all`: performance-safe U.S.–Canada overview
@@ -127,6 +155,7 @@ Run the Atlas tests before deployment:
 python -m unittest \
   ERCOTAPI.tests.test_grid_atlas \
   ERCOTAPI.tests.test_grid_atlas_store \
+  ERCOTAPI.tests.test_grid_atlas_chart \
   ERCOTAPI.tests.test_grid_atlas_app
 ```
 

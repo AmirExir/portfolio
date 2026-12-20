@@ -20,6 +20,29 @@ def metered(ws: Workspace, layers: MeterLayers, *, numbers: bool = True, atlas: 
 
 
 class LineMeterTests(unittest.TestCase):
+    def test_detailed_labels_and_parallel_leaders_follow_the_view(self) -> None:
+        ws = Workspace(load_demo("raw3"))
+        ws.execute("run_ac")
+        layers = MeterLayers(thermal=True, voltage=True, angle=True)
+        fig = metered(ws, layers)
+        labels = {uid: text for trace in fig.data if trace.mode == "markers+text"
+                  for uid, text in zip(trace.customdata, trace.text)}
+        for bus in ws.report["buses"]:
+            expected = f"{bus['bus_id']}<br>V {100*bus['vm_pu']:.2f}%<br>∠ {bus['angle_degree']:+.2f}°"
+            self.assertEqual(labels[bus["equipment_id"]], expected)
+        meters = {a.name: a for a in fig.layout.annotations}
+        pair = [meters["line:101:205:" + circuit] for circuit in ("A", "B")]
+        self.assertTrue(all(a.ayref == "pixel" and not a.captureevents for a in pair))
+        lower, upper = sorted(pair, key=lambda a: a.y)
+        self.assertGreater(lower.ay, 0)
+        self.assertLess(upper.ay, 0)
+        self.assertIn("Ckt A<br>", pair[0].text)
+        revision = fig.layout.xaxis.uirevision
+        self.assertTrue(revision)
+        self.assertEqual(revision, metered(ws, MeterLayers()).layout.yaxis.uirevision)
+        ws.execute("focus_bus", bus_id=205)
+        self.assertNotEqual(revision, metered(ws, layers).layout.xaxis.uirevision)
+
     def test_signed_ends_parallel_ids_and_independent_fields(self):
         ws = Workspace(load_demo("raw3"))
         all_layers = MeterLayers(True, True, True, True, "Both ends")

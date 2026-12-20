@@ -277,6 +277,36 @@ An estimate labeled **unqualified** did not pass the rules for the upside or
 downside forecast watchlist. Closing levels still appear when a matching
 price estimate is unavailable.
 
+Each Telegram block starts with the trend at the completed close, followed by
+the model's estimated move to the target close. They can point in opposite
+directions. For example, the [archived Dec 19 outlook](reports/optimization_summaries/ml_forecast_rankings_2026-12-19T11-33-16Z.txt)
+put XLK's estimate and trend in separate sections. Rendering its [saved data](reports/ml_forecast_rankings_2026-12-19T11-33-16Z.json)
+locally gives this historical example.
+
+```text
+XLK · Technical ↓ DOWN
+  Model ↑ UP +1.53% · unqualified
+  Target Feb 3, 2027 · 30 sessions
+  Est. error 8.3 pp · Ensemble
+  Dec 18, 2026 close 168.27 (+1.69%)
+  SMA 20/50/200 · RSI(14) 56.3 (neutral)
+  Support 162.38 · Resistance 174.36
+  Above prior 20-session closing high 167.09
+  Breakout fails on a close below 167.09
+```
+
+A flat estimate requires an actual zero return. A missing or ambiguous
+symbol and session match leaves the estimate unavailable. The ranked
+watchlists retain reliability and the model probability of a rise or, for a
+negative forecast, of no rise. A shared price provider appears once above
+the blocks. Ticker-specific provider aliases and cache fallback notes stay
+with the affected symbol.
+
+The generator produces plain text. The Python sender and the n8n splitter
+prefer blank lines between blocks, with fallbacks for oversized blocks.
+The n8n Telegram expression escapes HTML once after splitting. Existing
+n8n installations keep their installed splitter until the workflow is updated.
+
 ### Technical readings in Telegram
 
 The report gives the benchmark, displayed watch and forecast symbols, newly

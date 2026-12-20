@@ -195,7 +195,9 @@ def _dynamic_inputs(group: ModelSet) -> None:
 
 
 def _pair(model_set: ModelSet | None = None) -> None:
-    st.caption("Positive-sequence stability uses the original RAW/DYR operating point. Supported models are GENROU, GENCLS, EXDC2 and TGOV1, up to 150 buses.")
+    from .aeg_dynamic_case import INTERACTIVE_BUS_LIMIT, _check_dynamic_raw, check_interactive_size, validate_dyr
+    st.caption("Positive-sequence stability uses the original RAW/DYR operating point. Supported models are "
+               f"GENROU, GENCLS, EXDC2 and TGOV1, up to {INTERACTIVE_BUS_LIMIT} buses interactively.")
     if model_set is not None:
         raw_names, dyr_names = model_set.names(".raw"), model_set.names(".dyr")
         if model_set.names(".dll") or model_set.names(".snp"):
@@ -217,7 +219,6 @@ def _pair(model_set: ModelSet | None = None) -> None:
             raise ValueError("Each input is limited to 8 MiB.")
         names = [raw.name, dyr.name]
         data = (raw.getvalue(), dyr.getvalue())
-    from .aeg_dynamic_case import _check_dynamic_raw, validate_dyr
     from .raw_interchange import _source_records
     info, tables = _source_records(data[0])
     _check_dynamic_raw(tables)
@@ -227,8 +228,7 @@ def _pair(model_set: ModelSet | None = None) -> None:
         if model_set is not None:
             _dynamic_inputs(model_set)
         raise
-    if len(tables["bus"]) > 150:
-        raise ValueError("The interactive stability worker accepts up to 150 source buses.")
+    check_interactive_size(len(tables["bus"]))
     st.caption("Matched inputs · " + " + ".join(names))
     recorded = json.loads((RECORDED / "three_bus.json").read_bytes())
     fingerprints = tuple(hashlib.sha256(content).hexdigest() for content in data)
