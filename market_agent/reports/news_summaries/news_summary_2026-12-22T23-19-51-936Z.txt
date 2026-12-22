@@ -1,0 +1,30 @@
+Market brief — Dec 22, 2026, 5:19 PM CST
+
+What matters:
+1. Nvidia (NVDA) and other chip stocks were reported lower after Congress passed the MATCH Act/export-control legislation aimed at tightening AI chip restrictions on China, with MarketWatch saying China’s next response is now the key uncertainty. This matters because tighter export rules could hit Nvidia and semiconductor equipment names through reduced China sales or tougher compliance, while the scope and timing of any Chinese retaliation remain unclear.
+Source: MarketWatch — Dec 22, 2026, 4:45 PM CST
+https://www.marketwatch.com/story/nvidia-and-asml-stock-fall-after-congress-passes-the-match-act-why-beijing-may-hold-its-fire-e17ea024?mod=mw_rss_topstories
+Source: CNA — Dec 21, 2026, 4:32 PM CST
+https://www.channelnewsasia.com/world/us-china-chip-export-restrictions-lawmakers-6730781
+Source: The Information — Dec 21, 2026, 4:40 PM CST
+https://www.theinformation.com/briefings/house-sends-ai-export-control-bill-president-trumps-desk
+
+2. Nvidia (NVDA) is also “pressure testing” succession planning and creating an “interim chief operating team,” according to MarketWatch, citing CEO Jensen Huang’s first podcast appearance since his scandal broke. That is material because it suggests the company is addressing key-person risk amid broader scrutiny, but the underlying allegations referenced in related reports are still allegations, not proof of wrongdoing.
+Source: MarketWatch — Dec 22, 2026, 3:18 PM CST
+https://www.marketwatch.com/story/what-happens-if-jensen-huang-gets-hit-by-a-bus-nvidia-now-has-a-partial-answer-on-succession-0938d70b?mod=mw_rss_topstories
+Source: TechRadar — Dec 21, 2026, 5:00 PM CST
+https://www.techradar.com/pro/ever-wondered-how-to-pronounce-nvidia-its-just-released-a-handy-guide-just-in-case-you-need-to-tell-your-family-about-jensen-huang-this-christmas
+
+3. Roblox (RBLX) has been sued by a U.S. federal agency over alleged “empty promises” on child safety, with the BBC reporting the agency accuses the platform of prioritising revenue over child safety. The regulatory action matters because it could raise legal, compliance and reputation risk, though the report describes accusations and not established findings.
+Source: BBC Business — Dec 22, 2026, 5:56 AM CST
+https://www.bbc.co.uk/news/articles/c6zxxg4n80wvo?at_medium=RSS&at_campaign=rss
+
+4. Bitmine Immersion Technologies reportedly said it has accumulated 5% of Ether supply despite more than $11 billion in paper losses, according to Cointelegraph. That is significant for crypto-market concentration and treasury-risk debates, but the report relies on the company’s announcement and highlights that the strategy remains exposed to Ether price weakness.
+Source: Cointelegraph — Dec 21, 2026, 12:26 PM CST
+https://cointelegraph.com/news/bitmine-reaches-5-ether-supply-despite-11b-paper-losses
+
+What to watch:
+- NVDA/semis — watch whether President Trump signs the chip bill and whether implementation narrows China-bound sales further; bearish if restrictions broaden materially, mixed if carve-outs or slow rollout emerge.
+- NVDA — watch for any formal board actions or additional company disclosures on succession and governance; reassuring governance detail would be supportive, while deeper leadership disruption would add downside risk.
+- RBLX — watch Roblox’s legal response and whether regulators seek remedies that affect product design, monetisation or youth engagement; bearish if restrictions expand beyond litigation claims.
+- ETH/Bitmine — watch whether Ether price weakness forces strategy changes, financing moves or disclosures around treasury risk; mixed because continued accumulation signals conviction, but concentration raises downside if losses deepen.
