@@ -1,0 +1,26 @@
+Market brief — Dec 22, 2026, 4:05 AM CST
+
+What matters:
+1. The U.S. Congress has passed AI chip export restrictions, a potentially material escalation for semiconductor supply chains and China-linked sales exposure. BBC reports China and the European Commission criticized the bill, while Beijing warned it could take countermeasures if Washington presses ahead; the final commercial impact on companies such as Nvidia is still uncertain from the report alone.
+Source: BBC Business — Dec 22, 2026, 12:54 AM CST
+https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss
+
+2. Middle East attacks are again pushing oil higher after prices had been near a four-month low, according to a Reuters report carried on Yahoo. The report says attacks on Saudi oil and gas facilities and tanker attacks raised supply concerns, a meaningful macro input for crude, inflation expectations, import-heavy economies, and rate-sensitive assets.
+Source: Yahoo Entertainment — Dec 20, 2026, 10:48 PM CST
+https://finance.yahoo.com/energy/articles/oil-prices-rise-supply-worries-012520817.html
+Source: Economictimes.com — Dec 21, 2026, 1:03 AM CST
+https://m.economictimes.com/markets/bonds/india-bonds-tread-water-oil-rally-keeps-traders-wary/articleshow/136913797.cms
+
+3. Bank of Japan Governor Kazuo Ueda’s push to keep raising rates faces a tougher 2027 political and economic backdrop, CNA reports, citing a weakening economy and a looming board reshuffle. That matters for Japanese yields, the yen, and global carry trades, but this is an analysis of constraints ahead rather than a newly announced BOJ decision.
+Source: CNA — Dec 21, 2026, 3:47 AM CST
+https://www.channelnewsasia.com/business/analysisbank-japans-rate-hike-push-faces-political-test-in-2027-6729471
+
+4. Taiwan equipment supplier Lasertek said it is targeting 30% revenue growth in 2027 and that order visibility now extends through the fourth quarter of 2027, according to Digitimes. If sustained, that points to ongoing CoWoS and advanced packaging demand tied to AI infrastructure, though the report is based on the company’s stated outlook rather than delivered results.
+Source: Digitimes — Dec 21, 2026, 3:15 AM CST
+https://www.digitimes.com/news/a20261221PD212/equipment-2027-revenue-growth-cowos.html
+
+What to watch:
+- Nvidia/AI chip chain — bearish if the U.S. export bill becomes law with strict enforcement; watch for company statements, licensing details, and any Chinese countermeasures that clarify revenue exposure.
+- Oil/import-sensitive markets — bullish for crude but bearish for inflation-sensitive bonds if attacks disrupt flows further; watch for confirmed outages, shipping delays, or sustained Brent moves above recent levels.
+- BOJ/Japan rates — mixed; watch incoming growth data and board changes, because evidence of economic resilience would support further hikes, while weaker activity would argue for a pause.
+- Lasertek/advanced packaging suppliers — bullish if backlog converts into shipments and peers confirm similar demand; watch for customer capex updates and CoWoS equipment order follow-through.
