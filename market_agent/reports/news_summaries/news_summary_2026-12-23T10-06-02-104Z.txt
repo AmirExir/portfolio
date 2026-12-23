@@ -1,0 +1,32 @@
+Market brief — Dec 23, 2026, 4:05 AM CST
+
+What matters:
+1. U.S. AI-chip policy is the biggest market-moving development: Congress approved tighter curbs on advanced AI chip exports to China, including limits on access through overseas data centers. That matters directly for Nvidia (NVDA), ASML (ASML) and the broader semiconductor supply chain, with follow-on risk from enforcement, customer demand changes and possible retaliation from China and pushback from Europe.
+Source: Hurriyet Daily News — Dec 22, 2026, 2:34 AM CST
+https://www.hurriyetdailynews.com/us-congress-approves-tighter-curbs-on-ai-chip-exports-230864
+Source: MarketWatch — Dec 22, 2026, 4:45 PM CST
+https://www.marketwatch.com/story/nvidia-and-asml-stock-fall-after-congress-passes-the-match-act-why-beijing-may-hold-its-fire-e17ea024?mod=mw_rss_topstories
+Source: CBC News — Dec 22, 2026, 3:50 AM CST
+https://www.cbc.ca/news/world/china-warns-us-ai-export-controls-9.7471307
+Source: Abcnews.com — Dec 22, 2026, 3:19 AM CST
+https://abcnews.com/International/wireStory/european-union-netherlands-push-back-new-us-chip-139114632
+Source: BBC Business — Dec 23, 2026, 3:57 AM CST
+https://www.bbc.co.uk/news/articles/cm200p74pq3eo?at_medium=RSS&at_campaign=rss
+
+2. ASML said the new U.S. chip restrictions could disrupt global semiconductor supplies, adding an industry warning to the legislative shock. If customers delay orders, redesign supply chains or face equipment-transfer constraints, the implications could extend well beyond China-facing revenue.
+Source: Free Malaysia Today — Dec 22, 2026, 2:19 AM CST
+https://www.freemalaysiatoday.com/category/business/2026/12/22/us-chip-restrictions-could-disrupt-global-supplies
+
+3. Roblox (RBLX) is facing a child-safety lawsuit from a U.S. federal agency, according to the BBC, which says the platform is accused of prioritising revenue over child safety. This is a regulatory/legal overhang rather than proof of wrongdoing; the report snippet provided does not include Roblox’s response, so investors will need the company’s formal reply and any filed complaint details.
+Source: BBC Business — Dec 22, 2026, 5:56 AM CST
+https://www.bbc.co.uk/news/articles/c6zxxg4n80wvo?at_medium=RSS&at_campaign=rss
+
+4. Oil markets were pulled between higher Saudi crude exports and persistent ship attacks in the Strait of Hormuz, with reports describing prices as little changed to modestly higher. For energy markets, that keeps geopolitical supply risk live even as added Middle East supply offsets some immediate tightness.
+Source: CNA — Dec 22, 2026, 1:33 AM CST
+https://www.channelnewsasia.com/business/oil-prices-little-changed-rising-supply-in-middle-east-offsets-shipping-risks-6730986
+
+What to watch:
+- NVDA/ASML — mixed: watch final implementation details and any company statements on customer demand, rerouting, or compliance costs; confirmed order disruption would be more bearish.
+- China/U.S. chip trade — bearish risk: watch for actual Chinese countermeasures rather than rhetoric; concrete restrictions on U.S. firms or materials access would raise downside risk.
+- RBLX — bearish risk: watch for Roblox’s formal response and the precise remedies sought; a narrow settlement path would soften the overhang, while broader operational mandates would deepen it.
+- Oil/energy — mixed: watch whether Hormuz shipping disruptions intensify or Saudi supply continues rising; evidence of sustained physical disruption would be more supportive for crude.
