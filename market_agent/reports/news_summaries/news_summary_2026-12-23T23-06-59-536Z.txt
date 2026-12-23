@@ -1,0 +1,28 @@
+Market brief — Dec 23, 2026, 5:06 PM CST
+
+What matters:
+1. President Donald Trump has signed a five-year farm bill into law, and MarketWatch reports it delays a plan to shift more SNAP costs onto states. That matters for grocery chains and food retailers because the article says the move is likely supportive for the sector’s outlook by reducing a potential state-level pressure point on food assistance spending.
+Source: MarketWatch — Dec 23, 2026, 4:13 PM CST
+https://www.marketwatch.com/story/as-trump-signs-farm-bill-into-law-theres-a-boost-in-it-for-grocery-stocks-f131e2ac?mod=mw_rss_topstories
+
+2. The U.S. and China have extended their trade truce by six months, according to a later MarketWatch report, even as tensions rise over a U.S. chip-export bill and China is reportedly threatening rare-earth curbs. This is material for semiconductors, rare-earth names, and broader risk sentiment because it mixes a near-term de-escalation with a still-live supply-chain and policy threat.
+Source: MarketWatch — Dec 23, 2026, 4:03 PM CST
+https://www.marketwatch.com/story/rare-earth-stocks-surge-as-china-weighs-banning-critical-mineral-exports-threatening-new-u-s-trade-war-fe6a5c3f?mod=mw_rss_topstories
+
+3. Nvidia (NVDA) remained at the center of chip-sector pressure after Congress passed legislation to tighten China export controls, with multiple reports saying the stock also faced a credit downgrade and broader AI-trade worries. This matters because the reports tie the policy shift directly to renewed selling across semiconductors; however, details on the downgrade and the eventual operational impact on Nvidia and peers still need fuller corroboration from primary filings or issuer statements.
+Source: Fortune — Dec 22, 2026, 3:45 PM CST
+https://fortune.com/2026/12/22/nvidias-300-billion-day-meets-a-331-0-vote-and-a-156-billion-dip-tech-chips-geopolitics-china/
+Source: CNA — Dec 22, 2026, 1:12 PM CST
+https://www.channelnewsasia.com/world/stocks-wall-street-chips-china-export-us-nvidia-6732706
+Source: Free Malaysia Today — Dec 22, 2026, 4:04 PM CST
+https://www.freemalaysiatoday.com/category/business/2026/12/23/s-p-500-nasdaq-end-lower-after-nvidia-downgrade
+
+4. U.S. consumer confidence fell sharply in December, with Yahoo Finance reporting the Conference Board index dropped 10.2 points to 92.2, the largest monthly decline since 2020. That matters for consumer-linked equities and macro expectations because the report says Americans’ near-term outlook for income, business, and labor conditions worsened.
+Source: Yahoo Entertainment — Dec 22, 2026, 10:22 AM CST
+https://finance.yahoo.com/economy/article/consumer-confidence-plunges-in-largest-monthly-drop-since-2020-162217743.html
+
+What to watch:
+- Grocery retailers/food retail — bullish if the farm-bill details materially preserve SNAP-related demand; watch for company commentary quantifying sales exposure.
+- NVDA and chip peers — mixed to bearish unless the trade-truce extension leads to softer implementation or carve-outs; watch for White House, Commerce, or company disclosures on export restrictions and customer demand.
+- Rare-earth suppliers and industrial users — mixed; bullish for miners if China confirms export curbs, bearish for manufacturers if supply disruption becomes concrete.
+- Consumer discretionary and staples — mixed; a further confidence slide would be bearish for discretionary demand, while staples could look relatively defensive if spending weakens.
