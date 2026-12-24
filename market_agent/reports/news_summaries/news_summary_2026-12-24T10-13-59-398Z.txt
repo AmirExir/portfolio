@@ -1,0 +1,28 @@
+Market brief — Dec 24, 2026, 4:07 AM CST
+
+What matters:
+1. The U.S. and China agreed to extend their trade truce by six months, according to BBC Business, a fresh policy development with direct implications for cross-border trade and risk sentiment. That extension matters because it arrives as chip-export tensions remain active, so investors still need to separate the truce from unresolved technology restrictions.
+Source: BBC Business — Dec 23, 2026, 10:50 PM CST
+https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss
+Source: MarketWatch — Dec 24, 2026, 2:03 AM CST
+https://www.marketwatch.com/story/rare-earth-stocks-surge-as-china-weighs-banning-critical-mineral-exports-threatening-new-u-s-trade-war-fe6a5c3f?mod=mw_rss_topstories
+
+2. China is reportedly considering broader rare-earth export restrictions, potentially including an outright ban, in response to U.S. chip legislation, according to a Reuters report carried on Yahoo Finance; MarketWatch separately said China was threatening to curb rare-earth sales. If confirmed, that would be a meaningful supply-chain risk for semiconductor and defense-linked manufacturers, but the restriction was reported as under consideration rather than announced.
+Source: Yahoo Finance/Reuters — Dec 23, 2026, 2:46 AM CST
+https://finance.yahoo.com/energy/articles/exclusive-china-weighs-broader-rare-083943847.html
+Source: MarketWatch — Dec 24, 2026, 2:03 AM CST
+https://www.marketwatch.com/story/rare-earth-stocks-surge-as-china-weighs-banning-critical-mineral-exports-threatening-new-u-s-trade-war-fe6a5c3f?mod=mw_rss_topstories
+
+3. China fined two Japanese companies for illegally exporting large quantities of gallium without required permits, CNA reported, citing China’s Ministry of Commerce. That is a concrete enforcement action in a strategically sensitive mineral used in semiconductor manufacturing and military technology, and it adds to uncertainty around materials access for chip-related supply chains.
+Source: CNA — Dec 23, 2026, 3:42 AM CST
+https://www.channelnewsasia.com/east-asia/china-fines-japan-companies-gallium-exports-6733886
+
+4. India’s Sebi approved easier disclosure rules for some foreign portfolio investors and revised SME IPO rules, according to Economic Times. The regulatory shift could lower compliance friction for parts of the market while keeping safeguards tied to ownership and takeover concerns, though the practical impact will depend on how investors and issuers adapt.
+Source: Economictimes.com — Dec 22, 2026, 6:21 PM CST
+https://m.economictimes.com/markets/stocks/news/sebi-eases-fpi-norms-revamps-sme-listing-rules/articleshow/136965593.cms
+
+What to watch:
+- Semiconductor supply chain — mixed; watch whether China formally announces rare-earth limits. A confirmed policy would increase downside risk for chip and industrial names reliant on constrained inputs.
+- Japan-linked materials trade — bearish for exposed suppliers if more enforcement follows. Additional fines, permit denials, or company disclosures about shipment disruption would matter.
+- India equities/IPO pipeline — mixed to bullish if Sebi’s changes translate into smoother foreign participation and SME issuance. New issuance activity or FPI flow data would clarify the effect.
+- U.S.-China trade-sensitive sectors — mixed; the truce helps near-term headline risk, but tougher chip controls or mineral retaliation would weaken that support.
