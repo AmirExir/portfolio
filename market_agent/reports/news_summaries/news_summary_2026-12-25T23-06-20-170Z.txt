@@ -1,0 +1,23 @@
+Market brief — Dec 25, 2026, 5:06 PM CST
+
+What matters:
+1) U.S. chip-export policy tightened further after President Trump said he will sign an export-controls bill into law, and China warned the measure could trigger wider economic disruption. That matters most for Nvidia (NVDA) and the broader AI semiconductor chain because the reports point to tougher limits on advanced chip sales to China and other foreign adversaries, with potential knock-on effects for demand, supply routes, and geopolitics.  
+CBS News, Dec 24, 2026, 12:32 PM CST, https://www.cbsnews.com/news/trump-says-he-will-sign-export-controls-bill-into-law/  
+BBC Business, Dec 25, 2026, 8:01 AM CST, https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss  
+New York Post, Dec 24, 2026, 12:41 PM CST, https://nypost.com/2026/12/24/us-news/trump-caves-to-congress-vows-to-sign-china-chip-crackdown-despite-trade-war-fears/
+
+2) Secondary-market pressure is reportedly emerging for Nvidia AI chips after fresh U.S. restrictions, with Tom’s Hardware saying resellers and brokers suddenly face fewer Chinese buyers for servers and chips. If accurate, that would matter because it suggests export controls are not just a policy headline but may already be disrupting channel economics; however, the report also includes unverified allegations about CEO Jensen Huang, which should not be treated as proof of wrongdoing.  
+Tom's Hardware UK, Dec 24, 2026, 3:30 PM CST, https://www.tomshardware.com/pc-components/gpus/nvidia-ai-chips-hit-glut-in-the-wake-of-fresh-us-government-restrictions-used-market-shocked-with-fewer-customers-to-buy-servers
+
+3) Imperial Brands is moving toward a £30 billion takeover that would take the tobacco group off the UK market, according to the BBC. The company is reported as saying it is “minded” to accept an offer from a U.S.-Japanese consortium, a significant potential delisting for the FTSE 100 and a reminder that UK-listed large caps remain takeover targets.  
+BBC News, Dec 24, 2026, 5:22 AM CST, https://www.bbc.co.uk/news/articles/crpddvjpyx50o
+
+4) U.S. macro signals were mixed but supportive for risk sentiment: Channel News Asia reported Wall Street finished higher on Christmas Eve amid a six-month U.S.-China trade truce and megacap gains, while CBS News said diesel prices fell below $5 a gallon for the first time since July. Together, those reports suggest some easing in trade and energy pressures, though neither changes the uncertainty around the new chip-control legislation.  
+CNA, Dec 24, 2026, 3:43 PM CST, https://www.channelnewsasia.com/business/wall-street-ends-higher-christmas-eve-trade-optimism-megacap-gains-6736541  
+CBS News, Dec 24, 2026, 2:46 PM CST, https://www.cbsnews.com/news/diesel-prices-below-5-us-aaa-inflation/
+
+What to watch:
+- NVDA / AI chip supply chain — mixed; watch the final bill text and enforcement scope. A broader-than-expected definition of restricted chips or destinations would be more bearish; evidence of exemptions or limited implementation would soften that view.
+- China-exposed server resellers and brokers — bearish if secondary-market inventory keeps building. Confirmed channel checks showing sustained oversupply or weaker resale pricing would increase downside risk.
+- Imperial Brands / FTSE 100 — mixed; watch for a formal board recommendation and financing details. A confirmed binding offer would strengthen read-throughs for more UK large-cap M&A interest.
+- U.S. equities / cyclicals — cautiously bullish if lower diesel costs persist and the trade truce holds. A reversal in energy prices or breakdown in U.S.-China trade talks would weaken that support.
