@@ -1,0 +1,23 @@
+Market brief — Dec 26, 2026, 4:10 AM CST
+
+What matters:
+1) U.S.-China chip tensions escalated as President Donald Trump said he will sign a bill tightening restrictions on exports of advanced chips and chipmaking equipment to China, according to Al Jazeera. BBC separately reported China warned the measure could trigger global economic disruption, raising fresh risk for semiconductor supply chains and China-linked revenue exposure across the chip sector.
+Source: Al Jazeera English, Dec 25, 2026, 2:54 AM CST, https://www.aljazeera.com/news/2026/12/25/trump-set-to-sign-bill-seeking-ai-chip-curbs-on-china-what-we-know
+Source: BBC Business, Dec 25, 2026, 8:01 AM CST, https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss
+
+2) Nvidia remained under a cloud from reported investigations tied to a broader “scandal,” but the only direct item here is an aggregator summary that says lawmakers and regulators continue to investigate and that more bad news could emerge. Because the cited report is not original reporting and no company response is provided in the available articles, the market significance is high but the details remain uncertain.
+Source: Biztoc.com, Dec 25, 2026, 12:45 AM CST, https://biztoc.com/x/a18630fcbae929ef
+
+3) TSMC reportedly widened its foundry lead in the third quarter of 2026 as AI infrastructure spending boosted growth faster than rival pure-play foundries, according to Digitimes. If accurate, that reinforces TSMC’s strategic position in AI semiconductors, though the article excerpt does not provide full figures or competitor detail.
+Source: Digitimes, Dec 24, 2026, 8:55 PM CST, https://www.digitimes.com/news/a20261224VL227/revenue-tsmc-taiwan-market-2026.html
+
+4) Bitcoin retook $50,000 for the first time in two weeks, while U.S. spot Bitcoin ETFs drew about $281.7 million on Christmas Eve, according to Cointelegraph. Separate crypto reports also described heavy liquidations after the move, suggesting demand improved but volatility remains elevated.
+Source: Cointelegraph, Dec 25, 2026, 3:42 AM CST, https://cointelegraph.com/markets/bitcoin-taps-50k-first-time-two-weeks-btc-price-santa-rally-holds
+Source: Cointelegraph, Dec 25, 2026, 2:44 AM CST, https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses
+Source: newsBTC, Dec 25, 2026, 2:52 AM CST, https://www.newsbtc.com/bitcoin-news/crypto-liquidations-bitcoin-50000-christmas/
+
+What to watch:
+- NVDA — mixed to bearish if the export-control bill is signed and enforcement broadens; confirmation of scope, exemptions, and customer impact would change the view.
+- TSMC — bullish if later filings or company commentary confirm market-share gains tied to sustained AI demand; weaker utilization or pricing would challenge that.
+- BTC / spot Bitcoin ETFs — mixed; continued ETF inflows would support the breakout case, while renewed outflows or another sharp liquidation wave would weaken it.
+- Broader chip supply chain — bearish if China retaliates with formal countermeasures; official policy details or corporate guidance changes would be the key evidence.
