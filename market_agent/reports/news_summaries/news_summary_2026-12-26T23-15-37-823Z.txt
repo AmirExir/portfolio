@@ -1,0 +1,26 @@
+Market brief — Dec 26, 2026, 5:15 PM CST
+
+What matters:
+1) UK retail traffic weakened on Boxing Day, with BBC Business reporting footfall across all UK retail destinations was 11% below last year, citing MRI Software figures. That matters for read-through on holiday-season demand and store productivity for UK-exposed retailers, though footfall alone does not confirm sales or margin outcomes.
+Source: BBC Business — Dec 26, 2026, 12:08 PM CST
+https://www.bbc.co.uk/news/articles/cvy00939y8ydo?at_medium=RSS&at_campaign=rss
+Source: BBC Business — Dec 26, 2026, 10:45 AM CST
+https://www.bbc.co.uk/news/videos/c39wwl2kqvyqo?at_medium=RSS&at_campaign=rss
+
+2) Ethereum staking operator Launchnodes is exiting all validators it runs for Lido after a security breach, according to Cointelegraph, which said on-chain estimates point to about $292 million in affected stake. The reported breach matters for Lido-linked staking operations and crypto infrastructure risk, but the article as supplied does not establish broader contagion beyond the affected validators.
+Source: Cointelegraph — Dec 25, 2026, 3:50 PM CST
+https://cointelegraph.com/news/lido-operator-launchnodes-exit-ethereum-validators-security-breach
+
+3) US spot crypto ETF policy could face a new wrinkle after outgoing Sen. Cynthia Lummis introduced the HOLD Act, which Activist Post says would require single-asset spot crypto ETPs to hold forked assets for shareholders for 180 days. If advanced, that could complicate operations, custody, and disclosures for crypto ETF issuers, though this is an introduced bill rather than enacted regulation.
+Source: Activistpost.com — Dec 25, 2026, 1:56 PM CST
+https://activistpost.com/outgoing-sen-lummis-introduces-hold-act-requiring-spot-etfs-to-hold-forked-assets-for-180-days/
+
+4) Energy and geopolitics remain in focus after The Daily Caller reported lower US gasoline prices even as Iran claimed additional tanker mine hits. The combination matters because pump prices may not yet reflect a sustained supply shock; the article does not independently verify the tanker claims or show a confirmed disruption to flows.
+Source: The Daily Caller — Dec 25, 2026, 9:05 AM CST
+https://dailycaller.com/2026/12/25/gas-prices-falling-christmas-iran-tanker-attacks-strait-of-hormuz-aaa/
+
+What to watch:
+- UK retail — mixed; if listed UK retailers later confirm weaker Boxing Day conversion or discounting, downside risk rises. Strong online offset or better-than-feared sales updates would soften the signal.
+- Lido / Ethereum ecosystem — bearish near term if validator exits expand or user withdrawals accelerate. Evidence of isolated losses and orderly stake migration would reduce concern.
+- Crypto ETF issuers — mixed; watch whether the HOLD Act gains sponsors or committee traction. Lack of legislative momentum would limit market impact.
+- Oil and tanker-linked markets — mixed; confirmed shipping disruption or insurer/rates spikes would turn more bearish for consumers and more supportive for crude. Continued stable flows would weaken the risk signal.
