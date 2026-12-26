@@ -505,7 +505,7 @@ async function assertProjectFallback(page, label, projects = projectStories) {
   assert.equal(await education.getAttribute('aria-labelledby'), 'educationTitle');
   assert.equal(await educationCards.count(), 3, 'The restored education timeline should include all three institutions');
   const expectedEducation = [
-    [/M\.S\. in Artificial Intelligence/, /University of Texas at Austin.*Aug 2024.*Present/],
+    [/M\.S\. in Artificial Intelligence/, /University of Texas at Austin.*Aug 2024.*Dec 2026/],
     [/M\.Eng\. in Electrical.*Computer Engineering/, /Lamar University.*Jan 2019.*May 2020/],
     [/B\.S\. in Electrical.*Computer Engineering/, /Shahid Beheshti University.*Oct 2012.*Jul 2017/],
   ];
@@ -513,7 +513,14 @@ async function assertProjectFallback(page, label, projects = projectStories) {
     assert.match(await educationCards.nth(index).locator('h3').textContent(), degree);
     assert.match(await educationCards.nth(index).locator('.meta').textContent(), institutionAndDates);
   }
-  assert.match(await educationCards.first().locator('.study-status').textContent(), /Degree candidate.*Graduating/, 'Current AI study must not be presented as a conferred degree');
+  assert.equal(await page.locator('#credentials .study-status').textContent(), 'Completed December 2026');
+  for (const section of ['.hero-downloads', '#credentials', '#contact']) {
+    for (const [label, file] of [['Electrical engineering', 'Amir_EE_CV.pdf'], ['AI engineering', 'Amir_EE_AI.pdf']]) {
+      const link = page.locator(section).locator('a[download]').filter({ hasText: new RegExp(label, 'i') });
+      assert.equal(await link.getAttribute('download'), file);
+      assert.equal(new URL(await link.getAttribute('href'), page.url()).pathname, '/' + file);
+    }
+  }
   const educationLink = page.locator('a[href="#education"]').first();
   await educationLink.focus();
   await page.keyboard.press('Enter');
