@@ -1,0 +1,23 @@
+Market brief — Dec 27, 2026, 5:08 PM CST
+
+What matters:
+1. U.S. AI-chip export policy shifted again after President Donald Trump said he will not sign a bill imposing tight limits on AI chip exports, while still allowing it to move forward without his signature, according to BBC Business. That matters for Nvidia (NVDA), AMD (AMD), Intel (INTC) and cloud suppliers exposed to China-related demand because the measure appears to advance, but the final implementation and commercial impact remain unclear from the report alone.
+Source: BBC Business — Dec 27, 2026, 4:57 PM CST
+https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss
+
+2. France’s historic BHV department store in Paris has closed after 170 years following years of difficulties and failed takeover bids, BBC Business reported. The closure underscores continued stress in parts of brick-and-mortar retail and commercial property tied to legacy department-store formats.
+Source: BBC Business — Dec 27, 2026, 10:09 AM CST
+https://www.bbc.co.uk/news/articles/c60rrq5gnxpro?at_medium=RSS&at_campaign=rss
+
+3. Coinbase Global (COIN) is pushing further into stock-market infrastructure with trading that stays open overnight, according to Observer’s profile of CEO Brian Armstrong. If executed at scale, that would widen Coinbase’s reach beyond crypto and increase direct competition with traditional exchanges, though the article is descriptive rather than a company filing or launch notice.
+Source: Observer — Dec 26, 2026, 1:54 PM CST
+https://observer.com/2026/12/coinbase-ceo-brian-armstrong-takes-on-stock-exchanges-with-trades-that-stay-open-overnight/
+
+4. China macro risk stayed in focus after Fortune reported the Chinese 10-year government bond yield fell to a record low 1.49% and said Wall Street is increasingly discussing recession risk. That matters for global cyclicals, commodities and multinationals with China exposure, but the “freefall” characterization is Fortune’s framing and not an official Chinese government statement in the cited report.
+Source: Fortune — Dec 26, 2026, 4:13 PM CST
+https://fortune.com/2026/12/26/bond-market-record-low-yields-china-economy-freefall-recession-risk-central-bank/
+
+What to watch:
+- NVDA/AMD/INTC — mixed; watch the bill’s final text and enforcement details. Bearish if controls materially restrict shipments or cloud access tied to China demand; less negative if exemptions or delays emerge.
+- COIN/intercontinental exchange peers — mixed; watch for a formal product rollout, regulatory permissions, and customer uptake. A confirmed launch with strong volumes would strengthen the competitive case.
+- China-sensitive sectors/materials/luxury — bearish if official policy tone worsens or more hard data confirm deeper slowdown. A clearer stabilization signal from Beijing or firmer activity data would soften that risk.
