@@ -1,0 +1,4 @@
+1. 1.5 GW Live, 73% One Tenant: Inside the Bitcoin Miner Hosting AI Boom
+Dcforecasts.com • 2026-12-26
+Public Bitcoin miners now operate nearly 1.5 GW of live AI capacity—93% via colocation—with CoreWeave leasing 73% of disclosed IT load and 9.7 GW of Texas base load confirmed.
+https://www.dcforecasts.com/bitcoin-news/bitcoin-miner-hosting-1-5-gw-ai-power-coreweave/
