@@ -1,0 +1,24 @@
+Market brief — Dec 28, 2026, 4:05 AM CST
+
+What matters:
+1) U.S. AI-chip export policy looks set for a softer immediate outcome than a full presidential veto. BBC reports Donald Trump said he will not sign a bill imposing tight limits on AI chip exports, but would allow it to become law without his signature; that still leaves uncertainty for chipmakers and China-exposed supply chains because the bill may still take effect.
+Source: BBC Business, Dec 28, 2026, 2:29 AM CST
+https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss
+
+2) Nvidia-related legal and compliance risk widened in Asia. BBC reports Singapore became the first country to charge Megaspeed in an alleged Nvidia chip-smuggling scandal; the report says the firm is under scrutiny, which is a regulatory escalation, but an investigation or charge is not proof of broader wrongdoing by Nvidia itself.
+Source: BBC Business, Dec 27, 2026, 9:37 PM CST
+https://www.bbc.co.uk/news/articles/c6wyy9080x2mo?at_medium=RSS&at_campaign=rss
+
+3) China has introduced tougher nationwide penalties in rare earths, adding another policy lever over strategic materials. The Times of India reports rules effective Dec. 23 can bring fines of up to 10 times, shutdowns, and stricter enforcement for quota breaches or inaccurate supply-chain reporting, a potential issue for manufacturers tied to magnets, EVs, and semiconductors.
+Source: The Times of India, Dec 27, 2026, 2:50 AM CST
+https://timesofindia.indiatimes.com/technology/tech-news/china-brings-new-rules-in-rare-earth-metals-oversupply-as-us-tightens-ai-chip-export-controls-10-times-fines-shutdown-and-more/articleshow/137078445.cms
+
+4) Bragg Gaming Group’s U.S. market profile has weakened after a listing downgrade and revenue decline. ReadWrite reports Bragg left Nasdaq for OTCQB under BRGGF after Q3 revenue fell 23%, and says the company plans to end SEC reporting; reduced disclosure and exchange status matter for liquidity, governance transparency, and U.S. investor access.
+Source: ReadWrite, Dec 27, 2026, 2:28 AM CST
+https://readwrite.com/bragg-gaming-leaves-nasdaq-for-otcqb-as-q3-revenue-drops-23-and-chair-backs-note-deal/
+
+What to watch:
+- Nvidia/AI-chip supply chain — mixed; watch whether the export-limits bill actually takes effect and whether any U.S. implementation details tighten customer access.
+- Nvidia-linked compliance risk — bearish if the Singapore case expands to additional entities or proves broader diversion channels; less negative if charges remain isolated to Megaspeed.
+- Rare earths/industrial supply chains — bearish for downstream manufacturers if China’s new penalties constrain output or reporting flexibility; less negative if enforcement stays narrow.
+- Bragg Gaming (BRGGF) — bearish for existing holders if the company follows through on ending SEC reporting; new audited disclosures or financing clarity would reduce that risk.
