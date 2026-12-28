@@ -1,0 +1,30 @@
+Market brief — Dec 28, 2026, 5:18 PM CST
+
+What matters:
+1. The biggest policy development is that President Trump said he will not sign the AI chip export-control bill, but will allow it to become law automatically on Jan. 1. That keeps tougher advanced-chip restrictions on track while preserving uncertainty over implementation, U.S.-China retaliation risk, and second-order effects across semis, optical names, and rare earth suppliers.
+Source: BBC Business — Dec 28, 2026, 2:29 AM CST
+https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo
+Source: CNBC — Dec 27, 2026, 4:40 PM CST
+https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html
+Source: MarketWatch — Dec 28, 2026, 12:13 PM CST
+https://www.marketwatch.com/story/its-not-just-chips-how-new-controls-on-exports-to-china-could-hit-the-broader-ai-trade-7a982943?mod=mw_rss_topstories
+
+2. Nvidia remains in focus on two fronts: BBC reports Singapore has become the first country to charge Megaspeed in a scandal tied to alleged Nvidia chip smuggling, while separately TechPowerUp says CEO Jensen Huang confirmed Nvidia wants to build top-tier AI models. The legal matter is an allegation, not proof of wrongdoing by Nvidia; the model-building push matters strategically because it could widen Nvidia’s role beyond chips and platforms.
+Source: BBC Business — Dec 27, 2026, 9:37 PM CST
+https://www.bbc.co.uk/news/articles/c6wyy9080x2mo?at_medium=RSS&at_campaign=rss
+Source: Techpowerup.com — Dec 27, 2026, 4:52 PM CST
+https://www.techpowerup.com/356171/nvidia-plans-top-tier-ai-models-leaves-the-specializing-to-partners
+
+3. Natural-gas prices fell as a mild weather outlook met fears that Cuba-related shipping disruption could trap Gulf Coast supply and worsen a glut, according to MarketWatch. That matters for U.S. gas producers and LNG-linked infrastructure because a logistical bottleneck can pressure domestic pricing even when the trigger is geopolitical.
+Source: MarketWatch — Dec 28, 2026, 2:55 PM CST
+https://www.marketwatch.com/story/this-map-shows-why-the-strike-on-cuba-is-rattling-the-natural-gas-market-700f55bd?mod=mw_rss_topstories
+
+4. Trump renewed attacks on the Federal Reserve, calling it America’s “biggest enemy,” but MarketWatch says he cannot stop rate hikes. The immediate market relevance is political pressure on monetary policy rather than a confirmed change in Fed independence or rates.
+Source: MarketWatch — Dec 28, 2026, 2:59 PM CST
+https://www.marketwatch.com/story/trump-calls-the-fed-americas-biggest-enemy-heres-why-and-why-he-cant-stop-rate-hikes-4ae8f598?mod=mw_rss_topstories
+
+What to watch:
+- NVDA — mixed: watch for any direct Nvidia response to the Singapore-linked smuggling allegations; confirmed operational or compliance fallout would be bearish, while limited exposure would reduce risk.
+- INTC/NVDA/China AI supply chain — mixed: watch Jan. 1 implementation details on the export bill; stricter enforcement could aid rivals in China but hurt broader U.S. AI hardware demand channels.
+- U.S. natural gas/LNG — bearish if Gulf Coast export flows are constrained and mild weather persists; evidence of actual shipping disruption resolution or colder forecasts would change that setup.
+- Rates-sensitive equities/Treasuries — mixed: watch whether political pressure on the Fed remains rhetorical or becomes tied to a concrete institutional challenge; only the latter would materially raise policy-risk concerns.
