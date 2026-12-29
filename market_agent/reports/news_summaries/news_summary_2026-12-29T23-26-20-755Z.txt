@@ -1,0 +1,24 @@
+Market brief — Dec 29, 2026, 5:05 PM CST
+
+What matters:
+1) U.S. equity risk tone weakened as multiple reports said markets reacted to U.S. military strikes on Cuba and tighter AI chip export restrictions on China. The New York Post reported early declines in the Dow, S&P 500 and Nasdaq, while later reports from CNA and Free Malaysia Today said Wall Street finished lower; if sustained, that mix matters for defense, travel, energy and chip-exposed names, though these reports are not independently verified here.
+Source: New York Post — Dec 28, 2026, 10:04 AM CST — https://nypost.com/2026/12/28/business/dow-slips-190-points-as-us-strikes-cuba/
+Source: CNA — Dec 28, 2026, 3:16 PM CST — https://www.channelnewsasia.com/business/nasdaq-sp-500-end-lower-cuba-attack-dampens-risk-appetite-6740301
+Source: Free Malaysia Today — Dec 28, 2026, 3:55 PM CST — https://www.freemalaysiatoday.com/category/business/2026/12/29/wall-street-ends-lower-as-cuba-attack-dampens-risk-appetite
+Source: Tom's Hardware UK — Dec 28, 2026, 12:38 PM CST — https://www.tomshardware.com/tech-industry/artificial-intelligence/donald-trump-says-he-wont-sign-or-veto-new-ai-chip-restrictions-on-china-but-its-set-to-become-law-anyway-bundled-ai-legislation-will-pass-in-2027-with-veto-proof-majority
+
+2) MarketWatch reported the Dow and S&P 500 were on track for their first “death crosses” since April 2025, a technical signal where the 50-day moving average falls below the 200-day. The article says the pattern is often lagging, but its appearance on two major U.S. indexes can still shape positioning and sentiment into year-end.
+Source: MarketWatch — Dec 29, 2026, 3:12 PM CST — https://www.marketwatch.com/story/dow-and-s-p-500-are-on-track-for-their-first-death-crosses-since-april-2025-6021fc3f?mod=mw_rss_topstories
+
+3) U.S. macro growth may look far weaker at year-end: MarketWatch reported GDP could show no growth at the end of 2026 after a faster prior stretch. That matters for rates-sensitive sectors and earnings expectations, especially if investors start treating a soft headline GDP print as a real slowdown rather than a temporary payback.
+Source: MarketWatch — Dec 29, 2026, 12:43 PM CST — https://www.marketwatch.com/story/net-zero-economy-gdp-could-show-no-growth-at-the-end-of-2026-but-dont-be-fooled-19fd449b?mod=mw_rss_topstories
+
+4) Crypto remains under pressure. Free Malaysia Today reported Bitcoin stayed below $50,000 amid rising geopolitical tensions, while The Information said Strategy paused Bitcoin buying after eight straight weeks of purchases; together, that suggests weaker near-term support for BTC sentiment, though neither item confirms a lasting trend change.
+Source: Free Malaysia Today — Dec 28, 2026, 4:03 PM CST — https://www.freemalaysiatoday.com/category/business/2026/12/29/bitcoin-stalls-below-us-50-000-as-geopolitical-tensions-escalate
+Source: The Information — Dec 28, 2026, 4:39 PM CST — https://www.theinformation.com/briefings/michael-saylors-strategy-pauses-bitcoin-buying
+
+What to watch:
+- Semiconductor exporters/AI supply chain — mixed to bearish if China chip curbs are enacted as reported; watch for company statements on customer exposure, licenses and shipment limits.
+- Broad U.S. equities — bearish if the Dow and S&P 500 confirm and extend the reported death crosses; a fast recovery above key moving averages would weaken that signal.
+- Rate-sensitive sectors — mixed; a zero-growth GDP print could support lower yields, but only if investors see weakness without a renewed inflation shock. Watch the details behind the headline.
+- Bitcoin/BTC proxies — bearish if BTC stays below $50,000 and corporate buying pauses persist; improving ETF flows or resumed treasury purchases would change that read.
