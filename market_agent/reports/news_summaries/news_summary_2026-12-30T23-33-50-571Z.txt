@@ -1,0 +1,26 @@
+Market brief — Dec 30, 2026, 5:14 PM CST
+
+What matters:
+1. Fed policy expectations turned more hawkish after MarketWatch reported officials backed the possibility of more aggressive rate hikes in 2027 because the inflation fight had “stalled.” That matters across equities, bonds and rate-sensitive sectors because a firmer policy path would pressure valuations if confirmed in upcoming Fed communications.
+Source: MarketWatch — Dec 30, 2026, 1:42 PM CST
+https://www.marketwatch.com/story/how-far-is-the-fed-willing-to-go-to-smother-inflation-meeting-minutes-may-offer-more-clues-about-the-december-vote-and-the-next-one-494a11a5?mod=mw_rss_topstories
+
+2. Google was reported by BBC Business to have said cutting-edge AI code was stolen in a Christmas hack, adding to concern about AI-linked cyber risks. The report matters for Alphabet and cybersecurity names because a confirmed theft of advanced code would underscore both operational risk for AI leaders and potential demand support for security vendors.
+Source: BBC Business — Dec 30, 2026, 4:47 AM CST
+https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss
+Source: MarketWatch — Dec 30, 2026, 4:42 PM CST
+https://www.marketwatch.com/story/cybersecurity-stocks-look-poised-to-soar-again-in-2027-as-recent-ai-linked-breaches-could-be-the-tip-of-the-iceberg-77e1454c?mod=mw_rss_topstories
+
+3. Palantir (PLTR) deepened its U.S. defense-AI narrative, with MarketWatch citing a William Blair analyst who said annualized revenue tied to the Pentagon’s Mavin battlefield AI system has crossed $1 billion and could reach $2 billion in 2027. The key market implication is that defense exposure may remain a major growth driver, though the figures are analyst estimates rather than a new company filing.
+Source: MarketWatch — Dec 30, 2026, 2:11 PM CST
+https://www.marketwatch.com/story/palantir-deepens-u-s-defense-ties-with-pentagon-ai-revenue-set-to-double-in-2027-analyst-says-dafd1550?mod=mw_rss_topstories
+
+4. U.S. bank regulation saw a year-end update as the Federal Reserve and FDIC announced 2027 asset-size thresholds for “small bank” and “intermediate small bank” categories under Community Reinvestment Act rules. The decision matters most for regional and community banks because category changes can alter compliance obligations and supervisory expectations.
+Source: Federalreserve.gov — Dec 29, 2026, 1:00 PM CST
+https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261229a.htm
+
+What to watch:
+- Rate-sensitive equities and regional banks — mixed; a more hawkish Fed tone is bearish for valuations, but the implication would strengthen only if minutes, speeches or inflation data confirm a steeper 2027 path.
+- GOOGL and cybersecurity names such as PANW, CRWD, OKTA — bullish for security demand, bearish for exposed AI platforms; confirmed breach scope, customer impact or copycat incidents would raise significance.
+- PLTR — mixed to bullish if defense AI revenue conversion is validated by company disclosures or contract awards; lack of issuer confirmation would keep the analyst forecast more tentative.
+- Community banks — mixed; watch which institutions move across CRA size thresholds, because that would determine whether the regulatory update has a practical earnings or compliance effect.
