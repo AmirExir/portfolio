@@ -1,0 +1,26 @@
+Market brief — Dec 30, 2026, 4:12 AM CST
+
+What matters:
+1) Singapore prosecutors charged Megaspeed, described by Livemint as a China-linked neocloud provider, over the alleged illegal transfer of 576 AI servers worth about $161.84 million to China, including servers equipped with Nvidia H800 chips. The case matters for Nvidia (NVDA) and the broader AI hardware chain because it points to potential export-control enforcement risk and possible scrutiny of cross-border server resellers; the report describes charges and a broader investigation, not proof against all parties tied to the supply chain.
+Source: Livemint — Dec 28, 2026, 7:30 PM CST
+https://www.livemint.com/companies/news/chip-smuggling-scandal-singapore-charges-megaspeed-over-illegal-transfer-of-ai-servers-worth-160-million-to-china-11798507008605.html
+
+2) Google said cutting-edge AI code was stolen in a Christmas hack, according to BBC Business. That raises cyber and intellectual-property risk for Alphabet (GOOGL) and AI developers more broadly, especially if the breach affects model development timelines, competitive positioning, or triggers higher security spending; the snippet does not quantify operational or financial damage.
+Source: BBC Business — Dec 29, 2026, 9:43 PM CST
+https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss
+
+3) Vedanta Aluminium Metal Ltd’s shares fell after CFO Anup Agarwal resigned, with Rahul Arora appointed interim CFO, and the leadership change coincided with the company’s buyback record date, according to Economictimes.com. The combination matters for governance and capital-allocation sentiment because a finance-chief transition around a buyback can heighten investor scrutiny even though the report also says the company had strong September-quarter earnings.
+Source: Economictimes.com — Dec 28, 2026, 9:40 PM CST
+https://m.economictimes.com/markets/stocks/news/vedanta-aluminium-shares-will-be-in-focus-for-these-2-reasons-heres-what-shareholders-should-know/articleshow/137126834.cms
+
+4) U.S. macro expectations turned softer, with MarketWatch reporting GDP could show no growth at the end of 2026, while BusinessLine cited Crisil projecting India FY27 GDP growth moderating to 7.3% and warning industrial growth may stay weak. That mix matters for cyclicals, rates-sensitive assets, and cross-market risk appetite, though both reports frame outlook rather than a completed economic release.
+Source: MarketWatch — Dec 29, 2026, 12:43 PM CST
+https://www.marketwatch.com/story/net-zero-economy-gdp-could-show-no-growth-at-the-end-of-2026-but-dont-be-fooled-19fd449b?mod=mw_rss_topstories
+Source: BusinessLine — Dec 29, 2026, 3:11 AM CST
+https://www.thehindubusinessline.com/economy/industrial-growth-to-remain-weak-in-coming-months-indias-fy27-gdp-growth-seen-at-73-crisil/article71868025.ece
+
+What to watch:
+- NVDA / AI server supply chain — watch for named counterparties, additional charges, or confirmed export-control breaches; bearish if enforcement broadens beyond Megaspeed, mixed if this stays isolated.
+- GOOGL — watch whether Google discloses scope, customer impact, or remediation costs; bearish if core model development or cloud customers are affected, mixed if the breach is contained.
+- Vedanta Aluminium Metal Ltd — watch for a permanent CFO appointment and any further explanation around the buyback-period transition; mixed now, but more governance turnover would be bearish for confidence.
+- U.S./India cyclicals and rate-sensitive sectors — watch actual GDP and industrial data versus these softer forecasts; bearish if weakness is confirmed, mixed if the slowdown proves temporary.
