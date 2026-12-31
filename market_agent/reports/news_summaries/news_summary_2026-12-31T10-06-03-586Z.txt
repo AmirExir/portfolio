@@ -1,0 +1,32 @@
+Market brief — Dec 31, 2026, 4:05 AM CST
+
+What matters:
+1) Copper-sensitive sectors are in focus after Trump’s latest tariff action, with MarketWatch reporting copper prices are surging. That matters for miners and metal producers on the upside, while copper-consuming industries such as homebuilders may face higher input costs; the article snippet does not specify the tariff details here.
+Source: MarketWatch — Dec 31, 2026, 3:59 AM CST
+https://www.marketwatch.com/story/copper-prices-are-surging-here-are-the-winners-and-losers-from-trumps-latest-tariff-action-0bbc7af1?mod=mw_rss_topstories
+
+2) Singapore has filed criminal charges against Megaspeed International, which Fortune says is suspected of being central to a network smuggling AI processors to mainland China. The reported action raises export-control and compliance risk across the AI chip supply chain, especially for companies exposed to China-related routing and cloud distribution; the report describes allegations and charges, not proof of guilt.
+Source: Fortune — Dec 30, 2026, 2:13 AM CST
+https://fortune.com/2026/12/30/singapore-megaspeed-criminal-charges/
+
+3) China AI chip competition is intensifying just before new U.S. export controls take effect, with Fortune reporting Moore Threads unveiled a new AI training chip positioned as a domestic alternative to Nvidia. Separately, Digitimes reports Google expects 2027 AI chip production at manufacturers including TSMC to roughly match Nvidia’s, underscoring how hyperscaler custom silicon and export rules are reshaping the market; both reports rely on publisher reporting and snippets.
+Source: Fortune — Dec 30, 2026, 3:43 AM CST
+https://fortune.com/2026/12/30/one-of-chinas-budding-nvidia-challengers-debuts-a-new-ai-training-chip-just-days-before-new-export-controls-take-effect/
+Source: Digitimes — Dec 30, 2026, 2:06 AM CST
+https://www.digitimes.com/news/a20261230VL216/google-nvidia-2027-ai-chip-production.html
+
+4) South Korea’s Fair Trade Commission has blocked Naver Financial’s proposed acquisition of Dunamu, the operator of Upbit, according to Cointelegraph. The regulator reportedly warned the deal could restrict competition across crypto trading, online payments and won-denominated stablecoin issuance, signaling tougher antitrust scrutiny for platform consolidation.
+Source: Cointelegraph — Dec 30, 2026, 1:44 AM CST
+https://cointelegraph.com/news/south-koreas-ftc-blocks-naver-acquisition-upbit-dunamu
+
+5) Crypto operational risk remains elevated: Cointelegraph reports Bittensor stopped producing blocks amid a suspected exploit with estimated TAO outflows, and newsBTC reports Coinbase says it lost $87.5 million of its own money on Christmas Day tied to fake Solana deposits while customer funds remained fully backed. These reports matter because they point to security and controls risk at both protocol and exchange levels, though incident details may still evolve.
+Source: Cointelegraph — Dec 30, 2026, 4:01 AM CST
+https://cointelegraph.com/news/bittensor-halts-block-production-suspected-12m-exploit
+Source: newsBTC — Dec 30, 2026, 1:16 AM CST
+https://www.newsbtc.com/news/fake-solana-deposits-coinbase-loss/
+
+What to watch:
+- Copper/miners/homebuilders — bullish for producers and bearish for heavy users if tariff-driven price gains persist; confirmation on tariff scope and duration would sharpen the read-through.
+- NVDA/AI chip supply chain — mixed; tougher export enforcement is a headwind, but constrained China access can also support alternative demand patterns elsewhere. New official rules, customer restrictions, or distributor disclosures would be key.
+- GOOGL/TSMC/NVDA — mixed; Google’s reported chip-production ambitions could pressure Nvidia’s share in some workloads, but actual volume, external customer wins, and foundry allocation would determine impact.
+- COIN/crypto infrastructure — bearish for confidence if further losses, service interruptions, or copycat exploits emerge; clearer post-incident disclosures or evidence controls were strengthened would improve the outlook.
