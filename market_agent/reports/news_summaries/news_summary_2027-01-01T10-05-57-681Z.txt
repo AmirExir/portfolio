@@ -1,0 +1,30 @@
+Market brief — Jan 1, 2027, 4:05 AM CST
+
+What matters:
+1. Trump has raised U.S. auto tariffs on Canada, according to BBC Business, escalating a trade dispute that could disrupt North America’s auto supply chain. That matters for automakers, parts suppliers, and cross-border manufacturers because the sector depends on tightly integrated production; the report says experts warn of disruption, but the full tariff scope and duration were not detailed in the snippet.
+Source: BBC Business — Dec 31, 2026, 10:10 PM CST
+https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss
+
+2. U.K. household energy bills are rising sharply as the price cap jumps 26%, with BBC Business reporting about 20 million homes will receive a £100 payment. The move is significant for consumer spending and inflation-sensitive sectors because higher utility costs can pressure discretionary demand even with targeted relief.
+Source: BBC Business — Jan 1, 2027, 3:24 AM CST
+https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo?at_medium=RSS&at_campaign=rss
+
+3. Oil prices spiked after reports that the Trump administration is considering renewed major air strikes on Iran; Al Jazeera said Brent rose more than 4.5%, while the New York Post separately reported Iran warned any new U.S. attack would threaten the region. This is material for energy markets and inflation expectations, but the underlying military action remained at the level of reported consideration and official warning in these articles.
+Source: Al Jazeera English — Dec 31, 2026, 2:39 AM CST
+https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran
+Source: New York Post — Dec 31, 2026, 3:06 AM CST
+https://nypost.com/2026/12/31/world-news/iran-says-new-us-attack-would-threaten-whole-region/
+
+4. A shareholder lawsuit against Super Micro Computer and related parties alleges an Nvidia employee responsible for data-center inspections in Asia-Pacific was paid off to pass inspections, according to Digitimes. This is a potentially serious governance and supply-chain integrity issue for Supermicro and Nvidia if substantiated, but the article describes allegations in litigation rather than proven misconduct.
+Source: Digitimes — Dec 31, 2026, 1:24 AM CST
+https://www.digitimes.com/news/a20261231VL224/nvidia-supermicro-data-sales-region.html
+
+5. A Manhattan federal judge has frozen CFTC approvals for single-stock perpetual futures involving Kalshi, Coinbase, and Bitnomial, with ReadWrite reporting the court found the contracts are probably security-based swaps under SEC jurisdiction. That raises regulatory uncertainty around a planned product category and could slow expansion until jurisdiction is clarified.
+Source: ReadWrite — Dec 31, 2026, 3:38 AM CST
+https://readwrite.com/judge-freezes-cftc-approvals-of-kalshi-coinbase-and-bitnomial-single-stock-perpetuals/
+
+What to watch:
+- North American autos — watch for tariff rates, exemptions, and any company production changes; bearish if supply-chain disruption is confirmed, mixed if carve-outs preserve cross-border flows.
+- U.K. consumer sectors/utilities — watch whether the £100 payment offsets demand pressure; bearish for discretionary spending if higher bills drive broader cost-of-living strain.
+- Oil/energy — watch for confirmed U.S. military action or de-escalation signals; bullish for crude if conflict risk rises further, mixed if rhetoric cools without supply disruption.
+- NVDA/SMCI — watch for company or board responses and any regulator involvement; bearish if allegations broaden into formal findings, mixed if claims remain confined to civil litigation.
