@@ -1,0 +1,26 @@
+Market brief — Jan 2, 2027, 4:08 AM CST
+
+What matters:
+1. Oil and crypto were jolted after new military action involving Iran. MarketWatch reports oil jumped in offshore trading while bitcoin slid after the U.S. and Israel launched new strikes on Iran, a development that matters for energy, inflation, and risk sentiment if disruptions spread. With U.S. cash markets closed at the time, offshore price action may not fully reflect broader market positioning.
+Source: MarketWatch — Jan 1, 2027, 8:26 PM CST
+https://www.marketwatch.com/story/oil-prices-climb-bitcoin-slides-as-u-s-and-israel-launch-new-strikes-on-iran-21184e67?mod=mw_rss_topstories
+
+2. Anthropic faces a reported privacy controversy just as public-market scrutiny intensifies. An aggregator item from Biztoc says claims spread from X that Claude’s desktop app sent private chat titles to a third-party tracker, while Economic Times separately reports Anthropic shares fell Dec. 31 amid cybersecurity, competition, valuation and other concerns. The privacy claim is an allegation in the cited report, not proof; no company response is provided in these articles.
+Source: Biztoc.com — Dec 31, 2026, 6:39 PM CST
+https://biztoc.com/x/804493d78b4be528
+Source: Economictimes.com — Dec 31, 2026, 11:56 PM CST
+https://m.economictimes.com/markets/us-stocks/wall-street-guide/why-are-anthropic-shares-falling-10-things-investors-need-to-know/why-are-anthropic-shares-sliding/slideshow/137217659.cms
+
+3. Apple closed 2026 with notable relative strength despite multiple overhangs. 9to5Mac reports Apple stock finished 2026 up 24%, describing it as the best-performing company among its peer group despite AI-related headwinds, component shortages, a CEO transition, and regulatory uncertainty. That suggests investors have so far looked through several risks, but the article does not provide a new catalyst beyond the year-end performance recap.
+Source: 9to5Mac — Dec 31, 2026, 4:27 PM CST
+https://9to5mac.com/2026/12/31/apple-stock-closes-2026-up-24-continues-longest-positive-streak-since-2014/
+
+4. Nvidia entered 2027 after a sharp de-rating even with strong operating performance. Economic Times reports Nvidia shares fell 28% in 2026, citing governance concerns, U.S. export restrictions, and tougher AI-chip competition as key pressures. That keeps policy and competitive positioning central to the 2027 setup, though the piece is framed as outlook analysis rather than a new company announcement.
+Source: Economictimes.com — Jan 1, 2027, 12:28 AM CST
+https://m.economictimes.com/markets/us-stocks/wall-street-guide/can-nvidia-regain-investor-confidence-and-reclaim-its-record-valuation-in-2027/nvidia-ends-2026-with-a-massive-setback/slideshow/137218824.cms
+
+What to watch:
+- Oil/energy markets — watch for any confirmation of supply disruption or shipping risk tied to the Iran strikes; bearish for transport and inflation-sensitive assets, bullish for producers if the disruption broadens.
+- Bitcoin/crypto — watch whether the reported risk-off move persists once major markets reopen; a rebound would suggest a temporary headline shock rather than sustained deleveraging.
+- Anthropic — watch for a direct company response or technical clarification on the reported privacy claim; confirmed data leakage would be bearish, while a credible rebuttal would reduce governance pressure.
+- Nvidia — watch export-policy changes and evidence on AI-chip demand versus competition; mixed implication until either restrictions ease or market-share pressure becomes clearer.
